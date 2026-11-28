@@ -8,6 +8,7 @@ import { verifierEnfermement } from './enfermement.js';
 import { prechauffer } from './rust.js';
 import { lireAdresses } from './reglages.js';
 import { creerProgression } from './progression.js';
+import { creerDepotQuiz } from './quiz-du-jour.js';
 import { creerServeur } from './serveur.js';
 import { creerSynchroDesactivee } from './synchro-desactivee.js';
 import { creerVerrou } from './synchro.js';
@@ -59,7 +60,8 @@ const schooding = synchroDesactivee ? creerSynchroDesactivee('Schooding') : cree
   verrou,
 });
 const progression = process.env.ESGI_PROGRESSION ? creerProgression(process.env.ESGI_PROGRESSION) : null;
-const serveur = creerServeur({ racine, dossierContenu: path.join(racine, 'contenu'), dossierSupports, synchros: { myges, schooding }, adresses: lireAdresses(process.env.ESGI_ADRESSES), progression });
+const quizDuJour = process.env.ESGI_QUIZ_DU_JOUR ? creerDepotQuiz(process.env.ESGI_QUIZ_DU_JOUR) : null;
+const serveur = creerServeur({ racine, dossierContenu: path.join(racine, 'contenu'), dossierSupports, synchros: { myges, schooding }, adresses: lireAdresses(process.env.ESGI_ADRESSES), progression, quizDuJour });
 
 function quitter() {
   myges.couper();

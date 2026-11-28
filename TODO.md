@@ -29,6 +29,8 @@
 - [x] Progression enregistrée sur hermes (`ESGI_PROGRESSION`, `/api/progression`, synchronisation de la page, 25/11/2026)
 - [x] Quiz de Hermes branchés sur ~/.local/share/esgi-entrainement/progression.json (25/11/2026, anciens exports à la corbeille)
 - [ ] Hermes : première mise en ligne sur http://hermes/esgi-entrainement/ (Rust installé, essai enfermé, fusion dans main), puis import de l'avancement
+- [ ] Bouton « Signaler une erreur » sur une question du quiz du jour
+- [ ] Utiliser les notes des quiz du jour pour orienter les tirages
 - [ ] Supports : ajouter ceux des nouveaux chapitres dans `chapitre.json` (`supports`) au fil du cours
 
 - [x] Exporter / importer sa progression (pour changer d'ordinateur)

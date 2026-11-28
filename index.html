@@ -18,7 +18,7 @@
 </head>
 <body>
   <header class="entete">
-    <button class="bouton-menu" id="bouton-menu" aria-label="Ranger ou afficher le menu" title="Ranger ou afficher le menu (Ctrl+B)" aria-controls="menu">☰</button>
+    <button class="bouton-menu" id="bouton-menu" aria-label="Ranger ou afficher le menu" title="Ranger ou afficher le menu (Ctrl+B)" aria-controls="menu-lateral">☰</button>
     <a class="logo" href="#/">
       <span class="logo-icone">E</span>
       <span>ESGI Entraînement</span>
@@ -28,7 +28,10 @@
     <button class="bouton-theme" id="bouton-theme" type="button"></button>
   </header>
   <div class="disposition">
-    <nav class="menu" id="menu" aria-label="Chapitres"></nav>
+    <nav class="menu" id="menu-lateral" aria-label="Chapitres">
+      <a class="lien-quiz-du-jour" id="lien-quiz-du-jour" href="#/quiz-du-jour" hidden>🧠 Quiz du jour<span class="badge-quiz" data-badge hidden></span></a>
+      <div id="menu"></div>
+    </nav>
     <main class="contenu" id="contenu" aria-busy="true">
       <p class="chargement-initial">Chargement…</p>
     </main>

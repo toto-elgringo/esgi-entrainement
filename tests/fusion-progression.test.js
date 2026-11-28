@@ -1,13 +1,44 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { PARTIES, progressionVide, changementValide, appliquerChangement } from '../js/fusion-progression.js';
+import { PARTIES, PARTIES_GARDEES_A_ZERO, progressionVide, changementValide, appliquerChangement } from '../js/fusion-progression.js';
 
 const etatVide = () => ({ progression: progressionVide(), dates: {}, supprimes: {} });
 
 describe('fusion de la progression', () => {
-  it('liste les six parties', () => {
-    assert.deepEqual(PARTIES, ['exercices', 'quiz', 'saisies', 'codes', 'partiesQuiz', 'affichages']);
-    assert.deepEqual(progressionVide(), { exercices: {}, quiz: {}, saisies: {}, codes: {}, partiesQuiz: {}, affichages: {} });
+  it('liste les huit parties', () => {
+    assert.deepEqual(PARTIES, ['exercices', 'quiz', 'saisies', 'codes', 'partiesQuiz', 'affichages', 'quizDuJour', 'notesQuiz']);
+    assert.deepEqual(progressionVide(), { exercices: {}, quiz: {}, saisies: {}, codes: {}, partiesQuiz: {}, affichages: {}, quizDuJour: {}, notesQuiz: {} });
+    assert.deepEqual(PARTIES_GARDEES_A_ZERO, ['notesQuiz']);
+  });
+
+  it('quizDuJour garde le meilleur score', () => {
+    const etat = etatVide();
+    const cle = '2026-11-28-matin';
+    appliquerChangement(etat, { partie: 'quizDuJour', cle, valeur: { score: 3, total: 6 }, faitLe: 1 });
+    appliquerChangement(etat, { partie: 'quizDuJour', cle, valeur: { score: 2, total: 6 }, faitLe: 2 });
+    assert.deepEqual(etat.progression.quizDuJour[cle], { score: 3, total: 6 });
+    appliquerChangement(etat, { partie: 'quizDuJour', cle, valeur: { score: 6, total: 6 }, faitLe: 3 });
+    assert.deepEqual(etat.progression.quizDuJour[cle], { score: 6, total: 6 });
+  });
+
+  it('quizDuJour refuse un score invalide', () => {
+    assert.equal(changementValide({ partie: 'quizDuJour', cle: 'a', valeur: { score: 7, total: 6 }, faitLe: 1 }), false);
+    assert.equal(changementValide({ partie: 'quizDuJour', cle: 'a', valeur: { score: 6, total: 6 }, faitLe: 1 }), true);
+  });
+
+  it('notesQuiz garde la plus récente', () => {
+    const etat = etatVide();
+    appliquerChangement(etat, { partie: 'notesQuiz', cle: 'j1', valeur: 'a', faitLe: 2000 });
+    appliquerChangement(etat, { partie: 'notesQuiz', cle: 'j1', valeur: 'b', faitLe: 1000 });
+    assert.equal(etat.progression.notesQuiz.j1, 'a');
+  });
+
+  it('notesQuiz refuse une note vide ou trop longue', () => {
+    const note = (valeur) => changementValide({ partie: 'notesQuiz', cle: 'j1', valeur, faitLe: 1 });
+    assert.equal(note(''), false);
+    assert.equal(note('x'.repeat(20001)), false);
+    assert.equal(note('x'.repeat(20000)), true);
+    assert.equal(note(null), true);
   });
 
   it('supprime la clé et note la remise à zéro', () => {

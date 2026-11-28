@@ -15,6 +15,10 @@ describe('partie de quiz', () => {
     assert.deepEqual([...partie.ordres[1]].sort(), [0, 1]);
   });
 
+  it('peut garder l’ordre d’origine des choix', () => {
+    assert.deepEqual(nouvellePartie(questions, null, { melanger: false }).ordres, [[0, 1, 2], [0, 1]]);
+  });
+
   it('refuse une partie qui ne correspond plus aux questions', () => {
     assert.equal(partieValide(nouvellePartie(questions), questions), true);
     assert.equal(partieValide(null, questions), false);

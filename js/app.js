@@ -6,14 +6,17 @@ import { dessinerMenu, dessinerProgressionGlobale } from './menu.js';
 import { notifier } from './notification.js';
 import { chargerFormules, echapper } from './outils.js';
 import { chapitresDeMatiere } from './parcours.js';
+import { chargerListeQuiz, oublierListeQuiz } from './quiz-du-jour.js';
 import { MESSAGE_STOCKAGE_PLEIN, stockage } from './stockage.js';
 import { creerSynchroProgression } from './synchro-progression.js';
 import { afficherAccueil } from './vues/accueil.js';
 import { afficherCours } from './vues/cours.js';
 import { afficherQuiz } from './vues/quiz.js';
+import { afficherListeQuizDuJour, afficherQuizDuJour, dessinerLienQuizDuJour } from './vues/quiz-du-jour.js';
 import { afficherSupports } from './vues/supports.js';
 
 const menu = document.getElementById('menu');
+const lienQuizDuJour = document.getElementById('lien-quiz-du-jour');
 const contenu = document.getElementById('contenu');
 const progressionGlobale = document.getElementById('progression-globale');
 const choixMatiere = document.getElementById('choix-matiere');
@@ -38,6 +41,7 @@ function chapitresVisibles() {
 
 function lireRoute() {
   const [vue = '', domaine, chapitre, exerciceId] = location.hash.replace(/^#\/?/, '').split('/');
+  if (vue === 'quiz-du-jour') return { vue, quizId: domaine || null, chapitreCle: null };
   return { vue, chapitreCle: domaine && chapitre ? `${domaine}/${chapitre}` : null, exerciceId };
 }
 
@@ -54,6 +58,12 @@ function remplirChoixMatiere() {
 function rafraichirMenu() {
   dessinerMenu(menu, chapitresVisibles(), stockage.progression(), etat.ouverts, location.hash, matiereCourante());
   dessinerProgressionGlobale(progressionGlobale, chapitresVisibles(), stockage.progression());
+  rafraichirLienQuizDuJour();
+}
+
+async function rafraichirLienQuizDuJour() {
+  const liste = await chargerListeQuiz();
+  dessinerLienQuizDuJour(lienQuizDuJour, liste, stockage.progression(), location.hash);
 }
 
 function choisirMatiere(id) {
@@ -79,6 +89,9 @@ function creerContexte(numeroNavigation) {
       return stockage.progression();
     },
     obsolete: () => numeroNavigation !== etat.navigation,
+    definirTitre: (titre) => {
+      if (numeroNavigation === etat.navigation) document.title = `${titre} · ${NOM_SITE}`;
+    },
     saisies: (cle) => stockage.saisies(cle),
     enregistrerSaisies: (cle, saisies) => stockage.enregistrerSaisies(cle, saisies),
     code: (cle) => stockage.code(cle),
@@ -97,6 +110,12 @@ function creerContexte(numeroNavigation) {
       stockage.enregistrerQuiz(chapitreCle, score, total);
       if (JSON.stringify(stockage.progression().quiz[chapitreCle]) !== avant) rafraichirMenu();
     },
+    enregistrerQuizDuJour: (id, score, total) => {
+      stockage.enregistrerQuizDuJour(id, score, total);
+      rafraichirMenu();
+    },
+    noteQuiz: (id) => stockage.noteQuiz(id),
+    enregistrerNoteQuiz: (id, texte) => stockage.enregistrerNoteQuiz(id, texte),
     tailleStockage: () => stockage.tailleUtilisee(),
     effacerResultats: () => stockage.effacerResultats(),
     choisirMatiere,
@@ -123,6 +142,7 @@ function domaineDeLaRoute(route) {
 }
 
 function titrePage(route) {
+  if (route.vue === 'quiz-du-jour') return `Quiz du jour · ${NOM_SITE}`;
   const chapitre = etat.chapitres.find((candidat) => candidat.cle === route.chapitreCle);
   if (!route.vue || !chapitre) {
     const matiere = etat.matieres.find((candidate) => candidate.id === matiereCourante());
@@ -136,6 +156,7 @@ function titrePage(route) {
 }
 
 function afficherVue(ctx, route) {
+  if (route.vue === 'quiz-du-jour') return route.quizId ? afficherQuizDuJour(ctx, route.quizId) : afficherListeQuizDuJour(ctx);
   const chapitre = etat.chapitres.find((candidat) => candidat.cle === route.chapitreCle);
   if (!route.vue || !route.chapitreCle) return afficherAccueil(ctx);
   if (!chapitre) throw new Error('Chapitre introuvable');
@@ -166,6 +187,7 @@ async function afficherRoute() {
   const chapitre = etat.chapitres.find((candidat) => candidat.cle === route.chapitreCle);
   if (chapitre && !chapitre.matieres.includes(matiereCourante())) stockage.choisirMatiere(chapitre.matieres[0]);
   if (chapitre) etat.ouverts.add(chapitre.cle);
+  if (!route.vue || (route.vue === 'quiz-du-jour' && !route.quizId)) oublierListeQuiz();
   remplirChoixMatiere();
   rafraichirMenu();
   document.title = titrePage(route);
@@ -291,6 +313,10 @@ creerSynchroProgression({
   maintenant: Date.now,
   signalerErreur: () => notifier('Progression non enregistrée sur hermes : elle sera renvoyée au prochain changement.'),
   apresRelecture: () => {
+    if (document.activeElement?.matches('[data-note-quiz]')) {
+      rafraichirMenu();
+      return;
+    }
     if (etat.chapitres.length > 0) afficherRoute();
   },
 }).demarrer().catch(() => {});
