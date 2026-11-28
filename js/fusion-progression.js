@@ -1,4 +1,5 @@
-export const PARTIES = ['exercices', 'quiz', 'saisies', 'codes', 'partiesQuiz', 'affichages'];
+export const PARTIES = ['exercices', 'quiz', 'saisies', 'codes', 'partiesQuiz', 'affichages', 'quizDuJour', 'notesQuiz'];
+export const PARTIES_GARDEES_A_ZERO = ['notesQuiz'];
 
 const CLES_INTERDITES = ['__proto__', 'constructor', 'prototype'];
 
@@ -17,6 +18,8 @@ const quizValide = (valeur) => estObjet(valeur)
   && Number.isInteger(valeur.total) && valeur.total > 0
   && valeur.score <= valeur.total;
 
+const noteValide = (valeur) => typeof valeur === 'string' && valeur.length >= 1 && valeur.length <= 20000;
+
 export function changementValide(changement) {
   if (!estObjet(changement)) return false;
   const { partie, cle, valeur, faitLe } = changement;
@@ -26,7 +29,8 @@ export function changementValide(changement) {
   if (valeur === undefined) return false;
   if (valeur === null) return true;
   if (partie === 'exercices') return exerciceValide(valeur);
-  if (partie === 'quiz') return quizValide(valeur);
+  if (partie === 'quiz' || partie === 'quizDuJour') return quizValide(valeur);
+  if (partie === 'notesQuiz') return noteValide(valeur);
   return true;
 }
 
@@ -46,7 +50,7 @@ function fusionnerQuiz(existant, recu) {
 export function appliquerChangement(etat, { partie, cle, valeur, faitLe }) {
   const { progression, dates, supprimes } = etat;
   const id = `${partie}/${cle}`;
-  const cumul = partie === 'exercices' || partie === 'quiz';
+  const cumul = partie === 'exercices' || partie === 'quiz' || partie === 'quizDuJour';
   const actuel = () => (Object.hasOwn(progression[partie], cle) ? progression[partie][cle] : null);
 
   if (valeur === null) {

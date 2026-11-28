@@ -8,6 +8,7 @@ import { outilsC } from '../serveur/c.js';
 import { outilsPython } from '../serveur/python.js';
 import { outilsRust } from '../serveur/rust.js';
 import { creerProgression } from '../serveur/progression.js';
+import { creerDepotQuiz } from '../serveur/quiz-du-jour.js';
 import { creerServeur, EXECUTEURS, lirePlage, politiquePage, scriptsEnLigne } from '../serveur/serveur.js';
 import {
   C_DEPART,
@@ -370,5 +371,79 @@ describe('routes de la progression', () => {
 
     const invalide = await fetch(`${adresse}/api/progression`, { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie }, body: JSON.stringify({ changements: [{ partie: 'x', cle: 'k', valeur: 1, faitLe: 1 }] }) });
     assert.equal(invalide.status, 400);
+  });
+});
+
+describe('routes du quiz du jour', () => {
+  let racine;
+  const serveurs = [];
+
+  async function demarrer(options) {
+    const serveur = creerServeur({ racine, dossierContenu: path.join(racine, 'contenu'), ...options });
+    serveurs.push(serveur);
+    await new Promise((resoudre) => serveur.listen(0, '127.0.0.1', resoudre));
+    const port = serveur.address().port;
+    return { adresse: `http://127.0.0.1:${port}`, cookie: await obtenirCookie(port) };
+  }
+
+  function quizDe(groupe) {
+    return {
+      groupe,
+      chapitres: [{ cle: 'rust/01-bases', titre: 'Bases' }],
+      questions: [{
+        chapitre: 'rust/01-bases',
+        question: 'Que fait `clone` ?',
+        choix: ['Copie en profondeur', 'Déplace', 'Emprunte', 'Libère'],
+        reponse: 0,
+        explication: 'clone fait une copie en profondeur de la valeur.',
+      }],
+    };
+  }
+
+  before(async () => {
+    racine = await creerDossierTemporaire();
+    await fs.writeFile(path.join(racine, 'index.html'), PAGE);
+    await fs.mkdir(path.join(racine, 'contenu'));
+  });
+
+  after(async () => {
+    for (const serveur of serveurs) await new Promise((resoudre) => serveur.close(resoudre));
+    await supprimerDossier(racine);
+  });
+
+  it('répond inactive sans dépôt', async () => {
+    const { adresse } = await demarrer({});
+    assert.deepEqual(await (await fetch(`${adresse}/api/quiz-du-jour`)).json(), { active: false });
+    const un = await fetch(`${adresse}/api/quiz-du-jour/2026-11-28-matin`);
+    assert.equal(un.status, 404);
+    assert.deepEqual(await un.json(), { erreur: 'Quiz introuvable' });
+  });
+
+  it('liste et lit les quiz du dépôt', async () => {
+    const dossier = path.join(racine, 'quiz');
+    const quizDuJour = creerDepotQuiz(dossier, { chapitreExiste: () => true });
+    await quizDuJour.ajouter(quizDe('Ancien'), { maintenant: new Date('2026-11-27T09:00:00+01:00') });
+    await quizDuJour.ajouter(quizDe('Récent'), { maintenant: new Date('2026-11-28T09:00:00+01:00') });
+    const { adresse, cookie } = await demarrer({ quizDuJour });
+
+    const liste = await (await fetch(`${adresse}/api/quiz-du-jour`)).json();
+    assert.equal(liste.active, true);
+    assert.deepEqual(liste.quiz.map((quiz) => quiz.id), ['2026-11-28-matin', '2026-11-27-matin']);
+
+    const un = await (await fetch(`${adresse}/api/quiz-du-jour/2026-11-28-matin`)).json();
+    assert.equal(un.groupe, 'Récent');
+    assert.equal(un.questions.length, 1);
+
+    for (const chemin of ['..%2Fprogression', 'abc', '2026-11-30-soir']) {
+      const reponse = await fetch(`${adresse}/api/quiz-du-jour/${chemin}`);
+      assert.equal(reponse.status, 404, chemin);
+    }
+
+    const ecriture = await fetch(`${adresse}/api/quiz-du-jour`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: cookie },
+      body: '{}',
+    });
+    assert.equal(ecriture.status, 404);
   });
 });

@@ -1,4 +1,4 @@
-import { PARTIES } from './fusion-progression.js';
+import { PARTIES, PARTIES_GARDEES_A_ZERO } from './fusion-progression.js';
 
 const CLE = 'esgi-entrainement';
 const FORMAT = 'esgi-entrainement';
@@ -8,7 +8,7 @@ const DELAI_ECRITURE = 300;
 export const MESSAGE_STOCKAGE_PLEIN = 'Sauvegarde impossible : le stockage du navigateur est plein. Exporte ta progression puis efface les anciens résultats.';
 
 function etatVide() {
-  return { exercices: {}, quiz: {}, saisies: {}, codes: {}, partiesQuiz: {}, affichages: {}, matiere: null, menuRange: false, theme: 'sombre' };
+  return { exercices: {}, quiz: {}, saisies: {}, codes: {}, partiesQuiz: {}, affichages: {}, quizDuJour: {}, notesQuiz: {}, matiere: null, menuRange: false, theme: 'sombre' };
 }
 
 const estObjet = (valeur) => typeof valeur === 'object' && valeur !== null && !Array.isArray(valeur);
@@ -138,6 +138,22 @@ export function creerStockage({ memoire = globalThis.localStorage, delai = DELAI
       }, { touches: [{ partie: 'partiesQuiz', cle: chapitreCle }] });
     },
 
+    enregistrerQuizDuJour(id, score, total) {
+      modifier((e) => {
+        const actuel = e.quizDuJour[id];
+        if (!actuel || score / total > actuel.score / actuel.total) e.quizDuJour[id] = { score, total };
+      }, { immediat: true, touches: [{ partie: 'quizDuJour', cle: id }] });
+    },
+
+    noteQuiz: (id) => etat.notesQuiz[id] ?? null,
+
+    enregistrerNoteQuiz(id, texte) {
+      modifier((e) => {
+        if (texte.trim() === '') delete e.notesQuiz[id];
+        else e.notesQuiz[id] = texte;
+      }, { touches: [{ partie: 'notesQuiz', cle: id }] });
+    },
+
     saisies: (cle) => ({ ...(etat.saisies[cle] ?? {}) }),
 
     enregistrerSaisies(cle, saisies) {
@@ -240,10 +256,10 @@ export function creerStockage({ memoire = globalThis.localStorage, delai = DELAI
     reinitialiser() {
       ecrireMaintenant();
       modifier((e) => {
-        Object.assign(e, { ...etatVide(), matiere: e.matiere, menuRange: e.menuRange, theme: e.theme });
+        Object.assign(e, { ...etatVide(), notesQuiz: e.notesQuiz, matiere: e.matiere, menuRange: e.menuRange, theme: e.theme });
       }, {
         immediat: true,
-        touches: (e) => PARTIES.flatMap((partie) => Object.keys(e[partie]).map((cle) => ({ partie, cle }))),
+        touches: (e) => PARTIES.filter((partie) => !PARTIES_GARDEES_A_ZERO.includes(partie)).flatMap((partie) => Object.keys(e[partie]).map((cle) => ({ partie, cle }))),
       });
     },
 

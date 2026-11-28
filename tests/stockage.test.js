@@ -270,6 +270,41 @@ describe('signalement des changements', () => {
     assert.deepEqual(appels.flatMap((x) => x.touches), [{ partie: 'affichages', cle: 'a', valeur: { indices: 1 } }]);
   });
 
+  it('réinitialiser garde les notes perso', () => {
+    const { onglet, appels } = espion();
+    onglet.enregistrerNoteQuiz('j1', 'ma note');
+    onglet.enregistrerQuizDuJour('j1', 2, 6);
+    onglet.ecrireMaintenant();
+    appels.length = 0;
+    onglet.reinitialiser();
+    assert.equal(onglet.noteQuiz('j1'), 'ma note');
+    assert.deepEqual(onglet.progression().quizDuJour, {});
+    const touches = appels.flatMap((a) => a.touches);
+    assert.deepEqual(touches.map((t) => `${t.partie}/${t.cle}`), ['quizDuJour/j1']);
+  });
+
+  it('une note vidée est supprimée', () => {
+    const { onglet, appels } = espion();
+    onglet.enregistrerNoteQuiz('j1', 'ma note');
+    onglet.ecrireMaintenant();
+    appels.length = 0;
+    onglet.enregistrerNoteQuiz('j1', '  ');
+    onglet.ecrireMaintenant();
+    assert.equal(onglet.noteQuiz('j1'), null);
+    assert.deepEqual(appels.flatMap((a) => a.touches), [{ partie: 'notesQuiz', cle: 'j1', valeur: null }]);
+  });
+
+  it('enregistre le score et la note d’un quiz du jour sans couper la note', () => {
+    const { onglet, appels } = espion();
+    onglet.enregistrerQuizDuJour('j1', 3, 6);
+    onglet.enregistrerQuizDuJour('j1', 2, 6);
+    onglet.enregistrerNoteQuiz('j1', ' texte ');
+    onglet.ecrireMaintenant();
+    assert.deepEqual(onglet.progression().quizDuJour.j1, { score: 3, total: 6 });
+    assert.equal(onglet.noteQuiz('j1'), ' texte ');
+    assert.ok(appels.flatMap((a) => a.touches).some((t) => t.partie === 'notesQuiz' && t.valeur === ' texte '));
+  });
+
   it('choisirTheme et choisirMatiere ne signalent rien', () => {
     const { onglet, appels } = espion();
     onglet.choisirTheme('clair');

@@ -7,6 +7,7 @@ import { echapper, rendreLatex } from '../outils.js';
 import { chapitresDeMatiere, compterProgression, lienExercice, prochainExercice } from '../parcours.js';
 import { supportsDeChapitre } from '../supports.js';
 import { brancherMyges, brancherSchooding } from './myges.js';
+import { remplirEncadreQuizDuJour } from './quiz-du-jour.js';
 
 const AIDE_SAISIE = [
   ['3x^2 + 2x', '3x^2 + 2x'],
@@ -77,6 +78,7 @@ function afficherChoix(ctx) {
     <section class="accueil">
       <h1>ESGI Entraînement</h1>
       <p class="accueil-intro">Cours résumés, quiz et exercices corrigés automatiquement pour réviser les cours de l’ESGI. Choisis ta matière :</p>
+      <div class="encadre-quiz-du-jour" data-quiz-du-jour hidden></div>
       <div class="choix-matieres">${cartes}</div>
       <div data-myges></div>
       <div data-schooding></div>
@@ -85,6 +87,7 @@ function afficherChoix(ctx) {
     </section>`;
 
   brancherSauvegarde(ctx);
+  remplirEncadreQuizDuJour(ctx, ctx.conteneur.querySelector('[data-quiz-du-jour]'));
   const arrets = [
     brancherMyges(ctx.conteneur.querySelector('[data-myges]')),
     brancherSchooding(ctx.conteneur.querySelector('[data-schooding]')),

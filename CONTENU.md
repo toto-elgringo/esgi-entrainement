@@ -412,3 +412,44 @@ Chaque question peut avoir `acceptes` et `refuses` : des réponses d'élève qui
   "refuses": ["15x^2-4x", "5x^3-2x^2+x"]
 }
 ```
+
+## Quiz du jour
+
+Les quiz du jour (Hermes, 8 h et 20 h) ne sont pas dans `contenu/` : un fichier `<id>.json` par quiz dans `ESGI_QUIZ_DU_JOUR` (sur hermes `~/.local/share/esgi-entrainement/quiz-du-jour/`, hors git). On ne les écrit pas à la main : on prépare un fichier, puis le script le vérifie et le range.
+
+```json
+{
+  "groupe": "Rust + Rust avancé",
+  "chapitres": [{ "cle": "rust/04-ownership", "titre": "Ownership", "parties": ["6. Copy et Clone"] }],
+  "questions": [
+    {
+      "chapitre": "rust/04-ownership",
+      "bonus": false,
+      "question": "…",
+      "choix": ["…", "…", "…", "…"],
+      "reponse": 2,
+      "explication": "…"
+    }
+  ]
+}
+```
+
+- `chapitre` : clé `domaine/chapitre` d'un dossier existant de `contenu/` (sert aux formules, à la coloration du code et au lien « Revoir le cours »). `bonus` : `true` pour la question bonus d'anglais (facultatif).
+- Le script ajoute `format`, `version`, `id` (`AAAA-MM-JJ-matin` ou `-soir`, heure de Paris, matin avant 14 h, `-2`, `-3`… si l'id existe), `creeLe`, `moment` et `importe`. Ne pas les écrire.
+- Explications : même style « bête mais complet » que les quiz, sans limite de 400 caractères, en Markdown complet. LaTeX (`\` doublés) seulement pour `maths` et `combinatoire`.
+
+Vérification (rien n'est écrit en cas d'erreur, les messages donnent le numéro de la question) :
+
+- JSON lisible, `groupe` non vide, `chapitres` non vide (`cle` et `titre`) ;
+- de 1 à 10 questions ; `question` et `explication` non vides ;
+- exactement 4 choix non vides et différents ; `reponse` entier de 0 à 3 ;
+- `chapitre` existant dans `contenu/` ;
+- l’explication cite le texte du bon choix (sans tenir compte de la casse, des accents, des espaces, de la ponctuation, des apostrophes droites ou courbes ni des symboles `$`, `\`, `{`, `}`, `*`, `_`) ;
+- aucune balise HTML dangereuse (`<script`, `<iframe`, `<meta`, `<form`, `<style`, `<link`, `<object`, `<embed`, `<base`) dans la question, les choix ou l’explication ; les génériques comme `Vec<char>` restent permis.
+
+```bash
+node scripts/quiz-du-jour.js ajouter quiz.json    # affiche « OK : 🧠 Quiz du matin prêt : … → <lien> » ou « ERREUR : … » (code 1)
+node scripts/quiz-du-jour.js importer ancien.json # anciens quiz : creeLe (date ISO) et moment (matin|soir) donnés dans le fichier
+```
+
+`importer` accepte `chapitre: null` et l'explication courte d'origine (pas de contrôle du bon choix), et marque le quiz `importe: true`. Le lien du message utilise `ESGI_ADRESSE_SITE` (par défaut `https://hermes.tail8c471a.ts.net/esgi-entrainement/`).
