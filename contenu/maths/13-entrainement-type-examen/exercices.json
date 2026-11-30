@@ -1,0 +1,864 @@
+[
+  {
+    "id": "flash-1",
+    "titre": "Contrôle flash 1 (CC1)",
+    "difficulte": 2,
+    "enonce": "Contrôle flash 1 du CC1 (séances 1 à 4), 20 minutes, sans calculatrice. La question 6 (télescopage de $\\frac{1}{k(k+1)}$) est déjà travaillée au chapitre « Quantificateurs, prédicats et sommes » (exercice « Sommes télescopiques ») : elle n'est pas reprise ici.\n\nSoit $A = \\{1, 2, 3, 4, 5, 6\\}$ et $B = \\{4, 5, 6, 7\\}$. Pour un ensemble, écris `{1, 2}` ; pour une expression en $n$, par exemple `n^2 + n`.",
+    "questions": [
+      {
+        "intitule": "Q1. $A \\cap B$",
+        "type": "ensemble",
+        "reponse": [4, 5, 6],
+        "refuses": ["{4, 5, 6, 7}", "{1, 2, 3}"],
+        "explication": "**Règle :** l'intersection garde les éléments présents dans $A$ **et** dans $B$.\n\n**Pas à pas :** on parcourt $A$ : $1, 2, 3$ ne sont pas dans $B$ ; $4, 5, 6$ y sont. Donc $A \\cap B = \\{4, 5, 6\\}$.\n\n**Erreurs fréquentes :** ajouter $7$ (il n'est pas dans $A$) ; donner $\\{1, 2, 3\\}$ (c'est $A \\setminus B$).\n\n**À retenir :** « et » ⇒ intersection."
+      },
+      {
+        "intitule": "Q1. $A \\cup B$",
+        "type": "ensemble",
+        "reponse": [1, 2, 3, 4, 5, 6, 7],
+        "refuses": ["{4, 5, 6}", "{1, 2, 3, 7}"],
+        "explication": "**Règle :** l'union garde tout ce qui est dans $A$ **ou** dans $B$, sans répéter.\n\n**Pas à pas :** tout $A$ ($1$ à $6$), plus $7$ qui n'est que dans $B$ : $\\{1, \\dots, 7\\}$.\n\n**Erreurs fréquentes :** oublier $7$, ou garder seulement les éléments non communs $\\{1, 2, 3, 7\\}$.\n\n**À retenir :** « ou » ⇒ union, chaque élément une seule fois."
+      },
+      {
+        "intitule": "Q1. $A \\setminus B$",
+        "type": "ensemble",
+        "reponse": [1, 2, 3],
+        "refuses": ["{7}", "{1, 2, 3, 7}"],
+        "explication": "**Règle :** $A \\setminus B$ = les éléments de $A$ qui ne sont **pas** dans $B$.\n\n**Pas à pas :** on retire de $A$ les éléments $4, 5, 6$ (présents dans $B$) : il reste $\\{1, 2, 3\\}$.\n\n**Erreurs fréquentes :** $\\{7\\}$ (c'est $B \\setminus A$) ; $\\{1, 2, 3, 7\\}$ (différence symétrique).\n\n**À retenir :** $A \\setminus B$ ne contient que des éléments de $A$."
+      },
+      {
+        "intitule": "Q2. Contraposée de « si $n$ est un multiple de $6$, alors $n$ est pair »",
+        "type": "choix",
+        "choix": [
+          "Si $n$ est impair, alors $n$ n'est pas un multiple de $6$",
+          "Si $n$ n'est pas un multiple de $6$, alors $n$ est impair",
+          "Si $n$ est pair, alors $n$ est un multiple de $6$",
+          "$n$ est un multiple de $6$ et $n$ est impair"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** la contraposée de $P \\Rightarrow Q$ est $\\neg Q \\Rightarrow \\neg P$ : on nie les deux morceaux **et** on les échange.\n\n**Pas à pas :** $P$ = « multiple de $6$ », $Q$ = « pair ». $\\neg Q$ = « impair », $\\neg P$ = « pas multiple de $6$ ». Contraposée : « si $n$ est impair, alors $n$ n'est pas un multiple de $6$ ».\n\n**Les autres réponses :** « si $n$ n'est pas un multiple de $6$, alors $n$ est impair » nie sans échanger (et c'est faux : $4$) ; « si $n$ est pair, alors $n$ est un multiple de $6$ » est la réciproque (fausse) ; « … et $n$ est impair » est la négation.\n\n**À retenir :** contraposée = nier et échanger ; elle a la même valeur de vérité."
+      },
+      {
+        "intitule": "Q2. Négation de « si $n$ est un multiple de $6$, alors $n$ est pair »",
+        "type": "choix",
+        "choix": [
+          "$n$ est un multiple de $6$ et $n$ est impair",
+          "Si $n$ est un multiple de $6$, alors $n$ est impair",
+          "Si $n$ est impair, alors $n$ n'est pas un multiple de $6$",
+          "$n$ n'est pas un multiple de $6$ et $n$ est pair"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** $\\neg(P \\Rightarrow Q) \\equiv P \\wedge \\neg Q$ : « $P$ et non $Q$ ».\n\n**Pas à pas :** $P$ = « multiple de $6$ », $\\neg Q$ = « impair ». Négation : « $n$ est un multiple de $6$ et $n$ est impair ».\n\n**Les autres réponses :** « si … alors $n$ est impair » reste une implication ; « si $n$ est impair … » est la contraposée ; « $n$ n'est pas un multiple de $6$ et $n$ est pair » nie le mauvais morceau.\n\n**À retenir :** la négation d'une implication est un « et »."
+      },
+      {
+        "intitule": "Q3. (a) $\\forall x \\in \\mathbb{Z},\\ \\exists y \\in \\mathbb{Z},\\ y > x$ est :",
+        "type": "choix",
+        "choix": ["Vrai : on prend $y = x + 1$", "Faux : aucun entier n'est plus grand que tous les autres"],
+        "reponse": 0,
+        "explication": "**Règle :** avec $\\forall x, \\exists y$, le $y$ peut dépendre de $x$.\n\n**Pas à pas :** pour chaque $x$, $y = x + 1$ est un entier et $x + 1 > x$. L'énoncé est vrai.\n\n**Les autres réponses :** « aucun entier n'est plus grand que tous les autres » répond à l'énoncé (b), où $y$ est choisi **avant** $x$.\n\n**À retenir :** $\\forall x\\,\\exists y$ : on fabrique un $y$ pour chaque $x$."
+      },
+      {
+        "intitule": "Q3. (b) $\\exists y \\in \\mathbb{Z},\\ \\forall x \\in \\mathbb{Z},\\ y > x$ est :",
+        "type": "choix",
+        "choix": ["Faux : avec $x = y$, on aurait $y > y$", "Vrai : on prend $y = x + 1$"],
+        "reponse": 0,
+        "explication": "**Règle :** avec $\\exists y, \\forall x$, **un seul** $y$ doit marcher pour tous les $x$.\n\n**Pas à pas :** supposons un tel $y$. En prenant $x = y$, il faudrait $y > y$ : impossible. L'énoncé est faux.\n\n**Les autres réponses :** « on prend $y = x + 1$ » utilise $x$ alors que $y$ doit être fixé avant de connaître $x$.\n\n**À retenir :** $\\exists y\\,\\forall x$ est plus fort ; un contre-exemple suffit à le réfuter."
+      },
+      {
+        "intitule": "Q4. Sur $\\mathbb{Z}$, $x\\,R\\,y \\iff x - y$ est un multiple de $3$. Combien y a-t-il de classes d'équivalence ?",
+        "type": "nombre",
+        "reponse": 3,
+        "refuses": ["2", "1"],
+        "explication": "**Règle :** $R$ est réflexive ($x - x = 0 = 0 \\times 3$), symétrique ($y - x = 3(-k)$) et transitive ($x - z = 3(k + k')$) : c'est une équivalence. Deux entiers sont dans la même classe s'ils ont le **même reste** dans la division par $3$.\n\n**Pas à pas :** restes possibles : $0$, $1$, $2$. Donc $3$ classes : $\\{\\dots, 0, 3, 6, \\dots\\}$, $\\{\\dots, 1, 4, 7, \\dots\\}$, $\\{\\dots, 2, 5, 8, \\dots\\}$.\n\n**Erreur fréquente :** $2$ (on a pensé « multiple ou pas multiple »).\n\n**À retenir :** « multiple de $n$ » ⇒ $n$ classes."
+      },
+      {
+        "intitule": "Q4. Classe d'équivalence de $1$",
+        "type": "choix",
+        "choix": [
+          "$\\{\\dots, -5, -2, 1, 4, 7, \\dots\\}$",
+          "$\\{\\dots, -3, 0, 3, 6, \\dots\\}$",
+          "$\\{1, 2, 3\\}$",
+          "$\\{1\\}$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** la classe de $1$ contient les $y$ tels que $1 - y$ soit un multiple de $3$, c'est-à-dire $y = 1 + 3k$.\n\n**Pas à pas :** $k = 0$ : $1$ ; $k = 1$ : $4$ ; $k = 2$ : $7$ ; $k = -1$ : $-2$ ; $k = -2$ : $-5$.\n\n**Les autres réponses :** « $\\{\\dots, -3, 0, 3, \\dots\\}$ » est la classe de $0$ ; « $\\{1, 2, 3\\}$ » mélange trois classes ; « $\\{1\\}$ » oublie tous les autres entiers de même reste.\n\n**À retenir :** classe de $a$ = $\\{a + nk \\mid k \\in \\mathbb{Z}\\}$."
+      },
+      {
+        "intitule": "Q5. $\\displaystyle\\sum_{k=1}^{n} (2k + 1)$ en fonction de $n$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "n^2 + 2n",
+        "acceptes": ["n(n+2)", "2*n(n+1)/2 + n"],
+        "refuses": ["n^2 + n + 1", "n^2 + n", "n^2 + 3n"],
+        "explication": "**Règle :** linéarité, puis $\\sum_{k=1}^{n} k = \\frac{n(n+1)}{2}$ et $\\sum_{k=1}^{n} 1 = n$.\n\n**Pas à pas :**\n\n1. $\\sum (2k + 1) = 2\\sum k + \\sum 1$.\n2. $2 \\times \\frac{n(n+1)}{2} = n^2 + n$.\n3. $\\sum_{k=1}^{n} 1 = n$.\n4. Total : $n^2 + 2n$. Contrôle $n = 2$ : $3 + 5 = 8$ ✓.\n\n**Erreurs fréquentes :** $n^2 + n + 1$ (on a compté le $1$ une seule fois au lieu de $n$ fois) ; $n^2 + n$ (on l'a oublié).\n\n**À retenir :** une constante sommée $n$ fois donne $n$ fois la constante."
+      },
+      {
+        "intitule": "Q7. (a) Simplifier $\\ln 8 - 3\\ln 2 + \\ln(e^{2})$",
+        "type": "nombre",
+        "reponse": 2,
+        "refuses": ["0", "ln(8)"],
+        "explication": "**Règle :** $\\ln(a^n) = n\\ln a$ et $\\ln(e^{n}) = n$.\n\n**Pas à pas :**\n\n1. $\\ln 8 = \\ln(2^3) = 3\\ln 2$.\n2. $3\\ln 2 - 3\\ln 2 = 0$.\n3. $\\ln(e^{2}) = 2$. Total : $2$.\n\n**Erreur fréquente :** $0$ (on a oublié le dernier terme).\n\n**À retenir :** écris chaque nombre comme une puissance d'un même nombre."
+      },
+      {
+        "intitule": "Q7. (b) Solution de $e^{2x - 1} = 5$",
+        "type": "nombre",
+        "reponse": "(1+ln(5))/2",
+        "acceptes": ["0.5 + ln(5)/2"],
+        "refuses": ["(ln(5)-1)/2", "ln(5)/2", "3"],
+        "explication": "**Règle :** $e^{a} = b \\iff a = \\ln b$ (pour $b > 0$).\n\n**Pas à pas :**\n\n1. $2x - 1 = \\ln 5$.\n2. $2x = 1 + \\ln 5$.\n3. $x = \\frac{1 + \\ln 5}{2}$.\n\n**Erreurs fréquentes :** $\\frac{\\ln 5 - 1}{2}$ (signe du $-1$ mal passé) ; $3$ (on a résolu $2x - 1 = 5$ sans le $\\ln$).\n\n**À retenir :** on « enlève » l'exponentielle avec $\\ln$, puis on isole $x$."
+      },
+      {
+        "intitule": "Q8. $f(x) = x^3 - 6x^2 + x$ : sur quel intervalle $f$ est-elle convexe ?",
+        "type": "choix",
+        "choix": ["$[2, +\\infty[$", "$]-\\infty, 2]$", "$\\mathbb{R}$ tout entier", "$[0, +\\infty[$"],
+        "reponse": 0,
+        "explication": "**Règle :** $f$ est convexe là où $f'' \\ge 0$, concave là où $f'' \\le 0$.\n\n**Pas à pas :**\n\n1. $f'(x) = 3x^2 - 12x + 1$.\n2. $f''(x) = 6x - 12 = 6(x - 2)$.\n3. $f''(x) \\ge 0 \\iff x \\ge 2$ : convexe sur $[2, +\\infty[$, concave sur $]-\\infty, 2]$.\n\n**Les autres réponses :** « $]-\\infty, 2]$ » est l'intervalle où elle est concave ; « $\\mathbb{R}$ » : $f''$ change de signe ; « $[0, +\\infty[$ » : sur $[0, 2[$, $f'' < 0$.\n\n**À retenir :** convexité ⇒ signe de la dérivée **seconde**."
+      },
+      {
+        "intitule": "Q9. $u_0 = 0$ et $u_{n+1} = \\frac12 u_n + 3$. Limite de $(u_n)$",
+        "type": "nombre",
+        "reponse": 6,
+        "refuses": ["3", "0"],
+        "explication": "**Règle :** pour $u_{n+1} = a u_n + b$ avec $\\lvert a \\rvert < 1$, la suite converge vers le point fixe $\\ell = \\frac{b}{1 - a}$.\n\n**Pas à pas :**\n\n1. $\\ell = \\frac12\\ell + 3 \\iff \\frac12\\ell = 3 \\iff \\ell = 6$.\n2. $v_n = u_n - 6$ vérifie $v_{n+1} = \\frac12 v_n$ : géométrique de raison $\\frac12$, $v_0 = -6$.\n3. $v_n = -6\\left(\\frac12\\right)^n \\to 0$, donc $u_n \\to 6$.\n\n**Erreurs fréquentes :** $3$ (on a pris $b$) ; $0$ (limite de $v_n$, pas de $u_n$).\n\n**À retenir :** point fixe, puis écart géométrique qui tend vers $0$."
+      }
+    ],
+    "indices": [
+      "Contraposée : nier et échanger. Négation d'une implication : « $P$ et non $Q$ ».",
+      "Pour la convexité, calcule $f''$ et étudie son signe.",
+      "Pour la suite, cherche le point fixe $\\ell = \\frac12\\ell + 3$."
+    ],
+    "correction": "1. $A \\cap B = \\{4, 5, 6\\}$ ; $A \\cup B = \\{1, \\dots, 7\\}$ ; $A \\setminus B = \\{1, 2, 3\\}$.\n2. Contraposée : « si $n$ est impair, alors $n$ n'est pas un multiple de $6$ ». Négation : « $n$ est un multiple de $6$ et $n$ est impair ».\n3. (a) Vrai ($y = x + 1$). (b) Faux ($x = y$ donnerait $y > y$).\n4. Réflexive, symétrique, transitive ; classe de $1$ : $\\{1 + 3k \\mid k \\in \\mathbb{Z}\\}$ ; $3$ classes.\n5. $\\sum (2k + 1) = n(n + 1) + n = n^2 + 2n$.\n7. (a) $3\\ln 2 - 3\\ln 2 + 2 = 2$. (b) $x = \\frac{1 + \\ln 5}{2}$.\n8. $f''(x) = 6(x - 2)$ : convexe sur $[2, +\\infty[$, concave sur $]-\\infty, 2]$.\n9. $\\ell = 6$, $u_n = 6 - 6\\left(\\frac12\\right)^n \\to 6$."
+  },
+  {
+    "id": "flash-2",
+    "titre": "Contrôle flash 2 (CC1)",
+    "difficulte": 2,
+    "enonce": "Contrôle flash 2 du CC1. La question 4 (classes modulo $4$) est déjà travaillée au chapitre « Ensembles et logique » (exercice « Même reste dans la division par 4 ») : elle n'est pas reprise ici.\n\nSoit $A = \\{2, 4, 6, 8, 10\\}$ et $B = \\{4, 8, 12\\}$.",
+    "questions": [
+      {
+        "intitule": "Q1. $A \\cap B$",
+        "type": "ensemble",
+        "reponse": [4, 8],
+        "refuses": ["{4, 8, 12}", "{2, 6, 10}"],
+        "explication": "**Règle :** éléments communs à $A$ et $B$.\n\n**Pas à pas :** dans $A$, seuls $4$ et $8$ sont aussi dans $B$ ($12$ n'est pas dans $A$).\n\n**Erreurs fréquentes :** ajouter $12$ ; donner $A \\setminus B$.\n\n**À retenir :** parcours un ensemble et teste chaque élément dans l'autre."
+      },
+      {
+        "intitule": "Q1. $A \\cup B$",
+        "type": "ensemble",
+        "reponse": [2, 4, 6, 8, 10, 12],
+        "refuses": ["{2, 4, 6, 8, 10}", "{4, 8}"],
+        "explication": "**Règle :** tout ce qui est dans $A$ ou dans $B$, une seule fois.\n\n**Pas à pas :** $A$ entier, plus $12$ : $\\{2, 4, 6, 8, 10, 12\\}$.\n\n**Erreur fréquente :** oublier $12$.\n\n**À retenir :** l'union contient toujours chacun des deux ensembles."
+      },
+      {
+        "intitule": "Q1. $A \\setminus B$",
+        "type": "ensemble",
+        "reponse": [2, 6, 10],
+        "refuses": ["{12}", "{2, 6, 10, 12}"],
+        "explication": "**Règle :** éléments de $A$ qui ne sont pas dans $B$.\n\n**Pas à pas :** on retire $4$ et $8$ de $A$ : $\\{2, 6, 10\\}$.\n\n**Erreurs fréquentes :** $\\{12\\}$ (c'est $B \\setminus A$).\n\n**À retenir :** $A \\setminus B \\subset A$."
+      },
+      {
+        "intitule": "Q2. Contraposée de « si $n$ est un multiple de $9$, alors $n$ est un multiple de $3$ »",
+        "type": "choix",
+        "choix": [
+          "Si $n$ n'est pas un multiple de $3$, alors $n$ n'est pas un multiple de $9$",
+          "Si $n$ n'est pas un multiple de $9$, alors $n$ n'est pas un multiple de $3$",
+          "Si $n$ est un multiple de $3$, alors $n$ est un multiple de $9$",
+          "$n$ est un multiple de $9$ et $n$ n'est pas un multiple de $3$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** contraposée de $P \\Rightarrow Q$ : $\\neg Q \\Rightarrow \\neg P$.\n\n**Pas à pas :** $\\neg Q$ = « pas multiple de $3$ », $\\neg P$ = « pas multiple de $9$ ».\n\n**Les autres réponses :** la deuxième nie sans échanger (fausse : $6$) ; la troisième est la réciproque (fausse : $3$) ; la quatrième est la négation.\n\n**À retenir :** nier **et** échanger."
+      },
+      {
+        "intitule": "Q2. Négation de « si $n$ est un multiple de $9$, alors $n$ est un multiple de $3$ »",
+        "type": "choix",
+        "choix": [
+          "$n$ est un multiple de $9$ et $n$ n'est pas un multiple de $3$",
+          "Si $n$ est un multiple de $9$, alors $n$ n'est pas un multiple de $3$",
+          "$n$ n'est pas un multiple de $9$ ou $n$ est un multiple de $3$",
+          "Si $n$ n'est pas un multiple de $3$, alors $n$ n'est pas un multiple de $9$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** $\\neg(P \\Rightarrow Q) \\equiv P \\wedge \\neg Q$.\n\n**Pas à pas :** « $n$ est un multiple de $9$ **et** $n$ n'est pas un multiple de $3$ » (situation impossible, ce qui confirme que l'implication est vraie).\n\n**Les autres réponses :** la deuxième reste une implication ; « $\\neg P$ ou $Q$ » est l'implication elle-même réécrite, pas sa négation ; la dernière est la contraposée.\n\n**À retenir :** négation d'une implication = « $P$ et non $Q$ »."
+      },
+      {
+        "intitule": "Q3. (a) $\\forall x \\in \\mathbb{Z},\\ \\exists y \\in \\mathbb{Z},\\ y < x$ est :",
+        "type": "choix",
+        "choix": ["Vrai : on prend $y = x - 1$", "Faux : il n'y a pas de plus petit entier"],
+        "reponse": 0,
+        "explication": "**Règle :** $\\forall x\\,\\exists y$ : $y$ peut dépendre de $x$.\n\n**Pas à pas :** $y = x - 1$ est un entier et $x - 1 < x$.\n\n**Les autres réponses :** « il n'y a pas de plus petit entier » justifie que (b) est faux, pas que (a) l'est.\n\n**À retenir :** pour prouver $\\forall x\\,\\exists y$, on donne $y$ en fonction de $x$."
+      },
+      {
+        "intitule": "Q3. (b) $\\exists y \\in \\mathbb{Z},\\ \\forall x \\in \\mathbb{Z},\\ y < x$ est :",
+        "type": "choix",
+        "choix": ["Faux : pour $x = y$, $y < y$ est faux", "Vrai : on prend $y = x - 1$"],
+        "reponse": 0,
+        "explication": "**Règle :** un seul $y$ doit marcher pour tous les $x$.\n\n**Pas à pas :** avec $x = y$, il faudrait $y < y$, impossible. Faux.\n\n**Les autres réponses :** « $y = x - 1$ » dépend de $x$, interdit ici.\n\n**À retenir :** $\\exists y\\,\\forall x$ : un contre-exemple ($x = y$) suffit à le réfuter."
+      },
+      {
+        "intitule": "Q5. $\\displaystyle\\sum_{k=1}^{n} (3k - 1)$ en fonction de $n$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "n(3n+1)/2",
+        "acceptes": ["(3n^2 + n)/2", "1.5n^2 + 0.5n"],
+        "refuses": ["3n^2 - n", "(3n^2 + 3n)/2 - 1", "(3n^2 + 3n)/2"],
+        "explication": "**Règle :** $\\sum (3k - 1) = 3\\sum k - \\sum 1 = 3\\frac{n(n+1)}{2} - n$.\n\n**Pas à pas :**\n\n1. $3 \\times \\frac{n(n+1)}{2} = \\frac{3n^2 + 3n}{2}$.\n2. On retire $n = \\frac{2n}{2}$ : $\\frac{3n^2 + 3n - 2n}{2} = \\frac{3n^2 + n}{2} = \\frac{n(3n + 1)}{2}$.\n3. Contrôle $n = 2$ : $2 + 5 = 7$ et $\\frac{2 \\times 7}{2} = 7$ ✓.\n\n**Erreurs fréquentes :** retirer $1$ au lieu de $n$ ; oublier le $-1$.\n\n**À retenir :** $\\sum_{k=1}^{n} 1 = n$."
+      },
+      {
+        "intitule": "Q6. Sachant que $\\frac{1}{(k+1)(k+2)} = \\frac{1}{k+1} - \\frac{1}{k+2}$, calcule $\\displaystyle\\sum_{k=1}^{n} \\frac{1}{(k+1)(k+2)}$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "n/(2(n+2))",
+        "acceptes": ["1/2 - 1/(n+2)"],
+        "refuses": ["1 - 1/(n+2)", "n/(n+2)", "1/2 - 1/(n+1)"],
+        "explication": "**Règle :** télescopage : $\\sum_{k=1}^{n} (a_k - a_{k+1}) = a_1 - a_{n+1}$.\n\n**Pas à pas :**\n\n1. Ici $a_k = \\frac{1}{k+1}$ : $a_1 = \\frac12$, $a_{n+1} = \\frac{1}{n+2}$.\n2. Les termes intermédiaires s'annulent : $\\left(\\frac12 - \\frac13\\right) + \\left(\\frac13 - \\frac14\\right) + \\dots$\n3. Somme : $\\frac12 - \\frac{1}{n+2} = \\frac{(n+2) - 2}{2(n+2)} = \\frac{n}{2(n+2)}$.\n\n**Erreurs fréquentes :** commencer à $1$ au lieu de $\\frac12$ (le premier terme est pour $k = 1$, donc $\\frac{1}{1+1}$) ; s'arrêter à $\\frac{1}{n+1}$.\n\n**À retenir :** télescopage = premier terme moins dernier terme, calculés avec les vraies bornes."
+      },
+      {
+        "intitule": "Q7. (a) Simplifier $\\ln 27 - 3\\ln 3 + \\ln(e^{4})$",
+        "type": "nombre",
+        "reponse": 4,
+        "refuses": ["0", "1"],
+        "explication": "**Règle :** $\\ln(a^n) = n\\ln a$, $\\ln(e^{n}) = n$.\n\n**Pas à pas :** $\\ln 27 = \\ln(3^3) = 3\\ln 3$, qui s'annule avec $-3\\ln 3$ ; reste $\\ln(e^{4}) = 4$.\n\n**Erreur fréquente :** $0$ (dernier terme oublié).\n\n**À retenir :** $27 = 3^3$."
+      },
+      {
+        "intitule": "Q7. (b) Solution de $e^{3x + 1} = 4$",
+        "type": "nombre",
+        "reponse": "(ln(4)-1)/3",
+        "acceptes": ["(2ln(2)-1)/3"],
+        "refuses": ["(ln(4)+1)/3", "1", "ln(4)/3"],
+        "explication": "**Règle :** $e^{a} = b \\iff a = \\ln b$.\n\n**Pas à pas :** $3x + 1 = \\ln 4$, donc $3x = \\ln 4 - 1$ et $x = \\frac{\\ln 4 - 1}{3}$.\n\n**Erreurs fréquentes :** $\\frac{\\ln 4 + 1}{3}$ (signe) ; $1$ (on a résolu $3x + 1 = 4$).\n\n**À retenir :** $\\ln$ d'abord, puis on isole $x$."
+      },
+      {
+        "intitule": "Q8. $f(x) = x^3 - 3x^2 + 2x$ : abscisse où $f$ passe de concave à convexe",
+        "type": "nombre",
+        "reponse": 1,
+        "refuses": ["0", "3", "2"],
+        "explication": "**Règle :** $f$ convexe ⇔ $f'' \\ge 0$.\n\n**Pas à pas :**\n\n1. $f'(x) = 3x^2 - 6x + 2$.\n2. $f''(x) = 6x - 6 = 6(x - 1)$.\n3. $f'' \\le 0$ sur $]-\\infty, 1]$ (concave), $f'' \\ge 0$ sur $[1, +\\infty[$ (convexe). Changement en $x = 1$.\n\n**Erreurs fréquentes :** $0$ ou $2$ (racines de $f$ ou erreur de dérivée) ; $3$ (coefficient de $x^2$).\n\n**À retenir :** point d'inflexion = là où $f''$ change de signe."
+      },
+      {
+        "intitule": "Q9. $u_0 = 0$ et $u_{n+1} = \\frac25 u_n + 3$. Limite de $(u_n)$",
+        "type": "nombre",
+        "reponse": 5,
+        "refuses": ["3", "7.5"],
+        "explication": "**Règle :** point fixe $\\ell = a\\ell + b$, et $\\lvert a \\rvert < 1$ garantit la convergence vers $\\ell$.\n\n**Pas à pas :**\n\n1. $\\ell = \\frac25\\ell + 3 \\iff \\frac35\\ell = 3 \\iff \\ell = 5$.\n2. $v_n = u_n - 5$ : $v_{n+1} = \\frac25 v_n$, $v_0 = -5$, $v_n = -5\\left(\\frac25\\right)^n \\to 0$.\n3. $u_n \\to 5$.\n\n**Erreurs fréquentes :** $3$ (on a pris $b$) ; $7{,}5$ (on a divisé $3$ par $\\frac25$ au lieu de $\\frac35$).\n\n**À retenir :** $\\ell = \\frac{b}{1 - a}$."
+      }
+    ],
+    "indices": [
+      "Négation d'une implication : « $P$ et non $Q$ ».",
+      "Télescopage : il ne reste que le premier et le dernier terme.",
+      "Point fixe : résous $\\ell = \\frac25\\ell + 3$."
+    ],
+    "correction": "1. $A \\cap B = \\{4, 8\\}$ ; $A \\cup B = \\{2, 4, 6, 8, 10, 12\\}$ ; $A \\setminus B = \\{2, 6, 10\\}$.\n2. Contraposée : « si $n$ n'est pas un multiple de $3$, alors $n$ n'est pas un multiple de $9$ ». Négation : « $n$ est un multiple de $9$ et $n$ n'est pas un multiple de $3$ ».\n3. (a) Vrai ($y = x - 1$). (b) Faux ($x = y$).\n5. $3\\frac{n(n+1)}{2} - n = \\frac{n(3n + 1)}{2}$.\n6. $\\frac12 - \\frac{1}{n+2} = \\frac{n}{2(n+2)}$.\n7. (a) $4$. (b) $x = \\frac{\\ln 4 - 1}{3}$.\n8. $f''(x) = 6(x - 1)$ : concave sur $]-\\infty, 1]$, convexe sur $[1, +\\infty[$.\n9. $\\ell = 5$ et $u_n = 5 - 5\\left(\\frac25\\right)^n \\to 5$."
+  },
+  {
+    "id": "flash-3",
+    "titre": "Contrôle flash 3 (CC1)",
+    "difficulte": 2,
+    "enonce": "Contrôle flash 3 du CC1. La question 5 ($\\sum (4k - 3)$) est déjà travaillée au chapitre « Quantificateurs, prédicats et sommes » (exercice « Linéarité des sommes ») : elle n'est pas reprise ici.\n\nSoit $A = \\{1, 3, 5, 7, 9\\}$ et $B = \\{3, 6, 9, 12\\}$.",
+    "questions": [
+      {
+        "intitule": "Q1. $A \\cap B$",
+        "type": "ensemble",
+        "reponse": [3, 9],
+        "refuses": ["{3, 6, 9}", "{1, 5, 7}"],
+        "explication": "**Règle :** éléments communs.\n\n**Pas à pas :** dans $A$, seuls $3$ et $9$ sont dans $B$.\n\n**Erreur fréquente :** ajouter $6$ (pair, donc pas dans $A$).\n\n**À retenir :** teste chaque élément de $A$ dans $B$."
+      },
+      {
+        "intitule": "Q1. $A \\cup B$",
+        "type": "ensemble",
+        "reponse": [1, 3, 5, 6, 7, 9, 12],
+        "refuses": ["{1, 3, 5, 7, 9}", "{3, 9}"],
+        "explication": "**Règle :** tout $A$, plus les éléments de $B$ absents de $A$.\n\n**Pas à pas :** $A$, plus $6$ et $12$ : $\\{1, 3, 5, 6, 7, 9, 12\\}$.\n\n**Erreur fréquente :** oublier $6$ ou $12$.\n\n**À retenir :** chaque élément une seule fois."
+      },
+      {
+        "intitule": "Q1. $A \\setminus B$",
+        "type": "ensemble",
+        "reponse": [1, 5, 7],
+        "refuses": ["{6, 12}", "{1, 5, 6, 7, 12}"],
+        "explication": "**Règle :** éléments de $A$ hors de $B$.\n\n**Pas à pas :** on retire $3$ et $9$ de $A$ : $\\{1, 5, 7\\}$.\n\n**Erreur fréquente :** $\\{6, 12\\}$ (c'est $B \\setminus A$).\n\n**À retenir :** l'ordre compte : $A \\setminus B \\neq B \\setminus A$."
+      },
+      {
+        "intitule": "Q2. Contraposée de « si $n$ est un multiple de $10$, alors $n$ est un multiple de $5$ »",
+        "type": "choix",
+        "choix": [
+          "Si $n$ n'est pas un multiple de $5$, alors $n$ n'est pas un multiple de $10$",
+          "Si $n$ n'est pas un multiple de $10$, alors $n$ n'est pas un multiple de $5$",
+          "Si $n$ est un multiple de $5$, alors $n$ est un multiple de $10$",
+          "$n$ est un multiple de $10$ et $n$ n'est pas un multiple de $5$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** $\\neg Q \\Rightarrow \\neg P$.\n\n**Pas à pas :** $\\neg Q$ = « pas multiple de $5$ », $\\neg P$ = « pas multiple de $10$ ».\n\n**Les autres réponses :** la deuxième nie sans échanger (fausse : $15$) ; la troisième est la réciproque (fausse : $5$) ; la quatrième est la négation.\n\n**À retenir :** la contraposée est vraie exactement quand l'implication l'est."
+      },
+      {
+        "intitule": "Q2. Négation de « si $n$ est un multiple de $10$, alors $n$ est un multiple de $5$ »",
+        "type": "choix",
+        "choix": [
+          "$n$ est un multiple de $10$ et $n$ n'est pas un multiple de $5$",
+          "Si $n$ n'est pas un multiple de $10$, alors $n$ est un multiple de $5$",
+          "Si $n$ est un multiple de $10$, alors $n$ n'est pas un multiple de $5$",
+          "$n$ n'est ni un multiple de $10$ ni un multiple de $5$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** $\\neg(P \\Rightarrow Q) \\equiv P \\wedge \\neg Q$.\n\n**Pas à pas :** « multiple de $10$ » et « pas multiple de $5$ ».\n\n**Les autres réponses :** les deux implications ne sont pas des négations ; « ni … ni … » nie les deux morceaux.\n\n**À retenir :** on garde $P$, on nie $Q$, on relie par « et »."
+      },
+      {
+        "intitule": "Q3. (a) $\\forall x \\in \\mathbb{Z},\\ \\exists y \\in \\mathbb{Z},\\ x + y = 0$ est :",
+        "type": "choix",
+        "choix": ["Vrai : on prend $y = -x$", "Faux : $y$ ne peut pas valoir $-x$ pour tous les $x$"],
+        "reponse": 0,
+        "explication": "**Règle :** $\\forall x\\,\\exists y$ : on choisit $y$ après $x$.\n\n**Pas à pas :** $y = -x$ est un entier et $x + (-x) = 0$.\n\n**Les autres réponses :** la seconde justification concerne l'énoncé (b).\n\n**À retenir :** chaque entier a un opposé."
+      },
+      {
+        "intitule": "Q3. (b) $\\exists y \\in \\mathbb{Z},\\ \\forall x \\in \\mathbb{Z},\\ x + y = 0$ est :",
+        "type": "choix",
+        "choix": ["Faux : avec $x = 0$ il faut $y = 0$, avec $x = 1$ il faut $y = -1$", "Vrai : on prend $y = -x$"],
+        "reponse": 0,
+        "explication": "**Règle :** un seul $y$ pour tous les $x$.\n\n**Pas à pas :** $x = 0$ impose $y = 0$, et $x = 1$ impose $y = -1$ : contradiction. Faux.\n\n**Les autres réponses :** « $y = -x$ » dépend de $x$, interdit dans cet ordre.\n\n**À retenir :** deux valeurs de $x$ bien choisies suffisent à réfuter un $\\exists y\\,\\forall x$."
+      },
+      {
+        "intitule": "Q4. Sur $\\mathbb{Z}$, $x\\,R\\,y \\iff x - y$ est un multiple de $5$. Nombre de classes d'équivalence",
+        "type": "nombre",
+        "reponse": 5,
+        "refuses": ["2", "4"],
+        "explication": "**Règle :** même reste dans la division par $5$ = même classe ; $R$ est réflexive ($x - x = 0$), symétrique ($y - x = 5(-k)$), transitive ($x - z = 5(k + k')$).\n\n**Pas à pas :** restes possibles $0, 1, 2, 3, 4$ : $5$ classes. La classe de $1$ est $\\{1 + 5k\\} = \\{\\dots, -4, 1, 6, \\dots\\}$.\n\n**Erreurs fréquentes :** $4$ (oubli du reste $0$) ; $2$.\n\n**À retenir :** modulo $n$ ⇒ $n$ classes."
+      },
+      {
+        "intitule": "Q6. Sachant que $\\frac{1}{(k+2)(k+3)} = \\frac{1}{k+2} - \\frac{1}{k+3}$, calcule $\\displaystyle\\sum_{k=1}^{n} \\frac{1}{(k+2)(k+3)}$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "n/(3(n+3))",
+        "acceptes": ["1/3 - 1/(n+3)"],
+        "refuses": ["1/2 - 1/(n+3)", "n/(n+3)", "1/3 - 1/(n+2)"],
+        "explication": "**Règle :** télescopage, premier terme moins dernier.\n\n**Pas à pas :**\n\n1. Premier terme ($k = 1$) : $\\frac{1}{3}$. Dernier ($k = n$) : $\\frac{1}{n+3}$.\n2. Somme : $\\frac13 - \\frac{1}{n+3} = \\frac{(n+3) - 3}{3(n+3)} = \\frac{n}{3(n+3)}$.\n\n**Erreurs fréquentes :** partir de $\\frac12$ (c'était le flash 2) ; s'arrêter à $\\frac{1}{n+2}$.\n\n**À retenir :** calcule le premier et le dernier terme avec les vraies bornes."
+      },
+      {
+        "intitule": "Q7. (a) Simplifier $\\ln 32 - 5\\ln 2 + \\ln(e^{5})$",
+        "type": "nombre",
+        "reponse": 5,
+        "refuses": ["0", "10"],
+        "explication": "**Règle :** $32 = 2^5$, donc $\\ln 32 = 5\\ln 2$.\n\n**Pas à pas :** $5\\ln 2 - 5\\ln 2 = 0$, puis $+\\ln(e^{5}) = 5$.\n\n**Erreurs fréquentes :** $0$ (dernier terme oublié) ; $10$ (on a ajouté $5$ deux fois).\n\n**À retenir :** décompose en puissances."
+      },
+      {
+        "intitule": "Q7. (b) Solution de $e^{4x - 2} = 7$",
+        "type": "nombre",
+        "reponse": "(2+ln(7))/4",
+        "acceptes": ["0.5 + ln(7)/4"],
+        "refuses": ["(ln(7)-2)/4", "9/4"],
+        "explication": "**Règle :** $e^{a} = b \\iff a = \\ln b$.\n\n**Pas à pas :** $4x - 2 = \\ln 7$, donc $4x = 2 + \\ln 7$ et $x = \\frac{2 + \\ln 7}{4}$.\n\n**Erreurs fréquentes :** $\\frac{\\ln 7 - 2}{4}$ (signe) ; $\\frac94$ (on a oublié le $\\ln$).\n\n**À retenir :** le $-2$ passe de l'autre côté en $+2$."
+      },
+      {
+        "intitule": "Q8. $f(x) = x^3 - 9x^2 + 5x$ : sur quel intervalle $f$ est-elle concave ?",
+        "type": "choix",
+        "choix": ["$]-\\infty, 3]$", "$[3, +\\infty[$", "$]-\\infty, 9]$", "$\\mathbb{R}$ tout entier"],
+        "reponse": 0,
+        "explication": "**Règle :** concave ⇔ $f'' \\le 0$.\n\n**Pas à pas :**\n\n1. $f'(x) = 3x^2 - 18x + 5$.\n2. $f''(x) = 6x - 18 = 6(x - 3)$.\n3. $f'' \\le 0 \\iff x \\le 3$ : concave sur $]-\\infty, 3]$, convexe sur $[3, +\\infty[$.\n\n**Les autres réponses :** « $[3, +\\infty[$ » est la zone convexe ; « $9$ » est le coefficient, pas la frontière ; « $\\mathbb{R}$ » : $f''$ change de signe.\n\n**À retenir :** frontière = racine de $f''$."
+      },
+      {
+        "intitule": "Q9. $u_0 = 1$ et $u_{n+1} = \\frac35 u_n + 4$. Limite de $(u_n)$",
+        "type": "nombre",
+        "reponse": 10,
+        "refuses": ["4", "20/3"],
+        "explication": "**Règle :** $\\ell = \\frac{b}{1 - a}$ quand $\\lvert a \\rvert < 1$.\n\n**Pas à pas :**\n\n1. $\\ell = \\frac35\\ell + 4 \\iff \\frac25\\ell = 4 \\iff \\ell = 10$.\n2. $v_n = u_n - 10$, $v_0 = 1 - 10 = -9$, $v_n = -9\\left(\\frac35\\right)^n \\to 0$.\n3. $u_n \\to 10$.\n\n**Erreurs fréquentes :** $4$ (on a pris $b$) ; $\\frac{20}{3}$ (on a divisé par $\\frac35$ au lieu de $\\frac25$).\n\n**À retenir :** $u_0$ ne change pas la limite, seulement $v_0$."
+      }
+    ],
+    "indices": [
+      "Le premier terme du télescopage est $\\frac{1}{1 + 2}$.",
+      "Point fixe : $\\ell = \\frac35\\ell + 4$."
+    ],
+    "correction": "1. $A \\cap B = \\{3, 9\\}$ ; $A \\cup B = \\{1, 3, 5, 6, 7, 9, 12\\}$ ; $A \\setminus B = \\{1, 5, 7\\}$.\n2. Contraposée : « si $n$ n'est pas un multiple de $5$, alors $n$ n'est pas un multiple de $10$ ». Négation : « $n$ est un multiple de $10$ et $n$ n'est pas un multiple de $5$ ».\n3. (a) Vrai ($y = -x$). (b) Faux ($x = 0$ et $x = 1$).\n4. $5$ classes ; classe de $1$ : $\\{1 + 5k \\mid k \\in \\mathbb{Z}\\}$.\n6. $\\frac13 - \\frac{1}{n+3} = \\frac{n}{3(n+3)}$.\n7. (a) $5$. (b) $x = \\frac{2 + \\ln 7}{4}$.\n8. $f''(x) = 6(x - 3)$ : concave sur $]-\\infty, 3]$, convexe sur $[3, +\\infty[$.\n9. $\\ell = 10$, $u_n = 10 - 9\\left(\\frac35\\right)^n \\to 10$."
+  },
+  {
+    "id": "flash-seance-8",
+    "titre": "Contrôle flash de la séance 8",
+    "difficulte": 1,
+    "enonce": "Contrôle flash « suites, séries et polynômes » (20 minutes, sans calculatrice).",
+    "questions": [
+      {
+        "intitule": "1. Limite de $u_n = \\dfrac{2n - 1}{n + 3}$",
+        "type": "nombre",
+        "reponse": 2,
+        "refuses": ["-1/3", "0"],
+        "explication": "**Règle :** quotient de polynômes de même degré : on divise en haut et en bas par $n$.\n\n**Pas à pas :** $\\frac{2n - 1}{n + 3} = \\frac{2 - \\frac1n}{1 + \\frac3n} \\to \\frac{2}{1} = 2$.\n\n**Erreurs fréquentes :** $-\\frac13$ (valeur en $n = 0$) ; $0$.\n\n**À retenir :** même degré ⇒ rapport des coefficients dominants."
+      },
+      {
+        "intitule": "2. $(v_n)$ est décroissante et $v_n \\ge -2$ pour tout $n$. Que peut-on affirmer ?",
+        "type": "choix",
+        "choix": [
+          "$(v_n)$ converge (décroissante et minorée)",
+          "$(v_n)$ converge vers $-2$",
+          "$(v_n)$ diverge vers $-\\infty$",
+          "On ne peut rien dire"
+        ],
+        "reponse": 0,
+        "explication": "**Règle (admise) :** décroissante + minorée ⇒ convergente.\n\n**Pas à pas :** les deux conditions sont là, la suite converge vers une limite $\\ge -2$.\n\n**Les autres réponses :** « vers $-2$ » : le plancher n'est pas forcément la limite ; « vers $-\\infty$ » contredit le plancher ; « rien » oublie le théorème.\n\n**À retenir :** monotone + bornée ⇒ convergente (limite inconnue)."
+      },
+      {
+        "intitule": "3. $\\displaystyle\\sum_{n=0}^{4} 3 \\times 0{,}5^n$ (valeur exacte ou au centième)",
+        "type": "nombre",
+        "reponse": "93/16",
+        "tolerance": 0.01,
+        "acceptes": ["5.8125", "5.81"],
+        "refuses": ["6", "3"],
+        "explication": "**Règle :** $\\sum_{n=0}^{N} q^n = \\frac{1 - q^{N+1}}{1 - q}$.\n\n**Pas à pas :**\n\n1. $q = 0{,}5$, $N = 4$, donc $q^5 = 0{,}03125$.\n2. $\\frac{1 - 0{,}03125}{0{,}5} = 1{,}9375$.\n3. $3 \\times 1{,}9375 = 5{,}8125$. Contrôle : $3 + 1{,}5 + 0{,}75 + 0{,}375 + 0{,}1875 = 5{,}8125$ ✓.\n\n**Erreurs fréquentes :** $6$ (somme infinie $\\frac{3}{1 - 0{,}5}$) ; utiliser $q^4$ au lieu de $q^5$.\n\n**À retenir :** somme finie : exposant $N + 1$."
+      },
+      {
+        "intitule": "4. La série $\\displaystyle\\sum_{n=0}^{+\\infty} 1{,}05^n$ :",
+        "type": "choix",
+        "choix": [
+          "diverge, car $\\lvert 1{,}05 \\rvert \\ge 1$",
+          "converge vers $\\frac{1}{1 - 1{,}05} = -20$",
+          "converge, car $1{,}05$ est proche de $1$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une série géométrique converge si et seulement si $\\lvert q \\rvert < 1$.\n\n**Pas à pas :** $q = 1{,}05 \\ge 1$ : les termes grandissent, la série diverge.\n\n**Les autres réponses :** « $-20$ » applique une formule interdite (somme négative de termes positifs : absurde) ; « proche de $1$ » ne suffit pas.\n\n**À retenir :** vérifier $\\lvert q \\rvert < 1$ **avant** la formule."
+      },
+      {
+        "intitule": "5. Un polynôme de degré $3$ peut-il avoir $4$ racines réelles distinctes ?",
+        "type": "choix",
+        "choix": ["Non : un polynôme de degré $3$ a au plus $3$ racines réelles", "Oui, si ses coefficients sont bien choisis", "Oui, en comptant les racines complexes"],
+        "reponse": 0,
+        "explication": "**Règle (admise) :** degré $n$ ⇒ au plus $n$ racines réelles.\n\n**Pas à pas :** $3 < 4$ : impossible.\n\n**Les autres réponses :** aucun choix de coefficients ne dépasse la limite ; en comptant les complexes, il y en a **exactement** $3$.\n\n**À retenir :** le degré borne le nombre de racines."
+      },
+      {
+        "intitule": "6. Polynôme de degré $\\le 1$ passant par $(1, 4)$ et $(3, 10)$ (méthode de Lagrange)",
+        "type": "expression",
+        "reponse": "3x + 1",
+        "acceptes": ["-2(x-3) + 5(x-1)"],
+        "refuses": ["3x - 1", "6x - 2", "x + 3"],
+        "explication": "**Règle :** $P(x) = y_0\\frac{x - x_1}{x_0 - x_1} + y_1\\frac{x - x_0}{x_1 - x_0}$.\n\n**Pas à pas :**\n\n1. $P(x) = 4\\frac{x - 3}{1 - 3} + 10\\frac{x - 1}{3 - 1} = -2(x - 3) + 5(x - 1)$.\n2. $= -2x + 6 + 5x - 5 = 3x + 1$.\n3. Contrôle : $P(1) = 4$ ✓, $P(3) = 10$ ✓.\n\n**Erreurs fréquentes :** signe du dénominateur $1 - 3 = -2$ oublié ; $3x - 1$ (erreur de constante).\n\n**À retenir :** toujours contrôler sur les deux points."
+      }
+    ],
+    "indices": [
+      "Pour la somme finie : $\\frac{1 - q^{N+1}}{1 - q}$ avec $N = 4$.",
+      "Lagrange : chaque terme vaut $1$ en son point et $0$ en l'autre."
+    ],
+    "correction": "1. $u_n \\to 2$.\n2. $(v_n)$ converge (décroissante et minorée).\n3. $3 \\times \\frac{1 - 0{,}5^5}{1 - 0{,}5} = 3 \\times \\frac{0{,}96875}{0{,}5} \\approx 5{,}81$.\n4. Diverge : $\\lvert 1{,}05 \\rvert \\ge 1$.\n5. Non : au plus $3$ racines réelles.\n6. $P(x) = -2(x - 3) + 5(x - 1) = 3x + 1$."
+  },
+  {
+    "id": "entrainement-ensembles-exp-ln",
+    "titre": "Entraînement : ensembles, sommes, exp et ln",
+    "difficulte": 2,
+    "enonce": "Entraînement type examen (séance 8), exercices 1 à 3. Les questions déjà travaillées ailleurs ne sont pas reprises : $\\sum_{k=1}^{12} k$ (chapitre « Quantificateurs, prédicats et sommes »), « $\\ln$ convexe ou concave » (chapitre « Exponentielle et logarithme »), $\\sigma(0)$ et $\\sigma'(0)$ (chapitre « Sigmoïde et révision approfondie »).\n\nSoit $A = \\{n \\in \\mathbb{N} \\mid n \\le 10\\}$ et $B = \\{n \\in \\mathbb{N} \\mid n \\text{ pair}, n \\le 10\\}$.",
+    "questions": [
+      {
+        "intitule": "$A \\cap B$",
+        "type": "ensemble",
+        "reponse": [0, 2, 4, 6, 8, 10],
+        "refuses": ["{2, 4, 6, 8, 10}", "{1, 3, 5, 7, 9}"],
+        "explication": "**Règle :** $\\mathbb{N}$ commence à $0$ : $A = \\{0, 1, \\dots, 10\\}$ et $B = \\{0, 2, 4, 6, 8, 10\\}$ ($0$ est pair).\n\n**Pas à pas :** $B \\subset A$, donc $A \\cap B = B = \\{0, 2, 4, 6, 8, 10\\}$.\n\n**Erreur fréquente :** oublier $0$ (il est entier naturel **et** pair).\n\n**À retenir :** si $B \\subset A$, alors $A \\cap B = B$."
+      },
+      {
+        "intitule": "$A \\setminus B$",
+        "type": "ensemble",
+        "reponse": [1, 3, 5, 7, 9],
+        "refuses": ["{0, 1, 3, 5, 7, 9}", "{1, 3, 5, 7}"],
+        "explication": "**Règle :** on retire de $A$ les éléments de $B$.\n\n**Pas à pas :** on retire les pairs $0, 2, \\dots, 10$ : il reste les impairs $\\{1, 3, 5, 7, 9\\}$.\n\n**Erreur fréquente :** garder $0$ (il est pair, donc dans $B$).\n\n**À retenir :** $A \\setminus B$ = ce qui est dans $A$ mais pas dans $B$."
+      },
+      {
+        "intitule": "Contraposée de « si $n \\in B$, alors $n$ est pair »",
+        "type": "choix",
+        "choix": [
+          "Si $n$ n'est pas pair, alors $n \\notin B$",
+          "Si $n$ est pair, alors $n \\in B$",
+          "Si $n \\notin B$, alors $n$ n'est pas pair",
+          "$n \\in B$ et $n$ est impair"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** $\\neg Q \\Rightarrow \\neg P$.\n\n**Pas à pas :** $\\neg Q$ = « $n$ n'est pas pair », $\\neg P$ = « $n \\notin B$ ».\n\n**Les autres réponses :** « si $n$ est pair, alors $n \\in B$ » est la réciproque (fausse : $12$) ; « si $n \\notin B$ … » nie sans échanger ; « … et $n$ est impair » est la négation.\n\n**À retenir :** contraposée = nier et échanger."
+      },
+      {
+        "intitule": "Négation de « tous les éléments de $A$ sont strictement positifs »",
+        "type": "choix",
+        "choix": [
+          "Il existe un élément de $A$ qui n'est pas strictement positif",
+          "Aucun élément de $A$ n'est strictement positif",
+          "Tous les éléments de $A$ sont négatifs ou nuls",
+          "Il existe un élément de $A$ strictement positif"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** $\\neg(\\forall x, P(x)) \\equiv \\exists x, \\neg P(x)$.\n\n**Pas à pas :** « pour tout … strictement positif » devient « il existe … pas strictement positif ». Ici c'est vrai : $0 \\in A$.\n\n**Les autres réponses :** « Aucun… » et « Tous… négatifs ou nuls » sont trop forts (un seul contre-exemple suffit) ; « Il existe un élément strictement positif » ne nie rien.\n\n**À retenir :** nier « tous » donne « il en existe un qui ne… pas »."
+      },
+      {
+        "intitule": "$\\displaystyle\\sum_{k=1}^{n} (4k + 1)$ en fonction de $n$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "2n^2 + 3n",
+        "acceptes": ["n(2n+3)", "4n(n+1)/2 + n"],
+        "refuses": ["2n^2 + 2n + 1", "2n^2 + 2n", "4n^2 + n"],
+        "explication": "**Règle :** linéarité : $4\\sum k + \\sum 1$.\n\n**Pas à pas :**\n\n1. $4 \\times \\frac{n(n+1)}{2} = 2n(n + 1) = 2n^2 + 2n$.\n2. $\\sum_{k=1}^{n} 1 = n$.\n3. Total : $2n^2 + 3n$. Contrôle $n = 1$ : $5$ ✓.\n\n**Erreurs fréquentes :** $+1$ au lieu de $+n$ ; $4n^2 + n$ (oubli du $\\frac12$).\n\n**À retenir :** $\\sum_{k=1}^{n} c = nc$."
+      },
+      {
+        "intitule": "Solution de $e^{3x - 1} = 10$",
+        "type": "nombre",
+        "reponse": "(1+ln(10))/3",
+        "refuses": ["(ln(10)-1)/3", "11/3"],
+        "explication": "**Règle :** $e^{a} = b \\iff a = \\ln b$.\n\n**Pas à pas :** $3x - 1 = \\ln 10$, $3x = 1 + \\ln 10$, $x = \\frac{1 + \\ln 10}{3}$.\n\n**Erreurs fréquentes :** signe du $1$ ; $\\frac{11}{3}$ (oubli du $\\ln$).\n\n**À retenir :** garde la valeur exacte $\\ln 10$."
+      },
+      {
+        "intitule": "Solution de $\\ln(x + 2) = 3$",
+        "type": "nombre",
+        "reponse": "e^3 - 2",
+        "refuses": ["1", "e^3 + 2", "ln(3) - 2"],
+        "explication": "**Règle :** $\\ln a = c \\iff a = e^{c}$ (avec $a > 0$).\n\n**Pas à pas :**\n\n1. $x + 2 = e^{3}$, donc $x = e^{3} - 2 \\approx 18{,}09$.\n2. Condition : $x + 2 = e^{3} > 0$ ✓.\n\n**Erreurs fréquentes :** $1$ (on a résolu $x + 2 = 3$) ; $\\ln 3 - 2$ (mauvaise fonction réciproque).\n\n**À retenir :** pour « défaire » $\\ln$, on prend l'exponentielle."
+      }
+    ],
+    "indices": [
+      "$\\mathbb{N}$ contient $0$, et $0$ est pair.",
+      "Négation de « pour tout » : « il existe … qui ne … pas »."
+    ],
+    "correction": "- $A \\cap B = \\{0, 2, 4, 6, 8, 10\\}$ ; $A \\setminus B = \\{1, 3, 5, 7, 9\\}$.\n- Contraposée : « si $n$ n'est pas pair, alors $n \\notin B$ ».\n- Négation : « il existe un élément de $A$ qui n'est pas strictement positif » (c'est $0$).\n- $\\sum (4k + 1) = 2n(n + 1) + n = 2n^2 + 3n$.\n- $x = \\frac{1 + \\ln 10}{3}$ ; $x = e^{3} - 2$."
+  },
+  {
+    "id": "entrainement-suites-polynomes",
+    "titre": "Entraînement : suites, séries et polynômes",
+    "difficulte": 2,
+    "enonce": "Entraînement type examen (séance 8), exercices 4 et 5. La factorisation de $x^3 - 4x^2 + x + 6$ (question 5d) est déjà l'exercice « Factoriser à partir d'une racine » du chapitre « Polynômes, interpolation et développements limités » : elle n'est pas reprise.\n\nSoit $u_n = 4 \\times 0{,}6^n$.",
+    "questions": [
+      {
+        "intitule": "Limite de $(u_n)$",
+        "type": "nombre",
+        "reponse": 0,
+        "refuses": ["4", "0.6"],
+        "explication": "**Règle :** $q^n \\to 0$ quand $\\lvert q \\rvert < 1$.\n\n**Pas à pas :** $\\lvert 0{,}6 \\rvert < 1$, donc $0{,}6^n \\to 0$ et $4 \\times 0{,}6^n \\to 0$.\n\n**Erreurs fréquentes :** $4$ (premier terme) ; $0{,}6$ (raison).\n\n**À retenir :** géométrique de raison $\\lvert q \\rvert < 1$ ⇒ limite $0$."
+      },
+      {
+        "intitule": "$\\displaystyle\\sum_{n=0}^{+\\infty} u_n$",
+        "type": "nombre",
+        "reponse": 10,
+        "refuses": ["4", "2.5", "6.67"],
+        "explication": "**Règle :** $\\sum_{n=0}^{+\\infty} q^n = \\frac{1}{1 - q}$ si $\\lvert q \\rvert < 1$.\n\n**Pas à pas :** $4 \\times \\frac{1}{1 - 0{,}6} = \\frac{4}{0{,}4} = 10$.\n\n**Erreurs fréquentes :** $\\frac{1}{0{,}4} = 2{,}5$ (oubli du facteur $4$) ; $\\frac{4}{0{,}6}$ (on a divisé par $q$ au lieu de $1 - q$).\n\n**À retenir :** somme infinie = premier terme $\\div (1 - q)$."
+      },
+      {
+        "intitule": "L'algorithme $\\theta_{n+1} = 0{,}6\\,\\theta_n$, $\\theta_0 = 4$, se stabilise-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Oui, vers $0$ (géométrique de raison $0{,}6$)",
+          "Oui, vers $10$",
+          "Oui, vers $4$",
+          "Non, il diverge"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** $\\theta_n = \\theta_0 \\times 0{,}6^n$ : c'est la suite $u_n$ elle-même.\n\n**Pas à pas :** $\\lvert 0{,}6 \\rvert < 1$ : $\\theta_n \\to 0$.\n\n**Les autres réponses :** « vers $10$ » confond la suite et la somme de la série ; « vers $4$ » est la valeur de départ ; « diverge » est faux.\n\n**À retenir :** limite de la **suite** ≠ somme de la **série**."
+      },
+      {
+        "intitule": "Polynôme de degré $\\le 1$ passant par $(0, 3)$ et $(2, 11)$ (Lagrange)",
+        "type": "expression",
+        "reponse": "4x + 3",
+        "acceptes": ["-1.5(x-2) + 5.5x"],
+        "refuses": ["4x - 3", "3x + 4", "8x + 3"],
+        "explication": "**Règle :** $P(x) = 3\\frac{x - 2}{0 - 2} + 11\\frac{x - 0}{2 - 0}$.\n\n**Pas à pas :**\n\n1. $= -1{,}5(x - 2) + 5{,}5x = -1{,}5x + 3 + 5{,}5x = 4x + 3$.\n2. Contrôle : $P(0) = 3$ ✓, $P(2) = 11$ ✓.\n\n**Erreurs fréquentes :** $8x + 3$ (pente $\\frac{11 - 3}{1}$ au lieu de $\\frac{8}{2}$) ; signe du dénominateur $0 - 2$.\n\n**À retenir :** contrôle toujours sur les deux points."
+      },
+      {
+        "intitule": "DL à l'ordre $2$ en $0$ de $\\ln(1 + x)$",
+        "type": "expression",
+        "reponse": "x - x^2/2",
+        "refuses": ["x + x^2/2", "1 + x + x^2/2", "x - x^2"],
+        "explication": "**Règle :** DL classique : $\\ln(1 + x) \\approx x - \\frac{x^2}{2}$.\n\n**Pas à pas (Taylor) :** $f(0) = \\ln 1 = 0$ ; $f'(x) = \\frac{1}{1 + x}$, $f'(0) = 1$ ; $f''(x) = -\\frac{1}{(1+x)^2}$, $f''(0) = -1$. Donc $0 + x - \\frac{x^2}{2}$.\n\n**Erreurs fréquentes :** $+\\frac{x^2}{2}$ (signe) ; $1 + x + \\frac{x^2}{2}$ (DL de $e^{x}$) ; oubli du $\\frac12$.\n\n**À retenir :** $\\ln(1 + x) \\approx x - \\frac{x^2}{2}$ (le signe alterne)."
+      },
+      {
+        "intitule": "Valeur approchée de $\\ln(1{,}05)$ avec ce DL",
+        "type": "nombre",
+        "reponse": 0.04875,
+        "tolerance": 0.00001,
+        "acceptes": ["0.05 - 0.0025/2"],
+        "refuses": ["0.05", "0.05125"],
+        "explication": "**Règle :** on remplace $x$ par $0{,}05$.\n\n**Pas à pas :**\n\n1. $x^2 = 0{,}0025$, $\\frac{x^2}{2} = 0{,}00125$.\n2. $0{,}05 - 0{,}00125 = 0{,}04875$ (exact : $0{,}04879$).\n\n**Erreurs fréquentes :** $0{,}05$ (ordre 1 seulement) ; $0{,}05125$ (signe).\n\n**À retenir :** $x$ petit ⇒ DL excellent."
+      }
+    ],
+    "indices": [
+      "Somme d'une série géométrique : $\\frac{\\text{premier terme}}{1 - q}$.",
+      "Lagrange : $3\\frac{x - 2}{-2} + 11\\frac{x}{2}$."
+    ],
+    "correction": "- $u_n \\to 0$ ($\\lvert 0{,}6 \\rvert < 1$).\n- $\\sum_{n \\ge 0} 4 \\times 0{,}6^n = \\frac{4}{1 - 0{,}6} = 10$.\n- $(\\theta_n)$ converge vers $0$.\n- $P(x) = -1{,}5(x - 2) + 5{,}5x = 4x + 3$.\n- $\\ln(1 + x) \\approx x - \\frac{x^2}{2}$ ; $\\ln(1{,}05) \\approx 0{,}04875$."
+  },
+  {
+    "id": "entrainement-criteres-convergence",
+    "titre": "Entraînement : critères de convergence",
+    "difficulte": 2,
+    "enonce": "Entraînement type examen (séance 8), exercice 6. L'exercice 7 (comparer $\\log_2 n$ et $n$ pour $n = 10^6$) est déjà l'exercice « Dichotomie contre recherche linéaire » du chapitre « Exponentielle et logarithme ».",
+    "questions": [
+      {
+        "intitule": "$\\displaystyle\\sum_{n=1}^{+\\infty} \\frac{1}{n^3}$ converge-t-elle ?",
+        "type": "choix",
+        "choix": ["Oui : Riemann avec $\\alpha = 3 > 1$", "Non : Riemann avec $\\alpha = 3$", "On ne peut pas conclure : le terme tend vers $0$"],
+        "reponse": 0,
+        "explication": "**Règle :** $\\sum \\frac{1}{n^{\\alpha}}$ converge $\\iff \\alpha > 1$.\n\n**Pas à pas :** $\\alpha = 3 > 1$ : converge.\n\n**Les autres réponses :** « Non » inverse la règle ; « on ne peut pas conclure » vaut pour le critère grossier, pas pour Riemann.\n\n**À retenir :** citer « Riemann, $\\alpha = 3 > 1$ » suffit comme justification."
+      },
+      {
+        "intitule": "Équivalent simple de $\\dfrac{2n + 1}{n^3 + n}$ (expression en `n`)",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "2/n^2",
+        "acceptes": ["2n/n^3"],
+        "refuses": ["1/n^2", "2/n^3", "1/n"],
+        "explication": "**Règle :** terme dominant en haut et en bas.\n\n**Pas à pas :** $\\frac{2n}{n^3} = \\frac{2}{n^2}$.\n\n**Erreurs fréquentes :** $\\frac{1}{n^2}$ (coefficient perdu) ; $\\frac{2}{n^3}$ (le $n$ du haut oublié).\n\n**À retenir :** $\\frac{n}{n^3} = \\frac{1}{n^2}$."
+      },
+      {
+        "intitule": "Nature de $\\displaystyle\\sum_{n=1}^{+\\infty} \\frac{2n + 1}{n^3 + n}$",
+        "type": "choix",
+        "choix": ["Converge", "Diverge"],
+        "reponse": 0,
+        "explication": "**Règle :** termes positifs équivalents ⇒ même nature.\n\n**Pas à pas :** $\\sim \\frac{2}{n^2}$ et $\\sum \\frac{1}{n^2}$ converge (Riemann, $\\alpha = 2$) : la série converge.\n\n**Les autres réponses :** « Diverge » viendrait d'un équivalent en $\\frac1n$.\n\n**À retenir :** équivalent + Riemann."
+      },
+      {
+        "intitule": "Pour $u_n = \\dfrac{n^2}{3^n}$, que vaut $L = \\lim \\dfrac{u_{n+1}}{u_n}$ ?",
+        "type": "nombre",
+        "reponse": "1/3",
+        "refuses": ["3", "1", "0"],
+        "explication": "**Règle :** d'Alembert.\n\n**Pas à pas :**\n\n1. $\\frac{u_{n+1}}{u_n} = \\frac{(n+1)^2}{3^{n+1}} \\times \\frac{3^n}{n^2} = \\frac{(n+1)^2}{3n^2}$.\n2. $\\frac{(n+1)^2}{n^2} = \\left(1 + \\frac1n\\right)^2 \\to 1$.\n3. $L = \\frac13$.\n\n**Erreurs fréquentes :** $3$ (rapport inversé) ; $1$ (le $\\frac13$ oublié).\n\n**À retenir :** $\\frac{3^n}{3^{n+1}} = \\frac13$."
+      },
+      {
+        "intitule": "Nature de $\\displaystyle\\sum_{n=0}^{+\\infty} \\frac{n^2}{3^n}$",
+        "type": "choix",
+        "choix": ["Converge, car $L = \\frac13 < 1$", "Diverge, car $n^2 \\to +\\infty$", "On ne peut pas conclure"],
+        "reponse": 0,
+        "explication": "**Règle :** $L < 1$ ⇒ convergence.\n\n**Pas à pas :** $L = \\frac13 < 1$ : converge.\n\n**Les autres réponses :** « $n^2 \\to +\\infty$ » oublie que $3^n$ grandit bien plus vite ; « On ne peut pas conclure » ne vaut que pour $L = 1$.\n\n**À retenir :** une exponentielle au dénominateur écrase les puissances de $n$."
+      }
+    ],
+    "indices": [
+      "Équivalent : $\\frac{2n}{n^3}$.",
+      "D'Alembert : simplifie $\\frac{3^n}{3^{n+1}}$ et $\\frac{(n+1)^2}{n^2}$ séparément."
+    ],
+    "correction": "- $\\sum \\frac{1}{n^3}$ : Riemann, $\\alpha = 3 > 1$, converge.\n- $\\frac{2n + 1}{n^3 + n} \\sim \\frac{2}{n^2}$ : converge (équivalent + Riemann).\n- $\\frac{u_{n+1}}{u_n} = \\frac{(n+1)^2}{3n^2} \\to \\frac13 < 1$ : converge (d'Alembert)."
+  },
+  {
+    "id": "examen-blanc-ensembles-logique",
+    "titre": "Examen blanc : ensembles, logique et sommes",
+    "difficulte": 2,
+    "enonce": "Examen blanc, exercices 1 et 2. Le changement d'indice $\\sum_{k=4}^{n+3} (k - 3)$ (question 2c) est déjà l'exercice « Changement d'indice » du chapitre « Quantificateurs, prédicats et sommes ».\n\nSoit $A = \\{1, 3, 5, 7, 9\\}$ et $B = \\{2, 3, 5, 7\\}$, inclus dans $E = \\{1, \\dots, 10\\}$.",
+    "questions": [
+      {
+        "intitule": "$A \\cap B$",
+        "type": "ensemble",
+        "reponse": [3, 5, 7],
+        "refuses": ["{2, 3, 5, 7}", "{1, 9}"],
+        "explication": "**Règle :** éléments communs.\n\n**Pas à pas :** $3, 5, 7$ sont dans les deux ; $1$ et $9$ seulement dans $A$, $2$ seulement dans $B$.\n\n**Erreur fréquente :** ajouter $2$.\n\n**À retenir :** intersection = « et »."
+      },
+      {
+        "intitule": "$A \\cup B$",
+        "type": "ensemble",
+        "reponse": [1, 2, 3, 5, 7, 9],
+        "refuses": ["{1, 3, 5, 7, 9}", "{3, 5, 7}"],
+        "explication": "**Règle :** tout ce qui est dans l'un ou l'autre.\n\n**Pas à pas :** $A$ plus $2$ : $\\{1, 2, 3, 5, 7, 9\\}$.\n\n**Erreur fréquente :** oublier $2$.\n\n**À retenir :** union = « ou »."
+      },
+      {
+        "intitule": "$A \\setminus B$",
+        "type": "ensemble",
+        "reponse": [1, 9],
+        "refuses": ["{2}", "{1, 2, 9}"],
+        "explication": "**Règle :** éléments de $A$ hors de $B$.\n\n**Pas à pas :** on retire $3, 5, 7$ : reste $\\{1, 9\\}$.\n\n**Erreur fréquente :** $\\{2\\}$ (c'est $B \\setminus A$).\n\n**À retenir :** $A \\setminus B \\subset A$."
+      },
+      {
+        "intitule": "$\\overline{A}$ (complémentaire dans $E$)",
+        "type": "ensemble",
+        "reponse": [2, 4, 6, 8, 10],
+        "refuses": ["{2}", "{4, 6, 8, 10}", "{0, 2, 4, 6, 8, 10}"],
+        "explication": "**Règle :** $\\overline{A}$ = éléments de $E$ qui ne sont pas dans $A$.\n\n**Pas à pas :** $E = \\{1, \\dots, 10\\}$ privé des impairs $1, 3, 5, 7, 9$ : $\\{2, 4, 6, 8, 10\\}$.\n\n**Erreurs fréquentes :** ajouter $0$ (il n'est pas dans $E$) ; oublier $2$ (il est dans $B$ mais pas dans $A$).\n\n**À retenir :** le complémentaire dépend de l'ensemble de référence $E$."
+      },
+      {
+        "intitule": "Contraposée de « si $n \\in A \\cap B$, alors $n$ est impair »",
+        "type": "choix",
+        "choix": [
+          "Si $n$ est pair, alors $n \\notin A \\cap B$",
+          "Si $n$ est impair, alors $n \\in A \\cap B$",
+          "Si $n \\notin A \\cap B$, alors $n$ est pair",
+          "$n \\in A \\cap B$ et $n$ est pair"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** $\\neg Q \\Rightarrow \\neg P$.\n\n**Pas à pas :** $\\neg Q$ = « $n$ pair », $\\neg P$ = « $n \\notin A \\cap B$ ».\n\n**Les autres réponses :** la deuxième est la réciproque (fausse : $1$) ; la troisième nie sans échanger ; la quatrième est la négation.\n\n**À retenir :** nier et échanger."
+      },
+      {
+        "intitule": "Négation de « il existe un élément de $B$ qui n'est pas dans $A$ »",
+        "type": "choix",
+        "choix": [
+          "Tous les éléments de $B$ sont dans $A$",
+          "Il existe un élément de $B$ qui est dans $A$",
+          "Aucun élément de $B$ n'est dans $A$",
+          "Tous les éléments de $A$ sont dans $B$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** $\\neg(\\exists x, P(x)) \\equiv \\forall x, \\neg P(x)$.\n\n**Pas à pas :** « il existe … pas dans $A$ » devient « pour tout élément de $B$, il est dans $A$ », c'est-à-dire $B \\subset A$.\n\n**Les autres réponses :** « il existe … qui est dans $A$ » garde le « il existe » ; « aucun … » nie trop ; « tous les éléments de $A$ sont dans $B$ » inverse les rôles.\n\n**À retenir :** « il existe » devient « pour tout », et on nie la propriété."
+      },
+      {
+        "intitule": "Sur $E$, $x\\,R\\,y$ si « $x$ et $y$ ont la même parité ». Combien de classes d'équivalence ?",
+        "type": "nombre",
+        "reponse": 2,
+        "refuses": ["10", "5"],
+        "explication": "**Règle :** $R$ est réflexive (même parité que soi), symétrique, transitive : équivalence. Une classe par parité.\n\n**Pas à pas :** pairs $\\{2, 4, 6, 8, 10\\}$ et impairs $\\{1, 3, 5, 7, 9\\}$ : $2$ classes.\n\n**Erreurs fréquentes :** $5$ (taille d'une classe) ; $10$ (nombre d'éléments).\n\n**À retenir :** nombre de classes = nombre de « valeurs » possibles de la propriété partagée."
+      },
+      {
+        "intitule": "$R(x, y)$ : « $x$ est abonné au service $y$ ». Que dit $\\exists y, \\forall x, R(x, y)$ ?",
+        "type": "choix",
+        "choix": [
+          "Il existe un service auquel tous les utilisateurs sont abonnés (plus fort que $\\forall x, \\exists y$)",
+          "Chaque utilisateur est abonné à au moins un service (plus fort que $\\exists y, \\forall x$)",
+          "Les deux énoncés disent la même chose",
+          "Aucun utilisateur n'est abonné"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** on lit de gauche à droite : « il existe un $y$ tel que, pour tout $x$, … ».\n\n**Pas à pas :** un **même** service pour tout le monde. $\\forall x, \\exists y$ autorise un service différent par utilisateur : il est plus faible. Si un service commun existe, chacun est abonné à au moins un service, mais pas l'inverse.\n\n**Les autres réponses :** la deuxième décrit $\\forall x\\,\\exists y$ et inverse la force ; « la même chose » est faux ; « aucun abonné » n'a aucun rapport.\n\n**À retenir :** $\\exists y\\,\\forall x \\Rightarrow \\forall x\\,\\exists y$, jamais l'inverse en général."
+      },
+      {
+        "intitule": "$\\displaystyle\\sum_{k=1}^{15} k$",
+        "type": "nombre",
+        "reponse": 120,
+        "refuses": ["105", "240", "15"],
+        "explication": "**Règle :** $\\sum_{k=1}^{n} k = \\frac{n(n+1)}{2}$.\n\n**Pas à pas :** $\\frac{15 \\times 16}{2} = \\frac{240}{2} = 120$.\n\n**Erreurs fréquentes :** $240$ (division par $2$ oubliée) ; $105$ ($\\frac{14 \\times 15}{2}$, borne décalée).\n\n**À retenir :** $n(n+1)$, puis diviser par $2$."
+      }
+    ],
+    "indices": [
+      "Le complémentaire se prend dans $E = \\{1, \\dots, 10\\}$.",
+      "Négation de « il existe » : « pour tout » + propriété niée."
+    ],
+    "correction": "- $A \\cap B = \\{3, 5, 7\\}$ ; $A \\cup B = \\{1, 2, 3, 5, 7, 9\\}$ ; $A \\setminus B = \\{1, 9\\}$ ; $\\overline{A} = \\{2, 4, 6, 8, 10\\}$.\n- Contraposée : « si $n$ est pair, alors $n \\notin A \\cap B$ ».\n- Négation : « tous les éléments de $B$ sont dans $A$ ».\n- Même parité : relation d'équivalence, $2$ classes (pairs, impairs).\n- $\\exists y\\,\\forall x\\,R(x, y)$ : « il existe un service auquel tous les utilisateurs sont abonnés », plus fort car un même $y$ vaut pour tous.\n- $\\sum_{k=1}^{15} k = 120$."
+  },
+  {
+    "id": "examen-blanc-exp-suites",
+    "titre": "Examen blanc : exponentielle, logarithme et suites",
+    "difficulte": 2,
+    "enonce": "Examen blanc, exercices 3 et 4. Déjà travaillés ailleurs : la sigmoïde (question 3d, chapitre « Sigmoïde et révision approfondie ») et la condition $0 < \\eta < 2$ (question 4c, exercice « Taux d'apprentissage et convergence » du chapitre « Suites et séries »).",
+    "questions": [
+      {
+        "intitule": "Solution de $e^{2x + 1} = 6$",
+        "type": "nombre",
+        "reponse": "(ln(6)-1)/2",
+        "refuses": ["(ln(6)+1)/2", "5/2"],
+        "explication": "**Règle :** $e^{a} = b \\iff a = \\ln b$.\n\n**Pas à pas :** $2x + 1 = \\ln 6$, $2x = \\ln 6 - 1$, $x = \\frac{\\ln 6 - 1}{2}$.\n\n**Erreurs fréquentes :** $\\frac{\\ln 6 + 1}{2}$ (signe) ; $\\frac52$ (on a oublié le $\\ln$).\n\n**À retenir :** $\\ln$, puis isoler $x$."
+      },
+      {
+        "intitule": "Pour $\\ln(2x - 1) = 2$, l'équation a un sens si $x > a$. Valeur de $a$ ?",
+        "type": "nombre",
+        "reponse": 0.5,
+        "acceptes": ["1/2"],
+        "refuses": ["1", "0", "2"],
+        "explication": "**Règle :** $\\ln$ n'est défini que pour un nombre **strictement positif**.\n\n**Pas à pas :** $2x - 1 > 0 \\iff x > \\frac12$.\n\n**Erreurs fréquentes :** $1$ (on a écrit $x - 1 > 0$) ; $0$.\n\n**À retenir :** toujours écrire la condition d'existence avant de résoudre."
+      },
+      {
+        "intitule": "Solution de $\\ln(2x - 1) = 2$",
+        "type": "nombre",
+        "reponse": "(e^2+1)/2",
+        "refuses": ["(e^2-1)/2", "1.5", "e^2/2"],
+        "explication": "**Règle :** $\\ln a = c \\iff a = e^{c}$.\n\n**Pas à pas :**\n\n1. $2x - 1 = e^{2}$.\n2. $x = \\frac{e^{2} + 1}{2} \\approx 4{,}19$.\n3. Condition $x > \\frac12$ : vérifiée.\n\n**Erreurs fréquentes :** $\\frac{e^2 - 1}{2}$ (signe) ; $1{,}5$ (on a résolu $2x - 1 = 2$).\n\n**À retenir :** on « défait » $\\ln$ avec l'exponentielle, puis on vérifie la condition."
+      },
+      {
+        "intitule": "$\\exp$ est convexe sur $\\mathbb{R}$. Quelle conséquence pour une fonction de perte construite de façon convexe à partir de $\\exp$ ou $\\ln$ ?",
+        "type": "choix",
+        "choix": [
+          "Pas de minimum local piège : la descente de gradient peut atteindre le minimum global",
+          "La perte n'a aucun minimum",
+          "La descente de gradient diverge forcément",
+          "La perte est forcément négative"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une fonction convexe n'a pas de minimum local qui ne soit pas global.\n\n**Pas à pas :** $(e^{x})'' = e^{x} > 0$, donc $\\exp$ est convexe. Une perte convexe a une forme « en cuvette » : en descendant, on ne peut pas rester coincé dans un faux creux.\n\n**Les autres réponses :** « aucun minimum » est faux en général ; « diverge forcément » : c'est le taux d'apprentissage qui décide ; « négative » : la convexité ne dit rien du signe.\n\n**À retenir :** convexe ⇒ optimisation « sans piège »."
+      },
+      {
+        "intitule": "$u_n = 6 \\times 0{,}7^n$ : limite de $(u_n)$",
+        "type": "nombre",
+        "reponse": 0,
+        "refuses": ["6", "20"],
+        "explication": "**Règle :** $\\lvert q \\rvert < 1$ ⇒ $q^n \\to 0$.\n\n**Pas à pas :** $\\lvert 0{,}7 \\rvert < 1$, donc $u_n \\to 6 \\times 0 = 0$.\n\n**Erreurs fréquentes :** $6$ (premier terme) ; $20$ (somme de la série, pas limite de la suite).\n\n**À retenir :** ne pas confondre suite et série."
+      },
+      {
+        "intitule": "$\\displaystyle\\sum_{n=0}^{+\\infty} 6 \\times 0{,}7^n$",
+        "type": "nombre",
+        "reponse": 20,
+        "refuses": ["6", "8.57", "4.2"],
+        "explication": "**Règle :** $\\frac{\\text{premier terme}}{1 - q}$ si $\\lvert q \\rvert < 1$.\n\n**Pas à pas :** $\\frac{6}{1 - 0{,}7} = \\frac{6}{0{,}3} = 20$.\n\n**Erreurs fréquentes :** $\\frac{6}{0{,}7} \\approx 8{,}57$ (division par $q$) ; $4{,}2$ ($6 \\times 0{,}7$).\n\n**À retenir :** diviser par $1 - q$."
+      },
+      {
+        "intitule": "$(v_n)$ est croissante et majorée par $20$. Que peut-on conclure ?",
+        "type": "choix",
+        "choix": [
+          "$(v_n)$ converge, vers une limite $\\le 20$ (suite monotone bornée)",
+          "$(v_n)$ converge vers $20$",
+          "$(v_n)$ diverge vers $+\\infty$",
+          "On ne peut rien conclure sans formule"
+        ],
+        "reponse": 0,
+        "explication": "**Règle (admise) :** croissante + majorée ⇒ convergente.\n\n**Pas à pas :** le théorème s'applique ; la limite est au plus $20$, mais on ne sait pas laquelle.\n\n**Les autres réponses :** « vers $20$ » confond majorant et limite ; « $+\\infty$ » contredit le plafond ; « rien » oublie le théorème.\n\n**À retenir :** citer « suite monotone bornée ⇒ convergente »."
+      }
+    ],
+    "indices": [
+      "Condition d'existence : l'intérieur du $\\ln$ doit être strictement positif.",
+      "Série géométrique : $\\frac{6}{1 - 0{,}7}$."
+    ],
+    "correction": "- $x = \\frac{\\ln 6 - 1}{2}$.\n- $\\ln(2x - 1) = 2$ : condition $x > \\frac12$, puis $x = \\frac{e^2 + 1}{2}$.\n- $\\exp$ convexe : une perte convexe n'a pas de minimum local piège, la descente de gradient converge vers le minimum global.\n- $u_n \\to 0$ ; $\\sum 6 \\times 0{,}7^n = \\frac{6}{0{,}3} = 20$.\n- Croissante et majorée par $20$ ⇒ convergente (limite $\\le 20$)."
+  },
+  {
+    "id": "examen-blanc-polynomes-series",
+    "titre": "Examen blanc : polynômes, séries et synthèse",
+    "difficulte": 3,
+    "enonce": "Examen blanc, exercices 5 à 7. Déjà travaillés au chapitre « Polynômes, interpolation et développements limités » : DL de $e^{x}$ et valeur approchée (5b, 5c), sur-ajustement (5d).",
+    "questions": [
+      {
+        "intitule": "Polynôme de degré $\\le 1$ passant par $(1, 2)$ et $(4, 14)$ (Lagrange)",
+        "type": "expression",
+        "reponse": "4x - 2",
+        "acceptes": ["(12x - 6)/3"],
+        "refuses": ["4x + 2", "2x + 4", "12x - 10"],
+        "explication": "**Règle :** $P(x) = 2\\frac{x - 4}{1 - 4} + 14\\frac{x - 1}{4 - 1}$.\n\n**Pas à pas :**\n\n1. $= -\\frac23(x - 4) + \\frac{14}{3}(x - 1)$.\n2. $= \\frac{-2x + 8 + 14x - 14}{3} = \\frac{12x - 6}{3} = 4x - 2$.\n3. Contrôle : $P(1) = 2$ ✓, $P(4) = 14$ ✓.\n\n**Erreurs fréquentes :** $4x + 2$ (constante) ; $12x - 10$ (division par $3$ oubliée).\n\n**À retenir :** mets tout sur le même dénominateur avant de simplifier."
+      },
+      {
+        "intitule": "$P(x) = x^3 + 2x^2 - x - 2$ et $P(-1) = 0$. Donne $Q$ tel que $P(x) = (x + 1)\\,Q(x)$.",
+        "type": "expression",
+        "reponse": "x^2 + x - 2",
+        "acceptes": ["(x-1)(x+2)"],
+        "refuses": ["x^2 - x - 2", "x^2 + 3x + 2", "x^2 + 2x - 1"],
+        "explication": "**Règle :** $(x + 1)(ax^2 + bx + c) = ax^3 + (a + b)x^2 + (b + c)x + c$.\n\n**Pas à pas :**\n\n| Terme | Développement | $P$ | Conclusion |\n|---|---|---|---|\n| $x^3$ | $a$ | $1$ | $a = 1$ |\n| $x^2$ | $a + b$ | $2$ | $b = 1$ |\n| constant | $c$ | $-2$ | $c = -2$ |\n| $x$ (contrôle) | $b + c = -1$ | $-1$ | ça colle |\n\n**Erreurs fréquentes :** $x^2 - x - 2$ (division par $x - 1$) ; recopier les coefficients de $P$.\n\n**À retenir :** racine $-1$ ⇒ facteur $(x + 1)$."
+      },
+      {
+        "intitule": "Toutes les racines de $P$",
+        "type": "ensemble",
+        "reponse": [-2, -1, 1],
+        "refuses": ["{-1}", "{2, 1, -1}", "{-2, 1}"],
+        "explication": "**Règle :** racines de $P$ = $-1$ + racines de $Q$.\n\n**Pas à pas :** $Q(x) = x^2 + x - 2$ : $\\Delta = 1 + 8 = 9$, racines $\\frac{-1 \\pm 3}{2}$ : $1$ et $-2$. Donc $P(x) = (x + 1)(x - 1)(x + 2)$.\n\n**Erreurs fréquentes :** oublier $-1$ ; signes inversés.\n\n**À retenir :** contrôle : $P(1) = 1 + 2 - 1 - 2 = 0$ ✓."
+      },
+      {
+        "intitule": "$\\displaystyle\\sum_{n=1}^{+\\infty} \\frac{1}{n^{1{,}5}}$ converge-t-elle ?",
+        "type": "choix",
+        "choix": ["Oui : Riemann avec $\\alpha = 1{,}5 > 1$", "Non : $\\alpha$ n'est pas entier", "Non : Riemann avec $\\alpha = 1{,}5$"],
+        "reponse": 0,
+        "explication": "**Règle :** Riemann : converge $\\iff \\alpha > 1$, pour tout réel $\\alpha$.\n\n**Pas à pas :** $1{,}5 > 1$ : converge.\n\n**Les autres réponses :** un exposant non entier ne pose aucun problème ; « Non » inverse la règle.\n\n**À retenir :** seul compte « $\\alpha > 1$ ? »."
+      },
+      {
+        "intitule": "Équivalent simple de $\\dfrac{3n^2 + 1}{n^4}$ (expression en `n`)",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "3/n^2",
+        "acceptes": ["3n^2/n^4"],
+        "refuses": ["1/n^4", "3/n^4", "1/n^2"],
+        "explication": "**Règle :** terme dominant du haut sur le bas.\n\n**Pas à pas :** $\\frac{3n^2}{n^4} = \\frac{3}{n^2}$.\n\n**Erreurs fréquentes :** $\\frac{1}{n^4}$ (on a gardé la constante du haut) ; $\\frac{1}{n^2}$ (coefficient perdu).\n\n**À retenir :** garde le $3$."
+      },
+      {
+        "intitule": "Nature de $\\displaystyle\\sum_{n=1}^{+\\infty} \\frac{3n^2 + 1}{n^4}$",
+        "type": "choix",
+        "choix": ["Converge", "Diverge"],
+        "reponse": 0,
+        "explication": "**Règle :** même nature que la série équivalente (termes positifs).\n\n**Pas à pas :** $\\sim \\frac{3}{n^2}$, et $\\sum \\frac{1}{n^2}$ converge (Riemann, $\\alpha = 2$) : la série converge.\n\n**Les autres réponses :** « Diverge » demanderait un équivalent en $\\frac{c}{n^{\\alpha}}$ avec $\\alpha \\le 1$.\n\n**À retenir :** équivalent, Riemann, conclusion."
+      },
+      {
+        "intitule": "$\\displaystyle\\sum_{n=1}^{+\\infty} \\frac{(-1)^n}{\\sqrt n}$ converge-t-elle ?",
+        "type": "choix",
+        "choix": [
+          "Oui : $\\frac{1}{\\sqrt n}$ est positive, décroissante et tend vers $0$ (séries alternées)",
+          "Non : $\\sum \\frac{1}{\\sqrt n}$ diverge (Riemann, $\\alpha = \\frac12$)",
+          "Non : le terme ne tend pas vers $0$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** critère des séries alternées.\n\n**Pas à pas :** $u_n = \\frac{1}{\\sqrt n}$ : positive ✓, décroissante ✓, limite $0$ ✓. La série converge.\n\n**Les autres réponses :** la version sans alternance diverge bien, mais l'alternance change la nature ; le terme tend vers $0$.\n\n**À retenir :** Riemann ne s'applique qu'aux termes positifs ; avec $(-1)^n$, on vérifie les trois conditions."
+      },
+      {
+        "intitule": "En une ou deux phrases : quel lien entre la série $\\displaystyle\\sum_{n=0}^{+\\infty} \\frac{x^n}{n!}$ et le DL de $e^{x}$ vu en séance 5 ?",
+        "type": "auto",
+        "reponse": "Le DL de $e^{x}$ à l'ordre 2, $1 + x + \\frac{x^2}{2}$, est la **somme partielle** (les premiers termes) de la série entière $\\sum \\frac{x^n}{n!}$ ; en prenant une infinité de termes, cette série vaut exactement $e^{x}$.",
+        "explication": "**Ce qu'une bonne réponse doit contenir :**\n\n1. **Les premiers termes** : $\\frac{x^0}{0!} + \\frac{x^1}{1!} + \\frac{x^2}{2!} = 1 + x + \\frac{x^2}{2}$, c'est exactement le DL d'ordre 2.\n2. **Le mot clé** : le DL est une **somme partielle** de la série (on coupe après quelques termes).\n3. **La limite** : avec tous les termes, la série est égale à $e^{x}$ (pour tout réel $x$).\n\n**Erreurs fréquentes :** dire que ce sont deux choses sans rapport ; oublier que $0! = 1$ et $2! = 2$ (d'où le $\\frac{x^2}{2}$).\n\n**À retenir :** DL = début de la série entière."
+      }
+    ],
+    "indices": [
+      "Lagrange : $2\\frac{x - 4}{-3} + 14\\frac{x - 1}{3}$.",
+      "Pour $Q$, identifie $(x + 1)(ax^2 + bx + c)$ avec $P$.",
+      "Pour la série alternée, vérifie : positive ? décroissante ? limite $0$ ?"
+    ],
+    "correction": "- $P(x) = -\\frac23(x - 4) + \\frac{14}{3}(x - 1) = 4x - 2$.\n- $P(-1) = -1 + 2 + 1 - 2 = 0$ ; $P(x) = (x + 1)(x^2 + x - 2) = (x + 1)(x - 1)(x + 2)$ ; racines $-2$, $-1$, $1$.\n- $\\sum \\frac{1}{n^{1{,}5}}$ : Riemann, $\\alpha = 1{,}5 > 1$, converge.\n- $\\frac{3n^2 + 1}{n^4} \\sim \\frac{3}{n^2}$ : converge.\n- $\\sum \\frac{(-1)^n}{\\sqrt n}$ : $\\frac{1}{\\sqrt n}$ positive, décroissante, vers $0$ : converge (séries alternées).\n- Le DL de $e^{x}$ est la somme partielle de la série $\\sum \\frac{x^n}{n!}$, égale à $e^{x}$ avec une infinité de termes."
+  }
+]

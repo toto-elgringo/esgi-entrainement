@@ -1,0 +1,325 @@
+[
+  {
+    "id": "trajectoire",
+    "titre": "Fonctions et vecteurs : une trajectoire",
+    "difficulte": 1,
+    "enonce": "Une trajectoire est modélisée par $\\vec p(t) = (t^2, \\sin t)$ (position en fonction du temps $t$).",
+    "questions": [
+      {
+        "intitule": "$\\vec p(0)$, au format `(a, b)`",
+        "type": "vecteur",
+        "reponse": [
+          0,
+          0
+        ],
+        "refuses": [
+          "(0, 1)"
+        ],
+        "explication": "**Règle :** on remplace $t$ par $0$ dans chaque coordonnée.\n\n**Pas à pas :**\n\n1. 1re coordonnée : $0^2 = 0$.\n2. 2e coordonnée : $\\sin 0 = 0$.\n\nDonc $\\vec p(0) = (0, 0)$.\n\n**Erreur fréquente :** écrire $\\sin 0 = 1$ (c'est $\\cos 0$ qui vaut 1), ce qui donne $(0, 1)$.\n\n**À retenir :** $\\sin 0 = 0$, $\\cos 0 = 1$."
+      },
+      {
+        "intitule": "Première coordonnée de $\\vec p(\\pi/2)$ (tu peux écrire `pi^2/4`)",
+        "type": "nombre",
+        "reponse": "pi^2/4",
+        "tolerance": 0.01,
+        "acceptes": [
+          "2.47"
+        ],
+        "refuses": [
+          "pi/2",
+          "pi^2/2"
+        ],
+        "explication": "**Règle :** on remplace $t$ par $\\frac{\\pi}{2}$ dans $t^2$.\n\n**Pas à pas :** $\\left(\\frac{\\pi}{2}\\right)^2 = \\frac{\\pi^2}{2^2} = \\frac{\\pi^2}{4} \\approx 2{,}47$. La 2e coordonnée vaut $\\sin\\frac{\\pi}{2} = 1$, donc $\\vec p(\\pi/2) = \\left(\\frac{\\pi^2}{4}, 1\\right)$.\n\n**Erreurs fréquentes :** oublier de mettre au carré ($\\frac{\\pi}{2}$) ; ne mettre au carré que le haut de la fraction ($\\frac{\\pi^2}{2}$).\n\n**À retenir :** $\\left(\\frac{a}{b}\\right)^2 = \\frac{a^2}{b^2}$."
+      },
+      {
+        "intitule": "Première coordonnée du vecteur vitesse $\\vec p\\,'(t)$",
+        "type": "expression",
+        "variable": "t",
+        "reponse": "2t",
+        "refuses": [
+          "t^2",
+          "2"
+        ],
+        "explication": "**Règle :** la vitesse s'obtient en **dérivant chaque coordonnée séparément** ; $(t^n)' = nt^{n-1}$.\n\n**Pas à pas :** $(t^2)' = 2t^{2-1} = 2t$.\n\n**Erreur fréquente :** recopier $t^2$ sans dériver.\n\n**À retenir :** dériver un vecteur = dériver chaque coordonnée."
+      },
+      {
+        "intitule": "Seconde coordonnée du vecteur vitesse $\\vec p\\,'(t)$",
+        "type": "expression",
+        "variable": "t",
+        "reponse": "cos(t)",
+        "refuses": [
+          "-cos(t)",
+          "sin(t)",
+          "-sin(t)"
+        ],
+        "explication": "**Règle :** $(\\sin)' = \\cos$.\n\n**Pas à pas :** la 2e coordonnée $\\sin t$ se dérive en $\\cos t$. Donc $\\vec p\\,'(t) = (2t, \\cos t)$.\n\n**Erreurs fréquentes :** écrire $-\\cos t$ ou $-\\sin t$ : le signe moins apparaît en dérivant le **cosinus**, $(\\cos)' = -\\sin$.\n\n**À retenir :** $\\sin \\to \\cos \\to -\\sin$ : le moins arrive seulement au 2e pas."
+      },
+      {
+        "intitule": "$\\vec p\\,'(0)$, au format `(a, b)`",
+        "type": "vecteur",
+        "reponse": [
+          0,
+          1
+        ],
+        "refuses": [
+          "(0, 0)"
+        ],
+        "explication": "**Règle :** on remplace $t$ par $0$ dans $\\vec p\\,'(t) = (2t, \\cos t)$.\n\n**Pas à pas :** $2 \\times 0 = 0$ et $\\cos 0 = 1$, donc $\\vec p\\,'(0) = (0, 1)$.\n\n**Erreur fréquente :** calculer $\\vec p(0)$ au lieu de $\\vec p\\,'(0)$.\n\n**À retenir :** on dérive d'abord, on remplace ensuite."
+      }
+    ],
+    "indices": [
+      "On dérive chaque coordonnée séparément.",
+      "$(t^2)' = 2t$ et $(\\sin t)' = \\cos t$."
+    ],
+    "correction": "$\\vec p(0) = (0, 0)$ ; $\\vec p(\\pi/2) = \\left(\\frac{\\pi^2}{4}, 1\\right)$.\n\n$\\vec p\\,'(t) = (2t, \\cos t)$, donc $\\vec p\\,'(0) = (0, 1)$."
+  },
+  {
+    "id": "liee-et-determinant",
+    "titre": "Famille liée et déterminant",
+    "difficulte": 1,
+    "enonce": "Soit $\\vec u = (2, 1)$ et $\\vec v = (6, 3)$, et $A$ la matrice dont les colonnes sont $\\vec u$ et $\\vec v$.",
+    "questions": [
+      {
+        "intitule": "La famille $(\\vec u, \\vec v)$ est :",
+        "type": "choix",
+        "choix": [
+          "liée",
+          "libre"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** deux vecteurs forment une famille liée s'ils sont proportionnels (l'un est un multiple de l'autre).\n\n**Pas à pas :** on cherche $k$ avec $\\vec v = k\\vec u$ : $6 = 2k$ donne $k = 3$, et $3 = 1 \\times k$ donne aussi $k = 3$. Le même $k$ marche partout : $\\vec v = 3\\vec u$, la famille est **liée**.\n\n**Pourquoi pas « libre » :** une famille libre n'aurait aucune relation de ce type.\n\n**À retenir :** deux vecteurs proportionnels = famille liée."
+      },
+      {
+        "intitule": "Le nombre $k$ tel que $\\vec v = k\\vec u$",
+        "type": "nombre",
+        "reponse": 3,
+        "refuses": [
+          "1/3"
+        ],
+        "explication": "**Règle :** on divise une coordonnée de $\\vec v$ par la coordonnée correspondante de $\\vec u$, et on vérifie sur l'autre.\n\n**Pas à pas :** $\\frac{6}{2} = 3$ et $\\frac{3}{1} = 3$. Donc $k = 3$.\n\n**Erreur fréquente :** répondre $\\frac13$, qui donne $\\vec u = \\frac13 \\vec v$ (le sens inverse).\n\n**À retenir :** $\\vec v = k\\vec u$ : on divise $\\vec v$ par $\\vec u$."
+      },
+      {
+        "intitule": "$\\det(A)$ (un nombre)",
+        "type": "nombre",
+        "reponse": 0,
+        "refuses": [
+          "12"
+        ],
+        "explication": "**Règle :** $A = \\begin{pmatrix} 2 & 6 \\\\ 1 & 3 \\end{pmatrix}$ (colonnes $\\vec u$ et $\\vec v$) et $\\det = ad - bc$.\n\n**Pas à pas :** $2 \\times 3 - 6 \\times 1 = 6 - 6 = 0$.\n\n**Erreur fréquente :** additionner au lieu de soustraire ($6 + 6 = 12$).\n\n**À retenir :** colonnes liées donnent toujours un déterminant nul : c'est cohérent avec la 1re question."
+      }
+    ],
+    "indices": [
+      "Compare $(6, 3)$ et $(2, 1)$ : par combien multiplie-t-on ?",
+      "$A = \\begin{pmatrix} 2 & 6 \\\\ 1 & 3 \\end{pmatrix}$."
+    ],
+    "correction": "$\\vec v = 3\\vec u$ : famille **liée**. $A = \\begin{pmatrix} 2 & 6 \\\\ 1 & 3 \\end{pmatrix}$, $\\det(A) = 6 - 6 = 0$. Cohérent : famille liée $\\iff$ déterminant nul."
+  },
+  {
+    "id": "systeme-redondant",
+    "titre": "Système, déterminant et redondance",
+    "difficulte": 2,
+    "enonce": "Soit le système\n\n$$\\begin{cases} 2x + y = 5 \\\\ 6x + 3y = 15 \\end{cases}$$",
+    "questions": [
+      {
+        "intitule": "Le déterminant du système (un nombre)",
+        "type": "nombre",
+        "reponse": 0,
+        "explication": "**Règle :** le déterminant du système est celui de la matrice des coefficients $\\begin{pmatrix} 2 & 1 \\\\ 6 & 3 \\end{pmatrix}$.\n\n**Pas à pas :** $2 \\times 3 - 1 \\times 6 = 6 - 6 = 0$.\n\n**À retenir :** on ne met **pas** le second membre $(5, 15)$ dans ce déterminant."
+      },
+      {
+        "intitule": "Sans résoudre, que peut-on prédire ?",
+        "type": "choix",
+        "choix": [
+          "Pas de solution unique : une infinité ou aucune",
+          "Une solution unique",
+          "Aucune solution, forcément",
+          "Une infinité de solutions, forcément"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** $\\det \\neq 0$ : une seule solution ; $\\det = 0$ : **jamais** une seule solution, mais une infinité **ou** aucune, selon le second membre.\n\n**Pas à pas :** ici $\\det = 0$, donc pas de solution unique. Pour trancher entre « infinité » et « aucune », il faut le pivot.\n\n**Les autres réponses :** « unique » demande $\\det \\neq 0$ ; « aucune, forcément » et « infinité, forcément » vont trop loin : le déterminant seul ne permet pas de choisir.\n\n**À retenir :** $\\det = 0$ annonce un problème ; le pivot dit lequel."
+      },
+      {
+        "intitule": "Après $L_2 \\leftarrow L_2 - 3L_1$, la ligne 2 devient :",
+        "type": "choix",
+        "choix": [
+          "$0 = 0$ : infinité de solutions",
+          "$0 = 1$ : aucune solution",
+          "$3y = 0$ : solution unique",
+          "$4x = 10$ : solution unique"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** on retire 3 fois $L_1$ à $L_2$, terme par terme, second membre compris.\n\n**Pas à pas :**\n\n1. $x$ : $6 - 3 \\times 2 = 0$.\n2. $y$ : $3 - 3 \\times 1 = 0$.\n3. Second membre : $15 - 3 \\times 5 = 0$.\n\nLa ligne devient $0 = 0$, toujours vraie : la 2e équation n'apporte rien (c'est 3 fois la 1re). Il y a une **infinité** de solutions.\n\n**Les autres réponses :** $0 = 1$ apparaîtrait si le second membre était, par exemple, 16 ; « $3y = 0$ » et « $4x = 10$ » viennent d'erreurs de calcul.\n\n**À retenir :** ligne $0 = 0$ = équation redondante = infinité de solutions."
+      },
+      {
+        "intitule": "En posant $x = t$, exprime $y$ en fonction de $t$",
+        "type": "expression",
+        "variable": "t",
+        "reponse": "5-2t",
+        "refuses": [
+          "5+2t",
+          "(5-t)/2"
+        ],
+        "explication": "**Règle :** on garde l'équation restante $2x + y = 5$ et on isole $y$.\n\n**Pas à pas :** avec $x = t$ : $2t + y = 5$, donc $y = 5 - 2t$. Les solutions sont tous les couples $(t,\\ 5 - 2t)$, une droite entière.\n\n**Erreurs fréquentes :** garder le signe $+$ en passant $2t$ de l'autre côté ; isoler $x$ au lieu de $y$, ce qui donne $\\frac{5 - t}{2}$.\n\n**À retenir :** un terme change de signe quand il change de côté du $=$."
+      }
+    ],
+    "indices": [
+      "Le déterminant se calcule avec les coefficients de $x$ et $y$ seulement.",
+      "Compare $L_2$ et $3L_1$ : $3 \\times (2, 1, 5) = (6, 3, 15)$."
+    ],
+    "correction": "$\\det = 2 \\times 3 - 1 \\times 6 = 0$ : pas de solution unique.\n\n$L_2 - 3L_1$ : $(0, 0, 0)$, soit $0 = 0$ : **infinité** de solutions. Avec $x = t$ : $y = 5 - 2t$.\n\nLes coefficients $(2, 1)$ et $(6, 3)$ sont les vecteurs $\\vec u$ et $\\vec v$ de l'exercice précédent : la redondance du système reflète la liaison de ces deux vecteurs."
+  },
+  {
+    "id": "vecteur-propre-ou-pas",
+    "titre": "Valeurs propres et produit matriciel",
+    "difficulte": 1,
+    "enonce": "Soit $A = \\begin{pmatrix} 3 & 0 \\\\ 0 & 1 \\end{pmatrix}$ et $\\vec x = (2, 5)$.",
+    "questions": [
+      {
+        "intitule": "$A\\vec x$, au format `(a, b)`",
+        "type": "vecteur",
+        "reponse": [
+          6,
+          5
+        ],
+        "refuses": [
+          "(6, 15)"
+        ],
+        "explication": "**Règle :** ligne × colonne.\n\n**Pas à pas :**\n\n1. Ligne 1 $(3, 0)$ : $3 \\times 2 + 0 \\times 5 = 6$.\n2. Ligne 2 $(0, 1)$ : $0 \\times 2 + 1 \\times 5 = 5$.\n\n$A\\vec x = (6, 5)$.\n\n**Erreur fréquente :** multiplier les deux coordonnées par 3.\n\n**À retenir :** une matrice diagonale multiplie chaque coordonnée par **son** coefficient diagonal."
+      },
+      {
+        "intitule": "L'ensemble des valeurs propres de $A$, au format `{a, b}`",
+        "type": "ensemble",
+        "reponse": [
+          3,
+          1
+        ],
+        "explication": "**Règle :** pour une matrice diagonale (ou triangulaire), les valeurs propres se lisent sur la diagonale.\n\n**Pas à pas :** diagonale $3$ et $1$ ; vecteurs propres associés $(1, 0)$ pour $3$ et $(0, 1)$ pour $1$.\n\n**À retenir :** diagonale = lecture directe, sans calcul."
+      },
+      {
+        "intitule": "$\\vec x = (2, 5)$ est-il un vecteur propre de $A$ ?",
+        "type": "choix",
+        "choix": [
+          "Non : il faudrait le même nombre $\\lambda$ sur les deux coordonnées",
+          "Oui, de valeur propre 3",
+          "Oui, de valeur propre 1",
+          "Oui, car $A$ est diagonale"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** $\\vec x$ est propre s'il existe **un seul** $\\lambda$ tel que $A\\vec x = \\lambda\\vec x$.\n\n**Pas à pas :** $A\\vec x = (6, 5)$. Coordonnée 1 : $6 = 2\\lambda$ donne $\\lambda = 3$. Coordonnée 2 : $5 = 5\\lambda$ donne $\\lambda = 1$. Deux valeurs différentes : **pas** de vecteur propre. $\\vec x$ mélange les deux directions propres.\n\n**Les autres réponses :** « valeur propre 3 » ne marche que sur la 1re coordonnée, « valeur propre 1 » que sur la 2e ; une matrice diagonale ne rend pas tous les vecteurs propres, seulement ceux des axes.\n\n**À retenir :** divise coordonnée par coordonnée ; il faut trouver le même nombre partout."
+      }
+    ],
+    "indices": [
+      "Matrice diagonale : valeurs propres sur la diagonale.",
+      "Compare $A\\vec x = (6, 5)$ et $\\vec x = (2, 5)$ coordonnée par coordonnée."
+    ],
+    "correction": "$A\\vec x = (6, 5)$. Valeurs propres $3$ et $1$, vecteurs propres $(1, 0)$ et $(0, 1)$.\n\n$\\vec x$ n'est pas propre : $\\frac{6}{2} = 3$ mais $\\frac{5}{5} = 1 \\neq 3$."
+  },
+  {
+    "id": "covariance-diagonale",
+    "titre": "De la matrice de covariance à la décision",
+    "difficulte": 2,
+    "enonce": "Un jeu de données à 4 variables a une matrice de covariance **diagonale**, de valeurs propres $6$ ; $3$ ; $0{,}8$ ; $0{,}2$.",
+    "questions": [
+      {
+        "intitule": "Pourquoi les 4 variables d'origine ne sont-elles pas corrélées ?",
+        "type": "choix",
+        "choix": [
+          "Tous les termes hors diagonale (les covariances) sont nuls",
+          "Les valeurs propres sont toutes positives",
+          "La somme des valeurs propres vaut 10",
+          "Il y a 4 valeurs propres différentes"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** hors de la diagonale de $\\Sigma$, on lit les covariances entre paires de variables.\n\n**Pas à pas :** $\\Sigma$ diagonale signifie que toutes ces cases valent 0 : aucune paire de variables ne varie ensemble, elles ne sont pas corrélées.\n\n**Les autres réponses :** des valeurs propres positives, une somme de 10 ou 4 valeurs distinctes n'apprennent rien sur les covariances.\n\n**À retenir :** covariance diagonale = variables non corrélées."
+      },
+      {
+        "intitule": "La variance totale (un nombre)",
+        "type": "nombre",
+        "reponse": 10,
+        "explication": "**Règle :** variance totale = somme des valeurs propres (= somme de la diagonale).\n\n**Pas à pas :** $6 + 3 + 0{,}8 + 0{,}2 = 10$.\n\n**À retenir :** la variance totale sert de dénominateur pour toutes les parts."
+      },
+      {
+        "intitule": "Part expliquée par les 2 premières composantes, en % (un nombre)",
+        "type": "nombre",
+        "reponse": 90,
+        "refuses": [
+          "60",
+          "9"
+        ],
+        "explication": "**Règle :** part cumulée = somme des premières valeurs propres ÷ variance totale.\n\n**Pas à pas :** $\\frac{6 + 3}{10} = \\frac{9}{10} = 90\\,\\%$.\n\n**Erreurs fréquentes :** ne prendre que la 1re ($60\\,\\%$) ; oublier de convertir en pourcentage ($9$).\n\n**À retenir :** on additionne d'abord, on divise ensuite."
+      },
+      {
+        "intitule": "Perte d'information si l'on ne garde que 2 dimensions, en % (un nombre)",
+        "type": "nombre",
+        "reponse": 10,
+        "explication": "**Règle :** perte = part des composantes qu'on oublie = $100\\,\\%$ moins la part gardée.\n\n**Pas à pas :** composantes oubliées : $0{,}8 + 0{,}2 = 1$, soit $\\frac{1}{10} = 10\\,\\%$ ; c'est bien $100 - 90$.\n\n**À retenir :** gardé + perdu = $100\\,\\%$."
+      }
+    ],
+    "indices": [
+      "Hors de la diagonale d'une matrice de covariance : les covariances.",
+      "Variance totale = $6 + 3 + 0{,}8 + 0{,}2$."
+    ],
+    "correction": "Covariance diagonale : toutes les covariances sont nulles, les variables ne sont pas corrélées.\n\nVariance totale $= 10$ ; 2 premières composantes : $\\frac{9}{10} = 90\\,\\%$ ; perte : $10\\,\\%$."
+  },
+  {
+    "id": "trois-visages",
+    "titre": "Trois visages du même phénomène",
+    "difficulte": 3,
+    "enonce": "Un système linéaire $A\\vec x = \\vec b$ (3 équations, 3 inconnues) est tel que $\\det(A) = 0$. On illustre ensuite avec la matrice $2 \\times 2$ $M = \\begin{pmatrix} 1 & 2 \\\\ 2 & 4 \\end{pmatrix}$.",
+    "questions": [
+      {
+        "intitule": "Que peut-on affirmer sur les colonnes de $A$ ?",
+        "type": "choix",
+        "choix": [
+          "Elles forment une famille liée",
+          "Elles forment une base de $\\mathbb{R}^3$",
+          "Elles sont toutes nulles",
+          "On ne peut rien dire"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** $\\det(A) \\neq 0 \\iff$ colonnes libres. Donc $\\det(A) = 0 \\iff$ colonnes **liées**.\n\n**Pas à pas :** une colonne est combinaison des deux autres ; les trois colonnes n'engendrent qu'un plan (ou une droite), pas tout $\\mathbb{R}^3$.\n\n**Les autres réponses :** une base demanderait des colonnes libres ; elles ne sont pas forcément nulles (une seule relation suffit) ; on peut conclure grâce au déterminant.\n\n**À retenir :** $\\det = 0$ = colonnes liées."
+      },
+      {
+        "intitule": "Pourquoi $0$ est-il alors valeur propre de $A$ ?",
+        "type": "choix",
+        "choix": [
+          "Car $\\det(A - 0 \\times I) = \\det(A) = 0$ : $\\lambda = 0$ vérifie l'équation caractéristique",
+          "Car une valeur propre est toujours nulle",
+          "Car $A$ est diagonale",
+          "Car le vecteur nul est vecteur propre"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** $\\lambda$ est valeur propre $\\iff \\det(A - \\lambda I) = 0$.\n\n**Pas à pas :** on teste $\\lambda = 0$ : $A - 0 \\times I = A$, et $\\det(A) = 0$. L'équation caractéristique est vérifiée, donc $0$ est valeur propre.\n\n**Les autres réponses :** les valeurs propres ne sont pas toujours nulles ; rien ne dit que $A$ est diagonale ; le vecteur nul n'est **jamais** un vecteur propre.\n\n**À retenir :** $\\det(A) = 0 \\iff 0$ est valeur propre."
+      },
+      {
+        "intitule": "Vérifie sur $M$ : l'ensemble de ses valeurs propres, au format `{a, b}`",
+        "type": "ensemble",
+        "reponse": [
+          0,
+          5
+        ],
+        "refuses": [
+          "{1, 4}"
+        ],
+        "explication": "**Règle :** $\\det(M - \\lambda I) = 0$.\n\n**Pas à pas :**\n\n1. $(1 - \\lambda)(4 - \\lambda) - 2 \\times 2 = 4 - 5\\lambda + \\lambda^2 - 4 = \\lambda^2 - 5\\lambda$.\n2. $\\lambda(\\lambda - 5) = 0$ : $\\lambda = 0$ ou $\\lambda = 5$.\n\n$\\det(M) = 4 - 4 = 0$ et on retrouve bien $0$ parmi les valeurs propres ; les colonnes $(1, 2)$ et $(2, 4)$ sont liées.\n\n**Erreur fréquente :** lire la diagonale $\\{1, 4\\}$ alors que $M$ n'est pas diagonale.\n\n**À retenir :** le produit des valeurs propres vaut le déterminant : $0 \\times 5 = 0$."
+      },
+      {
+        "intitule": "Que résume la phrase « colonnes liées, déterminant nul, valeur propre nulle » ?",
+        "type": "choix",
+        "choix": [
+          "La matrice écrase l'espace dans une direction et perd de l'information",
+          "La matrice est inversible",
+          "Le système a toujours une seule solution",
+          "La matrice est forcément nulle"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** les trois énoncés décrivent le même phénomène, vu par la dépendance des colonnes (séance 2), le déterminant (séance 4) ou les valeurs propres (séance 5).\n\n**Pas à pas :** une direction $\\vec v \\neq \\vec 0$ est envoyée sur $\\vec 0$ ($A\\vec v = 0 \\times \\vec v$) : l'information portée par cette direction est perdue, et on ne peut pas revenir en arrière.\n\n**Les autres réponses :** « inversible » et « une seule solution » demandent $\\det \\neq 0$ ; la matrice n'est pas nulle, elle perd seulement une direction.\n\n**À retenir :** redondance = perte d'une direction = pas d'inverse."
+      }
+    ],
+    "indices": [
+      "$\\det(A) \\neq 0 \\iff$ colonnes libres.",
+      "Calcule $\\det(A - \\lambda I)$ en $\\lambda = 0$."
+    ],
+    "correction": "a) Colonnes **liées** (famille liée $\\iff$ déterminant nul).\n\nb) $\\det(A - 0 \\times I) = \\det(A) = 0$ : $0$ est valeur propre.\n\nSur $M$ : $\\lambda^2 - 5\\lambda = 0$, valeurs propres $0$ et $5$.\n\nc) Colonnes liées, déterminant nul et valeur propre nulle disent la même chose : la matrice écrase l'espace dans une direction et perd de l'information."
+  }
+]

@@ -1,0 +1,123 @@
+[
+  {
+    "question": "Pour une matrice carrée $A$, laquelle de ces affirmations **n'est pas** équivalente à « $\\det(A) = 0$ » ?",
+    "choix": [
+      "Le système $A\\vec x = \\vec b$ n'a aucune solution, quel que soit $\\vec b$",
+      "Les colonnes de $A$ sont liées",
+      "$0$ est valeur propre de $A$",
+      "$A$ n'est pas inversible"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $\\det(A) = 0 \\iff$ colonnes liées $\\iff$ $0$ valeur propre $\\iff$ $A$ non inversible $\\iff$ **pas de solution unique**.\n\n**Pas à pas :** « pas de solution unique » laisse deux cas : une infinité **ou** aucune, selon $\\vec b$. Exemple : $2x + y = 5$, $6x + 3y = 15$ a $\\det = 0$ et une infinité de solutions.\n\n**Les autres réponses :** « colonnes liées », « $0$ valeur propre » et « pas inversible » sont trois façons exactes de dire $\\det = 0$.\n\n**À retenir :** $\\det = 0$ ne veut pas dire « aucune solution », mais « pas une seule »."
+  },
+  {
+    "question": "Que vaut en général $\\det(A + B)$ ?",
+    "choix": [
+      "Rien de simple : $\\det(A + B) \\neq \\det A + \\det B$ en général",
+      "$\\det A + \\det B$",
+      "$\\det A \\times \\det B$",
+      "$0$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** le déterminant se comporte bien avec le **produit** ($\\det(AB) = \\det A \\det B$), pas avec la somme.\n\n**Pas à pas :** avec $A = B = I_2$ : $\\det A + \\det B = 2$, mais $A + B = 2I_2$ et $\\det(2I_2) = 2 \\times 2 = 4$. Les deux diffèrent.\n\n**Les autres réponses :** « $\\det A + \\det B$ » est le piège classique du formulaire ; « $\\det A \\times \\det B$ » est la règle du **produit** $AB$ ; « $0$ » n'a aucune raison.\n\n**À retenir :** $\\det(AB) = \\det A \\det B$, mais rien de tel pour $A + B$."
+  },
+  {
+    "question": "Quelle est la dérivée de $f(x) = \\sin(5x^2)$ ?",
+    "choix": [
+      "$10x\\cos(5x^2)$",
+      "$\\cos(10x)$",
+      "$10x\\cos(x)$",
+      "$\\cos(5x^2)$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $(u \\circ v)' = v' \\times u'(v)$, soit ici $(\\sin u)' = u'\\cos u$.\n\n**Pas à pas :**\n\n1. Intérieur : $v(x) = 5x^2$, $v'(x) = 10x$.\n2. Extérieur : $\\sin$, de dérivée $\\cos$, **évaluée en $5x^2$** : $\\cos(5x^2)$.\n3. $f'(x) = 10x\\cos(5x^2)$.\n\n**Les autres réponses :** $\\cos(10x)$ dérive l'intérieur **dans** le cosinus ; $10x\\cos(x)$ oublie de garder $5x^2$ dans le cosinus (piège « $u' \\times v'$ ») ; $\\cos(5x^2)$ oublie le facteur $v'$.\n\n**À retenir :** dérivée de l'intérieur, fois dérivée de l'extérieur gardée en l'intérieur."
+  },
+  {
+    "question": "$f$ a pour matrice $A$ et $g$ pour matrice $B$. Quelle est la matrice de $g \\circ f$ ?",
+    "choix": [
+      "$BA$",
+      "$AB$",
+      "$A + B$",
+      "$A^TB$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $(g \\circ f)(\\vec x) = g(f(\\vec x)) = B(A\\vec x) = (BA)\\vec x$.\n\n**Pas à pas :** on applique d'abord $f$ (donc $A$, collée au vecteur, à droite), puis $g$ (donc $B$, à gauche).\n\n**Les autres réponses :** $AB$ correspond à $f \\circ g$ (et $AB \\neq BA$ en général) ; la somme et la transposée n'ont rien à voir avec la composition.\n\n**À retenir :** on lit $g \\circ f$ de droite à gauche, comme le produit $BA$."
+  },
+  {
+    "question": "Dans $\\mathbb{R}^3$, une famille de 4 vecteurs peut-elle être libre ?",
+    "choix": [
+      "Non, une famille libre de $\\mathbb{R}^3$ a au plus 3 vecteurs",
+      "Oui, si les vecteurs sont non nuls",
+      "Oui, toujours",
+      "Seulement si elle est génératrice"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** dans $\\mathbb{R}^n$, une famille libre a **au plus** $n$ vecteurs ; une famille génératrice en a **au moins** $n$.\n\n**Pas à pas :** $\\dim \\mathbb{R}^3 = 3$, donc 4 vecteurs sont forcément liés. En revanche, ils peuvent être générateurs (s'ils contiennent une base).\n\n**Les autres réponses :** des vecteurs non nuls peuvent quand même être liés ; « toujours » est faux ; être génératrice n'empêche pas d'être liée.\n\n**À retenir :** libre $\\leq n$ vecteurs, génératrice $\\geq n$ vecteurs, base $= n$."
+  },
+  {
+    "question": "Lors d'un pivot de Gauss, une ligne devient $0 = 5$. Que conclut-on ?",
+    "choix": [
+      "Le système n'a aucune solution",
+      "Le système a une infinité de solutions",
+      "Le système a une solution unique",
+      "Il faut recommencer le pivot"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** une ligne $0 = c$ avec $c \\neq 0$ est une contradiction : aucune valeur des inconnues ne la rend vraie.\n\n**Pas à pas :** $0x + 0y = 5$ est fausse pour tous $x$, $y$ : le système est **impossible**.\n\n**Les autres réponses :** « infinité » correspond à $0 = 0$ ; « solution unique » à une forme triangulaire complète ; le pivot est juste, il a révélé l'incompatibilité.\n\n**À retenir :** $0 = 0$ : infinité ; $0 = c \\neq 0$ : aucune solution."
+  },
+  {
+    "question": "Quelle affirmation sur la règle de Sarrus est vraie ?",
+    "choix": [
+      "Elle ne marche que pour les déterminants $3 \\times 3$",
+      "Elle marche pour toutes les tailles",
+      "Elle marche pour les $3 \\times 3$ et les $4 \\times 4$",
+      "Elle remplace le pivot pour résoudre les systèmes"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** Sarrus : $aei + bfg + cdh - ceg - bdi - afh$, valable **uniquement** en $3 \\times 3$.\n\n**Pas à pas :** en $4 \\times 4$, on développe par cofacteurs (selon la ligne la plus riche en 0) ; Sarrus donnerait un résultat faux.\n\n**Les autres réponses :** « toutes les tailles » et « $4 \\times 4$ » sont le piège classique ; Sarrus calcule un déterminant, il ne résout pas un système.\n\n**À retenir :** Sarrus = $3 \\times 3$ seulement."
+  },
+  {
+    "question": "Une matrice de covariance est **diagonale**. Que peut-on dire des variables ?",
+    "choix": [
+      "Elles ne sont pas corrélées entre elles",
+      "Elles sont toutes égales",
+      "Elles sont parfaitement redondantes",
+      "Elles ont toutes la même variance"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** les cases hors diagonale sont les covariances entre paires de variables.\n\n**Pas à pas :** diagonale = toutes ces covariances valent 0 = aucune paire ne varie ensemble = variables **non corrélées**. Les valeurs propres sont alors directement les variances.\n\n**Les autres réponses :** « égales » et « redondantes » demanderaient au contraire de fortes covariances ; les variances (sur la diagonale) peuvent être différentes, par exemple $6$, $3$, $0{,}8$, $0{,}2$.\n\n**À retenir :** covariance diagonale = variables non corrélées."
+  },
+  {
+    "question": "Quel lien la séance 7 fait-elle entre la PCA et la séance 5 ?",
+    "choix": [
+      "La PCA est une diagonalisation de la matrice de covariance",
+      "La PCA est un pivot de Gauss sur les données",
+      "La PCA calcule l'inverse de la matrice de données",
+      "La PCA n'a aucun lien avec les valeurs propres"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** les composantes principales sont les vecteurs propres de la matrice de covariance, et leur importance est leur valeur propre.\n\n**Pas à pas :** dans l'exemple du cours, $\\Sigma = \\begin{pmatrix} 2{,}5 & 2 \\\\ 2 & 2{,}5 \\end{pmatrix}$ a pour valeurs propres $4{,}5$ et $0{,}5$ : la 1re composante explique $90\\,\\%$ de la variance.\n\n**Les autres réponses :** le pivot sert aux systèmes ; on n'inverse pas la matrice de données (souvent rectangulaire) ; « aucun lien » est l'inverse de la vérité.\n\n**À retenir :** PCA = diagonaliser une matrice bien choisie, la covariance."
+  },
+  {
+    "question": "Dérivable implique continue. Et la réciproque ?",
+    "choix": [
+      "Fausse : $|x|$ est continue en 0 mais pas dérivable",
+      "Vraie : continue implique dérivable",
+      "Fausse : $x^2$ est continue mais pas dérivable",
+      "On ne peut pas savoir"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** dérivable $\\Rightarrow$ continue, mais une fonction continue peut avoir un « coin » où la tangente n'est pas définie.\n\n**Pas à pas :** $|x|$ se trace sans lever le crayon (continue), mais en 0 la pente vaut $-1$ à gauche et $+1$ à droite : pas de tangente unique, donc pas dérivable.\n\n**Les autres réponses :** « continue implique dérivable » est la réciproque fausse ; $x^2$ est dérivable partout ($2x$) ; on peut savoir grâce au contre-exemple.\n\n**À retenir :** un coin (comme $|x|$ en 0) = continue mais pas dérivable."
+  },
+  {
+    "question": "Quel outil du module correspond à « des variables redondantes » (multicolinéarité) dans un jeu de données ?",
+    "choix": [
+      "Une famille liée de colonnes",
+      "Une matrice diagonale",
+      "Une intégrale",
+      "Une valeur propre très grande"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** une variable redondante est (presque) une combinaison linéaire des autres : les colonnes forment une **famille liée**.\n\n**Pas à pas :** par exemple « prix en euros » et « prix en centimes » : la 2e colonne vaut 100 fois la 1re. Conséquences : déterminant nul, valeur propre nulle de la covariance, et la PCA peut enlever une dimension sans perte.\n\n**Les autres réponses :** une matrice diagonale signale au contraire des variables non corrélées ; les intégrales servent aux quantités cumulées ; une grande valeur propre indique une direction **importante**, pas une redondance.\n\n**À retenir :** multicolinéarité = famille liée = valeur propre (presque) nulle."
+  }
+]

@@ -1,0 +1,104 @@
+[
+  {
+    "question": "Que vaut $\\sigma(0)$ pour la sigmoïde $\\sigma(x) = \\dfrac{1}{1 + e^{-x}}$ ?",
+    "choix": ["$0{,}5$", "$0$", "$1$", "$e$"],
+    "reponse": 0,
+    "explication": "**Règle :** $e^{0} = 1$.\n\n**Pas à pas :** $\\sigma(0) = \\frac{1}{1 + e^{0}} = \\frac{1}{1 + 1} = \\frac12 = 0{,}5$.\n\n**Les autres réponses :** « $0$ » est la limite en $-\\infty$ ; « $1$ » est la limite en $+\\infty$ (ou l'erreur $e^{0} = 0$) ; « $e$ » n'apparaît nulle part dans le calcul.\n\n**À retenir :** score nul ⇒ probabilité $0{,}5$."
+  },
+  {
+    "question": "Quelles valeurs la sigmoïde peut-elle prendre ?",
+    "choix": [
+      "Tous les nombres strictement entre $0$ et $1$",
+      "Tous les nombres entre $-1$ et $1$",
+      "Tous les nombres positifs",
+      "Seulement $0$ ou $1$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $e^{-x} > 0$, donc le dénominateur $1 + e^{-x}$ est toujours plus grand que $1$.\n\n**Pas à pas :**\n\n1. Un nombre plus grand que $1$ sous un $1$ donne une fraction entre $0$ et $1$.\n2. Elle s'approche de $1$ (quand $x \\to +\\infty$) et de $0$ (quand $x \\to -\\infty$) sans les atteindre.\n\n**Les autres réponses :** « entre $-1$ et $1$ » : la sigmoïde n'est jamais négative ; « tous les nombres positifs » : elle ne dépasse jamais $1$ ; « seulement $0$ ou $1$ » confond avec une fonction en escalier (classe finale après seuil).\n\n**À retenir :** $0 < \\sigma(x) < 1$ : c'est pour ça qu'on la lit comme une probabilité."
+  },
+  {
+    "question": "Pour tout réel $x$, $\\sigma(-x)$ est égal à :",
+    "choix": ["$1 - \\sigma(x)$", "$-\\sigma(x)$", "$\\sigma(x)$", "$\\dfrac{1}{\\sigma(x)}$"],
+    "reponse": 0,
+    "explication": "**Règle :** $1 - \\sigma(x) = \\frac{e^{-x}}{1 + e^{-x}}$, et en multipliant haut et bas par $e^{x}$ on obtient $\\frac{1}{e^{x} + 1} = \\sigma(-x)$.\n\n**Exemple :** $\\sigma(2) \\approx 0{,}881$ et $\\sigma(-2) \\approx 0{,}119 = 1 - 0{,}881$.\n\n**Les autres réponses :** « $-\\sigma(x)$ » serait négatif, impossible ; « $\\sigma(x)$ » voudrait dire une courbe symétrique par rapport à l'axe vertical, ce qui n'est pas le cas (elle monte) ; « $\\frac{1}{\\sigma(x)}$ » dépasse $1$.\n\n**À retenir :** $\\sigma(-x) = 1 - \\sigma(x)$."
+  },
+  {
+    "question": "Quelle est la dérivée de la sigmoïde (formule du cours) ?",
+    "choix": [
+      "$\\sigma'(x) = \\sigma(x)\\,\\big(1 - \\sigma(x)\\big)$",
+      "$\\sigma'(x) = \\sigma(x)^2$",
+      "$\\sigma'(x) = 1 - \\sigma(x)$",
+      "$\\sigma'(x) = -e^{-x}$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle (admise) :** $\\sigma' = \\sigma(1 - \\sigma)$. La dérivée se calcule à partir de $\\sigma$ elle-même.\n\n**Exemple :** en $0$, $0{,}5 \\times 0{,}5 = 0{,}25$.\n\n**Les autres réponses :** « $\\sigma(x)^2$ » donnerait $0{,}25$ en $0$ mais pas les bonnes valeurs ailleurs (en $+\\infty$ il tendrait vers $1$ alors que la pente s'aplatit) ; « $1 - \\sigma(x)$ » oublie un facteur ; « $-e^{-x}$ » est la dérivée de $e^{-x}$, pas de $\\sigma$.\n\n**À retenir :** $\\sigma' = \\sigma(1 - \\sigma)$ : c'est ce qui rend le gradient rapide à calculer."
+  },
+  {
+    "question": "Où la dérivée de la sigmoïde est-elle maximale, et que vaut-elle ?",
+    "choix": [
+      "En $x = 0$, où elle vaut $0{,}25$",
+      "En $x = 0$, où elle vaut $0{,}5$",
+      "Quand $x \\to +\\infty$, où elle vaut $1$",
+      "Elle n'a pas de maximum"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $\\sigma' = p(1 - p)$ avec $p = \\sigma(x)$ ; ce produit est maximal quand $p = 0{,}5$.\n\n**Pas à pas :** $p = 0{,}5$ quand $x = 0$, et alors $\\sigma'(0) = 0{,}5 \\times 0{,}5 = 0{,}25$.\n\n**Les autres réponses :** « $0{,}5$ » est $\\sigma(0)$, pas $\\sigma'(0)$ ; en $+\\infty$ la courbe s'aplatit, sa dérivée tend vers $0$ ; « pas de maximum » : il y en a un, en $0$.\n\n**À retenir :** la sigmoïde bascule le plus vite en $0$, avec une pente de $0{,}25$."
+  },
+  {
+    "question": "Un classifieur donne $\\hat p = 0{,}51$ pour un exemple. Que peut-on dire ?",
+    "choix": [
+      "Le modèle est presque totalement incertain",
+      "Le modèle est très sûr que c'est la classe $1$",
+      "La perte est forcément nulle",
+      "Le score $x$ vaut $0{,}51$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** la confiance se mesure à la distance entre $\\hat p$ et $0{,}5$.\n\n**Pas à pas :** $0{,}51 - 0{,}5 = 0{,}01$ : presque aucune distance, le modèle hésite. (Le score correspondant est très proche de $0$.)\n\n**Les autres réponses :** « très sûr » demanderait $\\hat p$ proche de $1$ ; « la perte est forcément nulle » : la perte n'est nulle que pour $\\hat p$ exactement égal à la vraie classe ; « le score vaut $0{,}51$ » confond la sortie $\\sigma(x)$ et le score $x$.\n\n**À retenir :** $\\hat p \\approx 0{,}5$ = incertitude maximale."
+  },
+  {
+    "question": "Quelle est la dérivée de $g(x) = x\\,e^{-x}$ ?",
+    "choix": ["$(1 - x)\\,e^{-x}$", "$e^{-x}$", "$-x\\,e^{-x}$", "$(1 + x)\\,e^{-x}$"],
+    "reponse": 0,
+    "explication": "**Règle :** $(uv)' = u'v + uv'$ avec $u = x$, $v = e^{-x}$, $v' = -e^{-x}$.\n\n**Pas à pas :** $g'(x) = 1 \\times e^{-x} + x \\times (-e^{-x}) = (1 - x)\\,e^{-x}$.\n\n**Les autres réponses :** « $e^{-x}$ » oublie le deuxième terme ; « $-x\\,e^{-x}$ » oublie le premier ; « $(1 + x)\\,e^{-x}$ » perd le signe moins de $(e^{-x})'$.\n\n**À retenir :** $(e^{-x})' = -e^{-x}$."
+  },
+  {
+    "question": "Que vaut $\\lim\\limits_{x \\to +\\infty} x\\,e^{-x}$ ?",
+    "choix": ["$0$", "$+\\infty$", "$1$", "$-\\infty$"],
+    "reponse": 0,
+    "explication": "**Règle :** croissances comparées : $x \\ll e^{x}$, donc $\\frac{x}{e^{x}} \\to 0$.\n\n**Pas à pas :** $x\\,e^{-x} = \\frac{x}{e^{x}}$. Pour $x = 10$ : $\\frac{10}{22\\,026} \\approx 0{,}00045$. L'exponentielle écrase $x$.\n\n**Les autres réponses :** « $+\\infty$ » ne regarde que le $x$ ; « $1$ » n'a pas de raison d'apparaître ; « $-\\infty$ » est la limite en $-\\infty$.\n\n**À retenir :** forme « $\\infty \\times 0$ » avec une exponentielle : l'exponentielle gagne."
+  },
+  {
+    "question": "On approche $e^{0{,}2}$ par $1 + 0{,}2 + \\dfrac{0{,}2^2}{2} = 1{,}22$. Quel est l'ordre de grandeur de l'erreur (reste $\\frac{x^3}{6}$) ?",
+    "choix": ["Environ $0{,}0013$", "Environ $0{,}02$", "Environ $0{,}2$", "Environ $0{,}04$"],
+    "reponse": 0,
+    "explication": "**Règle :** le reste à l'ordre 2 de $e^{x}$ est de l'ordre de $\\frac{x^3}{6}$.\n\n**Pas à pas :**\n\n1. $0{,}2^3 = 0{,}008$.\n2. $\\frac{0{,}008}{6} \\approx 0{,}0013$.\n3. Contrôle : $e^{0{,}2} \\approx 1{,}2214$, écart réel $0{,}0014$.\n\n**Les autres réponses :** « $0{,}02$ » est le terme $\\frac{x^2}{2}$ déjà utilisé ; « $0{,}2$ » est $x$ ; « $0{,}04$ » est $x^2$.\n\n**À retenir :** l'erreur a la taille du premier terme qu'on n'a **pas** gardé."
+  },
+  {
+    "question": "$P(x) = x^3 - 7x + 6$ et $P(1) = 0$. Quel est $Q$ dans $P(x) = (x - 1)\\,Q(x)$ ?",
+    "choix": ["$x^2 + x - 6$", "$x^2 - 7x + 6$", "$x^2 - x - 6$", "$x^2 + 6$"],
+    "reponse": 0,
+    "explication": "**Règle :** $(x - 1)(ax^2 + bx + c) = ax^3 + (b - a)x^2 + (c - b)x - c$, à identifier avec $x^3 + 0x^2 - 7x + 6$.\n\n**Pas à pas :**\n\n1. $a = 1$.\n2. $b - a = 0$ (pas de $x^2$ dans $P$), donc $b = 1$.\n3. $-c = 6$, donc $c = -6$.\n4. Contrôle : $c - b = -6 - 1 = -7$ ✓.\n\n**Les autres réponses :** « $x^2 - 7x + 6$ » recopie les coefficients de $P$ ; « $x^2 - x - 6$ » a une erreur de signe sur $b$ ; « $x^2 + 6$ » oublie le terme en $x$.\n\n**À retenir :** un terme absent de $P$ a un coefficient $0$, il compte dans l'identification."
+  },
+  {
+    "question": "Après avoir divisé $P$ par $(x - x_0)$, on constate que le quotient $Q$ s'annule aussi en $x_0$. Cela signifie :",
+    "choix": [
+      "$x_0$ est une racine double de $P$",
+      "On s'est forcément trompé dans la division",
+      "$P$ n'a pas d'autre racine que $x_0$",
+      "$P$ est en fait de degré $2$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** si $Q(x_0) = 0$, alors $Q(x) = (x - x_0)\\,R(x)$ et $P(x) = (x - x_0)^2 R(x)$ : le facteur apparaît deux fois.\n\n**Exemple :** $x^3 - x^2 - 8x + 12 = (x - 2)(x^2 + x - 6)$, et $x^2 + x - 6$ vaut $0$ en $2$ : $P = (x - 2)^2(x + 3)$.\n\n**Les autres réponses :** « on s'est trompé » : non, c'est un cas normal ; « pas d'autre racine » : l'exemple a aussi $-3$ ; « degré $2$ » : le degré de $P$ ne change pas.\n\n**À retenir :** racine de $P$ et du quotient = racine double."
+  },
+  {
+    "question": "Un polynôme de degré 3 a pour racines $1$, $-2$ et $4$ (coefficient dominant $1$). Sa factorisation est :",
+    "choix": [
+      "$(x - 1)(x + 2)(x - 4)$",
+      "$(x + 1)(x - 2)(x + 4)$",
+      "$(x - 1)(x - 2)(x - 4)$",
+      "$x(x - 1)(x + 2)(x - 4)$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** chaque racine $r$ donne le facteur $(x - r)$.\n\n**Pas à pas :**\n\n| Racine | Facteur |\n|---|---|\n| $1$ | $x - 1$ |\n| $-2$ | $x - (-2) = x + 2$ |\n| $4$ | $x - 4$ |\n\n**Les autres réponses :** « $(x + 1)(x - 2)(x + 4)$ » inverse tous les signes ; « $(x - 1)(x - 2)(x - 4)$ » se trompe sur la racine négative ; « $x(x - 1)(x + 2)(x - 4)$ » est de degré $4$ et ajoute la racine $0$.\n\n**À retenir :** racine négative ⇒ un $+$ dans le facteur."
+  }
+]

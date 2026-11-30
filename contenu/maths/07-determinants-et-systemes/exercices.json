@@ -359,6 +359,121 @@
     "correction": "$$\\Delta = \\begin{vmatrix} 2 & 3 \\\\ 1 & -2 \\end{vmatrix} = -4 - 3 = -7$$\n\n$$\\Delta_x = \\begin{vmatrix} 8 & 3 \\\\ -3 & -2 \\end{vmatrix} = -16 + 9 = -7 \\qquad \\Delta_y = \\begin{vmatrix} 2 & 8 \\\\ 1 & -3 \\end{vmatrix} = -6 - 8 = -14$$\n\nDonc $x = \\dfrac{-7}{-7} = 1$ et $y = \\dfrac{-14}{-7} = 2$. Vérification : $2 + 6 = 8$ et $1 - 4 = -3$."
   },
   {
+    "id": "cramer-fractions",
+    "titre": "Cramer avec une solution en fractions",
+    "difficulte": 2,
+    "enonce": "Résous par la règle de Cramer (exercice 7 de la fiche) :\n\n$$\\begin{cases} 3x + 2y = 7 \\\\ x - y = 1 \\end{cases}$$\n\nLes fractions s'écrivent `9/5`.",
+    "questions": [
+      {
+        "intitule": "$\\Delta$",
+        "type": "nombre",
+        "reponse": -5,
+        "refuses": [
+          "-1",
+          "5"
+        ],
+        "explication": "**Règle :** $\\Delta = \\begin{vmatrix} a & b \\\\ c & d \\end{vmatrix} = ad - bc$, avec en colonne 1 les coefficients de $x$ et en colonne 2 ceux de $y$.\n\n**Pas à pas :**\n\n1. Coefficients de $x$ : $3$ et $1$ ; de $y$ : $2$ et $-1$.\n2. $\\Delta = \\begin{vmatrix} 3 & 2 \\\\ 1 & -1 \\end{vmatrix}$.\n3. $ad = 3 \\times (-1) = -3$ ; $bc = 2 \\times 1 = 2$.\n4. $\\Delta = -3 - 2 = -5$.\n\n**Erreurs fréquentes :** écrire $-3 + 2 = -1$ (on **soustrait** $bc$) ; oublier le signe de $-y$ et trouver $5$.\n\n**À retenir :** $\\Delta \\neq 0$ : une seule solution, Cramer s'applique."
+      },
+      {
+        "intitule": "$\\Delta_x$",
+        "type": "nombre",
+        "reponse": -9,
+        "refuses": [
+          "-5",
+          "9"
+        ],
+        "explication": "**Règle :** $\\Delta_x$ = $\\Delta$ où la **colonne de $x$** est remplacée par le second membre $(7, 1)$.\n\n**Pas à pas :**\n\n1. $\\Delta_x = \\begin{vmatrix} 7 & 2 \\\\ 1 & -1 \\end{vmatrix}$.\n2. $ad = 7 \\times (-1) = -7$ ; $bc = 2 \\times 1 = 2$.\n3. $\\Delta_x = -7 - 2 = -9$.\n\n**Erreur fréquente :** remplacer la colonne de $y$ au lieu de celle de $x$.\n\n**À retenir :** pour $\\Delta_x$, c'est la 1re colonne qui change."
+      },
+      {
+        "intitule": "$\\Delta_y$",
+        "type": "nombre",
+        "reponse": -4,
+        "refuses": [
+          "4",
+          "-10"
+        ],
+        "explication": "**Règle :** $\\Delta_y$ : on garde la colonne de $x$ $(3, 1)$ et on remplace la colonne de $y$ par $(7, 1)$.\n\n**Pas à pas :**\n\n1. $\\Delta_y = \\begin{vmatrix} 3 & 7 \\\\ 1 & 1 \\end{vmatrix}$.\n2. $ad = 3 \\times 1 = 3$ ; $bc = 7 \\times 1 = 7$.\n3. $\\Delta_y = 3 - 7 = -4$.\n\n**Erreurs fréquentes :** calculer $bc - ad = 4$ ; additionner, $3 + 7 = 10$, puis mettre un signe moins.\n\n**À retenir :** toujours $ad - bc$, diagonale descendante moins diagonale montante."
+      },
+      {
+        "intitule": "La solution, au format `(x, y)`",
+        "type": "vecteur",
+        "reponse": [
+          1.8,
+          0.8
+        ],
+        "acceptes": [
+          "(9/5, 4/5)",
+          "(1.8; 0.8)"
+        ],
+        "refuses": [
+          "(-9/5, -4/5)",
+          "(5/9, 5/4)"
+        ],
+        "explication": "**Règle :** $x = \\dfrac{\\Delta_x}{\\Delta}$ et $y = \\dfrac{\\Delta_y}{\\Delta}$ ; la solution n'est pas forcément entière.\n\n**Pas à pas :**\n\n1. $x = \\frac{-9}{-5} = \\frac{9}{5}$ (moins divisé par moins donne plus).\n2. $y = \\frac{-4}{-5} = \\frac{4}{5}$.\n3. Vérification : $3 \\times \\frac{9}{5} + 2 \\times \\frac{4}{5} = \\frac{27 + 8}{5} = \\frac{35}{5} = 7$ et $\\frac{9}{5} - \\frac{4}{5} = \\frac{5}{5} = 1$.\n\n**Erreurs fréquentes :** garder les signes moins, $(-9/5, -4/5)$ ; diviser dans le mauvais sens, $\\Delta / \\Delta_x$.\n\n**À retenir :** $\\Delta$ est **toujours au dénominateur** ; une fraction comme résultat n'est pas le signe d'une erreur."
+      }
+    ],
+    "indices": [
+      "$\\Delta$ : coefficients de $x$ en colonne 1, de $y$ en colonne 2.",
+      "$\\Delta_x = \\begin{vmatrix} 7 & 2 \\\\ 1 & -1 \\end{vmatrix}$ et $\\Delta_y = \\begin{vmatrix} 3 & 7 \\\\ 1 & 1 \\end{vmatrix}$."
+    ],
+    "correction": "$$\\Delta = \\begin{vmatrix} 3 & 2 \\\\ 1 & -1 \\end{vmatrix} = -5 \\qquad \\Delta_x = \\begin{vmatrix} 7 & 2 \\\\ 1 & -1 \\end{vmatrix} = -9 \\qquad \\Delta_y = \\begin{vmatrix} 3 & 7 \\\\ 1 & 1 \\end{vmatrix} = -4$$\n\nDonc $x = \\dfrac{-9}{-5} = \\dfrac{9}{5}$ et $y = \\dfrac{-4}{-5} = \\dfrac{4}{5}$. Vérification : $\\frac{27}{5} + \\frac{8}{5} = 7$ et $\\frac{9}{5} - \\frac{4}{5} = 1$."
+  },
+  {
+    "id": "cramer-3x3",
+    "titre": "Cramer en 3 × 3",
+    "difficulte": 3,
+    "enonce": "Résous par la règle de Cramer (déterminants $3 \\times 3$ par Sarrus ou cofacteurs) :\n\n$$\\begin{cases} 2x + y - z = 1 \\\\ x + 3y + 2z = 13 \\\\ x + z = 4 \\end{cases}$$",
+    "questions": [
+      {
+        "intitule": "$\\Delta$",
+        "type": "nombre",
+        "reponse": 10,
+        "refuses": [
+          "4",
+          "-10"
+        ],
+        "explication": "**Règle :** $\\Delta$ est le déterminant de la matrice des coefficients $\\begin{pmatrix} 2 & 1 & -1 \\\\ 1 & 3 & 2 \\\\ 1 & 0 & 1 \\end{pmatrix}$ (attention : $x + z = 4$ s'écrit $1x + 0y + 1z$).\n\n**Pas à pas (cofacteurs, 1re ligne, signes $+ - +$) :**\n\n1. $2 \\times \\begin{vmatrix} 3 & 2 \\\\ 0 & 1 \\end{vmatrix} = 2 \\times (3 - 0) = 6$.\n2. $-1 \\times \\begin{vmatrix} 1 & 2 \\\\ 1 & 1 \\end{vmatrix} = -1 \\times (1 - 2) = 1$.\n3. $+(-1) \\times \\begin{vmatrix} 1 & 3 \\\\ 1 & 0 \\end{vmatrix} = -1 \\times (0 - 3) = 3$.\n4. $\\Delta = 6 + 1 + 3 = 10$.\n\nPar Sarrus : $2 \\cdot 3 \\cdot 1 + 1 \\cdot 2 \\cdot 1 + (-1) \\cdot 1 \\cdot 0 - (-1) \\cdot 3 \\cdot 1 - 1 \\cdot 1 \\cdot 1 - 2 \\cdot 2 \\cdot 0 = 6 + 2 + 0 + 3 - 1 - 0 = 10$.\n\n**Erreurs fréquentes :** oublier le $0$ devant $y$ dans la 3e équation ; oublier le signe $-$ du 2e cofacteur.\n\n**À retenir :** écris d'abord la matrice des coefficients en mettant les $0$ des inconnues absentes."
+      },
+      {
+        "intitule": "$\\Delta_x$",
+        "type": "nombre",
+        "reponse": 10,
+        "explication": "**Règle :** on remplace la colonne de $x$ par le second membre $(1, 13, 4)$.\n\n**Pas à pas :** $\\Delta_x = \\begin{vmatrix} 1 & 1 & -1 \\\\ 13 & 3 & 2 \\\\ 4 & 0 & 1 \\end{vmatrix}$, cofacteurs sur la 1re ligne :\n\n1. $1 \\times (3 \\times 1 - 2 \\times 0) = 3$.\n2. $-1 \\times (13 \\times 1 - 2 \\times 4) = -(13 - 8) = -5$.\n3. $+(-1) \\times (13 \\times 0 - 3 \\times 4) = -1 \\times (-12) = 12$.\n4. $\\Delta_x = 3 - 5 + 12 = 10$.\n\n**Erreur fréquente :** remplacer une ligne au lieu d'une colonne.\n\n**À retenir :** le second membre se range **debout**, à la place des coefficients de $x$."
+      },
+      {
+        "intitule": "$\\Delta_y$",
+        "type": "nombre",
+        "reponse": 20,
+        "explication": "**Règle :** on garde les colonnes de $x$ et $z$, on remplace celle de $y$ par $(1, 13, 4)$.\n\n**Pas à pas :** $\\Delta_y = \\begin{vmatrix} 2 & 1 & -1 \\\\ 1 & 13 & 2 \\\\ 1 & 4 & 1 \\end{vmatrix}$ :\n\n1. $2 \\times (13 \\times 1 - 2 \\times 4) = 2 \\times 5 = 10$.\n2. $-1 \\times (1 \\times 1 - 2 \\times 1) = -1 \\times (-1) = 1$.\n3. $+(-1) \\times (1 \\times 4 - 13 \\times 1) = -1 \\times (-9) = 9$.\n4. $\\Delta_y = 10 + 1 + 9 = 20$.\n\n**Erreur fréquente :** se tromper de signe sur $-1 \\times (-1)$.\n\n**À retenir :** un produit de deux nombres négatifs est positif."
+      },
+      {
+        "intitule": "$\\Delta_z$",
+        "type": "nombre",
+        "reponse": 30,
+        "explication": "**Règle :** on remplace la colonne de $z$ par $(1, 13, 4)$.\n\n**Pas à pas :** $\\Delta_z = \\begin{vmatrix} 2 & 1 & 1 \\\\ 1 & 3 & 13 \\\\ 1 & 0 & 4 \\end{vmatrix}$ :\n\n1. $2 \\times (3 \\times 4 - 13 \\times 0) = 24$.\n2. $-1 \\times (1 \\times 4 - 13 \\times 1) = -1 \\times (-9) = 9$.\n3. $+1 \\times (1 \\times 0 - 3 \\times 1) = -3$.\n4. $\\Delta_z = 24 + 9 - 3 = 30$.\n\n**À retenir :** quatre déterminants $3 \\times 3$ pour un seul système : c'est pour ça qu'on préfère le pivot dès que le système grandit."
+      },
+      {
+        "intitule": "La solution, au format `(x, y, z)`",
+        "type": "vecteur",
+        "reponse": [
+          1,
+          2,
+          3
+        ],
+        "refuses": [
+          "(10, 20, 30)"
+        ],
+        "explication": "**Règle :** $x = \\frac{\\Delta_x}{\\Delta}$, $y = \\frac{\\Delta_y}{\\Delta}$, $z = \\frac{\\Delta_z}{\\Delta}$.\n\n**Pas à pas :**\n\n1. $x = \\frac{10}{10} = 1$, $y = \\frac{20}{10} = 2$, $z = \\frac{30}{10} = 3$.\n2. Vérification : $2 + 2 - 3 = 1$ ✓, $1 + 6 + 6 = 13$ ✓, $1 + 3 = 4$ ✓.\n\n**Erreur fréquente :** donner $(10, 20, 30)$ en oubliant de diviser par $\\Delta$.\n\n**À retenir :** toujours vérifier la solution dans les trois équations."
+      }
+    ],
+    "indices": [
+      "Matrice des coefficients : $\\begin{pmatrix} 2 & 1 & -1 \\\\ 1 & 3 & 2 \\\\ 1 & 0 & 1 \\end{pmatrix}$ (le $0$ vient de l'absence de $y$ dans la 3e équation).",
+      "Développe chaque déterminant selon la 1re ligne, signes $+$, $-$, $+$.",
+      "Tu dois trouver $\\Delta = 10$."
+    ],
+    "correction": "$\\Delta = 10$, $\\Delta_x = 10$, $\\Delta_y = 20$, $\\Delta_z = 30$.\n\nDonc $x = 1$, $y = 2$, $z = 3$. Vérification : $2 + 2 - 3 = 1$, $1 + 6 + 6 = 13$, $1 + 3 = 4$."
+  },
+  {
     "id": "pivot-solution-unique",
     "titre": "Pivot de Gauss : une seule solution",
     "difficulte": 2,

@@ -5,7 +5,8 @@
 - [ ] Rust : ajouter les nouveaux chapitres du cours ESGI au fil de l'eau (passer leur `source` à `"cours"`)
 - [x] Rust avancé : pointeurs intelligents, concurrence, async, macros, unsafe, Loco (matière `rust-avance`)
 - [ ] Rust avancé : exercices avec tokio / rayon si les dépendances externes sont un jour acceptées
-- [ ] Maths : séance 6 (PCA) et suivantes, uniquement le contenu des cours
+- [x] Maths : séances 6 à 9 (sigmoïde, critères de convergence, PCA / SVD, synthèse, entraînement type examen, flashs CC1), faites le 30/11/2026
+- [ ] Maths : nouvelles séances du trimestre 2 quand les supports arrivent
 - [ ] Combinatoire : chapitre 3 (théorie des graphes) et trimestre 2 (programmation linéaire, simplexe, PLNE) quand les supports arrivent
 - [ ] Combinatoire : transformer en exercices Rust le code de la descente, du recuit et de l'algorithme génétique quand il sera distribué
 - [x] Combinatoire : petites animations (recuit, roulette, tournoi) comme dans les slides
