@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { assemblerQuestion, htmlQuestion } from '../js/quiz-moteur.js';
 import { compterBonnes, estTerminee, nouvellePartie, partieValide, peutReinitialiser, questionsDeLaPartie, questionsRatees, texteCompteur } from '../js/vues/quiz.js';
 
 const questions = [
@@ -88,5 +89,23 @@ describe('compteur et questions ratées', () => {
     assert.equal(peutReinitialiser(partie), true);
     assert.equal(peutReinitialiser(nouvellePartie(questions, [0])), true);
     assert.equal(peutReinitialiser(null), false);
+  });
+});
+
+describe('affichage de la question', () => {
+  it("garde une question d'une ligne dans un paragraphe", () => {
+    globalThis.window ??= {};
+    const html = htmlQuestion('Que vaut x ?', '<span class="numero">1.</span>');
+    assert.equal(html, '<p class="question-texte"><span class="numero">1.</span><span>Que vaut x ?</span></p>');
+  });
+
+  it("place le code d'une question sur plusieurs lignes dans un bloc, après la phrase", () => {
+    const html = assemblerQuestion("<p>Qu'affiche ce code ?</p><pre><code>let x = 1;\n</code></pre>", '<span class="numero">2.</span>', ' lang="en"');
+    assert.equal(html, "<div class=\"question-texte markdown\" lang=\"en\"><p><span class=\"numero\">2.</span>Qu'affiche ce code ?</p><pre><code>let x = 1;\n</code></pre></div>");
+  });
+
+  it("met l'en-tête sur sa propre ligne quand la question commence par du code", () => {
+    const html = assemblerQuestion('<pre><code>x\n</code></pre>', '<span class="numero">3.</span>');
+    assert.equal(html, '<div class="question-texte markdown"><p><span class="numero">3.</span></p><pre><code>x\n</code></pre></div>');
   });
 });

@@ -436,6 +436,7 @@ Les quiz du jour (Hermes, 8 h et 20 h) ne sont pas dans `contenu/` : un fichier 
 
 - `chapitre` : clé `domaine/chapitre` d'un dossier existant de `contenu/` (sert aux formules, à la coloration du code et au lien « Revoir le cours »). `bonus` : `true` pour la question bonus d'anglais (facultatif).
 - Le script ajoute `format`, `version`, `id` (`AAAA-MM-JJ-matin` ou `-soir`, heure de Paris, matin avant 14 h, `-2`, `-3`… si l'id existe), `creeLe`, `moment` et `importe`. Ne pas les écrire.
+- Code dans une question : la phrase, une ligne vide, puis un bloc ```` ```rust ```` (ou `python`, `c`, `sql`…) sur ses propres lignes ; le site l'affiche dans un encadré de code coloré. Une question sur plusieurs lignes est rendue en Markdown complet (blocs, tableaux), une question d'une ligne reste en ligne. Petits bouts de code, valeurs et sorties de programme entre backticks, aussi dans les choix (`` `Some(3)` ``).
 - Explications : même style « bête mais complet » que les quiz, sans limite de 400 caractères, en Markdown complet. LaTeX (`\` doublés) seulement pour `maths` et `combinatoire`.
 
 Vérification (rien n'est écrit en cas d'erreur, les messages donnent le numéro de la question) :

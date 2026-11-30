@@ -69,6 +69,17 @@ export function peutReinitialiser(partie) {
   return Array.isArray(partie?.selection) || Object.keys(partie?.reponses ?? {}).length > 0;
 }
 
+export function htmlQuestion(texte, entete, { formules = true, langue } = {}) {
+  const attributLangue = langue ? ` lang="${langue}"` : '';
+  if (!texte.includes('\n')) return `<p class="question-texte">${entete}<span${attributLangue}>${rendreMarkdownEnLigne(texte, { formules })}</span></p>`;
+  return assemblerQuestion(rendreMarkdown(texte, { formules }), entete, attributLangue);
+}
+
+export function assemblerQuestion(html, entete, attributLangue = '') {
+  const contenu = html.startsWith('<p>') ? html.replace('<p>', () => `<p>${entete}`) : `<p>${entete}</p>${html}`;
+  return `<div class="question-texte markdown"${attributLangue}>${contenu}</div>`;
+}
+
 export function texteCompteur(partie, questions) {
   const total = questionsDeLaPartie(partie, questions).length;
   const repondues = compterRepondues(partie, questions);
@@ -104,7 +115,7 @@ export function lancerQuiz({
       .join('');
     return `
       <div class="question" data-index="${index}">
-        <p class="question-texte"><span class="numero">${numero}.</span>${etiquetteDe(question)}<span${attributLangue}>${enLigne(question.question)}</span></p>
+        ${htmlQuestion(question.question, `<span class="numero">${numero}.</span>${etiquetteDe(question)}`, { formules, langue })}
         <div class="choix">${choix}</div>
         <div class="explication markdown" role="status" tabindex="-1" hidden></div>
       </div>`;
@@ -163,6 +174,7 @@ export function lancerQuiz({
       reinitialiser.hidden = !peutReinitialiser(partie);
     };
     indices.forEach((index) => {
+      colorerCode(blocDe(index).querySelector('.question-texte'), optionsDe(questions[index]).surligneur);
       if (partie.reponses[index] !== undefined) corrigerQuestion(blocDe(index), questions[index], partie.reponses[index]);
     });
     majCompteur();
