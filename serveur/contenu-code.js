@@ -149,6 +149,7 @@ async function chapitresCode(dossierContenu, langage) {
       description: meta.description ?? '',
       source: meta.source ?? 'fondamentaux',
       ...(meta.supports ? { supports: meta.supports } : {}),
+      ...(meta.videos ? { videos: meta.videos } : {}),
       exercices,
       quiz: await lireQuiz(dossierContenu, id),
     });

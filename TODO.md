@@ -17,6 +17,9 @@
 - [ ] Algorithmique avancée : listes doublement chaînées et circulaires
 - [x] Schooding : transcriptions YouTube des séances (Algo 04 à 09, vidéo Python « listes en compréhension ») relues et intégrées le 18/11/2026 (récupérées avec `py -m yt_dlp --skip-download --write-auto-subs --sub-langs fr`)
 - [ ] Anglais : séances 2 et 4 du semestre (absentes des sources), partie écoute du TOEIC et du mini test Sales (audios non fournis)
+- [x] Vidéos YouTube complémentaires en bas des cours MyGES (maths, combinatoire, électif : 110 vidéos, 30/11/2026) ; la synchro `/obsidian -esgi` en ajoute aux nouveaux chapitres
+- [ ] Cours électif : Géoportail ferme en septembre 2026, remplacé par cartes.gouv.fr (chapitre 02 à mettre à jour)
+- [ ] Vidéos : des notions restent sans vidéo (relations d'ordre, produits Π, log en base a, pseudo-polynomial, règle du coude PCA…), à compléter si de bonnes vidéos sortent
 - [ ] Cours électif : compléter avec les vrais supports (chapitres 02 à 07 faits d après le chat ; vérifier les noms des champs BD TOPO et des extensions QGIS)
 - [x] Explications « bêtes mais complètes » partout (23/11/2026) : `explication` dans chaque question d'exercice, explications de quiz et cours réécrits pas à pas avec « À retenir » (règle dans `CONTENU.md`, « Style des explications »)
 - [ ] Rust 06 (enums) : plusieurs anciens blocs du cours sont des extraits qui ne compilent pas seuls avec « Essayer » (et l'inventaire du §5 donne des avertissements)

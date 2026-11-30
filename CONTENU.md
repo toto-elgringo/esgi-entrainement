@@ -65,6 +65,20 @@ Le texte entre crochets décrit l'image (lecteur d'écran) ; le titre entre guil
 
 Outil de découpe (Python + PyMuPDF + Pillow ; Chrome pour les diapos `.svg`) : `python -W ignore scripts/captures.py texte <pdf>` (repérer les pages), `planche <pdf | dossier de .svg> <dossier>` (vignettes numérotées), `page <pdf> <N> <sortie.jpg>` (page avec une grille au dixième), `capture <pdf> <N> <x0> <y0> <x1> <y1> <sortie.webp>` (zone en fractions de la page, marges rognées).
 
+## Vidéos complémentaires (`videos` dans `chapitre.json`, facultatif)
+
+Des vidéos YouTube choisies pour revoir les notions **après** le cours. Elles s'affichent tout en bas du cours (« Pour aller plus loin : vidéos »), en cartes avec miniature : le lecteur YouTube (`youtube-nocookie.com`) ne se charge qu'au clic. Ajoutées pour les chapitres tirés de MyGES (pas l'anglais, pas Schooding qui a déjà les vidéos du prof).
+
+```json
+"videos": [
+  {"id": "g_Y_ZfBQRQc", "titre": "Matrice diagonalisable : méthode du polynôme caractéristique", "chaine": "jaicompris Maths", "duree": "10:55", "explique": "La méthode pas à pas pour savoir si une matrice est diagonalisable."}
+]
+```
+
+- `id` : identifiant YouTube (11 caractères) ; `duree` : `m:ss` ou `h:mm:ss` ; `titre`, `chaine`, `explique` (une phrase simple : ce que la vidéo apporte) obligatoires. Pas deux fois la même vidéo.
+- 1 à 4 vidéos qui couvrent ensemble toutes les notions du chapitre, en français d'abord (sinon « (en anglais) » dans `explique`), la première à regarder en tête.
+- Outil : `node scripts/videos.js chercher "<requête>" [nombre]`, `node scripts/videos.js details <id>` (description, chapitres, durée, vues : à lire avant de choisir), `node scripts/videos.js miniatures [domaine[/chapitre]]` (miniatures dans `images/videos/<id>.jpg`, signalées par `verifier-contenu` si absentes). Il faut `yt-dlp`.
+
 ## Domaines de code (Rust, Python, C)
 
 Les trois langages ont **le même format**, seule l'extension des fichiers change : `.rs` (Rust), `.py` (Python), `.c` (C). Les exemples ci-dessous sont en Rust. **Après chaque ajout ou modification, lance `npm run sommaire`** : le site lit la liste des chapitres et des exercices dans `contenu/<langage>/sommaire.json`.
@@ -316,7 +330,7 @@ Un nouveau chapitre doit être ajouté dans la liste `chapitres` de `programme.j
 }
 ```
 
-`source` est le nom de la séance ou du cours d'origine. `matieres` liste les matières concernées (un chapitre peut être dans les deux). `supports` : voir « Supports originaux » plus haut.
+`source` est le nom de la séance ou du cours d'origine. `matieres` liste les matières concernées (un chapitre peut être dans les deux). `supports` : voir « Supports originaux » plus haut. `videos` : voir « Vidéos complémentaires » plus haut.
 
 ### Les formules (maths et combinatoire)
 

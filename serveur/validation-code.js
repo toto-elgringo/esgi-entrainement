@@ -1,5 +1,6 @@
 import { validerQuiz as validerQuizCommun } from '../js/maths/validation.js';
 import { validerSupports } from '../js/supports.js';
+import { validerVideos } from '../js/videos.js';
 import { fichiersExercice } from './contenu-code.js';
 
 const TYPES = ['tests', 'sortie'];
@@ -20,6 +21,7 @@ export function validerMetaChapitre(meta) {
   if (!texteRempli(meta.titre)) problemes.push('chapitre.json : « titre » manquant');
   if (!SOURCES.includes(meta.source)) problemes.push(`chapitre.json : « source » doit valoir ${SOURCES.join(' ou ')}`);
   problemes.push(...validerSupports(meta.supports));
+  problemes.push(...validerVideos(meta.videos));
   return problemes;
 }
 
