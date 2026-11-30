@@ -1,0 +1,361 @@
+[
+  {
+    "id": "suites-equivalentes",
+    "titre": "Trouver un équivalent",
+    "difficulte": 1,
+    "enonce": "Pour chaque suite, trouve un équivalent simple quand $n \\to +\\infty$. Pour une expression, utilise la variable `n`, par exemple `3/n^2`.",
+    "questions": [
+      {
+        "intitule": "Limite de $\\dfrac{n^2 + 3n}{n^2}$ quand $n \\to +\\infty$",
+        "type": "nombre",
+        "reponse": 1,
+        "refuses": ["0", "3"],
+        "explication": "**Règle :** on coupe la fraction en morceaux et on regarde ce que devient chacun.\n\n**Pas à pas :**\n\n1. $\\frac{n^2 + 3n}{n^2} = \\frac{n^2}{n^2} + \\frac{3n}{n^2} = 1 + \\frac{3}{n}$.\n2. $\\frac3n \\to 0$.\n3. Limite : $1$. Donc $n^2 + 3n \\sim n^2$.\n\n**Erreurs fréquentes :** $3$ (on a gardé le coefficient du terme négligeable) ; $0$ (on a cru qu'une fraction en $n$ tendait toujours vers $0$).\n\n**À retenir :** $u_n \\sim v_n$ veut dire $\\frac{u_n}{v_n} \\to 1$."
+      },
+      {
+        "intitule": "Un équivalent simple de $u_n = \\dfrac{3n + 2}{n^3 + 1}$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "3/n^2",
+        "acceptes": ["3n^(-2)", "3n/n^3"],
+        "refuses": ["3/n^3", "1/n^2", "3/n", "2"],
+        "explication": "**Règle :** on garde le terme dominant (de plus haut degré) en haut et en bas.\n\n**Pas à pas :**\n\n1. En haut : $3n$ domine $2$.\n2. En bas : $n^3$ domine $1$.\n3. $u_n \\sim \\frac{3n}{n^3} = \\frac{3}{n^2}$.\n\n**Erreurs fréquentes :** $\\frac{3}{n^3}$ (on a oublié le $n$ du numérateur) ; $\\frac{1}{n^2}$ (on a perdu le coefficient $3$, le rapport tendrait vers $3$, pas vers $1$) ; $2$ (on a gardé les constantes).\n\n**À retenir :** terme dominant du haut sur terme dominant du bas, coefficients compris."
+      },
+      {
+        "intitule": "Un équivalent simple de $w_n = \\dfrac{5n^2 - n}{2n^4 + 7}$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "5/(2n^2)",
+        "acceptes": ["2.5/n^2", "5n^2/(2n^4)"],
+        "refuses": ["5/n^2", "5/(2n^4)", "1/n^2"],
+        "explication": "**Règle :** terme dominant en haut, terme dominant en bas, puis on simplifie les puissances.\n\n**Pas à pas :**\n\n1. En haut : $5n^2$ domine $-n$.\n2. En bas : $2n^4$ domine $7$.\n3. $w_n \\sim \\frac{5n^2}{2n^4} = \\frac{5}{2n^2}$.\n\n**Erreurs fréquentes :** $\\frac{5}{n^2}$ (on a oublié le $2$ du dénominateur) ; $\\frac{5}{2n^4}$ (on n'a pas simplifié par $n^2$).\n\n**À retenir :** $\\frac{n^2}{n^4} = \\frac{1}{n^2}$ : on soustrait les exposants."
+      },
+      {
+        "intitule": "A-t-on $n^2 + n \\sim n^3$ ?",
+        "type": "choix",
+        "choix": ["Non, car $\\dfrac{n^2 + n}{n^3} \\to 0$", "Oui, car les deux tendent vers $+\\infty$", "Oui, car $n^3$ est plus grand"],
+        "reponse": 0,
+        "explication": "**Règle :** deux suites sont équivalentes si leur **quotient** tend vers $1$, pas si elles ont la même limite.\n\n**Pas à pas :**\n\n1. $\\frac{n^2 + n}{n^3} = \\frac1n + \\frac{1}{n^2}$.\n2. Ce quotient tend vers $0$, pas vers $1$.\n3. Donc ce ne sont **pas** des suites équivalentes ($n^2 + n \\sim n^2$, mais pas $n^3$).\n\n**Les autres réponses :** « les deux tendent vers $+\\infty$ » : beaucoup de suites tendent vers $+\\infty$ sans être équivalentes ($n$ et $n^2$) ; « $n^3$ est plus grand » est justement la raison pour laquelle le quotient tend vers $0$.\n\n**À retenir :** équivalent = quotient qui tend vers $1$."
+      }
+    ],
+    "indices": [
+      "Coupe la fraction en morceaux, ou ne garde que les termes de plus haut degré.",
+      "$\\dfrac{n^a}{n^b} = \\dfrac{1}{n^{b-a}}$ quand $b > a$."
+    ],
+    "correction": "- $\\frac{n^2 + 3n}{n^2} = 1 + \\frac3n \\to 1$ : $n^2 + 3n \\sim n^2$.\n- $\\frac{3n + 2}{n^3 + 1} \\sim \\frac{3n}{n^3} = \\frac{3}{n^2}$.\n- $\\frac{5n^2 - n}{2n^4 + 7} \\sim \\frac{5n^2}{2n^4} = \\frac{5}{2n^2}$.\n- $\\frac{n^2 + n}{n^3} \\to 0 \\neq 1$ : $n^2 + n$ n'est pas équivalente à $n^3$."
+  },
+  {
+    "id": "series-de-riemann",
+    "titre": "Reconnaître une série de Riemann",
+    "difficulte": 1,
+    "enonce": "On rappelle : $\\displaystyle\\sum_{n=1}^{+\\infty} \\frac{1}{n^{\\alpha}}$ converge si et seulement si $\\alpha > 1$.",
+    "questions": [
+      {
+        "intitule": "$\\displaystyle\\sum_{n=1}^{+\\infty} \\frac{1}{n^4}$",
+        "type": "choix",
+        "choix": ["Converge", "Diverge"],
+        "reponse": 0,
+        "explication": "**Règle :** Riemann avec $\\alpha > 1$ ⇒ convergence.\n\n**Pas à pas :** $\\alpha = 4$, et $4 > 1$ : la série converge.\n\n**Les autres réponses :** « Diverge » confondrait avec le cas $\\alpha \\le 1$.\n\n**À retenir :** plus $\\alpha$ est grand, plus les termes rétrécissent vite."
+      },
+      {
+        "intitule": "$\\displaystyle\\sum_{n=1}^{+\\infty} \\frac{1}{\\sqrt n}$",
+        "type": "choix",
+        "choix": ["Diverge, car $\\alpha = \\frac12 \\le 1$", "Converge, car $\\frac{1}{\\sqrt n} \\to 0$", "Converge, car $\\alpha = 2 > 1$"],
+        "reponse": 0,
+        "explication": "**Règle :** $\\sqrt n = n^{1/2}$, donc $\\frac{1}{\\sqrt n} = \\frac{1}{n^{1/2}}$ : Riemann avec $\\alpha = \\frac12$.\n\n**Pas à pas :** $\\frac12 \\le 1$ : la série diverge.\n\n**Les autres réponses :** « Converge, car $\\frac{1}{\\sqrt n} \\to 0$ » est le piège classique : un terme qui tend vers $0$ ne suffit pas ; « $\\alpha = 2$ » confond la racine carrée avec un carré.\n\n**À retenir :** $\\sqrt n = n^{0{,}5}$."
+      },
+      {
+        "intitule": "Pour $\\displaystyle\\sum_{n=1}^{+\\infty} \\frac{1}{n\\sqrt n}$, quelle est la valeur de $\\alpha$ ?",
+        "type": "nombre",
+        "reponse": 1.5,
+        "acceptes": ["3/2"],
+        "refuses": ["0.5", "1", "2"],
+        "explication": "**Règle :** quand on multiplie deux puissances de $n$, on **additionne** les exposants.\n\n**Pas à pas :**\n\n1. $n = n^1$ et $\\sqrt n = n^{0{,}5}$.\n2. $n\\sqrt n = n^{1 + 0{,}5} = n^{1{,}5}$.\n3. Donc $\\alpha = 1{,}5$.\n\n**Erreurs fréquentes :** $0{,}5$ (on n'a gardé que la racine) ; $1$ (on n'a gardé que $n$) ; $2$ (on a cru que $\\sqrt n$ comptait pour $1$).\n\n**À retenir :** $n^a \\times n^b = n^{a+b}$."
+      },
+      {
+        "intitule": "La série $\\displaystyle\\sum_{n=1}^{+\\infty} \\frac{1}{n\\sqrt n}$ :",
+        "type": "choix",
+        "choix": ["Converge", "Diverge", "On ne peut pas conclure"],
+        "reponse": 0,
+        "explication": "**Règle :** Riemann, $\\alpha > 1$ ⇒ convergence.\n\n**Pas à pas :** $\\alpha = 1{,}5 > 1$ : la série converge.\n\n**Les autres réponses :** « Diverge » demanderait $\\alpha \\le 1$ ; « On ne peut pas conclure » : le critère de Riemann conclut toujours, il n'a pas de cas limite indécis.\n\n**À retenir :** il suffit de comparer $\\alpha$ à $1$."
+      },
+      {
+        "intitule": "$\\displaystyle\\sum_{n=1}^{+\\infty} \\frac{7}{n}$",
+        "type": "choix",
+        "choix": ["Diverge", "Converge vers $7$", "Converge, grâce au coefficient $7$"],
+        "reponse": 0,
+        "explication": "**Règle :** un coefficient constant ne change pas la nature : $\\sum \\frac7n = 7 \\sum \\frac1n$.\n\n**Pas à pas :**\n\n1. $\\sum \\frac1n$ est la série harmonique ($\\alpha = 1$) : elle diverge.\n2. Sept fois une somme qui grandit sans fin grandit aussi sans fin.\n\n**Les autres réponses :** « Converge vers $7$ » et « Converge, grâce au coefficient » : un coefficient ne fait jamais converger une série divergente.\n\n**À retenir :** $\\alpha = 1$ diverge, quel que soit le coefficient devant."
+      }
+    ],
+    "indices": [
+      "Écris chaque terme sous la forme $\\dfrac{c}{n^{\\alpha}}$.",
+      "$\\sqrt n = n^{1/2}$ et $n\\sqrt n = n^{3/2}$."
+    ],
+    "correction": "- $\\sum \\frac{1}{n^4}$ : $\\alpha = 4 > 1$, converge.\n- $\\sum \\frac{1}{\\sqrt n}$ : $\\alpha = \\frac12 \\le 1$, diverge.\n- $\\sum \\frac{1}{n\\sqrt n}$ : $\\alpha = \\frac32 > 1$, converge.\n- $\\sum \\frac7n = 7\\sum \\frac1n$ : série harmonique, diverge."
+  },
+  {
+    "id": "equivalent-puis-riemann",
+    "titre": "Équivalent, puis Riemann",
+    "difficulte": 2,
+    "enonce": "Pour chaque série, trouve un équivalent simple du terme général (expression en `n`), puis conclus sur la nature de la série.",
+    "questions": [
+      {
+        "intitule": "Équivalent de $\\dfrac{n + 4}{n^3 + 2}$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "1/n^2",
+        "acceptes": ["n^(-2)", "n/n^3"],
+        "refuses": ["4/n^3", "1/n^3", "1/n"],
+        "explication": "**Règle :** terme dominant en haut et en bas.\n\n**Pas à pas :** en haut $n$, en bas $n^3$ : $\\frac{n}{n^3} = \\frac{1}{n^2}$.\n\n**Erreurs fréquentes :** $\\frac{4}{n^3}$ (on a gardé la constante du haut) ; $\\frac{1}{n^3}$ (on a oublié le $n$ du haut).\n\n**À retenir :** les constantes disparaissent devant les puissances de $n$."
+      },
+      {
+        "intitule": "Nature de $\\displaystyle\\sum \\frac{n + 4}{n^3 + 2}$",
+        "type": "choix",
+        "choix": ["Converge", "Diverge"],
+        "reponse": 0,
+        "explication": "**Règle :** des termes positifs équivalents donnent des séries de même nature.\n\n**Pas à pas :**\n\n1. $\\frac{n + 4}{n^3 + 2} \\sim \\frac{1}{n^2}$.\n2. $\\sum \\frac{1}{n^2}$ converge (Riemann, $\\alpha = 2 > 1$).\n3. Donc la série de départ converge.\n\n**Les autres réponses :** « Diverge » viendrait d'un mauvais équivalent (par exemple $\\frac1n$).\n\n**À retenir :** équivalent en $\\frac{1}{n^2}$ ⇒ convergence."
+      },
+      {
+        "intitule": "Équivalent de $\\dfrac{2n + 1}{n^2 + 5}$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "2/n",
+        "acceptes": ["2n/n^2"],
+        "refuses": ["1/n", "2/n^2", "1/5"],
+        "explication": "**Règle :** terme dominant en haut et en bas.\n\n**Pas à pas :** en haut $2n$, en bas $n^2$ : $\\frac{2n}{n^2} = \\frac{2}{n}$.\n\n**Erreurs fréquentes :** $\\frac1n$ (coefficient perdu) ; $\\frac{2}{n^2}$ (on a oublié le $n$ du haut) ; $\\frac15$ (on a gardé les constantes).\n\n**À retenir :** $\\frac{n}{n^2} = \\frac1n$."
+      },
+      {
+        "intitule": "Nature de $\\displaystyle\\sum \\frac{2n + 1}{n^2 + 5}$",
+        "type": "choix",
+        "choix": ["Diverge", "Converge, car le terme tend vers $0$"],
+        "reponse": 0,
+        "explication": "**Règle :** même nature que la série équivalente.\n\n**Pas à pas :**\n\n1. $\\frac{2n + 1}{n^2 + 5} \\sim \\frac{2}{n}$.\n2. $\\sum \\frac2n = 2\\sum\\frac1n$ diverge (Riemann, $\\alpha = 1$).\n3. Donc la série de départ diverge.\n\n**Les autres réponses :** « Converge, car le terme tend vers $0$ » : c'est exactement le piège de la série harmonique.\n\n**À retenir :** équivalent en $\\frac{c}{n}$ ⇒ divergence."
+      },
+      {
+        "intitule": "Équivalent de $\\dfrac{\\sqrt n}{n^2 + 1}$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "1/n^1.5",
+        "acceptes": ["n^(-1.5)", "sqrt(n)/n^2", "1/(n*sqrt(n))"],
+        "refuses": ["1/n^2", "1/sqrt(n)", "1/n"],
+        "explication": "**Règle :** $\\sqrt n = n^{0{,}5}$ ; pour diviser deux puissances de $n$, on soustrait les exposants.\n\n**Pas à pas :**\n\n1. En haut $n^{0{,}5}$, en bas le terme dominant est $n^2$.\n2. $\\frac{n^{0{,}5}}{n^2} = \\frac{1}{n^{2 - 0{,}5}} = \\frac{1}{n^{1{,}5}}$.\n\n**Erreurs fréquentes :** $\\frac{1}{n^2}$ (on a oublié la racine du haut) ; $\\frac{1}{\\sqrt n}$ (on a soustrait dans le mauvais sens).\n\n**À retenir :** $\\frac{n^a}{n^b} = \\frac{1}{n^{b - a}}$."
+      },
+      {
+        "intitule": "Nature de $\\displaystyle\\sum \\frac{\\sqrt n}{n^2 + 1}$",
+        "type": "choix",
+        "choix": ["Converge", "Diverge"],
+        "reponse": 0,
+        "explication": "**Règle :** équivalent, puis Riemann.\n\n**Pas à pas :** $\\frac{\\sqrt n}{n^2 + 1} \\sim \\frac{1}{n^{1{,}5}}$ et $1{,}5 > 1$ : la série converge.\n\n**Les autres réponses :** « Diverge » demanderait un exposant $\\le 1$.\n\n**À retenir :** un exposant non entier se compare à $1$ comme les autres."
+      }
+    ],
+    "indices": [
+      "Ne garde que le terme de plus haut degré en haut et en bas.",
+      "Ensuite, compare l'exposant de $n$ au dénominateur à $1$ (Riemann)."
+    ],
+    "correction": "- $\\frac{n + 4}{n^3 + 2} \\sim \\frac{1}{n^2}$ : converge (Riemann, $\\alpha = 2$).\n- $\\frac{2n + 1}{n^2 + 5} \\sim \\frac{2}{n}$ : diverge (série harmonique, $\\alpha = 1$).\n- $\\frac{\\sqrt n}{n^2 + 1} \\sim \\frac{1}{n^{3/2}}$ : converge (Riemann, $\\alpha = \\frac32$)."
+  },
+  {
+    "id": "regle-de-dalembert",
+    "titre": "La règle de d'Alembert",
+    "difficulte": 2,
+    "enonce": "Pour chaque série, on calcule $L = \\displaystyle\\lim_{n \\to +\\infty} \\frac{u_{n+1}}{u_n}$. Rappel : $(n + 1)! = (n + 1) \\times n!$ et $q^{n+1} = q \\times q^n$. Pour une expression, utilise la variable `n`.",
+    "questions": [
+      {
+        "intitule": "Pour $u_n = \\dfrac{3^n}{n!}$, simplifie le rapport $\\dfrac{u_{n+1}}{u_n}$.",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "3/(n+1)",
+        "refuses": ["3", "3/n", "(n+1)/3"],
+        "explication": "**Règle :** diviser par une fraction, c'est multiplier par son inverse ; puis on simplifie les puissances et les factorielles.\n\n**Pas à pas :**\n\n1. $u_{n+1} = \\frac{3^{n+1}}{(n + 1)!}$.\n2. $\\frac{u_{n+1}}{u_n} = \\frac{3^{n+1}}{(n + 1)!} \\times \\frac{n!}{3^n}$.\n3. $\\frac{3^{n+1}}{3^n} = 3$ et $\\frac{n!}{(n + 1)!} = \\frac{1}{n + 1}$.\n4. Rapport : $\\frac{3}{n + 1}$.\n\n**Erreurs fréquentes :** $3$ (on a oublié les factorielles) ; $\\frac{3}{n}$ (on a cru que $\\frac{n!}{(n+1)!} = \\frac1n$) ; $\\frac{n+1}{3}$ (rapport à l'envers).\n\n**À retenir :** $\\frac{n!}{(n + 1)!} = \\frac{1}{n + 1}$."
+      },
+      {
+        "intitule": "Pour $u_n = \\dfrac{3^n}{n!}$, que vaut $L$ ?",
+        "type": "nombre",
+        "reponse": 0,
+        "refuses": ["3", "1"],
+        "explication": "**Règle :** un nombre fixe divisé par quelque chose qui grandit tend vers $0$.\n\n**Pas à pas :** $\\frac{3}{n + 1} \\to 0$, donc $L = 0$. Comme $0 < 1$, la série $\\sum \\frac{3^n}{n!}$ converge.\n\n**Erreurs fréquentes :** $3$ (on a pris le numérateur) ; $1$ (réflexe du cas indécis).\n\n**À retenir :** avec une factorielle au dénominateur, $L$ vaut souvent $0$."
+      },
+      {
+        "intitule": "Pour $u_n = n \\times 2^n$, que vaut $L$ ?",
+        "type": "nombre",
+        "reponse": 2,
+        "refuses": ["1", "0.5"],
+        "explication": "**Règle :** on remplace chaque $n$ par $n + 1$, puis on simplifie.\n\n**Pas à pas :**\n\n1. $\\frac{u_{n+1}}{u_n} = \\frac{(n + 1)\\,2^{n+1}}{n\\,2^n} = 2 \\times \\frac{n + 1}{n}$.\n2. $\\frac{n + 1}{n} = 1 + \\frac1n \\to 1$.\n3. $L = 2 \\times 1 = 2$.\n\n$L > 1$ : la série diverge (on le voyait aussi : $u_n \\to +\\infty$, critère grossier).\n\n**Erreurs fréquentes :** $1$ (on n'a gardé que $\\frac{n+1}{n}$) ; $0{,}5$ (rapport à l'envers).\n\n**À retenir :** $\\frac{2^{n+1}}{2^n} = 2$."
+      },
+      {
+        "intitule": "Pour $u_n = \\dfrac{n}{4^n}$, que vaut $L$ ?",
+        "type": "nombre",
+        "reponse": 0.25,
+        "acceptes": ["1/4"],
+        "refuses": ["4", "1"],
+        "explication": "**Règle :** même méthode que l'exemple du cours $\\frac{n}{2^n}$.\n\n**Pas à pas :**\n\n1. $\\frac{u_{n+1}}{u_n} = \\frac{n + 1}{4^{n+1}} \\times \\frac{4^n}{n} = \\frac{n + 1}{4n}$.\n2. $\\frac{n + 1}{4n} = \\frac14 + \\frac{1}{4n} \\to \\frac14$.\n3. $L = \\frac14 < 1$ : la série converge.\n\n**Erreurs fréquentes :** $4$ (rapport à l'envers) ; $1$ (on n'a regardé que $\\frac{n+1}{n}$).\n\n**À retenir :** $\\frac{4^n}{4^{n+1}} = \\frac14$."
+      },
+      {
+        "intitule": "Pour $u_n = \\dfrac{1}{n^2}$, on trouve $L = 1$. Que conclut la règle de d'Alembert ?",
+        "type": "choix",
+        "choix": [
+          "Rien : il faut une autre méthode",
+          "La série converge",
+          "La série diverge"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** $L = 1$ est le cas où d'Alembert ne conclut pas.\n\n**Pas à pas :**\n\n1. $\\frac{u_{n+1}}{u_n} = \\frac{n^2}{(n + 1)^2} \\to 1$.\n2. D'Alembert se tait.\n3. Avec Riemann ($\\alpha = 2 > 1$), on sait que la série converge. Mais pour $\\frac1n$, on trouve aussi $L = 1$ et la série diverge : $L = 1$ ne permet pas de trancher.\n\n**Les autres réponses :** « converge » est vrai pour cette série, mais ce n'est **pas** d'Alembert qui le dit ; « diverge » est faux.\n\n**À retenir :** $L = 1$ ⇒ changer d'outil (souvent : équivalent + Riemann)."
+      }
+    ],
+    "indices": [
+      "Écris $u_{n+1}$ en remplaçant **chaque** $n$ par $n + 1$, puis multiplie par l'inverse de $u_n$.",
+      "$\\frac{q^{n+1}}{q^n} = q$ et $\\frac{n!}{(n + 1)!} = \\frac{1}{n + 1}$."
+    ],
+    "correction": "- $\\frac{3^n}{n!}$ : rapport $\\frac{3}{n + 1} \\to 0 < 1$, converge.\n- $n\\,2^n$ : rapport $\\frac{2(n + 1)}{n} \\to 2 > 1$, diverge.\n- $\\frac{n}{4^n}$ : rapport $\\frac{n + 1}{4n} \\to \\frac14 < 1$, converge.\n- $\\frac{1}{n^2}$ : $L = 1$, d'Alembert ne conclut pas (Riemann montre la convergence)."
+  },
+  {
+    "id": "series-alternees",
+    "titre": "Séries alternées",
+    "difficulte": 2,
+    "enonce": "Critère spécial : si $(u_n)$ est positive, décroissante et tend vers $0$, alors $\\displaystyle\\sum (-1)^n u_n$ converge.",
+    "questions": [
+      {
+        "intitule": "$\\displaystyle\\sum_{n=1}^{+\\infty} \\frac{(-1)^n}{n}$",
+        "type": "choix",
+        "choix": [
+          "Converge (critère des séries alternées)",
+          "Diverge, comme la série harmonique",
+          "Diverge, car le terme ne tend pas vers $0$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** on vérifie les trois conditions sur $u_n = \\frac1n$.\n\n**Pas à pas :**\n\n| Condition | $u_n = \\frac1n$ |\n|---|---|\n| positive | ✓ |\n| décroissante ($1, \\frac12, \\frac13, \\dots$) | ✓ |\n| tend vers $0$ | ✓ |\n\nLa série converge.\n\n**Les autres réponses :** « comme la série harmonique » : sans l'alternance elle diverge, mais l'alternance des signes change tout ; « le terme ne tend pas vers $0$ » : $\\frac{(-1)^n}{n}$ tend bien vers $0$.\n\n**À retenir :** $\\sum \\frac{(-1)^n}{n}$ converge alors que $\\sum \\frac1n$ diverge."
+      },
+      {
+        "intitule": "$\\displaystyle\\sum_{n=1}^{+\\infty} (-1)^n \\frac{n + 1}{n}$ : quelle condition du critère n'est **pas** vérifiée ?",
+        "type": "choix",
+        "choix": [
+          "$u_n$ ne tend pas vers $0$",
+          "$u_n$ n'est pas positive",
+          "Toutes les conditions sont vérifiées"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** les trois conditions sont obligatoires.\n\n**Pas à pas :**\n\n1. $u_n = \\frac{n + 1}{n} = 1 + \\frac1n$ est positive ✓ et décroissante ✓.\n2. Mais $u_n \\to 1$, pas $0$ ✗.\n\n**Les autres réponses :** « $u_n$ n'est pas positive » : $1 + \\frac1n > 0$ ; « Toutes vérifiées » oublie la limite.\n\n**À retenir :** vérifie toujours la limite de $u_n$ en premier."
+      },
+      {
+        "intitule": "Alors, $\\displaystyle\\sum_{n=1}^{+\\infty} (-1)^n \\frac{n + 1}{n}$ :",
+        "type": "choix",
+        "choix": [
+          "Diverge (critère grossier)",
+          "Converge (critère des séries alternées)",
+          "On ne peut rien dire"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** si le terme général ne tend pas vers $0$, la série diverge (critère grossier).\n\n**Pas à pas :**\n\n1. Le terme $(-1)^n \\frac{n+1}{n}$ vaut environ $-1, +1, -1, \\dots$ pour $n$ grand.\n2. Il ne tend pas vers $0$ : la série diverge.\n\n**Les autres réponses :** « Converge » : le critère spécial ne s'applique pas ; « On ne peut rien dire » : le critère grossier, lui, conclut.\n\n**À retenir :** quand un critère ne s'applique pas, un autre peut conclure."
+      },
+      {
+        "intitule": "$\\displaystyle\\sum_{n=0}^{+\\infty} \\frac{(-1)^n}{n + 3}$",
+        "type": "choix",
+        "choix": ["Converge", "Diverge"],
+        "reponse": 0,
+        "explication": "**Règle :** critère des séries alternées avec $u_n = \\frac{1}{n + 3}$.\n\n**Pas à pas :**\n\n1. Positive ✓ ($n + 3 > 0$).\n2. Décroissante ✓ ($\\frac13, \\frac14, \\frac15, \\dots$).\n3. Tend vers $0$ ✓.\n\nLa série converge.\n\n**Les autres réponses :** « Diverge » confondrait avec $\\sum \\frac{1}{n + 3} \\sim \\frac1n$, qui diverge sans l'alternance.\n\n**À retenir :** l'alternance peut faire converger une série dont la version positive diverge."
+      }
+    ],
+    "indices": [
+      "Repère $u_n$ (la partie sans le $(-1)^n$) et vérifie : positive ? décroissante ? limite $0$ ?",
+      "Si $u_n$ ne tend pas vers $0$, pense au critère grossier."
+    ],
+    "correction": "- $\\sum \\frac{(-1)^n}{n}$ : $\\frac1n$ positive, décroissante, vers $0$ : converge.\n- $\\sum (-1)^n \\frac{n + 1}{n}$ : $u_n \\to 1 \\neq 0$, le critère spécial ne s'applique pas ; le critère grossier donne la divergence.\n- $\\sum \\frac{(-1)^n}{n + 3}$ : $\\frac{1}{n + 3}$ positive, décroissante, vers $0$ : converge."
+  },
+  {
+    "id": "choisir-le-critere",
+    "titre": "Quel critère utiliser ?",
+    "difficulte": 2,
+    "enonce": "Pour chaque série, choisis l'outil le plus adapté (boîte à outils du cours).",
+    "questions": [
+      {
+        "intitule": "$\\displaystyle\\sum \\frac{n}{n + 3}$",
+        "type": "choix",
+        "choix": ["Critère grossier", "Équivalent puis Riemann", "D'Alembert", "Critère des séries alternées"],
+        "reponse": 0,
+        "explication": "**Règle :** première question à se poser : le terme tend-il vers $0$ ?\n\n**Pas à pas :** $\\frac{n}{n + 3} \\to 1 \\neq 0$ : le critère grossier conclut immédiatement à la divergence.\n\n**Les autres réponses :** un équivalent ($\\sim 1$) marcherait mais est inutilement long ; d'Alembert donnerait $L = 1$ ; pas de signes alternés.\n\n**À retenir :** toujours tester le critère grossier en premier."
+      },
+      {
+        "intitule": "$\\displaystyle\\sum \\frac{n + 5}{n^3}$",
+        "type": "choix",
+        "choix": ["Critère grossier", "Équivalent puis Riemann", "D'Alembert", "Critère des séries alternées"],
+        "reponse": 1,
+        "explication": "**Règle :** un quotient de puissances de $n$ ⇒ équivalent, puis Riemann.\n\n**Pas à pas :** $\\frac{n + 5}{n^3} \\sim \\frac{1}{n^2}$, $\\alpha = 2 > 1$ : converge.\n\n**Les autres réponses :** le critère grossier se tait (le terme tend vers $0$) ; d'Alembert donnerait $L = 1$ ; pas d'alternance.\n\n**À retenir :** fraction de polynômes ⇒ équivalent + Riemann."
+      },
+      {
+        "intitule": "$\\displaystyle\\sum \\frac{5^n}{n!}$",
+        "type": "choix",
+        "choix": ["Critère grossier", "Équivalent puis Riemann", "D'Alembert", "Critère des séries alternées"],
+        "reponse": 2,
+        "explication": "**Règle :** une puissance $q^n$ ou une factorielle ⇒ d'Alembert.\n\n**Pas à pas :** $\\frac{u_{n+1}}{u_n} = \\frac{5}{n + 1} \\to 0 < 1$ : converge.\n\n**Les autres réponses :** pas d'équivalent en puissance de $n$ ; le critère grossier demanderait de connaître la limite de $\\frac{5^n}{n!}$ ; pas d'alternance.\n\n**À retenir :** $q^n$ ou $n!$ ⇒ d'Alembert."
+      },
+      {
+        "intitule": "$\\displaystyle\\sum \\frac{(-1)^n}{\\sqrt{n + 1}}$",
+        "type": "choix",
+        "choix": ["Critère grossier", "Équivalent puis Riemann", "D'Alembert", "Critère des séries alternées"],
+        "reponse": 3,
+        "explication": "**Règle :** forme $\\sum (-1)^n u_n$ ⇒ critère spécial.\n\n**Pas à pas :** $u_n = \\frac{1}{\\sqrt{n + 1}}$ est positive, décroissante, tend vers $0$ : converge.\n\n**Les autres réponses :** le critère grossier se tait ; équivalent + Riemann ne marchent que pour des termes **positifs** ; d'Alembert donnerait $L = 1$.\n\n**À retenir :** signes alternés ⇒ critère des séries alternées."
+      },
+      {
+        "intitule": "Finalement, combien de ces quatre séries convergent ?",
+        "type": "nombre",
+        "reponse": 3,
+        "refuses": ["4", "2"],
+        "explication": "**Règle :** on reprend chaque conclusion.\n\n**Pas à pas :**\n\n| Série | Outil | Nature |\n|---|---|---|\n| $\\sum \\frac{n}{n + 3}$ | grossier | diverge |\n| $\\sum \\frac{n + 5}{n^3}$ | équivalent + Riemann | converge |\n| $\\sum \\frac{5^n}{n!}$ | d'Alembert | converge |\n| $\\sum \\frac{(-1)^n}{\\sqrt{n + 1}}$ | alternées | converge |\n\nTrois séries convergent.\n\n**Erreurs fréquentes :** $4$ (on a oublié que la première diverge) ; $2$ (on a cru que la série alternée divergeait comme $\\sum \\frac{1}{\\sqrt n}$).\n\n**À retenir :** un tableau « série / outil / nature » évite les oublis."
+      }
+    ],
+    "indices": [
+      "Ordre : grossier, puis puissance de $n$ (équivalent + Riemann), puis $q^n$ ou $n!$ (d'Alembert), puis signes alternés.",
+      "Regarde d'abord la limite du terme, puis sa forme."
+    ],
+    "correction": "- $\\sum \\frac{n}{n + 3}$ : terme $\\to 1$, critère grossier, diverge.\n- $\\sum \\frac{n + 5}{n^3} \\sim \\frac{1}{n^2}$ : équivalent + Riemann, converge.\n- $\\sum \\frac{5^n}{n!}$ : d'Alembert, $L = 0$, converge.\n- $\\sum \\frac{(-1)^n}{\\sqrt{n + 1}}$ : critère des séries alternées, converge.\n\nTrois séries sur quatre convergent."
+  },
+  {
+    "id": "synthese-du-module",
+    "titre": "Synthèse du module",
+    "difficulte": 3,
+    "enonce": "Questions de synthèse sur l'ensemble du module, dans l'esprit des questions ouvertes de fin de séance.",
+    "questions": [
+      {
+        "intitule": "Quel bloc du module sert à étudier si un algorithme itératif (descente de gradient) se stabilise ?",
+        "type": "choix",
+        "choix": [
+          "Les suites et séries (convergence)",
+          "Les ensembles et la logique",
+          "Les polynômes et l'interpolation",
+          "L'exponentielle et le logarithme"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une itération $\\theta_{n+1} = f(\\theta_n)$ est une suite récurrente ; l'algorithme se stabilise si la suite converge.\n\n**Pas à pas :** exemple de la séance 4 : $\\theta_{n+1} = (1 - \\eta)\\theta_n$ est géométrique, elle converge si $0 < \\eta < 2$.\n\n**Les autres réponses :** « ensembles et logique » sert aux requêtes SQL ; « polynômes et interpolation » à la régression ; « exponentielle et logarithme » à la croissance et à la complexité.\n\n**À retenir :** algorithme itératif ⇔ suite ; se stabiliser ⇔ converger."
+      },
+      {
+        "intitule": "Quel mot-clé SQL correspond aux classes d'une relation d'équivalence ?",
+        "type": "texte",
+        "reponse": ["GROUP BY"],
+        "explication": "**Règle :** une relation d'équivalence découpe un ensemble en classes disjointes ; `GROUP BY` découpe une table en groupes de lignes qui ont la même valeur.\n\n**Pas à pas :** « avoir le même client » est une relation d'équivalence sur les commandes ; `GROUP BY id_client` crée exactement ses classes.\n\n**Erreurs fréquentes :** `ORDER BY` correspond à une relation d'**ordre** ; `WHERE` à un prédicat (un filtre).\n\n**À retenir :** équivalence → `GROUP BY` ; ordre → `ORDER BY`."
+      },
+      {
+        "intitule": "Quel exemple illustre le fil rouge « approcher, modéliser » ?",
+        "type": "choix",
+        "choix": [
+          "Remplacer $e^{x}$ par $1 + x + \\frac{x^2}{2}$ près de $0$",
+          "Écrire une somme double comme deux sommes imbriquées",
+          "Admettre le critère de d'Alembert sans le démontrer",
+          "Nier une phrase avec De Morgan"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** « approcher » = remplacer un objet compliqué par un objet plus simple à manipuler.\n\n**Pas à pas :** un DL remplace une exponentielle par un polynôme (additions et multiplications seulement).\n\n**Les autres réponses :** la somme double imbriquée illustre « décomposer » ; admettre d'Alembert illustre « admettre pour se concentrer sur l'usage » ; De Morgan est un outil de logique.\n\n**À retenir :** DL, équivalent, modèle exponentiel : on approche toujours le compliqué par le simple."
+      },
+      {
+        "intitule": "Explique en deux phrases pourquoi la série harmonique $\\sum \\frac1n$ montre que le critère grossier ne suffit pas.",
+        "type": "auto",
+        "reponse": "Son terme général $\\frac1n$ tend vers $0$, donc le critère grossier ne permet pas de conclure. Pourtant la série **diverge** (Riemann avec $\\alpha = 1$) : un terme qui tend vers $0$ ne garantit donc pas la convergence, il faut des outils plus fins.",
+        "explication": "**Ce qu'une bonne réponse doit contenir :**\n\n1. **Le constat** : $\\frac1n \\to 0$, donc le critère grossier se tait.\n2. **La nature réelle** : la série diverge (Riemann, $\\alpha = 1$, cas limite non convergent).\n3. **La conclusion** : « $u_n \\to 0$ » est nécessaire mais pas suffisant ; on a besoin d'équivalents, de Riemann, de d'Alembert…\n\n**Erreurs fréquentes :** dire que la série converge parce que le terme tend vers $0$ (c'est précisément le piège) ; dire que le critère grossier prouve la divergence (il ne s'applique pas ici).\n\n**À retenir :** la série harmonique est **le** contre-exemple à citer."
+      }
+    ],
+    "indices": [
+      "Reprends le tableau des quatre blocs du cours (section 8).",
+      "Pour la série harmonique : que dit le critère grossier quand le terme tend vers $0$ ?"
+    ],
+    "correction": "- Algorithme itératif : bloc « suites et séries » (convergence).\n- Classes d'équivalence : `GROUP BY`.\n- « Approcher, modéliser » : remplacer $e^{x}$ par son DL près de $0$.\n- $\\frac1n \\to 0$ mais $\\sum \\frac1n$ diverge : le critère grossier ne peut pas conclure dans ce cas, il faut des critères plus fins."
+  }
+]

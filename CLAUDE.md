@@ -144,6 +144,7 @@ CONTENU.md          format exact du contenu (code et réponses)
 ## État actuel
 
 - Idées : `TODO.md`.
-- Quiz du jour (28/11/2026) : site prêt ; restent sur hermes la reprise des anciens quiz Telegram (`importer`) et la bascule de la tâche Hermes vers `quiz-du-jour.js ajouter` (plan `docs/superpowers/plans/2026-11-28-quiz-du-jour.md`, tâches 7 et 8).
+- Quiz du jour (28/11/2026) : en service sur hermes. 16 anciens quiz Telegram (20 au 28/11) importés ; la tâche Hermes `915afc525ffc` crée les nouveaux avec `quiz-du-jour.js ajouter` (copies `.bak-2026-11-28` de `esgi-quiz.py`, `jobs.json` et du skill `study-revision-quizzes`).
+- Maths et anglais (30/11/2026) : maths 16 chapitres / 181 exercices (informatique 10 / 124 avec sigmoïde, critères de convergence et entraînement type examen ; big data 8 / 85 avec PCA et SVD, synthèse et entraînement type examen ; 04 et 05 communs), anglais 12 / 185 (dont English on screen). Les pack « hors CC » de MyGES reprennent les séances déjà intégrées ; `Recap notes CC1` (notes de la classe) n'est jamais intégré.
 - Contenu de code (18/11/2026) : Rust 15 chapitres / 142 exercices, Rust avancé 10 / 79, Python 6 / 97, Algo avancée (C) 11 / 101 (tableaux, tris simples, fusion, rapide, tas, piles, files, listes chaînées). Les quiz finissent par des questions de style évaluation, sur le modèle des QCM Schooding.
 - Problème connu (10/11/2026) : le Smart App Control de Windows est actif et bloque au hasard les programmes compilés (« spawn UNKNOWN », os error 4551) : tests Rust / serveur et `verifier-contenu -- rust` échouent par moments sans que le contenu soit en cause.

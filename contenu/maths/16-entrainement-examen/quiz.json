@@ -1,0 +1,112 @@
+[
+  {
+    "question": "Quelle est la dérivée de $f(x) = x^2e^{3x}$ ?",
+    "choix": [
+      "$xe^{3x}(2 + 3x)$",
+      "$2xe^{3x}$",
+      "$6xe^{3x}$",
+      "$xe^{3x}(2 + x)$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $(uv)' = u'v + uv'$ et $(e^{3x})' = 3e^{3x}$.\n\n**Pas à pas :** $2x \\cdot e^{3x} + x^2 \\cdot 3e^{3x} = xe^{3x}(2 + 3x)$.\n\n**Les autres réponses :** $2xe^{3x}$ oublie le 2e terme ; $6xe^{3x}$ multiplie les dérivées ; $xe^{3x}(2 + x)$ oublie le 3 de la composée.\n\n**À retenir :** produit = deux termes, et la composée apporte son facteur."
+  },
+  {
+    "question": "Quelle est une primitive de $f(x) = \\frac{2}{x} - 3\\sin x$ sur $]0, +\\infty[$ ?",
+    "choix": [
+      "$2\\ln x + 3\\cos x$",
+      "$2\\ln x - 3\\cos x$",
+      "$-\\frac{2}{x^2} - 3\\cos x$",
+      "$2\\ln x + 3\\sin x$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $\\frac{1}{x} \\to \\ln x$ et $\\sin x \\to -\\cos x$.\n\n**Pas à pas :** $\\frac{2}{x} \\to 2\\ln x$ ; $-3\\sin x \\to -3(-\\cos x) = 3\\cos x$. Vérification : $(2\\ln x + 3\\cos x)' = \\frac{2}{x} - 3\\sin x$ ✓.\n\n**Les autres réponses :** $2\\ln x - 3\\cos x$ oublie que moins fois moins donne plus ; $-\\frac{2}{x^2}$ est une **dérivée** de $\\frac{2}{x}$ ; $3\\sin x$ confond $\\sin$ et $\\cos$.\n\n**À retenir :** vérifie une primitive en la dérivant."
+  },
+  {
+    "question": "Quelle est la valeur de $\\int_0^2 (3x^2 - 2x)\\,dx$ ?",
+    "choix": [
+      "$4$",
+      "$8$",
+      "$2$",
+      "$12$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $\\int_a^b f = F(b) - F(a)$.\n\n**Pas à pas :** $F(x) = x^3 - x^2$ ; $F(2) = 8 - 4 = 4$ ; $F(0) = 0$ ; résultat $4$.\n\n**Les autres réponses :** $8 = f(2)$ (on a évalué $f$ au lieu de $F$) ; $2$ prend la borne 1 au lieu de 2 ($F(1) = 0$, d'ailleurs) ; $12$ oublie le terme $-2x$.\n\n**À retenir :** primitive, puis valeur en haut moins valeur en bas."
+  },
+  {
+    "question": "$\\vec u = (1, 0, 2)$, $\\vec v = (0, 1, 1)$, $\\vec w = (2, -1, 3)$. Quelle relation montre que la famille est liée ?",
+    "choix": [
+      "$\\vec w = 2\\vec u - \\vec v$",
+      "$\\vec w = 2\\vec u + \\vec v$",
+      "$\\vec w = \\vec u + \\vec v$",
+      "Aucune : la famille est libre"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** on cherche $a$, $b$ avec $\\vec w = a\\vec u + b\\vec v$, en lisant d'abord les coordonnées avec des 0.\n\n**Pas à pas :** 1re coordonnée : $a = 2$ ; 2e : $b = -1$ ; vérification 3e : $2 \\times 2 - 1 = 3$ ✓. Donc $\\vec w = 2\\vec u - \\vec v$.\n\n**Les autres réponses :** $2\\vec u + \\vec v = (2, 1, 5)$ ; $\\vec u + \\vec v = (1, 1, 3)$ ; la famille n'est pas libre puisqu'une relation existe.\n\n**À retenir :** vérifie la relation sur **toutes** les coordonnées."
+  },
+  {
+    "question": "Quelle est une base de $F = \\{(x, y, z) \\mid x + y - z = 0\\}$ ?",
+    "choix": [
+      "$(1, 0, 1)$ et $(0, 1, 1)$",
+      "$(1, 1, 0)$ et $(0, 1, 1)$",
+      "$(1, 1, 1)$",
+      "$(1, 0, 1)$, $(0, 1, 1)$ et $(1, 1, 2)$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** on isole une variable : $z = x + y$, donc $(x, y, z) = x(1, 0, 1) + y(0, 1, 1)$.\n\n**Pas à pas :** les deux vecteurs vérifient l'équation ($1 + 0 - 1 = 0$, $0 + 1 - 1 = 0$) et ne sont pas proportionnels : base, $\\dim F = 2$.\n\n**Les autres réponses :** $(1, 1, 0)$ n'est pas dans $F$ ($1 + 1 - 0 = 2$) ; $(1, 1, 1)$ seul ne suffit pas (et vérifie $1 + 1 - 1 = 1 \\neq 0$) ; trois vecteurs dans un plan de dimension 2 sont liés ($(1, 1, 2)$ est la somme des deux autres).\n\n**À retenir :** une base de plan = exactement 2 vecteurs du plan, non proportionnels."
+  },
+  {
+    "question": "Une famille de 2 vecteurs de $\\mathbb{R}^3$ :",
+    "choix": [
+      "peut être libre mais n'est jamais génératrice",
+      "n'est jamais libre mais peut être génératrice",
+      "est toujours une base",
+      "est toujours liée"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** dans $\\mathbb{R}^n$, libre $\\leq n$ vecteurs, génératrice $\\geq n$ vecteurs.\n\n**Pas à pas :** $2 \\leq 3$ : libre possible ; $2 < 3$ : jamais génératrice (au mieux un plan).\n\n**Les autres réponses :** « jamais libre, génératrice » décrit 4 vecteurs ou plus ; une base de $\\mathbb{R}^3$ a exactement 3 vecteurs ; deux vecteurs non proportionnels sont libres.\n\n**À retenir :** compare le nombre de vecteurs à la dimension."
+  },
+  {
+    "question": "Que vaut $\\begin{pmatrix} 1 & 2 \\\\ 0 & 1 \\end{pmatrix}\\begin{pmatrix} 2 & 0 \\\\ 1 & 3 \\end{pmatrix}$ ?",
+    "choix": [
+      "$\\begin{pmatrix} 4 & 6 \\\\ 1 & 3 \\end{pmatrix}$",
+      "$\\begin{pmatrix} 2 & 0 \\\\ 0 & 3 \\end{pmatrix}$",
+      "$\\begin{pmatrix} 2 & 4 \\\\ 1 & 5 \\end{pmatrix}$",
+      "$\\begin{pmatrix} 3 & 2 \\\\ 1 & 4 \\end{pmatrix}$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** case $(i, j)$ = ligne $i$ de gauche × colonne $j$ de droite.\n\n**Pas à pas :** $(1, 2) \\cdot (2, 1) = 4$ ; $(1, 2) \\cdot (0, 3) = 6$ ; $(0, 1) \\cdot (2, 1) = 1$ ; $(0, 1) \\cdot (0, 3) = 3$.\n\n**Les autres réponses :** $\\begin{pmatrix} 2 & 0 \\\\ 0 & 3 \\end{pmatrix}$ multiplie case par case ; $\\begin{pmatrix} 2 & 4 \\\\ 1 & 5 \\end{pmatrix}$ est le produit dans l'autre ordre ; $\\begin{pmatrix} 3 & 2 \\\\ 1 & 4 \\end{pmatrix}$ est la **somme**.\n\n**À retenir :** produit matriciel = sommes de produits, et l'ordre compte."
+  },
+  {
+    "question": "Le système $x + 3y = 7$, $2x - y = 0$ a pour déterminant $-7$. Quelle est sa solution ?",
+    "choix": [
+      "$x = 1$, $y = 2$",
+      "$x = 2$, $y = 1$",
+      "Une infinité de solutions",
+      "Aucune solution"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $\\det \\neq 0$ : une seule solution.\n\n**Pas à pas :** $y = 2x$ (2e équation), puis $x + 6x = 7$, donc $x = 1$ et $y = 2$. Vérification : $1 + 6 = 7$ et $2 - 2 = 0$.\n\n**Les autres réponses :** $(2, 1)$ ne vérifie pas $2x - y = 0$ ($4 - 1 = 3$) ; « infinité » et « aucune » demanderaient $\\det = 0$.\n\n**À retenir :** $\\det \\neq 0$, puis substitution ou Cramer."
+  },
+  {
+    "question": "$\\Sigma = \\begin{pmatrix} 4 & 1{,}5 \\\\ 1{,}5 & 3 \\end{pmatrix}$. Quelle est la variance totale ?",
+    "choix": [
+      "$7$",
+      "$10$",
+      "$9{,}75$",
+      "$5{,}08$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** variance totale = trace (somme de la diagonale) = somme des valeurs propres.\n\n**Pas à pas :** $4 + 3 = 7$.\n\n**Les autres réponses :** $10$ additionne aussi les covariances ; $9{,}75$ est le **déterminant** ($12 - 2{,}25$), c'est-à-dire le produit des valeurs propres ; $5{,}08$ est seulement $\\lambda_1$.\n\n**À retenir :** trace = somme des valeurs propres ; déterminant = produit."
+  },
+  {
+    "question": "Une matrice $A$ est diagonale : $A = \\begin{pmatrix} 5 & 0 \\\\ 0 & 1 \\end{pmatrix}$. Quelles sont ses valeurs propres ?",
+    "choix": [
+      "$5$ et $1$",
+      "$5$ seulement",
+      "$6$ et $0$",
+      "$0$ et $1$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** pour une matrice diagonale (ou triangulaire), les valeurs propres sont les termes diagonaux.\n\n**Pas à pas :** $\\det(A - \\lambda I) = (5 - \\lambda)(1 - \\lambda) = 0$ donne $\\lambda = 5$ ou $\\lambda = 1$.\n\n**Les autres réponses :** il y en a deux, pas une ; $6$ et $0$ seraient somme et différence, sans rapport ; $0$ n'est pas valeur propre car $\\det A = 5 \\neq 0$.\n\n**À retenir :** diagonale = lecture directe, sans calcul."
+  }
+]

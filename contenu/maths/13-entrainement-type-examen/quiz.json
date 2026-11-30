@@ -1,0 +1,104 @@
+[
+  {
+    "question": "Négation de « si un utilisateur est administrateur, alors il a un mot de passe fort » :",
+    "choix": [
+      "Un utilisateur est administrateur et n'a pas de mot de passe fort",
+      "Si un utilisateur n'est pas administrateur, alors il n'a pas de mot de passe fort",
+      "Si un utilisateur n'a pas de mot de passe fort, alors il n'est pas administrateur",
+      "Aucun utilisateur n'est administrateur"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $\\neg(P \\Rightarrow Q) \\equiv P \\wedge \\neg Q$.\n\n**Pas à pas :** $P$ = « administrateur », $\\neg Q$ = « pas de mot de passe fort ». On relie par « et ».\n\n**Les autres réponses :** « si … pas administrateur … » nie sans échanger (ce n'est ni la négation ni la contraposée) ; « si … pas de mot de passe fort, alors … pas administrateur » est la contraposée (équivalente à la phrase de départ) ; « aucun administrateur » n'a rien à voir.\n\n**À retenir :** négation d'une implication = « $P$ et non $Q$ »."
+  },
+  {
+    "question": "Laquelle de ces égalités est **fausse** ?",
+    "choix": [
+      "$\\ln(a + b) = \\ln a + \\ln b$",
+      "$\\ln(ab) = \\ln a + \\ln b$",
+      "$e^{a + b} = e^{a}\\,e^{b}$",
+      "$\\ln(a^n) = n\\ln a$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $\\ln$ transforme les **produits** en sommes, pas les sommes en sommes.\n\n**Contre-exemple :** $\\ln(1 + 1) = \\ln 2 \\approx 0{,}69$ alors que $\\ln 1 + \\ln 1 = 0$.\n\n**Les autres réponses :** « $\\ln(ab) = \\ln a + \\ln b$ », « $e^{a+b} = e^{a}e^{b}$ » et « $\\ln(a^n) = n\\ln a$ » sont les règles du formulaire.\n\n**À retenir :** piège classique du formulaire : $\\ln(a + b) \\neq \\ln a + \\ln b$."
+  },
+  {
+    "question": "Sur $\\mathbb{Z}$, $x\\,R\\,y \\iff x - y$ est un multiple de $7$. Combien de classes d'équivalence ?",
+    "choix": ["$7$", "$2$", "$6$", "Une infinité"],
+    "reponse": 0,
+    "explication": "**Règle :** deux entiers sont dans la même classe s'ils ont le même reste dans la division par $7$.\n\n**Pas à pas :** restes possibles $0, 1, \\dots, 6$ : $7$ classes.\n\n**Les autres réponses :** « $2$ » confond avec la parité ; « $6$ » oublie le reste $0$ ; « une infinité » confond le nombre de classes avec la taille de chaque classe (infinie).\n\n**À retenir :** modulo $n$ ⇒ $n$ classes."
+  },
+  {
+    "question": "$\\displaystyle\\sum_{k=1}^{n} 5$ vaut :",
+    "choix": ["$5n$", "$5$", "$\\dfrac{5n(n+1)}{2}$", "$n + 5$"],
+    "reponse": 0,
+    "explication": "**Règle :** on ajoute $n$ fois la constante $5$.\n\n**Pas à pas :** $5 + 5 + \\dots + 5$ ($n$ termes) $= 5n$.\n\n**Les autres réponses :** « $5$ » compte un seul terme ; « $\\frac{5n(n+1)}{2}$ » serait $\\sum 5k$ ; « $n + 5$ » additionne au lieu de multiplier.\n\n**À retenir :** $\\sum_{k=1}^{n} c = nc$ : l'erreur la plus fréquente des contrôles flash."
+  },
+  {
+    "question": "$f(x) = x^3 - 12x^2$. Sur quel intervalle $f$ est-elle convexe ?",
+    "choix": ["$[4, +\\infty[$", "$]-\\infty, 4]$", "$[12, +\\infty[$", "$[0, +\\infty[$"],
+    "reponse": 0,
+    "explication": "**Règle :** convexe ⇔ $f'' \\ge 0$.\n\n**Pas à pas :** $f'(x) = 3x^2 - 24x$, $f''(x) = 6x - 24 = 6(x - 4) \\ge 0 \\iff x \\ge 4$.\n\n**Les autres réponses :** « $]-\\infty, 4]$ » est la zone concave ; « $12$ » est le coefficient, pas la frontière ; « $[0, +\\infty[$ » : sur $[0, 4[$, $f'' < 0$.\n\n**À retenir :** frontière convexe / concave = racine de $f''$."
+  },
+  {
+    "question": "Une suite vérifie $u_{n+1} = 0{,}8\\,u_n + 2$. Vers quelle valeur converge-t-elle ?",
+    "choix": ["$10$", "$2$", "$2{,}5$", "Elle diverge"],
+    "reponse": 0,
+    "explication": "**Règle :** $\\lvert a \\rvert < 1$ ⇒ convergence vers $\\ell = \\frac{b}{1 - a}$.\n\n**Pas à pas :** $\\ell = 0{,}8\\ell + 2 \\iff 0{,}2\\ell = 2 \\iff \\ell = 10$.\n\n**Les autres réponses :** « $2$ » est $b$ ; « $2{,}5$ » vient de $\\frac{2}{0{,}8}$ (division par $a$ au lieu de $1 - a$) ; « diverge » est faux car $\\lvert 0{,}8 \\rvert < 1$.\n\n**À retenir :** $\\ell = \\frac{b}{1 - a}$."
+  },
+  {
+    "question": "$\\displaystyle\\sum_{n=0}^{+\\infty} 3 \\times 0{,}25^n$ vaut :",
+    "choix": ["$4$", "$12$", "$3{,}75$", "La série diverge"],
+    "reponse": 0,
+    "explication": "**Règle :** $\\frac{\\text{premier terme}}{1 - q}$ si $\\lvert q \\rvert < 1$.\n\n**Pas à pas :** $\\frac{3}{1 - 0{,}25} = \\frac{3}{0{,}75} = 4$.\n\n**Les autres réponses :** « $12$ » vient de $\\frac{3}{0{,}25}$ ; « $3{,}75$ » de $3 + 0{,}75$ (deux termes seulement) ; « diverge » : $\\lvert 0{,}25 \\rvert < 1$.\n\n**À retenir :** diviser par $1 - q$, pas par $q$."
+  },
+  {
+    "question": "Pour la série $\\sum u_n$, on sait que $u_n \\to 0$. Laquelle de ces affirmations est vraie ?",
+    "choix": [
+      "On ne peut pas conclure sans autre critère",
+      "La série converge",
+      "La série diverge",
+      "La somme vaut $0$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $u_n \\to 0$ est nécessaire mais pas suffisant.\n\n**Exemples :** $\\sum \\frac1n$ diverge, $\\sum \\frac{1}{n^2}$ converge, alors que les deux termes tendent vers $0$.\n\n**Les autres réponses :** « converge » est le piège du formulaire ; « diverge » n'est pas garanti ; « la somme vaut $0$ » confond limite du terme et somme.\n\n**À retenir :** $u_n \\to 0$ n'implique **pas** la convergence de $\\sum u_n$."
+  },
+  {
+    "question": "Quelle méthode utiliser pour étudier $\\displaystyle\\sum \\frac{2^n}{n!}$ ?",
+    "choix": ["La règle de d'Alembert", "Un équivalent puis Riemann", "Le critère des séries alternées", "La formule de la série géométrique"],
+    "reponse": 0,
+    "explication": "**Règle :** puissance $q^n$ et factorielle ⇒ d'Alembert.\n\n**Pas à pas :** $\\frac{u_{n+1}}{u_n} = \\frac{2}{n + 1} \\to 0 < 1$ : converge.\n\n**Les autres réponses :** pas de puissance de $n$ simple pour Riemann ; pas de signes alternés ; ce n'est pas une géométrique (le $n!$ change tout).\n\n**À retenir :** $q^n$ ou $n!$ ⇒ d'Alembert."
+  },
+  {
+    "question": "Un polynôme de degré $8$ passe exactement par $9$ mesures bruitées. Quel est le risque ?",
+    "choix": [
+      "Le sur-ajustement : il oscille entre les points et prédit mal",
+      "Aucun : passer par tous les points garantit de bonnes prédictions",
+      "Il ne peut pas exister",
+      "Il aura forcément $9$ racines"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $9$ points ⇒ un unique polynôme de degré $\\le 8$ (il existe), mais avec des données bruitées il colle au bruit.\n\n**Pas à pas :** entre les points, les oscillations ne reflètent rien de réel : mauvaise généralisation.\n\n**Les autres réponses :** « aucun risque » est l'erreur que le cours dénonce ; « ne peut pas exister » contredit le théorème d'interpolation ; « $9$ racines » : degré $8$ ⇒ au plus $8$ racines.\n\n**À retenir :** polynôme de haut degré ⇒ risque de sur-ajustement."
+  },
+  {
+    "question": "$\\forall x\\,\\exists y\\,R(x, y)$ est vrai. Que peut-on dire de $\\exists y\\,\\forall x\\,R(x, y)$ ?",
+    "choix": [
+      "Il peut être faux : c'est un énoncé plus fort",
+      "Il est forcément vrai",
+      "Il est forcément faux",
+      "C'est le même énoncé"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $\\exists y\\,\\forall x \\Rightarrow \\forall x\\,\\exists y$, mais pas l'inverse.\n\n**Exemple :** dans $\\mathbb{Z}$, « $\\forall x\\,\\exists y, y > x$ » est vrai, « $\\exists y\\,\\forall x, y > x$ » est faux. Mais avec $R(x, y)$ : « $y = 0$ », les deux sont vrais.\n\n**Les autres réponses :** « forcément vrai » et « forcément faux » : ça dépend de $R$ ; « le même énoncé » : l'ordre des quantificateurs compte.\n\n**À retenir :** $\\forall x\\,\\exists y \\not\\equiv \\exists y\\,\\forall x$."
+  },
+  {
+    "question": "Quelle est la valeur de $\\sigma(0)$ et de $\\sigma'(0)$ pour la sigmoïde ?",
+    "choix": [
+      "$\\sigma(0) = 0{,}5$ et $\\sigma'(0) = 0{,}25$",
+      "$\\sigma(0) = 0$ et $\\sigma'(0) = 1$",
+      "$\\sigma(0) = 0{,}5$ et $\\sigma'(0) = 0{,}5$",
+      "$\\sigma(0) = 1$ et $\\sigma'(0) = 0$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $\\sigma(x) = \\frac{1}{1 + e^{-x}}$ et $\\sigma' = \\sigma(1 - \\sigma)$.\n\n**Pas à pas :** $\\sigma(0) = \\frac{1}{1 + 1} = 0{,}5$ ; $\\sigma'(0) = 0{,}5 \\times (1 - 0{,}5) = 0{,}25$.\n\n**Les autres réponses :** « $0$ et $1$ » oublie que $e^{0} = 1$ ; « $0{,}5$ et $0{,}5$ » recopie $\\sigma(0)$ ; « $1$ et $0$ » confond avec les limites.\n\n**À retenir :** question presque sûre à l'examen : $0{,}5$ et $0{,}25$."
+  }
+]

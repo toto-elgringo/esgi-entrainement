@@ -1,0 +1,407 @@
+[
+  {
+    "id": "centrage",
+    "titre": "Centrer un nouveau jeu de données",
+    "difficulte": 1,
+    "enonce": "On reprend la méthode du cours sur un nouveau jeu de 5 points (fiche d'exercices) :\n\n$$(1, 1),\\ (2, 4),\\ (3, 2),\\ (4, 5),\\ (5, 3)$$",
+    "questions": [
+      {
+        "intitule": "$\\bar x$ (un nombre)",
+        "type": "nombre",
+        "reponse": 3,
+        "refuses": [
+          "15"
+        ],
+        "explication": "**Règle :** la moyenne d'une colonne est la somme de ses valeurs divisée par le nombre de valeurs.\n\n**Pas à pas :**\n\n1. Les $x$ : $1, 2, 3, 4, 5$.\n2. Somme : $1 + 2 + 3 + 4 + 5 = 15$.\n3. $\\bar x = \\frac{15}{5} = 3$.\n\n**Erreur fréquente :** donner la somme $15$ sans diviser.\n\n**À retenir :** moyenne = somme ÷ nombre de points."
+      },
+      {
+        "intitule": "$\\bar y$ (un nombre)",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Règle :** même calcul sur la 2e coordonnée de chaque point.\n\n**Pas à pas :**\n\n1. Les $y$ : $1, 4, 2, 5, 3$ (on les lit dans l'ordre des points).\n2. Somme : $1 + 4 + 2 + 5 + 3 = 15$.\n3. $\\bar y = \\frac{15}{5} = 3$.\n\n**Erreur fréquente :** mélanger les $x$ et les $y$ d'un point.\n\n**À retenir :** chaque colonne a sa propre moyenne, même si ici les deux valent 3."
+      },
+      {
+        "intitule": "Le point $(2, 4)$ une fois centré, au format `(a, b)`",
+        "type": "vecteur",
+        "reponse": [
+          -1,
+          1
+        ],
+        "refuses": [
+          "(1, -1)",
+          "(2, 4)"
+        ],
+        "explication": "**Règle :** centrer un point = retirer $\\bar x$ à sa 1re coordonnée et $\\bar y$ à sa 2e.\n\n**Pas à pas :**\n\n1. $2 - 3 = -1$.\n2. $4 - 3 = 1$.\n\nLe point centré est $(-1, 1)$.\n\n**Erreurs fréquentes :** faire $3 - 2$ au lieu de $2 - 3$, ce qui donne $(1, -1)$ ; oublier de centrer.\n\n**À retenir :** valeur **moins** moyenne, dans cet ordre."
+      },
+      {
+        "intitule": "Le point $(5, 3)$ une fois centré, au format `(a, b)`",
+        "type": "vecteur",
+        "reponse": [
+          2,
+          0
+        ],
+        "refuses": [
+          "(-2, 0)"
+        ],
+        "explication": "**Règle :** on retire $(\\bar x, \\bar y) = (3, 3)$.\n\n**Pas à pas :** $5 - 3 = 2$ et $3 - 3 = 0$, donc $(2, 0)$.\n\nTableau complet des points centrés : $(-2, -2)$, $(-1, 1)$, $(0, -1)$, $(1, 2)$, $(2, 0)$. Vérification : la somme des $x$ centrés vaut $-2 - 1 + 0 + 1 + 2 = 0$, celle des $y$ centrés $-2 + 1 - 1 + 2 + 0 = 0$.\n\n**Erreur fréquente :** inverser la soustraction et trouver $(-2, 0)$.\n\n**À retenir :** après centrage, chaque colonne a une somme nulle : c'est la vérification rapide."
+      }
+    ],
+    "indices": [
+      "Moyenne : somme des valeurs divisée par 5.",
+      "Point centré : $(x - \\bar x,\\ y - \\bar y)$."
+    ],
+    "correction": "$\\bar x = \\frac{1 + 2 + 3 + 4 + 5}{5} = 3$ et $\\bar y = \\frac{1 + 4 + 2 + 5 + 3}{5} = 3$.\n\nPoints centrés :\n\n| Point | Centré |\n|---|---|\n| $(1, 1)$ | $(-2, -2)$ |\n| $(2, 4)$ | $(-1, 1)$ |\n| $(3, 2)$ | $(0, -1)$ |\n| $(4, 5)$ | $(1, 2)$ |\n| $(5, 3)$ | $(2, 0)$ |"
+  },
+  {
+    "id": "covariance",
+    "titre": "La matrice de covariance",
+    "difficulte": 2,
+    "enonce": "Points centrés (exercice précédent) : $(-2, -2)$, $(-1, 1)$, $(0, -1)$, $(1, 2)$, $(2, 0)$. On divise par $n - 1 = 4$, comme en cours.",
+    "questions": [
+      {
+        "intitule": "$\\text{Var}(x)$ (un nombre)",
+        "type": "nombre",
+        "reponse": 2.5,
+        "refuses": [
+          "2",
+          "10"
+        ],
+        "explication": "**Règle :** pour des données centrées, $\\text{Var}(x) = \\dfrac{\\text{somme des } x_i^2}{n - 1}$.\n\n**Pas à pas :**\n\n1. Les $x$ centrés : $-2, -1, 0, 1, 2$.\n2. Leurs carrés : $4, 1, 0, 1, 4$.\n3. Somme : $10$.\n4. $\\text{Var}(x) = \\frac{10}{4} = 2{,}5$.\n\n**Erreurs fréquentes :** diviser par $n = 5$ (on trouve $2$) ; oublier de diviser ($10$).\n\n**À retenir :** somme des carrés des valeurs centrées, divisée par $n - 1$."
+      },
+      {
+        "intitule": "$\\text{Var}(y)$ (un nombre)",
+        "type": "nombre",
+        "reponse": 2.5,
+        "refuses": [
+          "2"
+        ],
+        "explication": "**Règle :** même formule sur les $y$ centrés.\n\n**Pas à pas :**\n\n1. Les $y$ centrés : $-2, 1, -1, 2, 0$.\n2. Carrés : $4, 1, 1, 4, 0$ (un carré est toujours positif : $(-1)^2 = 1$).\n3. Somme : $10$, donc $\\text{Var}(y) = \\frac{10}{4} = 2{,}5$.\n\n**Erreur fréquente :** écrire $(-2)^2 = -4$.\n\n**À retenir :** une variance n'est jamais négative."
+      },
+      {
+        "intitule": "$\\text{Cov}(x, y)$ (un nombre)",
+        "type": "nombre",
+        "reponse": 1.25,
+        "refuses": [
+          "5",
+          "1",
+          "1.75"
+        ],
+        "explication": "**Règle :** $\\text{Cov}(x, y) = \\dfrac{\\text{somme des produits } x_i \\times y_i}{n - 1}$ (données centrées).\n\n**Pas à pas :**\n\n| Point centré | $x_i \\times y_i$ |\n|---|---|\n| $(-2, -2)$ | $4$ |\n| $(-1, 1)$ | $-1$ |\n| $(0, -1)$ | $0$ |\n| $(1, 2)$ | $2$ |\n| $(2, 0)$ | $0$ |\n\nSomme : $4 - 1 + 0 + 2 + 0 = 5$, donc $\\text{Cov} = \\frac{5}{4} = 1{,}25$.\n\n**Erreurs fréquentes :** oublier le signe de $(-1) \\times 1 = -1$ (on trouve $\\frac{7}{4} = 1{,}75$) ; diviser par 5 (on trouve 1) ; ne pas diviser (5).\n\n**À retenir :** une covariance peut contenir des produits négatifs : garde les signes."
+      },
+      {
+        "intitule": "La matrice $\\Sigma$, ligne par ligne au format `(a, b, c, d)`",
+        "type": "vecteur",
+        "reponse": [
+          2.5,
+          1.25,
+          1.25,
+          2.5
+        ],
+        "refuses": [
+          "(2.5, 2.5, 1.25, 1.25)"
+        ],
+        "explication": "**Règle :** $\\Sigma = \\begin{pmatrix} \\text{Var}(x) & \\text{Cov}(x, y) \\\\ \\text{Cov}(x, y) & \\text{Var}(y) \\end{pmatrix}$ : variances sur la diagonale, covariance aux deux autres places.\n\n**Pas à pas :**\n\n1. 1re ligne : $(\\text{Var}(x), \\text{Cov}) = (2{,}5;\\ 1{,}25)$.\n2. 2e ligne : $(\\text{Cov}, \\text{Var}(y)) = (1{,}25;\\ 2{,}5)$.\n3. $\\Sigma = \\begin{pmatrix} 2{,}5 & 1{,}25 \\\\ 1{,}25 & 2{,}5 \\end{pmatrix}$, soit `(2.5, 1.25, 1.25, 2.5)`.\n\n**Erreur fréquente :** mettre les deux variances sur la 1re ligne.\n\n**À retenir :** $\\Sigma$ est toujours symétrique, variances sur la diagonale."
+      }
+    ],
+    "indices": [
+      "Variance : somme des carrés des valeurs centrées, divisée par 4.",
+      "Covariance : somme des produits $x_i \\times y_i$ (attention au point $(-1, 1)$ qui donne $-1$), divisée par 4."
+    ],
+    "correction": "$\\text{Var}(x) = \\frac{4 + 1 + 0 + 1 + 4}{4} = 2{,}5$, $\\text{Var}(y) = \\frac{4 + 1 + 1 + 4 + 0}{4} = 2{,}5$, $\\text{Cov}(x, y) = \\frac{4 - 1 + 0 + 2 + 0}{4} = \\frac{5}{4} = 1{,}25$.\n\n$$\\Sigma = \\begin{pmatrix} 2{,}5 & 1{,}25 \\\\ 1{,}25 & 2{,}5 \\end{pmatrix}$$"
+  },
+  {
+    "id": "valeurs-propres-covariance",
+    "titre": "Diagonaliser la matrice de covariance",
+    "difficulte": 2,
+    "enonce": "On reprend $\\Sigma = \\begin{pmatrix} 2{,}5 & 1{,}25 \\\\ 1{,}25 & 2{,}5 \\end{pmatrix}$.",
+    "questions": [
+      {
+        "intitule": "L'ensemble des valeurs propres de $\\Sigma$, au format `{a, b}`",
+        "type": "ensemble",
+        "reponse": [
+          3.75,
+          1.25
+        ],
+        "refuses": [
+          "{2.5, 1.25}",
+          "{4.5, 0.5}"
+        ],
+        "explication": "**Règle :** les valeurs propres sont les solutions de $\\det(\\Sigma - \\lambda I) = 0$.\n\n**Pas à pas :**\n\n1. $\\Sigma - \\lambda I = \\begin{pmatrix} 2{,}5 - \\lambda & 1{,}25 \\\\ 1{,}25 & 2{,}5 - \\lambda \\end{pmatrix}$.\n2. Déterminant : $(2{,}5 - \\lambda)^2 - 1{,}25^2 = 0$.\n3. Donc $(2{,}5 - \\lambda)^2 = 1{,}25^2$, soit $2{,}5 - \\lambda = 1{,}25$ ou $2{,}5 - \\lambda = -1{,}25$.\n4. $\\lambda_1 = 2{,}5 + 1{,}25 = 3{,}75$ et $\\lambda_2 = 2{,}5 - 1{,}25 = 1{,}25$.\n\nVérification : $3{,}75 + 1{,}25 = 5 = 2{,}5 + 2{,}5$ (la somme des valeurs propres est la somme de la diagonale).\n\n**Erreurs fréquentes :** lire les valeurs propres sur la diagonale ($2{,}5$) alors que $\\Sigma$ n'est pas diagonale ; recopier celles de l'exemple du cours ($4{,}5$ et $0{,}5$).\n\n**À retenir :** pour $\\begin{pmatrix} a & b \\\\ b & a \\end{pmatrix}$, les valeurs propres sont $a + b$ et $a - b$."
+      },
+      {
+        "intitule": "Un vecteur propre **normalisé** (norme 1) pour la plus grande valeur propre :",
+        "type": "choix",
+        "choix": [
+          "$\\frac{1}{\\sqrt 2}(1, 1)$",
+          "$(1, 1)$",
+          "$\\frac{1}{\\sqrt 2}(1, -1)$",
+          "$\\frac{1}{\\sqrt 5}(1, 2)$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** on résout $(\\Sigma - \\lambda_1 I)\\vec v = \\vec 0$, puis on divise $\\vec v$ par sa norme.\n\n**Pas à pas :**\n\n1. $\\Sigma - 3{,}75 I = \\begin{pmatrix} -1{,}25 & 1{,}25 \\\\ 1{,}25 & -1{,}25 \\end{pmatrix}$.\n2. 1re ligne : $-1{,}25 v_1 + 1{,}25 v_2 = 0$, donc $v_1 = v_2$ : direction $(1, 1)$.\n3. Norme de $(1, 1)$ : $\\sqrt{1 + 1} = \\sqrt 2$. Vecteur normalisé : $\\frac{1}{\\sqrt 2}(1, 1)$.\n\n**Les autres réponses :** $(1, 1)$ a la bonne direction mais une norme $\\sqrt 2$, pas 1 ; $\\frac{1}{\\sqrt 2}(1, -1)$ est le vecteur propre de la **petite** valeur propre $1{,}25$ ; $\\frac{1}{\\sqrt 5}(1, 2)$ n'est pas un vecteur propre ($\\Sigma(1, 2) = (5;\\ 6{,}25)$, pas proportionnel à $(1, 2)$).\n\n**À retenir :** bonne direction **et** norme 1."
+      },
+      {
+        "intitule": "Que vaut le produit scalaire $\\vec u_1 \\cdot \\vec u_2$ des deux vecteurs propres normalisés ? (un nombre)",
+        "type": "nombre",
+        "reponse": 0,
+        "explication": "**Règle :** les vecteurs propres d'une matrice symétrique (comme toute matrice de covariance) sont **perpendiculaires** : leur produit scalaire est nul.\n\n**Pas à pas :** $\\vec u_1 = \\frac{1}{\\sqrt 2}(1, 1)$ et $\\vec u_2 = \\frac{1}{\\sqrt 2}(1, -1)$.\n\n$\\vec u_1 \\cdot \\vec u_2 = \\frac{1}{2}(1 \\times 1 + 1 \\times (-1)) = \\frac{1}{2} \\times 0 = 0$.\n\n**Erreur fréquente :** oublier le signe moins et trouver 1.\n\n**À retenir :** les composantes principales sont deux à deux perpendiculaires."
+      }
+    ],
+    "indices": [
+      "$\\det(\\Sigma - \\lambda I) = (2{,}5 - \\lambda)^2 - 1{,}25^2$.",
+      "$(2{,}5 - \\lambda)^2 = 1{,}25^2$ donne $2{,}5 - \\lambda = \\pm 1{,}25$.",
+      "Pour le vecteur propre : $v_1 = v_2$, puis divise par $\\sqrt 2$."
+    ],
+    "correction": "$(2{,}5 - \\lambda)^2 - 1{,}25^2 = 0 \\Rightarrow 2{,}5 - \\lambda = \\pm 1{,}25 \\Rightarrow \\lambda_1 = 3{,}75$, $\\lambda_2 = 1{,}25$.\n\n- $\\lambda_1 = 3{,}75$ : $\\vec u_1 = \\frac{1}{\\sqrt 2}(1, 1)$.\n- $\\lambda_2 = 1{,}25$ : $\\vec u_2 = \\frac{1}{\\sqrt 2}(1, -1)$.\n\n$\\vec u_1 \\cdot \\vec u_2 = 0$ : les deux directions sont perpendiculaires."
+  },
+  {
+    "id": "variance-et-projection",
+    "titre": "Variance expliquée et projection",
+    "difficulte": 2,
+    "enonce": "Valeurs propres $\\lambda_1 = 3{,}75$ et $\\lambda_2 = 1{,}25$, première composante $\\vec u_1 = \\frac{1}{\\sqrt 2}(1, 1)$. Points centrés : $(-2, -2)$, $(-1, 1)$, $(0, -1)$, $(1, 2)$, $(2, 0)$.\n\nPour une projection, tu peux écrire `-4/sqrt(2)` ou un arrondi au centième.",
+    "questions": [
+      {
+        "intitule": "Part de variance expliquée par $\\vec u_1$, en % (un nombre)",
+        "type": "nombre",
+        "reponse": 75,
+        "refuses": [
+          "3.75",
+          "25"
+        ],
+        "explication": "**Règle :** part = $\\dfrac{\\lambda_1}{\\lambda_1 + \\lambda_2}$.\n\n**Pas à pas :**\n\n1. Variance totale : $3{,}75 + 1{,}25 = 5$.\n2. Part de $\\vec u_1$ : $\\frac{3{,}75}{5} = 0{,}75 = 75\\,\\%$ (et $25\\,\\%$ pour $\\vec u_2$).\n\n**Erreurs fréquentes :** répondre $25$, la part de la **seconde** composante ; recopier $3{,}75$.\n\n**À retenir :** une part se calcule toujours par rapport à la somme des valeurs propres."
+      },
+      {
+        "intitule": "Projection du point centré $(-2, -2)$ sur $\\vec u_1$",
+        "type": "nombre",
+        "reponse": "-4/sqrt(2)",
+        "tolerance": 0.01,
+        "acceptes": [
+          "-2.83",
+          "-2sqrt(2)"
+        ],
+        "refuses": [
+          "-4",
+          "4/sqrt(2)"
+        ],
+        "explication": "**Règle :** projection $z = \\vec p \\cdot \\vec u_1 = \\frac{x + y}{\\sqrt 2}$ avec $\\vec u_1 = \\frac{1}{\\sqrt 2}(1, 1)$.\n\n**Pas à pas :**\n\n1. $x + y = -2 + (-2) = -4$.\n2. $z = \\frac{-4}{\\sqrt 2} \\approx -2{,}83$.\n\n**Erreurs fréquentes :** utiliser $(1, 1)$ non normalisé et trouver $-4$ ; perdre le signe.\n\n**À retenir :** une projection peut être négative : le point est « du côté opposé » à $\\vec u_1$ par rapport au centre."
+      },
+      {
+        "intitule": "Projection du point centré $(-1, 1)$ sur $\\vec u_1$",
+        "type": "nombre",
+        "reponse": 0,
+        "tolerance": 0.01,
+        "refuses": [
+          "2/sqrt(2)"
+        ],
+        "explication": "**Règle :** $z = \\frac{x + y}{\\sqrt 2}$.\n\n**Pas à pas :** $x + y = -1 + 1 = 0$, donc $z = 0$.\n\nCe point est exactement sur la droite de $\\vec u_2$ (perpendiculaire à $\\vec u_1$) : toute son information est dans la direction qu'on oublie.\n\n**Erreur fréquente :** calculer $|x| + |y| = 2$.\n\n**À retenir :** projection nulle = point perpendiculaire à la composante."
+      },
+      {
+        "intitule": "Projection du point centré $(1, 2)$ sur $\\vec u_1$",
+        "type": "nombre",
+        "reponse": "3/sqrt(2)",
+        "tolerance": 0.01,
+        "acceptes": [
+          "2.12"
+        ],
+        "refuses": [
+          "3"
+        ],
+        "explication": "**Règle :** $z = \\frac{x + y}{\\sqrt 2}$.\n\n**Pas à pas :** $x + y = 1 + 2 = 3$, donc $z = \\frac{3}{\\sqrt 2} \\approx 2{,}12$.\n\nLes 5 projections : $-2{,}83$ ; $0$ ; $-0{,}71$ ; $2{,}12$ ; $1{,}41$.\n\n**Erreur fréquente :** oublier de diviser par $\\sqrt 2$.\n\n**À retenir :** un point de 2 nombres devient un seul nombre."
+      },
+      {
+        "intitule": "Comparée à l'exemple du cours ($90\\,\\%$), la réduction à 1 dimension est ici :",
+        "type": "choix",
+        "choix": [
+          "moins satisfaisante : les variables sont moins corrélées",
+          "plus satisfaisante, car il y a plus de points",
+          "aussi satisfaisante, toutes les PCA se valent",
+          "impossible, car $\\lambda_2 \\neq 0$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** plus les variables sont corrélées, plus une seule direction résume le nuage. La corrélation vaut $r = \\frac{\\text{Cov}}{\\sqrt{\\text{Var}(x)\\text{Var}(y)}}$.\n\n**Pas à pas :**\n\n1. Ici $r = \\frac{1{,}25}{2{,}5} = 0{,}5$ ; dans le cours $r = \\frac{2}{2{,}5} = 0{,}8$.\n2. La 1re composante garde $75\\,\\%$ ici contre $90\\,\\%$ : on perd $25\\,\\%$ de l'information au lieu de $10\\,\\%$.\n\n**Les autres réponses :** le nombre de points est le même (5) ; toutes les PCA ne se valent pas, cela dépend des données ; $\\lambda_2 \\neq 0$ n'empêche pas de réduire, cela veut seulement dire qu'on perd un peu d'information.\n\n**À retenir :** la qualité de la réduction dépend de la force de la corrélation."
+      }
+    ],
+    "indices": [
+      "Variance totale = $3{,}75 + 1{,}25$.",
+      "Projection sur $\\frac{1}{\\sqrt 2}(1, 1)$ : $\\frac{x + y}{\\sqrt 2}$."
+    ],
+    "correction": "Variance totale $= 5$ ; part de $\\vec u_1$ : $75\\,\\%$, de $\\vec u_2$ : $25\\,\\%$.\n\n| Point centré | Projection sur $\\vec u_1$ |\n|---|---|\n| $(-2, -2)$ | $-4/\\sqrt 2 \\approx -2{,}83$ |\n| $(-1, 1)$ | $0$ |\n| $(0, -1)$ | $-1/\\sqrt 2 \\approx -0{,}71$ |\n| $(1, 2)$ | $3/\\sqrt 2 \\approx 2{,}12$ |\n| $(2, 0)$ | $2/\\sqrt 2 \\approx 1{,}41$ |\n\n$75\\,\\%$ contre $90\\,\\%$ dans le cours : la réduction perd plus d'information, car la corrélation est plus faible ($0{,}5$ contre $0{,}8$)."
+  },
+  {
+    "id": "donnees-alignees",
+    "titre": "Des données parfaitement redondantes",
+    "difficulte": 3,
+    "enonce": "Trois points sont tous sur la droite $y = 2x$ : $(1, 2)$, $(2, 4)$, $(3, 6)$. On fait la PCA (division par $n - 1 = 2$).",
+    "questions": [
+      {
+        "intitule": "Les points centrés, à la suite au format `(x1, y1, x2, y2, x3, y3)`",
+        "type": "vecteur",
+        "reponse": [
+          -1,
+          -2,
+          0,
+          0,
+          1,
+          2
+        ],
+        "explication": "**Règle :** on retire les moyennes $\\bar x$ et $\\bar y$.\n\n**Pas à pas :**\n\n1. $\\bar x = \\frac{1 + 2 + 3}{3} = 2$ et $\\bar y = \\frac{2 + 4 + 6}{3} = 4$.\n2. $(1, 2) \\to (-1, -2)$ ; $(2, 4) \\to (0, 0)$ ; $(3, 6) \\to (1, 2)$.\n\n**Erreur fréquente :** retirer la même moyenne aux deux colonnes.\n\n**À retenir :** chaque colonne a sa moyenne."
+      },
+      {
+        "intitule": "La matrice de covariance $\\Sigma$, ligne par ligne `(a, b, c, d)`",
+        "type": "vecteur",
+        "reponse": [
+          1,
+          2,
+          2,
+          4
+        ],
+        "refuses": [
+          "(2, 4, 4, 8)"
+        ],
+        "explication": "**Règle :** variances et covariance, divisées par $n - 1 = 2$.\n\n**Pas à pas :**\n\n1. $\\text{Var}(x) = \\frac{1 + 0 + 1}{2} = 1$.\n2. $\\text{Var}(y) = \\frac{4 + 0 + 4}{2} = 4$.\n3. $\\text{Cov}(x, y) = \\frac{(-1)(-2) + 0 + 1 \\times 2}{2} = \\frac{4}{2} = 2$.\n4. $\\Sigma = \\begin{pmatrix} 1 & 2 \\\\ 2 & 4 \\end{pmatrix}$.\n\n**Erreur fréquente :** oublier de diviser par 2, ce qui donne $(2, 4, 4, 8)$.\n\n**À retenir :** ici $n - 1 = 2$ car il n'y a que 3 points."
+      },
+      {
+        "intitule": "$\\det(\\Sigma)$ (un nombre)",
+        "type": "nombre",
+        "reponse": 0,
+        "explication": "**Règle :** $\\det\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} = ad - bc$.\n\n**Pas à pas :** $1 \\times 4 - 2 \\times 2 = 4 - 4 = 0$.\n\nLes colonnes $(1, 2)$ et $(2, 4)$ de $\\Sigma$ sont liées : $(2, 4) = 2 \\times (1, 2)$. C'est le reflet de la redondance des données : $y$ vaut toujours $2x$.\n\n**À retenir :** déterminant nul = colonnes liées = redondance."
+      },
+      {
+        "intitule": "L'ensemble des valeurs propres de $\\Sigma$, au format `{a, b}`",
+        "type": "ensemble",
+        "reponse": [
+          5,
+          0
+        ],
+        "refuses": [
+          "{1, 4}"
+        ],
+        "explication": "**Règle :** $\\det(\\Sigma - \\lambda I) = 0$.\n\n**Pas à pas :**\n\n1. $(1 - \\lambda)(4 - \\lambda) - 2 \\times 2 = 0$.\n2. On développe : $4 - 5\\lambda + \\lambda^2 - 4 = \\lambda^2 - 5\\lambda = 0$.\n3. On factorise : $\\lambda(\\lambda - 5) = 0$, donc $\\lambda = 0$ ou $\\lambda = 5$.\n\nVérification : $0 + 5 = 5 = 1 + 4$ (la trace) et $0 \\times 5 = 0 = \\det(\\Sigma)$.\n\n**Erreur fréquente :** lire la diagonale $\\{1, 4\\}$ alors que $\\Sigma$ n'est pas diagonale.\n\n**À retenir :** $\\det = 0$ équivaut à « $0$ est valeur propre »."
+      },
+      {
+        "intitule": "Part de variance expliquée par la première composante, en % (un nombre)",
+        "type": "nombre",
+        "reponse": 100,
+        "explication": "**Règle :** part $= \\frac{\\lambda_1}{\\lambda_1 + \\lambda_2}$.\n\n**Pas à pas :** $\\frac{5}{5 + 0} = 1 = 100\\,\\%$.\n\nToute la dispersion est le long de la droite $y = 2x$ (direction $\\frac{1}{\\sqrt 5}(1, 2)$) : on peut passer de 2 à 1 dimension **sans rien perdre**.\n\n**À retenir :** valeur propre nulle = direction inutile, réduction sans perte."
+      }
+    ],
+    "indices": [
+      "Moyennes : $\\bar x = 2$, $\\bar y = 4$.",
+      "Avec 3 points, on divise par $n - 1 = 2$.",
+      "$\\det(\\Sigma - \\lambda I) = \\lambda^2 - 5\\lambda$ : factorise par $\\lambda$."
+    ],
+    "correction": "Points centrés : $(-1, -2)$, $(0, 0)$, $(1, 2)$.\n\n$$\\Sigma = \\begin{pmatrix} 1 & 2 \\\\ 2 & 4 \\end{pmatrix}, \\quad \\det(\\Sigma) = 0$$\n\n$\\lambda^2 - 5\\lambda = 0$ donne $\\lambda_1 = 5$, $\\lambda_2 = 0$ : la 1re composante explique $100\\,\\%$ de la variance. Colonnes liées (séance 2), déterminant nul (séance 4) et valeur propre nulle (séance 5) sont trois visages de la même redondance."
+  },
+  {
+    "id": "svd-vrai-faux",
+    "titre": "SVD : vrai ou faux ?",
+    "difficulte": 1,
+    "enonce": "Pour la décomposition en valeurs singulières $X = U\\Sigma V^T$, dis si chaque affirmation est vraie ou fausse (exercice 5 de la fiche).",
+    "questions": [
+      {
+        "intitule": "La SVD ne s'applique qu'aux matrices carrées.",
+        "type": "choix",
+        "choix": [
+          "Vrai",
+          "Faux"
+        ],
+        "reponse": 1,
+        "explication": "**Règle :** toute matrice $X$ de taille $m \\times n$, même rectangulaire, a une SVD.\n\n**Pas à pas :** une matrice de données a en général beaucoup plus de lignes (observations) que de colonnes (variables), par exemple $1000 \\times 50$ ; la SVD s'y applique directement.\n\n**Pourquoi pas « Vrai » :** c'est la **diagonalisation** qui demande une matrice carrée.\n\n**À retenir :** SVD = toutes les matrices."
+      },
+      {
+        "intitule": "Les colonnes de $V$ correspondent aux vecteurs propres de la matrice de covariance de $X$.",
+        "type": "choix",
+        "choix": [
+          "Vrai",
+          "Faux"
+        ],
+        "reponse": 0,
+        "explication": "**Règle (cours) :** pour des données centrées, les colonnes de $V$ sont exactement les vecteurs propres de la matrice de covariance, donc les directions de la PCA.\n\n**Pas à pas :** c'est ce lien qui permet de faire la PCA par la SVD, sans calculer $\\Sigma = \\frac{1}{n-1}X^TX$.\n\n**Pourquoi pas « Faux » :** confusion possible avec $U$, qui a la taille du nombre d'observations.\n\n**À retenir :** $V$ = directions de la PCA."
+      },
+      {
+        "intitule": "Les valeurs singulières sont toujours triées par ordre croissant dans $\\Sigma$.",
+        "type": "choix",
+        "choix": [
+          "Vrai",
+          "Faux"
+        ],
+        "reponse": 1,
+        "explication": "**Règle :** les valeurs singulières sont positives et **décroissantes** : $\\sigma_1 \\geq \\sigma_2 \\geq \\dots$\n\n**Pas à pas :** la plus grande vient en premier, comme la plus grande valeur propre en PCA ; on compresse en gardant les **premières**.\n\n**Pourquoi pas « Vrai » :** « croissant » est l'inverse.\n\n**À retenir :** décroissant, la plus grande d'abord."
+      },
+      {
+        "intitule": "La SVD est numériquement plus stable que le calcul direct des valeurs propres de $X^TX$.",
+        "type": "choix",
+        "choix": [
+          "Vrai",
+          "Faux"
+        ],
+        "reponse": 0,
+        "explication": "**Règle (cours) :** c'est l'un des grands avantages pratiques de la SVD : elle évite de former $X^TX$, ce qui limite les erreurs d'arrondi.\n\n**Pas à pas :** former $X^TX$ « met au carré » les écarts entre grandes et petites valeurs, ce qui amplifie les erreurs de calcul en machine ; la SVD travaille directement sur $X$.\n\n**Pourquoi pas « Faux » :** les deux méthodes donnent les mêmes directions en théorie, mais pas la même précision en pratique.\n\n**À retenir :** SVD = même résultat, calcul plus sûr."
+      }
+    ],
+    "indices": [
+      "Relis la définition : « toute matrice $X$ (même rectangulaire) ».",
+      "Valeurs singulières : positives et décroissantes."
+    ],
+    "correction": "a) **Faux** : la SVD s'applique à toute matrice, y compris rectangulaire.\n\nb) **Vrai** : c'est le résultat du cours.\n\nc) **Faux** : ordre décroissant, la plus grande en premier.\n\nd) **Vrai** : principal avantage pratique de la SVD."
+  },
+  {
+    "id": "tailles-svd",
+    "titre": "Une vraie matrice de données",
+    "difficulte": 2,
+    "enonce": "Une matrice de données centrée $X$ a pour taille $1000 \\times 50$ (1000 observations, 50 variables). On note $X = U\\Sigma V^T$ sa SVD.",
+    "questions": [
+      {
+        "intitule": "Quelle est la taille de la matrice de covariance de $X$ ?",
+        "type": "choix",
+        "choix": [
+          "$50 \\times 50$",
+          "$1000 \\times 1000$",
+          "$1000 \\times 50$",
+          "Elle n'existe pas, $X$ n'est pas carrée"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** $\\Sigma_{\\text{cov}} = \\frac{1}{n - 1}X^TX$ a une ligne et une colonne **par variable**.\n\n**Pas à pas :** $X^T$ est $50 \\times 1000$ et $X$ est $1000 \\times 50$ ; le produit $(50 \\times 1000)(1000 \\times 50)$ est $50 \\times 50$.\n\n**Les autres réponses :** $1000 \\times 1000$ serait $XX^T$ (une case par paire d'observations) ; $1000 \\times 50$ est la taille de $X$ ; la covariance existe toujours, $X^TX$ est toujours carrée.\n\n**À retenir :** covariance = variables × variables."
+      },
+      {
+        "intitule": "Quelle est la taille de $V$ ?",
+        "type": "choix",
+        "choix": [
+          "$50 \\times 50$",
+          "$1000 \\times 1000$",
+          "$1000 \\times 50$",
+          "$50 \\times 1000$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** pour $X$ de taille $m \\times n$, $U$ est $m \\times m$, $\\Sigma$ est $m \\times n$ et $V$ est $n \\times n$.\n\n**Pas à pas :** $m = 1000$, $n = 50$, donc $V$ est $50 \\times 50$ : ses 50 colonnes sont les 50 directions de la PCA, chacune avec une coordonnée par variable.\n\n**Les autres réponses :** $1000 \\times 1000$ est la taille de $U$ ; $1000 \\times 50$ celle de $\\Sigma$ (et de $X$) ; $50 \\times 1000$ n'apparaît pas.\n\n**À retenir :** $V$ a la taille de la matrice de covariance."
+      },
+      {
+        "intitule": "La plus grande valeur propre de la covariance vaut $\\lambda_1 = 2$. Que vaut $\\sigma_1^2$ ? (un nombre)",
+        "type": "nombre",
+        "reponse": 1998,
+        "refuses": [
+          "2000",
+          "2"
+        ],
+        "explication": "**Règle :** $\\sigma_i^2 = (n - 1)\\lambda_i$, avec $n$ le nombre d'observations.\n\n**Pas à pas :** $n - 1 = 999$, donc $\\sigma_1^2 = 999 \\times 2 = 1998$ (et $\\sigma_1 = \\sqrt{1998} \\approx 44{,}7$).\n\n**Erreurs fréquentes :** multiplier par $n = 1000$ (2000) ; confondre valeur singulière et valeur propre (2).\n\n**À retenir :** valeurs singulières au carré = $(n - 1) \\times$ valeurs propres."
+      },
+      {
+        "intitule": "Quel est l'avantage pratique de passer directement par la SVD de $X$ ?",
+        "type": "choix",
+        "choix": [
+          "On évite de former $X^TX$ : plus rapide et plus stable numériquement",
+          "On obtient d'autres directions, plus précises",
+          "On n'a plus besoin de choisir le nombre de composantes",
+          "On peut sauter l'étape de centrage"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** la SVD se calcule sur $X$ elle-même, sans construire la matrice de covariance.\n\n**Pas à pas :** on gagne un calcul ($X^TX$) et on évite les erreurs d'arrondi qu'il amplifie ; les directions trouvées (colonnes de $V$) sont les mêmes que par la diagonalisation.\n\n**Les autres réponses :** les directions sont **identiques** ; il faut toujours choisir $k$ (variance cumulée, coude) ; et il faut toujours centrer pour retrouver la PCA.\n\n**À retenir :** SVD = raccourci plus sûr vers les mêmes composantes."
+      }
+    ],
+    "indices": [
+      "Pour $X$ de taille $m \\times n$ : $U$ est $m \\times m$, $V$ est $n \\times n$.",
+      "$\\sigma_i^2 = (n - 1)\\lambda_i$, avec $n = 1000$ observations."
+    ],
+    "correction": "- Covariance : $\\frac{1}{999}X^TX$, de taille $50 \\times 50$.\n- SVD : $U$ $(1000 \\times 1000)$, $\\Sigma$ $(1000 \\times 50)$, $V$ $(50 \\times 50)$ ; la SVD existe même si $X$ n'est pas carrée.\n- $\\sigma_1^2 = 999 \\times 2 = 1998$.\n- Avantage : pas de $X^TX$ à former, plus rapide et plus stable numériquement."
+  }
+]

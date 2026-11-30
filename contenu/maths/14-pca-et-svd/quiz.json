@@ -1,0 +1,145 @@
+[
+  {
+    "question": "Quel est le bon ordre des étapes de la PCA ?",
+    "choix": [
+      "Centrer, covariance, diagonaliser, trier, projeter",
+      "Projeter, centrer, covariance, trier, diagonaliser",
+      "Covariance, centrer, projeter, diagonaliser, trier",
+      "Diagonaliser les données brutes, puis projeter"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** la PCA suit toujours cinq étapes, chacune utilisant le résultat de la précédente.\n\n**Pas à pas :**\n\n1. **Centrer** : on retire la moyenne de chaque colonne (sinon la covariance est fausse).\n2. **Covariance** : on calcule $\\Sigma$ à partir des données centrées.\n3. **Diagonaliser** $\\Sigma$ : valeurs et vecteurs propres.\n4. **Trier** les valeurs propres par ordre décroissant.\n5. **Projeter** les points centrés sur les premiers vecteurs propres.\n\n**Les autres réponses :** « Projeter, centrer… » projette avant de connaître les directions ; « Covariance, centrer… » calcule la covariance sur des données non centrées ; « Diagonaliser les données brutes » est impossible : la matrice de données n'est en général même pas carrée.\n\n**À retenir :** centrer, covariance, diagonaliser, trier, projeter."
+  },
+  {
+    "question": "Pourquoi centre-t-on les données avant la PCA ?",
+    "choix": [
+      "Pour que le nuage soit centré en $\\vec 0$ : la PCA cherche des directions, pas une position",
+      "Pour que toutes les valeurs deviennent positives",
+      "Pour que toutes les variances valent 1",
+      "Pour supprimer les points aberrants"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** centrer = retirer à chaque colonne sa moyenne, pour que le nuage soit centré en $\\vec 0$. Les directions de la PCA partent de ce centre.\n\n**Pas à pas :** dans l'exemple du cours, $\\bar x = \\bar y = 3$ ; le point $(1, 2)$ devient $(1 - 3, 2 - 3) = (-2, -1)$. Après centrage, chaque colonne a une somme nulle.\n\n**Les autres réponses :** « toutes positives » est faux, on obtient au contraire des valeurs négatives comme $-2$ ; « variances valent 1 » décrit la **standardisation** (diviser aussi par l'écart-type), une autre opération ; centrer ne supprime aucun point.\n\n**À retenir :** centrer ne change pas la forme du nuage, seulement sa position."
+  },
+  {
+    "question": "Données centrées : $x = (-2, -1, 0, 1, 2)$ et $y = (-1, -2, 1, 0, 2)$. Que vaut $\\text{Cov}(x, y)$ (division par $n - 1$) ?",
+    "choix": [
+      "$2$",
+      "$1{,}6$",
+      "$8$",
+      "$2{,}5$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $\\text{Cov}(x, y) = \\dfrac{\\text{somme des produits } x_i y_i}{n - 1}$ pour des données centrées.\n\n**Pas à pas :**\n\n| $x_i$ | $y_i$ | $x_i y_i$ |\n|---|---|---|\n| $-2$ | $-1$ | $2$ |\n| $-1$ | $-2$ | $2$ |\n| $0$ | $1$ | $0$ |\n| $1$ | $0$ | $0$ |\n| $2$ | $2$ | $4$ |\n\nSomme : $8$. $n - 1 = 4$, donc $\\text{Cov} = \\frac{8}{4} = 2$.\n\n**Les autres réponses :** $1{,}6$ vient d'une division par $n = 5$ au lieu de 4 ; $8$ oublie de diviser ; $2{,}5$ est la **variance** de $x$, pas la covariance.\n\n**À retenir :** covariance = somme des produits, divisée par $n - 1$."
+  },
+  {
+    "question": "Dans une matrice de covariance, que lit-on sur la diagonale ?",
+    "choix": [
+      "Les variances de chaque variable",
+      "Les covariances entre deux variables différentes",
+      "Les valeurs propres",
+      "Les moyennes de chaque variable"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** la case $(i, i)$ de $\\Sigma$ est la covariance de la variable $i$ avec elle-même, c'est-à-dire sa **variance** ; la case $(i, j)$ avec $i \\neq j$ est la covariance entre les variables $i$ et $j$.\n\n**Pas à pas :** dans $\\Sigma = \\begin{pmatrix} 2{,}5 & 2 \\\\ 2 & 2{,}5 \\end{pmatrix}$, les deux $2{,}5$ sont $\\text{Var}(x)$ et $\\text{Var}(y)$, les deux $2$ sont $\\text{Cov}(x, y)$.\n\n**Les autres réponses :** les covariances sont **hors** de la diagonale ; les valeurs propres ($4{,}5$ et $0{,}5$ ici) ne se lisent sur la diagonale que si $\\Sigma$ est déjà diagonale ; les moyennes valent 0 après centrage et n'apparaissent pas dans $\\Sigma$.\n\n**À retenir :** variances sur la diagonale, covariances ailleurs."
+  },
+  {
+    "question": "Les valeurs propres d'une matrice de covariance sont $4{,}5$ et $0{,}5$. Quelle part de variance explique la première composante ?",
+    "choix": [
+      "$90\\,\\%$",
+      "$45\\,\\%$",
+      "$9\\,\\%$",
+      "$4{,}5\\,\\%$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** part de la composante $i$ = $\\dfrac{\\lambda_i}{\\text{somme des valeurs propres}}$.\n\n**Pas à pas :**\n\n1. Variance totale : $4{,}5 + 0{,}5 = 5$.\n2. Part de la 1re : $\\frac{4{,}5}{5} = 0{,}9 = 90\\,\\%$.\n\n**Les autres réponses :** $45\\,\\%$ divise par 10 au lieu de 5 ; $9\\,\\%$ et $4{,}5\\,\\%$ sont des erreurs de virgule (on lit $4{,}5$ comme un pourcentage).\n\n**À retenir :** divise toujours par la **somme** des valeurs propres."
+  },
+  {
+    "question": "Valeurs propres $6$ ; $3$ ; $0{,}8$ ; $0{,}2$. Combien de composantes faut-il garder pour atteindre au moins $90\\,\\%$ de variance cumulée ?",
+    "choix": [
+      "$2$",
+      "$1$",
+      "$3$",
+      "$4$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** on additionne les parts dans l'ordre décroissant jusqu'à atteindre le seuil.\n\n**Pas à pas :**\n\n1. Variance totale : $6 + 3 + 0{,}8 + 0{,}2 = 10$.\n2. 1 composante : $\\frac{6}{10} = 60\\,\\%$, pas assez.\n3. 2 composantes : $\\frac{6 + 3}{10} = 90\\,\\%$, seuil atteint.\n\n**Les autres réponses :** $1$ ne garde que $60\\,\\%$ ; $3$ et $4$ marchent mais gardent plus de composantes que nécessaire, alors que le but est d'en garder **le moins possible**.\n\n**À retenir :** le plus petit $k$ dont la variance cumulée dépasse le seuil."
+  },
+  {
+    "question": "Pour projeter un point centré sur la première composante, on utilise $\\vec u_1$. Quelle condition doit-il remplir ?",
+    "choix": [
+      "Être un vecteur propre de $\\Sigma$ de norme 1, associé à la plus grande valeur propre",
+      "Être n'importe quel vecteur propre de $\\Sigma$, quelle que soit sa longueur",
+      "Être le vecteur des moyennes",
+      "Être un vecteur propre associé à la plus petite valeur propre"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** la projection est $z = \\vec p \\cdot \\vec u_1$, avec $\\vec u_1$ vecteur propre **unitaire** (norme 1) de la plus grande valeur propre.\n\n**Pas à pas :** dans l'exemple, $\\vec u_1 = \\frac{1}{\\sqrt 2}(1, 1)$, de norme $\\sqrt{\\frac12 + \\frac12} = 1$. Le point $(2, 2)$ donne $\\frac{2 + 2}{\\sqrt 2} \\approx 2{,}83$. Avec $(1, 1)$ non normalisé, on trouverait $4$ : faux d'un facteur $\\sqrt 2$.\n\n**Les autres réponses :** un vecteur propre de longueur quelconque fausse les projections ; le vecteur des moyennes sert au centrage, pas à la projection ; la plus petite valeur propre donne la direction **la moins** informative.\n\n**À retenir :** projeter sur un vecteur propre normalisé de la plus grande valeur propre."
+  },
+  {
+    "question": "Une matrice de covariance $2 \\times 2$ a une valeur propre **nulle**. Que peut-on dire des données ?",
+    "choix": [
+      "Les points sont parfaitement alignés : une seule direction explique $100\\,\\%$ de la variance",
+      "Les données sont mal centrées",
+      "Les deux variables sont indépendantes",
+      "La PCA est impossible"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** une valeur propre mesure la variance le long de sa direction. Valeur propre nulle = aucune dispersion dans cette direction : les colonnes sont **liées** (séance 2) et $\\det(\\Sigma) = 0$ (séance 4).\n\n**Pas à pas :** avec les points $(1, 2)$, $(2, 4)$, $(3, 6)$ (tous sur la droite $y = 2x$), on trouve $\\Sigma = \\begin{pmatrix} 1 & 2 \\\\ 2 & 4 \\end{pmatrix}$, de déterminant $4 - 4 = 0$, valeurs propres $5$ et $0$ : la 1re composante explique $\\frac{5}{5} = 100\\,\\%$.\n\n**Les autres réponses :** le centrage ne crée pas de valeur propre nulle ; des variables indépendantes auraient une covariance nulle, pas une valeur propre nulle ; la PCA marche très bien, c'est même le cas idéal.\n\n**À retenir :** valeur propre nulle = redondance totale = réduction sans perte."
+  },
+  {
+    "question": "Sur quelles matrices la SVD $X = U\\Sigma V^T$ s'applique-t-elle ?",
+    "choix": [
+      "Sur toutes les matrices, même rectangulaires",
+      "Seulement sur les matrices carrées",
+      "Seulement sur les matrices symétriques",
+      "Seulement sur les matrices inversibles"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** la SVD (décomposition en valeurs singulières) existe pour **toute** matrice $X$ de taille $m \\times n$.\n\n**Pas à pas :** une matrice de données $1000 \\times 50$ n'est pas carrée ; sa SVD existe quand même, avec $U$ de taille $1000 \\times 1000$, $\\Sigma$ de taille $1000 \\times 50$ et $V$ de taille $50 \\times 50$. C'est justement son grand avantage sur la diagonalisation.\n\n**Les autres réponses :** « carrées », « symétriques » et « inversibles » décrivent des conditions de la diagonalisation ou de l'inversion, pas de la SVD.\n\n**À retenir :** la SVD marche sur toutes les matrices, c'est ce qui en fait l'outil pratique de la PCA."
+  },
+  {
+    "question": "Dans la SVD $X = U\\Sigma V^T$ de données centrées, que sont les colonnes de $V$ ?",
+    "choix": [
+      "Les vecteurs propres de la matrice de covariance",
+      "Les valeurs singulières",
+      "Les données centrées",
+      "Les moyennes des colonnes"
+    ],
+    "reponse": 0,
+    "explication": "**Règle (cours, admis) :** les colonnes de $V$ sont exactement les vecteurs propres de la matrice de covariance (proportionnelle à $X^TX$), et les valeurs singulières vérifient $\\sigma_i^2 = (n - 1)\\lambda_i$.\n\n**Pas à pas :** dans l'exemple du cours ($n = 5$), $\\lambda_1 = 4{,}5$ donne $\\sigma_1^2 = 4 \\times 4{,}5 = 18$, et la 1re colonne de $V$ est $\\vec u_1 = \\frac{1}{\\sqrt 2}(1, 1)$.\n\n**Les autres réponses :** les valeurs singulières sont sur la diagonale de $\\Sigma$, pas dans $V$ ; les données et les moyennes ne sont pas des facteurs de la SVD.\n\n**À retenir :** $V$ contient les directions de la PCA ; $\\Sigma$ contient leur importance."
+  },
+  {
+    "question": "Dans quel ordre sont rangées les valeurs singulières sur la diagonale de $\\Sigma$ ?",
+    "choix": [
+      "Par ordre décroissant, la plus grande en premier",
+      "Par ordre croissant, la plus petite en premier",
+      "Dans un ordre quelconque",
+      "Elles sont toutes égales"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** les valeurs singulières sont **positives** et **décroissantes** : $\\sigma_1 \\geq \\sigma_2 \\geq \\dots \\geq 0$.\n\n**Pas à pas :** c'est ce qui permet de compresser : on garde les $k$ **premières** valeurs singulières (les plus grandes, les plus informatives) et on oublie les autres. Même logique que trier les valeurs propres en PCA.\n\n**Les autres réponses :** l'ordre croissant est le piège classique (exercice 5 de la fiche) ; l'ordre n'est pas quelconque ; elles ne sont égales que dans des cas très particuliers.\n\n**À retenir :** plus grande valeur singulière en premier, comme la plus grande valeur propre en PCA."
+  },
+  {
+    "question": "Pourquoi calcule-t-on en pratique la PCA par la SVD de $X$ plutôt qu'en diagonalisant $X^TX$ ?",
+    "choix": [
+      "La SVD est plus stable numériquement et évite de former $X^TX$",
+      "La SVD donne des résultats différents et meilleurs",
+      "La diagonalisation est impossible sur une matrice de covariance",
+      "La SVD n'a pas besoin de données centrées"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** la SVD se calcule directement sur la matrice de données $X$ ; elle évite de former explicitement $X^TX$ et elle est **plus stable numériquement** (moins d'erreurs d'arrondi).\n\n**Pas à pas :** pour $X$ de taille $1000 \\times 50$, la diagonalisation demande de calculer $X^TX$ ($50 \\times 50$) puis ses valeurs propres ; la SVD part de $X$ et donne directement les mêmes directions (colonnes de $V$).\n\n**Les autres réponses :** les directions trouvées sont **les mêmes**, pas « meilleures » ; une matrice de covariance est symétrique, donc toujours diagonalisable ; pour retrouver la PCA, les données doivent toujours être centrées.\n\n**À retenir :** même résultat, calcul plus sûr : c'est pour ça que les bibliothèques passent par la SVD."
+  },
+  {
+    "question": "Quel usage de la PCA consiste à repérer un point **mal reconstruit** après projection puis retour ?",
+    "choix": [
+      "La détection d'anomalies",
+      "La visualisation",
+      "La compression d'image",
+      "Le centrage"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** projeter sur $k$ composantes puis revenir dans l'espace de départ donne une version approchée de chaque point. L'**erreur de reconstruction** est la distance entre le point et cette version.\n\n**Pas à pas :** les points « normaux » suivent les grandes directions du nuage, ils sont bien reconstruits. Un point qui s'en écarte beaucoup (grande erreur) est **suspect** : c'est la détection d'anomalies.\n\n**Les autres réponses :** la visualisation projette en 2D ou 3D pour dessiner ; la compression garde peu de composantes pour stocker moins ; le centrage est une étape de calcul, pas un usage.\n\n**À retenir :** erreur de reconstruction élevée = point anormal."
+  }
+]

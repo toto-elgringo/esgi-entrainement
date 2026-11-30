@@ -339,6 +339,20 @@ donc $x = 1$ et $y = 2$. La même idée marche en $3 \times 3$, avec des déterm
 
 **À retenir :** $\Delta_x$ = colonne de $x$ remplacée par le second membre, $\Delta_y$ = colonne de $y$ remplacée ; puis on divise chacun par $\Delta$.
 
+### Cramer en 3 × 3
+
+Même règle, avec trois inconnues et des déterminants $3 \times 3$ (calculés par Sarrus ou par cofacteurs) : $x = \frac{\Delta_x}{\Delta}$, $y = \frac{\Delta_y}{\Delta}$, $z = \frac{\Delta_z}{\Delta}$. Il faut donc **quatre** déterminants $3 \times 3$.
+
+**Exemple résolu** (exercice 8 de la fiche) : $x + y + z = 6$, $2x - y + z = 3$, $x + 2y - z = 2$.
+
+1. $\Delta = \begin{vmatrix} 1 & 1 & 1 \\ 2 & -1 & 1 \\ 1 & 2 & -1 \end{vmatrix}$. Cofacteurs sur la 1re ligne : $1 \times ((-1)(-1) - 1 \times 2) - 1 \times (2 \times (-1) - 1 \times 1) + 1 \times (2 \times 2 - (-1) \times 1) = -1 + 3 + 5 = 7$.
+2. $\Delta_x$ : colonne 1 remplacée par $(6, 3, 2)$ : $\begin{vmatrix} 6 & 1 & 1 \\ 3 & -1 & 1 \\ 2 & 2 & -1 \end{vmatrix} = 6 \times (1 - 2) - 1 \times (-3 - 2) + 1 \times (6 + 2) = -6 + 5 + 8 = 7$.
+3. $\Delta_y$ : colonne 2 remplacée : $\begin{vmatrix} 1 & 6 & 1 \\ 2 & 3 & 1 \\ 1 & 2 & -1 \end{vmatrix} = 1 \times (-3 - 2) - 6 \times (-2 - 1) + 1 \times (4 - 3) = -5 + 18 + 1 = 14$.
+4. $\Delta_z$ : colonne 3 remplacée : $\begin{vmatrix} 1 & 1 & 6 \\ 2 & -1 & 3 \\ 1 & 2 & 2 \end{vmatrix} = 1 \times (-2 - 6) - 1 \times (4 - 3) + 6 \times (4 + 1) = -8 - 1 + 30 = 21$.
+5. $x = \frac{7}{7} = 1$, $y = \frac{14}{7} = 2$, $z = \frac{21}{7} = 3$ : la même solution que par le pivot.
+
+**À retenir :** en $3 \times 3$, Cramer coûte 4 déterminants $3 \times 3$ ; le pivot fait le même travail en quelques combinaisons de lignes.
+
 ### Pivot ou Cramer ?
 
 - **Cramer** : rapide pour 2 ou 3 inconnues, mais il faut calculer beaucoup de déterminants dès que le système grandit. Et il ne marche que si $\Delta \neq 0$.

@@ -1,0 +1,382 @@
+[
+  {
+    "id": "valeurs-sigmoide",
+    "titre": "Calculer avec la sigmoïde",
+    "difficulte": 1,
+    "enonce": "Soit $\\sigma(x) = \\dfrac{1}{1 + e^{-x}}$, avec $\\sigma'(x) = \\sigma(x)\\,\\big(1 - \\sigma(x)\\big)$ (admis). Tu peux répondre par une valeur exacte (`1/(1+e^(-2))`) ou par une valeur approchée au millième.",
+    "questions": [
+      {
+        "intitule": "$\\sigma(0)$",
+        "type": "nombre",
+        "reponse": 0.5,
+        "acceptes": ["1/2"],
+        "refuses": ["1", "0"],
+        "explication": "**Règle :** on remplace $x$ par $0$ dans $\\sigma(x) = \\frac{1}{1 + e^{-x}}$, et on se souvient que $e^{0} = 1$.\n\n**Pas à pas :**\n\n1. $e^{-0} = e^{0} = 1$.\n2. Dénominateur : $1 + 1 = 2$.\n3. $\\sigma(0) = \\frac{1}{2} = 0{,}5$.\n\n**Erreurs fréquentes :** $1$ (on a cru que $e^{0} = 0$, donc $\\frac{1}{1 + 0}$) ; $0$ (on a confondu avec la limite en $-\\infty$).\n\n**À retenir :** $\\sigma(0) = 0{,}5$ : un score nul donne une probabilité d'une chance sur deux."
+      },
+      {
+        "intitule": "$\\sigma(2)$",
+        "type": "nombre",
+        "reponse": "1/(1+e^(-2))",
+        "tolerance": 0.001,
+        "acceptes": ["0.881", "1/(1+exp(-2))"],
+        "refuses": ["1/(1+e^2)", "0.119"],
+        "explication": "**Règle :** on remplace $x$ par $2$ : l'exposant devient $-2$.\n\n**Pas à pas :**\n\n1. $\\sigma(2) = \\frac{1}{1 + e^{-2}}$ (valeur exacte).\n2. $e^{-2} = \\frac{1}{e^{2}} \\approx \\frac{1}{7{,}389} \\approx 0{,}135$.\n3. $\\sigma(2) \\approx \\frac{1}{1{,}135} \\approx 0{,}881$.\n\n**Erreur fréquente :** écrire $\\frac{1}{1 + e^{2}} \\approx 0{,}119$ : c'est $\\sigma(-2)$, on a oublié le signe moins de l'exposant.\n\n**À retenir :** un score positif donne une probabilité au-dessus de $0{,}5$."
+      },
+      {
+        "intitule": "$\\sigma(-2)$",
+        "type": "nombre",
+        "reponse": "1/(1+e^2)",
+        "tolerance": 0.001,
+        "acceptes": ["0.119", "1-1/(1+e^(-2))"],
+        "refuses": ["1/(1+e^(-2))", "-0.881"],
+        "explication": "**Règle :** on remplace $x$ par $-2$ : l'exposant $-x$ devient $-(-2) = +2$.\n\n**Pas à pas :**\n\n1. $\\sigma(-2) = \\frac{1}{1 + e^{2}}$.\n2. $e^{2} \\approx 7{,}389$, donc le dénominateur vaut environ $8{,}389$.\n3. $\\sigma(-2) \\approx \\frac{1}{8{,}389} \\approx 0{,}119$.\n4. Contrôle : $0{,}881 + 0{,}119 = 1$, c'est la symétrie $\\sigma(-x) = 1 - \\sigma(x)$.\n\n**Erreurs fréquentes :** $\\frac{1}{1 + e^{-2}}$ (on n'a pas retourné le signe) ; $-0{,}881$ (une sigmoïde n'est **jamais** négative).\n\n**À retenir :** moins fois moins donne plus : $\\sigma(-2) = \\frac{1}{1 + e^{2}}$."
+      },
+      {
+        "intitule": "$\\sigma'(0)$",
+        "type": "nombre",
+        "reponse": 0.25,
+        "acceptes": ["1/4", "0.5*0.5"],
+        "refuses": ["0.5", "1"],
+        "explication": "**Règle :** $\\sigma'(x) = \\sigma(x)\\,(1 - \\sigma(x))$ : on multiplie $\\sigma(x)$ par son complément à $1$.\n\n**Pas à pas :**\n\n1. $\\sigma(0) = 0{,}5$.\n2. $1 - \\sigma(0) = 0{,}5$.\n3. $\\sigma'(0) = 0{,}5 \\times 0{,}5 = 0{,}25$.\n\n**Erreur fréquente :** $0{,}5$ : on a recopié $\\sigma(0)$ sans faire le produit.\n\n**À retenir :** $\\sigma'(0) = 0{,}25$, la plus grande valeur de la dérivée."
+      },
+      {
+        "intitule": "$\\sigma'(2)$, au millième près",
+        "type": "nombre",
+        "reponse": "e^(-2)/(1+e^(-2))^2",
+        "tolerance": 0.001,
+        "acceptes": ["0.105", "0.881*0.119"],
+        "refuses": ["0.881", "0.119", "0.25"],
+        "explication": "**Règle :** $\\sigma'(2) = \\sigma(2)\\,(1 - \\sigma(2))$.\n\n**Pas à pas :**\n\n1. $\\sigma(2) \\approx 0{,}881$ (question 2).\n2. $1 - \\sigma(2) \\approx 0{,}119$.\n3. $\\sigma'(2) \\approx 0{,}881 \\times 0{,}119 \\approx 0{,}105$.\n\n**Erreurs fréquentes :** donner $0{,}881$ ou $0{,}119$ (un seul des deux facteurs) ; garder $0{,}25$ (c'est la valeur en $0$ seulement).\n\n**À retenir :** loin de $0$, la dérivée de la sigmoïde devient petite : la courbe s'aplatit."
+      },
+      {
+        "intitule": "Où la dérivée $\\sigma'$ est-elle la plus grande ?",
+        "type": "choix",
+        "choix": ["En $x = 0$", "En $x = 2$", "En $x = -2$", "Elle est la même partout"],
+        "reponse": 0,
+        "explication": "**Règle :** $\\sigma'(x) = p(1 - p)$ avec $p = \\sigma(x)$. Un produit de deux nombres positifs dont la somme fait $1$ est le plus grand quand les deux sont égaux, donc quand $p = 0{,}5$.\n\n**Pas à pas :**\n\n| $x$ | $\\sigma'(x)$ |\n|---|---|\n| $-2$ | $\\approx 0{,}105$ |\n| $0$ | $0{,}25$ |\n| $2$ | $\\approx 0{,}105$ |\n\n$p = 0{,}5$ quand $x = 0$ : c'est là que la courbe monte le plus vite.\n\n**Les autres réponses :** « En $x = 2$ » et « En $x = -2$ » donnent la même valeur, plus petite ($0{,}105$) ; « Elle est la même partout » est faux, la dérivée change avec $x$.\n\n**À retenir :** la sigmoïde « bascule » le plus vite en $0$, où $\\sigma' = 0{,}25$."
+      }
+    ],
+    "indices": [
+      "$e^{0} = 1$, $e^{2} \\approx 7{,}389$ et $e^{-2} \\approx 0{,}135$.",
+      "Pour la dérivée, calcule d'abord $\\sigma(x)$, puis $1 - \\sigma(x)$, puis multiplie les deux."
+    ],
+    "correction": "- $\\sigma(0) = \\frac{1}{1 + 1} = 0{,}5$.\n- $\\sigma(2) = \\frac{1}{1 + e^{-2}} \\approx 0{,}881$ ; $\\sigma(-2) = \\frac{1}{1 + e^{2}} \\approx 0{,}119$.\n- $\\sigma'(0) = 0{,}5 \\times 0{,}5 = 0{,}25$ ; $\\sigma'(2) \\approx 0{,}881 \\times 0{,}119 \\approx 0{,}105$, et par symétrie $\\sigma'(-2) \\approx 0{,}105$ aussi.\n- La dérivée est maximale en $x = 0$."
+  },
+  {
+    "id": "symetrie-sigmoide",
+    "titre": "La symétrie de la sigmoïde",
+    "difficulte": 2,
+    "enonce": "On veut vérifier que $\\sigma(-x) = 1 - \\sigma(x)$ pour tout réel $x$, avec $\\sigma(x) = \\dfrac{1}{1 + e^{-x}}$. Pour une expression, écris par exemple `e^(-x)/(1+e^(-x))`.",
+    "questions": [
+      {
+        "intitule": "Écris $1 - \\sigma(x)$ comme **une seule fraction** (une expression en `x`).",
+        "type": "expression",
+        "reponse": "e^(-x)/(1+e^(-x))",
+        "acceptes": ["1/(e^x+1)", "exp(-x)/(1+exp(-x))"],
+        "refuses": ["1/(1+e^(-x))", "e^x/(1+e^x)", "-1/(1+e^(-x))"],
+        "explication": "**Règle :** pour soustraire deux fractions, on les met au même dénominateur. Ici $1 = \\frac{1 + e^{-x}}{1 + e^{-x}}$.\n\n**Pas à pas :**\n\n1. $1 - \\frac{1}{1 + e^{-x}} = \\frac{1 + e^{-x}}{1 + e^{-x}} - \\frac{1}{1 + e^{-x}}$.\n2. On soustrait les numérateurs : $(1 + e^{-x}) - 1 = e^{-x}$.\n3. Résultat : $\\frac{e^{-x}}{1 + e^{-x}}$.\n\n**Erreurs fréquentes :** recopier $\\frac{1}{1 + e^{-x}}$ (c'est $\\sigma(x)$, pas $1 - \\sigma(x)$) ; écrire $-\\frac{1}{1 + e^{-x}}$ (on a oublié le $1$).\n\n**À retenir :** $1$ s'écrit « dénominateur sur dénominateur » pour soustraire une fraction."
+      },
+      {
+        "intitule": "On multiplie le haut et le bas de $\\dfrac{e^{-x}}{1 + e^{-x}}$ par $e^{x}$. On obtient :",
+        "type": "choix",
+        "choix": [
+          "$\\dfrac{1}{e^{x} + 1}$, c'est-à-dire $\\sigma(-x)$",
+          "$\\dfrac{e^{x}}{e^{x} + 1}$, c'est-à-dire $\\sigma(x)$",
+          "$\\dfrac{1}{1 - e^{x}}$",
+          "$e^{x} - 1$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** multiplier le haut **et** le bas d'une fraction par le même nombre (non nul) ne la change pas. Et $e^{-x} \\times e^{x} = e^{0} = 1$.\n\n**Pas à pas :**\n\n1. En haut : $e^{-x} \\times e^{x} = 1$.\n2. En bas : $(1 + e^{-x}) \\times e^{x} = e^{x} + e^{-x}e^{x} = e^{x} + 1$.\n3. On obtient $\\frac{1}{e^{x} + 1} = \\frac{1}{1 + e^{-(-x)}}$ : c'est exactement $\\sigma$ évaluée en $-x$.\n\n**Les autres réponses :** « $\\frac{e^{x}}{e^{x} + 1}$ » garde $e^{x}$ en haut, or $e^{-x}e^{x} = 1$ ; « $\\frac{1}{1 - e^{x}}$ » invente un signe moins ; « $e^{x} - 1$ » n'est plus une fraction.\n\n**À retenir :** $1 - \\sigma(x) = \\sigma(-x)$."
+      },
+      {
+        "intitule": "Sachant que $\\sigma(3) \\approx 0{,}953$, donne $\\sigma(-3)$ (au millième près).",
+        "type": "nombre",
+        "reponse": 0.047,
+        "tolerance": 0.001,
+        "acceptes": ["1-0.953"],
+        "refuses": ["0.953", "-0.953"],
+        "explication": "**Règle :** $\\sigma(-x) = 1 - \\sigma(x)$.\n\n**Pas à pas :**\n\n1. $\\sigma(-3) = 1 - \\sigma(3)$.\n2. $1 - 0{,}953 = 0{,}047$.\n\n**Erreurs fréquentes :** $0{,}953$ (on a oublié de prendre le complément) ; $-0{,}953$ (une sigmoïde est toujours entre $0$ et $1$, jamais négative).\n\n**À retenir :** une fois $\\sigma(x)$ connu, $\\sigma(-x)$ est gratuit."
+      },
+      {
+        "intitule": "Que vaut $\\sigma(5) + \\sigma(-5)$ ?",
+        "type": "nombre",
+        "reponse": 1,
+        "refuses": ["0", "2"],
+        "explication": "**Règle :** $\\sigma(-x) = 1 - \\sigma(x)$, donc $\\sigma(x) + \\sigma(-x) = 1$ pour **tout** $x$.\n\n**Pas à pas :**\n\n1. $\\sigma(-5) = 1 - \\sigma(5)$.\n2. $\\sigma(5) + \\sigma(-5) = \\sigma(5) + 1 - \\sigma(5) = 1$.\n\nPas besoin de calculer $e^{-5}$.\n\n**Erreurs fréquentes :** $0$ (on a cru que $\\sigma$ était impaire comme $x^3$, avec $\\sigma(-x) = -\\sigma(x)$) ; $2$ (on a additionné deux maximums).\n\n**À retenir :** les probabilités données à $x$ et à $-x$ se complètent : leur somme vaut $1$."
+      }
+    ],
+    "indices": [
+      "Écris $1$ sous la forme $\\dfrac{1 + e^{-x}}{1 + e^{-x}}$.",
+      "$e^{-x} \\times e^{x} = e^{0} = 1$."
+    ],
+    "correction": "$1 - \\sigma(x) = 1 - \\dfrac{1}{1 + e^{-x}} = \\dfrac{e^{-x}}{1 + e^{-x}} = \\dfrac{1}{e^{x} + 1} = \\sigma(-x)$ (en multipliant numérateur et dénominateur par $e^{x}$).\n\nDonc $\\sigma(-3) = 1 - 0{,}953 = 0{,}047$ et $\\sigma(5) + \\sigma(-5) = 1$."
+  },
+  {
+    "id": "interpreter-sigmoide",
+    "titre": "Confiance d'un modèle et log-loss",
+    "difficulte": 2,
+    "enonce": "Un modèle de classification binaire produit $\\hat p = \\sigma(x) = 0{,}98$ pour un premier exemple et $\\hat p = 0{,}55$ pour un second. On rappelle la log-loss de la séance 3 : $-\\big(y \\ln \\hat p + (1 - y)\\ln(1 - \\hat p)\\big)$. Valeurs au centième près.",
+    "questions": [
+      {
+        "intitule": "Lequel des deux exemples le modèle prédit-il avec le plus de confiance ?",
+        "type": "choix",
+        "choix": ["L'exemple à $0{,}98$", "L'exemple à $0{,}55$", "Les deux autant"],
+        "reponse": 0,
+        "explication": "**Règle :** une sortie proche de $0{,}5$ veut dire « je ne sais pas » ; plus elle s'éloigne de $0{,}5$ (vers $0$ ou vers $1$), plus le modèle est sûr de lui.\n\n**Pas à pas :**\n\n| $\\hat p$ | Distance à $0{,}5$ |\n|---|---|\n| $0{,}98$ | $0{,}48$ |\n| $0{,}55$ | $0{,}05$ |\n\n**Les autres réponses :** « L'exemple à $0{,}55$ » est presque une pièce jetée en l'air ; « Les deux autant » ignore l'écart entre $0{,}48$ et $0{,}05$.\n\n**À retenir :** confiance = distance à $0{,}5$."
+      },
+      {
+        "intitule": "Si la vraie classe est $y = 0$, que vaut la perte pour $\\hat p = 0{,}98$ ?",
+        "type": "nombre",
+        "reponse": "-ln(0.02)",
+        "tolerance": 0.01,
+        "acceptes": ["3.91", "ln(50)"],
+        "refuses": ["-ln(0.98)", "0.02"],
+        "explication": "**Règle :** avec $y = 0$, le terme $y \\ln \\hat p$ disparaît et il reste $-\\ln(1 - \\hat p)$.\n\n**Pas à pas :**\n\n1. $1 - \\hat p = 1 - 0{,}98 = 0{,}02$.\n2. Perte $= -\\ln(0{,}02) \\approx -(-3{,}91) = 3{,}91$.\n\n**Erreurs fréquentes :** $-\\ln(0{,}98) \\approx 0{,}02$ (on a pris le terme de $y = 1$) ; $0{,}02$ (on a oublié le logarithme).\n\n**À retenir :** $y = 0$ ⇒ perte $= -\\ln(1 - \\hat p)$."
+      },
+      {
+        "intitule": "Toujours avec $y = 0$, que vaut la perte pour $\\hat p = 0{,}55$ ?",
+        "type": "nombre",
+        "reponse": "-ln(0.45)",
+        "tolerance": 0.01,
+        "acceptes": ["0.80"],
+        "refuses": ["-ln(0.55)", "0.45"],
+        "explication": "**Règle :** même formule $-\\ln(1 - \\hat p)$.\n\n**Pas à pas :**\n\n1. $1 - 0{,}55 = 0{,}45$.\n2. $-\\ln(0{,}45) \\approx 0{,}80$.\n\n**Erreurs fréquentes :** $-\\ln(0{,}55) \\approx 0{,}60$ (mauvais terme) ; $0{,}45$ (sans le logarithme).\n\n**À retenir :** quand le modèle hésite, sa perte reste modérée."
+      },
+      {
+        "intitule": "Laquelle des deux prédictions est la plus pénalisée ?",
+        "type": "choix",
+        "choix": [
+          "Celle à $0{,}98$ : une erreur commise avec assurance",
+          "Celle à $0{,}55$ : le modèle hésite",
+          "Les deux sont pénalisées pareil"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** $-\\ln(t)$ explose quand $t$ s'approche de $0$. Avec $y = 0$, $t = 1 - \\hat p$ est minuscule quand le modèle annonce $\\hat p$ proche de $1$.\n\n**Pas à pas :**\n\n1. Perte pour $0{,}98$ : $\\approx 3{,}91$.\n2. Perte pour $0{,}55$ : $\\approx 0{,}80$.\n3. $3{,}91 > 0{,}80$ : presque cinq fois plus.\n\n**Les autres réponses :** « Celle à $0{,}55$ » : hésiter coûte peu ; « Les deux pareil » : $3{,}91 \\neq 0{,}80$.\n\n**À retenir :** la log-loss punit surtout les erreurs faites avec confiance."
+      }
+    ],
+    "indices": [
+      "Avec $y = 0$, la perte se réduit à $-\\ln(1 - \\hat p)$.",
+      "$-\\ln(0{,}02) \\approx 3{,}91$ et $-\\ln(0{,}45) \\approx 0{,}80$."
+    ],
+    "correction": "- $0{,}98$ est la prédiction la plus confiante (plus loin de $0{,}5$).\n- Si $y = 0$ : perte $-\\ln(1 - \\hat p)$. Pour $0{,}98$ : $-\\ln(0{,}02) \\approx 3{,}91$ (forte pénalité). Pour $0{,}55$ : $-\\ln(0{,}45) \\approx 0{,}80$ (faible pénalité).\n- La prédiction confiante mais fausse est bien plus pénalisée."
+  },
+  {
+    "id": "etude-x2-exp-moins-x",
+    "titre": "Étude guidée de x² e^(−x)",
+    "difficulte": 3,
+    "enonce": "On étudie $g(x) = x^2 e^{-x}$ sur $\\mathbb{R}$. Pour une expression, écris par exemple `x(2-x)e^(-x)`. Pour un ensemble : `{1, 2}`.",
+    "questions": [
+      {
+        "intitule": "$g'(x)$ (règle du produit)",
+        "type": "expression",
+        "reponse": "(2x - x^2)e^(-x)",
+        "acceptes": ["x(2-x)e^(-x)", "2x*e^(-x) - x^2*e^(-x)", "x(2-x)exp(-x)"],
+        "refuses": ["2x*e^(-x)", "-2x*e^(-x)", "(2x + x^2)e^(-x)"],
+        "explication": "**Règle :** $(uv)' = u'v + uv'$, et $(e^{-x})' = -e^{-x}$.\n\n**Pas à pas :**\n\n1. $u = x^2$, donc $u' = 2x$.\n2. $v = e^{-x}$, donc $v' = -e^{-x}$.\n3. $g'(x) = 2x\\,e^{-x} + x^2 \\times (-e^{-x}) = 2x\\,e^{-x} - x^2 e^{-x}$.\n4. On met $e^{-x}$ en facteur : $g'(x) = (2x - x^2)\\,e^{-x} = x(2 - x)\\,e^{-x}$.\n\n**Erreurs fréquentes :** $2x\\,e^{-x}$ (on a dérivé seulement $x^2$) ; $(2x + x^2)e^{-x}$ (on a perdu le signe moins de la dérivée de $e^{-x}$).\n\n**À retenir :** produit ⇒ $u'v + uv'$, puis mets l'exponentielle en facteur pour lire le signe."
+      },
+      {
+        "intitule": "Ensemble des valeurs où $g'(x) = 0$",
+        "type": "ensemble",
+        "reponse": [0, 2],
+        "refuses": ["{2}", "{0}", "{-2, 0}"],
+        "explication": "**Règle :** un produit est nul si et seulement si un de ses facteurs est nul. Et $e^{-x}$ n'est **jamais** nul.\n\n**Pas à pas :**\n\n1. $g'(x) = x\\,(2 - x)\\,e^{-x}$.\n2. $x = 0$ annule le premier facteur.\n3. $2 - x = 0$ donne $x = 2$.\n4. $e^{-x} > 0$ : il n'apporte aucune solution.\n\n**Erreurs fréquentes :** oublier $0$ (on ne garde que $2 - x = 0$) ; écrire $-2$ (erreur de signe sur $2 - x = 0$).\n\n**À retenir :** deux valeurs critiques : $x = 0$ et $x = 2$."
+      },
+      {
+        "intitule": "Sur $]0, 2[$, la fonction $g$ est :",
+        "type": "choix",
+        "choix": ["croissante", "décroissante", "constante"],
+        "reponse": 0,
+        "explication": "**Règle :** $g$ croît là où $g' > 0$. Le signe de $g'$ est celui de $x(2 - x)$, car $e^{-x} > 0$.\n\n**Pas à pas :**\n\n| $x$ | $-\\infty$ à $0$ | $0$ à $2$ | $2$ à $+\\infty$ |\n|---|---|---|---|\n| $x$ | $-$ | $+$ | $+$ |\n| $2 - x$ | $+$ | $+$ | $-$ |\n| $g'(x)$ | $-$ | $+$ | $-$ |\n| $g$ | décroît | croît | décroît |\n\nExemple : $x = 1$ donne $1 \\times 1 \\times e^{-1} > 0$.\n\n**Les autres réponses :** « décroissante » vaut pour $]-\\infty, 0[$ et $]2, +\\infty[$ ; « constante » demanderait $g' = 0$ sur tout l'intervalle.\n\n**À retenir :** un tableau de signes, une ligne par facteur."
+      },
+      {
+        "intitule": "Valeur du maximum local de $g$ (atteint en $x = 2$)",
+        "type": "nombre",
+        "reponse": "4e^(-2)",
+        "tolerance": 0.001,
+        "acceptes": ["4/e^2", "0.541"],
+        "refuses": ["2e^(-2)", "4", "e^(-2)"],
+        "explication": "**Règle :** la valeur d'un extremum se calcule en remplaçant $x$ dans $g$ (pas dans $g'$).\n\n**Pas à pas :**\n\n1. $g(2) = 2^2 \\times e^{-2} = 4e^{-2}$.\n2. $e^{-2} \\approx 0{,}135$, donc $g(2) \\approx 0{,}54$.\n\n**Erreurs fréquentes :** $2e^{-2}$ (on a oublié de mettre $2$ au carré) ; $4$ (on a oublié l'exponentielle) ; $e^{-2}$ (on a oublié le $x^2$).\n\n**À retenir :** extremum : $x$ vient de $g' = 0$, la valeur vient de $g(x)$."
+      },
+      {
+        "intitule": "Valeur du minimum local de $g$ (atteint en $x = 0$)",
+        "type": "nombre",
+        "reponse": 0,
+        "refuses": ["1"],
+        "explication": "**Règle :** on calcule $g(0)$.\n\n**Pas à pas :** $g(0) = 0^2 \\times e^{0} = 0 \\times 1 = 0$.\n\n**Erreur fréquente :** $1$ (on a gardé $e^{0} = 1$ sans le multiplier par $0^2 = 0$).\n\n**À retenir :** un facteur nul rend tout le produit nul."
+      },
+      {
+        "intitule": "$\\lim\\limits_{x \\to -\\infty} g(x)$",
+        "type": "choix",
+        "choix": ["$+\\infty$", "$-\\infty$", "$0$"],
+        "reponse": 0,
+        "explication": "**Règle :** on regarde chaque facteur séparément.\n\n**Pas à pas :**\n\n1. $x \\to -\\infty$ donc $x^2 \\to +\\infty$ (un carré est positif).\n2. $-x \\to +\\infty$ donc $e^{-x} \\to +\\infty$.\n3. Produit de deux quantités qui grandissent : $g(x) \\to +\\infty$.\n\n**Les autres réponses :** « $-\\infty$ » oublie que $x^2$ est positif (c'était vrai pour $x\\,e^{-x}$, pas pour $x^2 e^{-x}$) ; « $0$ » confond avec la limite en $+\\infty$.\n\n**À retenir :** en $-\\infty$, $e^{-x}$ explose ; le signe vient de l'autre facteur."
+      },
+      {
+        "intitule": "$\\lim\\limits_{x \\to +\\infty} g(x)$",
+        "type": "nombre",
+        "reponse": 0,
+        "refuses": ["1"],
+        "explication": "**Règle :** croissances comparées : $x^2 \\ll e^{x}$ quand $x \\to +\\infty$, donc $\\frac{x^2}{e^{x}} \\to 0$.\n\n**Pas à pas :**\n\n1. $g(x) = x^2 e^{-x} = \\frac{x^2}{e^{x}}$.\n2. Forme « $\\frac{\\infty}{\\infty}$ » : l'exponentielle gagne.\n3. Donc $g(x) \\to 0$. Exemple : $g(20) = \\frac{400}{e^{20}} \\approx 0{,}0000008$.\n\n**Erreur fréquente :** répondre $+\\infty$ parce que $x^2 \\to +\\infty$, sans voir que le dénominateur grandit beaucoup plus vite.\n\n**À retenir :** toute puissance de $x$ est écrasée par $e^{x}$."
+      }
+    ],
+    "indices": [
+      "Règle du produit avec $u = x^2$ et $v = e^{-x}$ ; n'oublie pas que $(e^{-x})' = -e^{-x}$.",
+      "$g'(x) = x(2 - x)e^{-x}$ : deux valeurs critiques, $x = 0$ et $x = 2$.",
+      "Pour la limite en $+\\infty$, écris $g(x) = \\dfrac{x^2}{e^{x}}$ et pense aux croissances comparées."
+    ],
+    "correction": "- $g'(x) = 2x\\,e^{-x} - x^2 e^{-x} = x(2 - x)\\,e^{-x}$.\n- $e^{-x} > 0$ : le signe de $g'$ est celui de $x(2 - x)$, positif entre $0$ et $2$, négatif ailleurs. $g$ décroît sur $]-\\infty, 0[$, croît sur $]0, 2[$, décroît sur $]2, +\\infty[$.\n- Minimum local $g(0) = 0$, maximum local $g(2) = 4e^{-2} \\approx 0{,}54$.\n- $\\lim\\limits_{x \\to -\\infty} g(x) = +\\infty$ ($x^2 \\to +\\infty$ et $e^{-x} \\to +\\infty$) ; $\\lim\\limits_{x \\to +\\infty} g(x) = 0$ (croissances comparées : $x^2 \\ll e^{x}$)."
+  },
+  {
+    "id": "approcher-cos",
+    "titre": "Approcher cos(0,3) et mesurer l'erreur",
+    "difficulte": 2,
+    "enonce": "On admet le DL à l'ordre 2 en $0$ : $\\cos(x) \\approx 1 - \\dfrac{x^2}{2}$, avec un reste de l'ordre de $\\dfrac{x^4}{24}$. On prend $x = 0{,}3$.",
+    "questions": [
+      {
+        "intitule": "Approximation de $\\cos(0{,}3)$ donnée par le DL",
+        "type": "nombre",
+        "reponse": 0.955,
+        "tolerance": 0.0001,
+        "acceptes": ["1-0.09/2"],
+        "refuses": ["0.91", "0.85"],
+        "explication": "**Règle :** on remplace $x$ par $0{,}3$ dans $1 - \\frac{x^2}{2}$.\n\n**Pas à pas :**\n\n1. $x^2 = 0{,}3 \\times 0{,}3 = 0{,}09$.\n2. $\\frac{0{,}09}{2} = 0{,}045$.\n3. $1 - 0{,}045 = 0{,}955$.\n\n**Erreurs fréquentes :** $0{,}91$ (on a oublié de diviser par $2$) ; $0{,}85$ (on a pris $1 - \\frac{0{,}3}{2}$, sans le carré).\n\n**À retenir :** calcule $x^2$ d'abord, puis divise, puis soustrais."
+      },
+      {
+        "intitule": "Ordre de grandeur du reste $\\dfrac{x^4}{24}$ pour $x = 0{,}3$",
+        "type": "nombre",
+        "reponse": "0.3^4/24",
+        "tolerance": 0.00001,
+        "acceptes": ["0.0081/24", "0.00034"],
+        "refuses": ["0.0081", "0.3^3/6"],
+        "explication": "**Règle :** on remplace $x$ par $0{,}3$ dans $\\frac{x^4}{24}$.\n\n**Pas à pas :**\n\n1. $0{,}3^2 = 0{,}09$, puis $0{,}3^4 = 0{,}09 \\times 0{,}09 = 0{,}0081$.\n2. $\\frac{0{,}0081}{24} \\approx 0{,}00034$.\n\n**Erreurs fréquentes :** $0{,}0081$ (on a oublié de diviser par $24$) ; utiliser $\\frac{x^3}{6}$ (c'est le reste de $e^{x}$, pas celui de $\\cos$).\n\n**À retenir :** $x^4 = (x^2)^2$ : calcule le carré, puis le carré du carré."
+      },
+      {
+        "intitule": "La valeur exacte est $\\cos(0{,}3) \\approx 0{,}95534$. Écart réel avec l'approximation (au cent-millième près) ?",
+        "type": "nombre",
+        "reponse": 0.00034,
+        "tolerance": 0.00001,
+        "acceptes": ["0.95534-0.955"],
+        "refuses": ["0.034", "0.0034"],
+        "explication": "**Règle :** écart réel = valeur exacte $-$ approximation.\n\n**Pas à pas :**\n\n1. $0{,}95534 - 0{,}955 = 0{,}00034$.\n2. Le reste prévoyait $\\approx 0{,}00034$ : c'est le même ordre de grandeur.\n\n**Erreurs fréquentes :** se tromper de position de la virgule ($0{,}0034$ ou $0{,}034$) : aligne bien les décimales ($0{,}95534$ et $0{,}95500$).\n\n**À retenir :** pour comparer, écris les deux nombres avec autant de décimales."
+      },
+      {
+        "intitule": "Que peut-on conclure sur cette approximation ?",
+        "type": "choix",
+        "choix": [
+          "Elle est très précise : l'erreur est de l'ordre de $3$ dix-millièmes",
+          "Elle est fausse dès le deuxième chiffre après la virgule",
+          "On ne peut rien dire sans la valeur exacte"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le reste donne l'ordre de grandeur de l'erreur **avant même** de connaître la valeur exacte.\n\n**Pas à pas :**\n\n1. Reste prévu : $\\approx 0{,}00034$.\n2. Les trois premières décimales ($0{,}955$) sont donc fiables.\n3. La valeur exacte confirme : écart réel $0{,}00034$.\n\n**Les autres réponses :** « fausse dès le deuxième chiffre » : l'erreur touche seulement la quatrième décimale ; « On ne peut rien dire sans la valeur exacte » : c'est justement le rôle du reste de le dire sans elle.\n\n**À retenir :** $x = 0{,}3$ est proche de $0$, donc le DL est excellent."
+      }
+    ],
+    "indices": [
+      "$0{,}3^2 = 0{,}09$ et $0{,}3^4 = 0{,}0081$.",
+      "Le reste : $\\dfrac{0{,}0081}{24}$, soit environ $3{,}4$ dix-millièmes."
+    ],
+    "correction": "- $\\cos(0{,}3) \\approx 1 - \\dfrac{0{,}09}{2} = 1 - 0{,}045 = 0{,}955$.\n- Reste : $\\dfrac{0{,}3^4}{24} = \\dfrac{0{,}0081}{24} \\approx 0{,}00034$.\n- Valeur exacte $\\cos(0{,}3) \\approx 0{,}9553$ : écart réel $\\approx 0{,}00034$, exactement cohérent avec l'ordre de grandeur du reste. L'approximation est très précise."
+  },
+  {
+    "id": "factorisation-complete",
+    "titre": "Factorisation complète d'un polynôme de degré 3",
+    "difficulte": 2,
+    "enonce": "Soit $P(x) = x^3 + 2x^2 - 5x - 6$. Pour un ensemble, écris `{1, 2}` ; pour une expression, par exemple `x^2 + 3x - 1`.",
+    "questions": [
+      {
+        "intitule": "Parmi $\\{-3, -1, 1, 3\\}$, quelles valeurs sont racines de $P$ ?",
+        "type": "ensemble",
+        "reponse": [-3, -1],
+        "refuses": ["{-1}", "{1, 3}", "{-3}"],
+        "explication": "**Règle :** $x_0$ est racine si $P(x_0) = 0$. On teste chaque candidat.\n\n**Pas à pas :**\n\n| $x$ | $x^3$ | $2x^2$ | $-5x$ | $-6$ | $P(x)$ |\n|---|---|---|---|---|---|\n| $-3$ | $-27$ | $18$ | $15$ | $-6$ | $0$ ✓ |\n| $-1$ | $-1$ | $2$ | $5$ | $-6$ | $0$ ✓ |\n| $1$ | $1$ | $2$ | $-5$ | $-6$ | $-8$ |\n| $3$ | $27$ | $18$ | $-15$ | $-6$ | $24$ |\n\n**Erreurs fréquentes :** s'arrêter à la première racine trouvée ($\\{-1\\}$) ; se tromper de signe sur $(-3)^3 = -27$ ou sur $-5 \\times (-1) = +5$.\n\n**À retenir :** une puissance impaire d'un nombre négatif reste négative, une puissance paire devient positive."
+      },
+      {
+        "intitule": "On divise par $(x + 1)$ : $P(x) = (x + 1)\\,Q(x)$. Donne $Q(x)$.",
+        "type": "expression",
+        "reponse": "x^2 + x - 6",
+        "acceptes": ["(x+3)(x-2)"],
+        "refuses": ["x^2 - x - 6", "x^2 + x + 6", "x^2 + 2x - 5"],
+        "explication": "**Règle :** la racine $-1$ donne le facteur $x - (-1) = x + 1$. On cherche $Q(x) = ax^2 + bx + c$ par identification (ou par division posée).\n\n**Pas à pas :**\n\n1. $(x + 1)(ax^2 + bx + c) = ax^3 + (a + b)x^2 + (b + c)x + c$.\n2. On compare avec $x^3 + 2x^2 - 5x - 6$ :\n\n| Terme | Développement | $P$ | Conclusion |\n|---|---|---|---|\n| $x^3$ | $a$ | $1$ | $a = 1$ |\n| $x^2$ | $a + b$ | $2$ | $b = 1$ |\n| constant | $c$ | $-6$ | $c = -6$ |\n| $x$ (contrôle) | $b + c = 1 - 6$ | $-5$ | ça colle |\n\nDonc $Q(x) = x^2 + x - 6$.\n\n**Erreurs fréquentes :** $x^2 - x - 6$ (on a divisé par $x - 1$ au lieu de $x + 1$) ; $x^2 + 2x - 5$ (on a recopié les coefficients de $P$).\n\n**À retenir :** racine $-1$ ⇒ facteur $(x + 1)$ ; garde une équation pour contrôler."
+      },
+      {
+        "intitule": "Toutes les racines de $P$",
+        "type": "ensemble",
+        "reponse": [-3, -1, 2],
+        "refuses": ["{-3, -1}", "{3, 1, -2}"],
+        "explication": "**Règle :** $P(x) = (x + 1)\\,Q(x)$ s'annule si $x + 1 = 0$ ou si $Q(x) = 0$.\n\n**Pas à pas :**\n\n1. $x + 1 = 0$ donne $-1$.\n2. $Q(x) = x^2 + x - 6$ : $\\Delta = 1 + 24 = 25$, racines $\\frac{-1 \\pm 5}{2}$, soit $2$ et $-3$.\n3. Racines de $P$ : $\\{-3, -1, 2\\}$. Trois racines pour un degré $3$ : le compte est bon.\n\n**Erreurs fréquentes :** $\\{-3, -1\\}$ (on a oublié la racine $2$, qui n'était pas dans la liste testée) ; $\\{3, 1, -2\\}$ (tous les signes inversés).\n\n**À retenir :** racines de $P$ = la racine utilisée + les racines du quotient."
+      },
+      {
+        "intitule": "Quelle est la factorisation **complète** de $P$ ?",
+        "type": "choix",
+        "choix": [
+          "$(x + 1)(x + 3)(x - 2)$",
+          "$(x - 1)(x - 3)(x + 2)$",
+          "$(x + 1)(x^2 + x - 6)$",
+          "$(x + 1)(x - 3)(x + 2)$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** chaque racine $r$ donne un facteur $(x - r)$. « Complète » veut dire : plus aucun facteur de degré $2$ qu'on pourrait encore casser.\n\n**Pas à pas :**\n\n| Racine | Facteur |\n|---|---|\n| $-1$ | $x + 1$ |\n| $-3$ | $x + 3$ |\n| $2$ | $x - 2$ |\n\nDonc $P(x) = (x + 1)(x + 3)(x - 2)$.\n\n**Les autres réponses :** « $(x - 1)(x - 3)(x + 2)$ » inverse tous les signes ; « $(x + 1)(x^2 + x - 6)$ » est juste mais **pas complète** ; « $(x + 1)(x - 3)(x + 2)$ » correspond aux racines $3$ et $-2$, fausses.\n\n**À retenir :** racine $-3$ ⇒ facteur $(x + 3)$."
+      }
+    ],
+    "indices": [
+      "Calcule $P(-3)$, $P(-1)$, $P(1)$ et $P(3)$ en tableau, morceau par morceau.",
+      "$(x + 1)(ax^2 + bx + c) = ax^3 + (a + b)x^2 + (b + c)x + c$.",
+      "Le discriminant de $x^2 + x - 6$ vaut $25$."
+    ],
+    "correction": "- $P(-1) = -1 + 2 + 5 - 6 = 0$ et $P(-3) = -27 + 18 + 15 - 6 = 0$ : $-1$ et $-3$ sont racines ($P(1) = -8$, $P(3) = 24$).\n- Division euclidienne par $(x + 1)$ : $P(x) = (x + 1)(x^2 + x - 6)$.\n- $x^2 + x - 6 = (x + 3)(x - 2)$, donc $P(x) = (x + 1)(x + 3)(x - 2)$ et les racines sont $-3$, $-1$ et $2$."
+  },
+  {
+    "id": "racine-double",
+    "titre": "Synthèse : une racine double",
+    "difficulte": 3,
+    "enonce": "On donne $P(x) = x^3 - x^2 - 8x + 12$ et l'on sait que $P$ admet une racine double en $x = 2$.",
+    "questions": [
+      {
+        "intitule": "$P(2)$",
+        "type": "nombre",
+        "reponse": 0,
+        "refuses": ["-12", "8"],
+        "explication": "**Règle :** on remplace $x$ par $2$ morceau par morceau.\n\n**Pas à pas :**\n\n| Morceau | Valeur |\n|---|---|\n| $2^3$ | $8$ |\n| $-2^2$ | $-4$ |\n| $-8 \\times 2$ | $-16$ |\n| $+12$ | $12$ |\n\nTotal : $8 - 4 - 16 + 12 = 0$ : $2$ est bien racine.\n\n**Erreur fréquente :** calculer $-x^2$ comme $(-2)^2 = +4$ : le moins est **devant** le carré, donc $-x^2 = -(2^2) = -4$.\n\n**À retenir :** $-x^2$ veut dire « moins le carré de $x$ »."
+      },
+      {
+        "intitule": "$P(x) = (x - 2)\\,Q(x)$. Donne $Q(x)$.",
+        "type": "expression",
+        "reponse": "x^2 + x - 6",
+        "acceptes": ["(x-2)(x+3)"],
+        "refuses": ["x^2 - x - 6", "x^2 - 3x - 2", "x^2 + x + 6"],
+        "explication": "**Règle :** identification des coefficients : $(x - 2)(ax^2 + bx + c) = ax^3 + (b - 2a)x^2 + (c - 2b)x - 2c$.\n\n**Pas à pas :**\n\n| Terme | Développement | $P$ | Conclusion |\n|---|---|---|---|\n| $x^3$ | $a$ | $1$ | $a = 1$ |\n| $x^2$ | $b - 2$ | $-1$ | $b = 1$ |\n| constant | $-2c$ | $12$ | $c = -6$ |\n| $x$ (contrôle) | $c - 2b = -6 - 2$ | $-8$ | ça colle |\n\nDonc $Q(x) = x^2 + x - 6$.\n\n**Erreurs fréquentes :** $x^2 - x - 6$ (signe de $b$ faux) ; $x^2 + x + 6$ (signe de $c$ faux : $-2c = 12$ donne $c = -6$).\n\n**À retenir :** contrôle toujours avec le coefficient que tu n'as pas utilisé."
+      },
+      {
+        "intitule": "$Q(2)$",
+        "type": "nombre",
+        "reponse": 0,
+        "refuses": ["4", "6"],
+        "explication": "**Règle :** si $Q(2) = 0$, le facteur $(x - 2)$ apparaît une **deuxième** fois : $2$ est racine double de $P$.\n\n**Pas à pas :** $Q(2) = 4 + 2 - 6 = 0$ ✓. Donc $Q(x) = (x - 2)(x + 3)$.\n\n**Erreurs fréquentes :** $4$ ou $6$ : on a oublié un des trois morceaux.\n\n**À retenir :** racine double = racine de $P$ **et** du quotient."
+      },
+      {
+        "intitule": "Ensemble des racines de $P$",
+        "type": "ensemble",
+        "reponse": [-3, 2],
+        "refuses": ["{2}", "{-3, 2, 3}", "{-2, 3}"],
+        "explication": "**Règle :** dans un ensemble, on n'écrit chaque valeur qu'une fois, même une racine double.\n\n**Pas à pas :**\n\n1. $P(x) = (x - 2)(x - 2)(x + 3) = (x - 2)^2(x + 3)$.\n2. Facteurs nuls : $x = 2$ (deux fois) et $x = -3$.\n3. Ensemble : $\\{-3, 2\\}$.\n\n**Erreurs fréquentes :** $\\{2\\}$ (on a oublié la racine du dernier facteur) ; $\\{-2, 3\\}$ (signes inversés).\n\n**À retenir :** degré $3$ = $3$ racines comptées avec multiplicité, ici $2$, $2$ et $-3$."
+      },
+      {
+        "intitule": "Factorisation complète de $P$",
+        "type": "choix",
+        "choix": [
+          "$(x - 2)^2(x + 3)$",
+          "$(x - 2)(x + 3)$",
+          "$(x + 2)^2(x - 3)$",
+          "$(x - 2)(x - 3)(x + 2)$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** $P = (x - 2)\\,Q$ et $Q = (x - 2)(x + 3)$.\n\n**Pas à pas :** $P(x) = (x - 2) \\times (x - 2)(x + 3) = (x - 2)^2(x + 3)$. Contrôle du degré : $2 + 1 = 3$ ✓.\n\n**Les autres réponses :** « $(x - 2)(x + 3)$ » est de degré $2$, il manque un facteur ; « $(x + 2)^2(x - 3)$ » inverse les signes ; « $(x - 2)(x - 3)(x + 2)$ » donne les racines $2$, $3$, $-2$, fausses.\n\n**À retenir :** une racine double se voit au carré dans la factorisation."
+      }
+    ],
+    "indices": [
+      "Pour $Q$, identifie $(x - 2)(ax^2 + bx + c)$ avec $x^3 - x^2 - 8x + 12$.",
+      "Si $Q(2) = 0$, factorise $Q$ par $(x - 2)$ une deuxième fois."
+    ],
+    "correction": "- $P(2) = 8 - 4 - 16 + 12 = 0$ ✓.\n- $P(x) = (x - 2)(x^2 + x - 6)$ ; le quotient vaut $4 + 2 - 6 = 0$ en $x = 2$ : $2$ en est aussi racine, ce qui confirme la racine double.\n- $x^2 + x - 6 = (x + 3)(x - 2)$, donc $P(x) = (x - 2)^2(x + 3)$ ; racines $2$ (double) et $-3$."
+  }
+]

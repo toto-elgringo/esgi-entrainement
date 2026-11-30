@@ -264,7 +264,7 @@ Erreurs fréquentes : mettre $q^N$ au lieu de $q^{N+1}$ (on oublie le terme $q^0
 | $\sum \dfrac{1}{n^3}$ | $0$ | non | **ne permet pas de conclure** |
 
 - Pour la 2e : un terme qui n'a **aucune** limite ne tend pas vers $0$, le critère s'applique.
-- Pour la 3e : le critère se tait. Il ne dit ni « converge » ni « diverge ». (Cette série converge en réalité, mais ça se montre avec un autre outil, hors programme ici.)
+- Pour la 3e : le critère se tait. Il ne dit ni « converge » ni « diverge ». (Cette série converge en réalité : c'est une série de Riemann, voir le chapitre « Critères de convergence des séries et synthèse », séance 7.)
 
 **À retenir :** calcule la limite du terme général ; si ce n'est pas $0$ (ou s'il n'y a pas de limite), la série diverge ; si c'est $0$, on ne peut rien conclure avec ce critère.
 

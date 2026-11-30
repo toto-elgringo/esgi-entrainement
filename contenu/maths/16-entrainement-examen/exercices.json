@@ -1,0 +1,772 @@
+[
+  {
+    "id": "test-positionnement",
+    "titre": "Test de positionnement (prérequis)",
+    "difficulte": 1,
+    "enonce": "Le test fait passer en début de module (20 à 25 min, sans calculatrice) : dérivées, continuité, primitives et vecteurs. On note $\\vec u = (2, 1)$ et $\\vec v = (-1, 3)$.",
+    "questions": [
+      {
+        "intitule": "Dérivée de $f(x) = 3x^2 - 5x + 2$",
+        "type": "expression",
+        "reponse": "6x-5",
+        "refuses": [
+          "6x-5x",
+          "3x-5"
+        ],
+        "explication": "**Règle :** $(x^n)' = nx^{n-1}$ ; la dérivée d'une constante vaut 0.\n\n**Pas à pas :** $(3x^2)' = 6x$, $(-5x)' = -5$, $(2)' = 0$. Donc $f'(x) = 6x - 5$.\n\n**Erreur fréquente :** oublier de multiplier par l'exposant ($3x - 5$).\n\n**À retenir :** on dérive terme par terme."
+      },
+      {
+        "intitule": "Dérivée de $f(x) = x^3e^x$",
+        "type": "expression",
+        "reponse": "x^2*e^x*(3+x)",
+        "acceptes": [
+          "3x^2 e^x + x^3 e^x"
+        ],
+        "refuses": [
+          "3x^2 e^x"
+        ],
+        "explication": "**Règle :** $(uv)' = u'v + uv'$.\n\n**Pas à pas :** $u = x^3$, $u' = 3x^2$ ; $v = e^x$, $v' = e^x$. $f'(x) = 3x^2e^x + x^3e^x = x^2e^x(3 + x)$.\n\n**Erreur fréquente :** dériver chaque facteur et multiplier, $3x^2e^x$ : la dérivée d'un produit n'est pas le produit des dérivées.\n\n**À retenir :** produit = deux termes, puis on factorise."
+      },
+      {
+        "intitule": "$f(x) = \\frac{1}{x}$ est-elle continue en $x = 0$ ?",
+        "type": "choix",
+        "choix": [
+          "Non : elle n'est pas définie en 0",
+          "Oui, elle vaut 0 en 0",
+          "Oui, car elle est dérivable partout"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une fonction ne peut être continue qu'en un point où elle est **définie**.\n\n**Pas à pas :** $\\frac{1}{0}$ n'existe pas, donc $f$ n'est pas définie en 0, donc pas continue en 0.\n\n**Les autres réponses :** $f(0)$ n'existe pas (pas 0) ; $f$ n'est pas dérivable en 0 non plus.\n\n**À retenir :** pas définie = pas continue."
+      },
+      {
+        "intitule": "Une primitive de $f(x) = 4x^3$",
+        "type": "expression",
+        "reponse": "x^4",
+        "aUneConstantePres": true,
+        "refuses": [
+          "12x^2",
+          "4x^4"
+        ],
+        "explication": "**Règle :** une primitive de $x^n$ est $\\frac{x^{n+1}}{n+1}$.\n\n**Pas à pas :** $4 \\times \\frac{x^4}{4} = x^4$. Vérification : $(x^4)' = 4x^3$ ✓.\n\n**Erreurs fréquentes :** dériver au lieu d'intégrer ($12x^2$) ; oublier de diviser par 4 ($4x^4$).\n\n**À retenir :** on monte l'exposant de 1 et on divise par le nouvel exposant."
+      },
+      {
+        "intitule": "Une primitive de $f(x) = e^x + 2x$",
+        "type": "expression",
+        "reponse": "e^x+x^2",
+        "aUneConstantePres": true,
+        "refuses": [
+          "e^x+2"
+        ],
+        "explication": "**Règle :** terme par terme : $e^x \\to e^x$ et $2x \\to x^2$.\n\n**Pas à pas :** $F(x) = e^x + x^2 + C$. Vérification : $F'(x) = e^x + 2x$ ✓.\n\n**Erreur fréquente :** dériver $2x$ au lieu de l'intégrer ($2$).\n\n**À retenir :** vérifie en dérivant."
+      },
+      {
+        "intitule": "$\\vec u + \\vec v$, au format `(a, b)`",
+        "type": "vecteur",
+        "reponse": [
+          1,
+          4
+        ],
+        "explication": "**Règle :** on additionne coordonnée par coordonnée.\n\n**Pas à pas :** $(2 + (-1),\\ 1 + 3) = (1, 4)$.\n\n**À retenir :** $(a, b) + (c, d) = (a + c, b + d)$."
+      },
+      {
+        "intitule": "$2\\vec u - \\vec v$, au format `(a, b)`",
+        "type": "vecteur",
+        "reponse": [
+          5,
+          -1
+        ],
+        "refuses": [
+          "(3, -1)"
+        ],
+        "explication": "**Règle :** on multiplie d'abord, puis on soustrait coordonnée par coordonnée.\n\n**Pas à pas :** $2\\vec u = (4, 2)$ ; $(4 - (-1),\\ 2 - 3) = (5, -1)$.\n\n**Erreur fréquente :** $4 - (-1) = 3$ : retirer un négatif revient à **ajouter**.\n\n**À retenir :** $a - (-b) = a + b$."
+      },
+      {
+        "intitule": "Le produit scalaire $\\vec u \\cdot \\vec v$",
+        "type": "nombre",
+        "reponse": 1,
+        "refuses": [
+          "-5"
+        ],
+        "explication": "**Règle :** $(a, b) \\cdot (c, d) = ac + bd$.\n\n**Pas à pas :** $2 \\times (-1) + 1 \\times 3 = -2 + 3 = 1$.\n\n**Erreur fréquente :** se tromper de signe sur $2 \\times (-1)$.\n\n**À retenir :** un produit scalaire est un **nombre**, pas un vecteur."
+      },
+      {
+        "intitule": "La norme de $(3, 4)$",
+        "type": "nombre",
+        "reponse": 5,
+        "refuses": [
+          "7",
+          "25"
+        ],
+        "explication": "**Règle :** $\\|(a, b)\\| = \\sqrt{a^2 + b^2}$.\n\n**Pas à pas :** $\\sqrt{9 + 16} = \\sqrt{25} = 5$.\n\n**Erreurs fréquentes :** additionner $3 + 4 = 7$ ; oublier la racine (25).\n\n**À retenir :** norme = racine de la somme des carrés (Pythagore)."
+      },
+      {
+        "intitule": "$(1, 2)$ et $(2, 4)$ sont-ils colinéaires ?",
+        "type": "choix",
+        "choix": [
+          "Oui : $(2, 4) = 2 \\times (1, 2)$",
+          "Non, ils n'ont pas les mêmes coordonnées",
+          "Non, car leur produit scalaire n'est pas nul"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** deux vecteurs sont colinéaires si l'un est un multiple de l'autre.\n\n**Pas à pas :** $2 \\times 1 = 2$ et $2 \\times 2 = 4$ : le même facteur 2 marche sur les deux coordonnées.\n\n**Les autres réponses :** colinéaire ne veut pas dire égal ; un produit scalaire nul signale des vecteurs **perpendiculaires**, pas l'inverse de colinéaires.\n\n**À retenir :** cherche un même facteur sur toutes les coordonnées."
+      }
+    ],
+    "indices": [
+      "Produit : $(uv)' = u'v + uv'$.",
+      "Primitive de $x^n$ : $\\frac{x^{n+1}}{n+1}$.",
+      "Produit scalaire : $ac + bd$ ; norme : $\\sqrt{a^2 + b^2}$."
+    ],
+    "correction": "- $f'(x) = 6x - 5$ ; $(x^3e^x)' = x^2e^x(3 + x)$.\n- $\\frac{1}{x}$ n'est pas définie en 0, donc pas continue en 0.\n- Primitives : $x^4$ et $e^x + x^2$ (+ constante).\n- $\\vec u + \\vec v = (1, 4)$, $2\\vec u - \\vec v = (5, -1)$, $\\vec u \\cdot \\vec v = 1$, $\\|(3, 4)\\| = 5$.\n- $(2, 4) = 2(1, 2)$ : colinéaires."
+  },
+  {
+    "id": "flash-seance-3",
+    "titre": "Contrôle flash de la séance 3",
+    "difficulte": 1,
+    "enonce": "20 minutes, sans calculatrice : fonctions et espaces vectoriels. On note $\\vec u = (1, 2)$ et $\\vec v = (3, -1)$.",
+    "questions": [
+      {
+        "intitule": "Dérivée de $f(x) = x^2\\sin(x)$",
+        "type": "expression",
+        "reponse": "2x sin(x) + x^2 cos(x)",
+        "refuses": [
+          "2x cos(x)",
+          "2x sin(x) - x^2 cos(x)"
+        ],
+        "explication": "**Règle :** $(uv)' = u'v + uv'$, avec $(\\sin)' = \\cos$.\n\n**Pas à pas :** $u = x^2$, $u' = 2x$ ; $v = \\sin x$, $v' = \\cos x$. $f'(x) = 2x\\sin x + x^2\\cos x$.\n\n**Erreurs fréquentes :** multiplier les dérivées ($2x\\cos x$) ; mettre un signe moins (c'est la dérivée de $\\cos$ qui en a un).\n\n**À retenir :** produit = somme de deux termes."
+      },
+      {
+        "intitule": "$\\int_0^1 (2x + 3)\\,dx$",
+        "type": "nombre",
+        "reponse": 4,
+        "refuses": [
+          "5",
+          "2"
+        ],
+        "explication": "**Règle :** $\\int_a^b f = F(b) - F(a)$.\n\n**Pas à pas :** primitive $F(x) = x^2 + 3x$ ; $F(1) = 1 + 3 = 4$ et $F(0) = 0$. Donc l'intégrale vaut $4$.\n\n**Erreurs fréquentes :** remplacer $x$ par 1 dans $f$ ($2 + 3 = 5$) au lieu de dans $F$ ; calculer $f'$ (2).\n\n**À retenir :** primitive d'abord, puis $F(b) - F(a)$."
+      },
+      {
+        "intitule": "$\\vec u + 2\\vec v$, au format `(a, b)`",
+        "type": "vecteur",
+        "reponse": [
+          7,
+          0
+        ],
+        "refuses": [
+          "(4, 1)"
+        ],
+        "explication": "**Règle :** on multiplie $\\vec v$ par 2, puis on additionne coordonnée par coordonnée.\n\n**Pas à pas :** $2\\vec v = (6, -2)$ ; $(1 + 6,\\ 2 - 2) = (7, 0)$.\n\n**Erreur fréquente :** oublier le 2 et calculer $\\vec u + \\vec v = (4, 1)$.\n\n**À retenir :** le coefficient multiplie **toutes** les coordonnées."
+      },
+      {
+        "intitule": "$(2, 3)$ et $(4, 6)$ sont-ils colinéaires ?",
+        "type": "choix",
+        "choix": [
+          "Oui : $(4, 6) = 2 \\times (2, 3)$",
+          "Non"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** colinéaires = l'un est un multiple de l'autre.\n\n**Pas à pas :** $\\frac{4}{2} = 2$ et $\\frac{6}{3} = 2$ : même facteur, donc colinéaires.\n\n**À retenir :** même rapport sur chaque coordonnée = colinéaires."
+      },
+      {
+        "intitule": "La famille $((1, 0), (0, 1))$ est-elle une base de $\\mathbb{R}^2$ ?",
+        "type": "choix",
+        "choix": [
+          "Oui : libre et génératrice (base canonique)",
+          "Non, elle n'est pas libre",
+          "Non, il faut 3 vecteurs"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** base = libre + génératrice.\n\n**Pas à pas :** libre : $a(1, 0) + b(0, 1) = (a, b) = (0, 0)$ impose $a = b = 0$. Génératrice : tout $(x, y) = x(1, 0) + y(0, 1)$. C'est la **base canonique**.\n\n**Les autres réponses :** elle est bien libre ; $\\dim \\mathbb{R}^2 = 2$, donc 2 vecteurs suffisent.\n\n**À retenir :** dans $\\mathbb{R}^n$, une base a exactement $n$ vecteurs."
+      }
+    ],
+    "indices": [
+      "Produit : $(uv)' = u'v + uv'$.",
+      "Primitive de $2x + 3$ : $x^2 + 3x$."
+    ],
+    "correction": "1. $f'(x) = 2x\\sin x + x^2\\cos x$.\n2. $\\left[x^2 + 3x\\right]_0^1 = 4$.\n3. $\\vec u + 2\\vec v = (1, 2) + (6, -2) = (7, 0)$.\n4. Oui : $(4, 6) = 2(2, 3)$.\n5. Oui : base canonique, libre et génératrice."
+  },
+  {
+    "id": "flash-cc1-1",
+    "titre": "Contrôle flash CC1 n° 1",
+    "difficulte": 2,
+    "enonce": "20 minutes, sans calculatrice, barème sur 20 : dérivées, primitives, trigonométrie, espaces vectoriels.\n\nDans $\\mathbb{R}^3$ : $\\vec u = (1, 0, 1)$, $\\vec v = (0, 1, 1)$, $\\vec w = (1, 1, 2)$ et $F = \\{(x, y, z) \\mid x + y + z = 0\\}$.",
+    "questions": [
+      {
+        "intitule": "1. Dérivée de $f(x) = x^2e^{3x}$",
+        "type": "expression",
+        "reponse": "x*e^(3x)*(2+3x)",
+        "acceptes": [
+          "2x e^(3x) + 3x^2 e^(3x)"
+        ],
+        "refuses": [
+          "2x e^(3x) + x^2 e^(3x)",
+          "6x e^(3x)"
+        ],
+        "explication": "**Règle :** $(uv)' = u'v + uv'$ et $(e^{3x})' = 3e^{3x}$.\n\n**Pas à pas :** $u = x^2$, $u' = 2x$ ; $v = e^{3x}$, $v' = 3e^{3x}$. $f'(x) = 2xe^{3x} + 3x^2e^{3x} = xe^{3x}(2 + 3x)$.\n\n**Erreur fréquente :** oublier le 3 de la composée ($2xe^{3x} + x^2e^{3x}$).\n\n**À retenir :** $(e^{ax})' = ae^{ax}$."
+      },
+      {
+        "intitule": "2. Dérivée de $g(x) = \\ln(x^2 + 1)$",
+        "type": "expression",
+        "reponse": "2x/(x^2+1)",
+        "refuses": [
+          "1/(x^2+1)"
+        ],
+        "explication": "**Règle :** $(\\ln u)' = \\frac{u'}{u}$.\n\n**Pas à pas :** $u = x^2 + 1$, $u' = 2x$, donc $g'(x) = \\frac{2x}{x^2 + 1}$.\n\n**Erreur fréquente :** oublier $u'$ au numérateur.\n\n**À retenir :** $\\ln$ d'une expression : dérivée de l'expression sur l'expression."
+      },
+      {
+        "intitule": "3. Dérivée simplifiée de $h(x) = \\frac{x}{x^2 + 1}$",
+        "type": "expression",
+        "reponse": "(1-x^2)/(x^2+1)^2",
+        "refuses": [
+          "(x^2-1)/(x^2+1)^2",
+          "1/(2x)"
+        ],
+        "explication": "**Règle :** $\\left(\\frac{u}{v}\\right)' = \\frac{u'v - uv'}{v^2}$.\n\n**Pas à pas :** $u = x$, $u' = 1$ ; $v = x^2 + 1$, $v' = 2x$. $h'(x) = \\frac{(x^2 + 1) - 2x^2}{(x^2 + 1)^2} = \\frac{1 - x^2}{(x^2 + 1)^2}$.\n\n**Erreurs fréquentes :** inverser $u'v - uv'$ (signe opposé) ; dériver le haut et le bas séparément ($\\frac{1}{2x}$).\n\n**À retenir :** $u'v - uv'$, dans cet ordre, sur $v^2$."
+      },
+      {
+        "intitule": "4. Une primitive de $f(x) = 3x^2 - 4x + e^x$",
+        "type": "expression",
+        "reponse": "x^3-2x^2+e^x",
+        "aUneConstantePres": true,
+        "refuses": [
+          "6x-4+e^x",
+          "x^3-4x^2+e^x"
+        ],
+        "explication": "**Règle :** terme par terme, $x^n \\to \\frac{x^{n+1}}{n+1}$.\n\n**Pas à pas :** $3x^2 \\to x^3$ ; $-4x \\to -2x^2$ ; $e^x \\to e^x$. $F(x) = x^3 - 2x^2 + e^x + C$.\n\n**Erreurs fréquentes :** dériver ($6x - 4 + e^x$) ; oublier de diviser $-4x$ par 2.\n\n**À retenir :** vérifie en dérivant ta réponse."
+      },
+      {
+        "intitule": "5. Une primitive de $f(x) = \\frac{2}{x} - 3\\sin x$ sur $]0, +\\infty[$",
+        "type": "expression",
+        "reponse": "2ln(x)+3cos(x)",
+        "aUneConstantePres": true,
+        "refuses": [
+          "2ln(x)-3cos(x)"
+        ],
+        "explication": "**Règle :** $\\frac{1}{x} \\to \\ln x$ et $\\sin x \\to -\\cos x$.\n\n**Pas à pas :** $\\frac{2}{x} \\to 2\\ln x$ ; $-3\\sin x \\to -3 \\times (-\\cos x) = 3\\cos x$. $F(x) = 2\\ln x + 3\\cos x + C$.\n\n**Erreur fréquente :** oublier que la primitive de $\\sin$ est $-\\cos$ (on trouve $-3\\cos x$).\n\n**À retenir :** moins fois moins donne plus."
+      },
+      {
+        "intitule": "6. Dérivée de $f(x) = \\sin(5x^2)$",
+        "type": "expression",
+        "reponse": "10x cos(5x^2)",
+        "refuses": [
+          "cos(5x^2)",
+          "10x cos(x)"
+        ],
+        "explication": "**Règle :** $(\\sin u)' = u'\\cos u$.\n\n**Pas à pas :** $u = 5x^2$, $u' = 10x$, donc $f'(x) = 10x\\cos(5x^2)$.\n\n**Erreurs fréquentes :** oublier $u'$ ; écrire $\\cos(x)$ au lieu de $\\cos(5x^2)$.\n\n**À retenir :** on garde l'intérieur dans le cosinus."
+      },
+      {
+        "intitule": "7. $\\int_0^1 (3x^2 + 2x)\\,dx$",
+        "type": "nombre",
+        "reponse": 2,
+        "refuses": [
+          "5",
+          "8"
+        ],
+        "explication": "**Règle :** $\\int_a^b f = F(b) - F(a)$.\n\n**Pas à pas :** $F(x) = x^3 + x^2$ ; $F(1) - F(0) = 2 - 0 = 2$.\n\n**Erreur fréquente :** évaluer $f(1) = 5$ au lieu de $F(1)$.\n\n**À retenir :** on évalue la **primitive**."
+      },
+      {
+        "intitule": "8. La famille est liée : donne $(a, b)$ tels que $\\vec w = a\\vec u + b\\vec v$",
+        "type": "vecteur",
+        "reponse": [
+          1,
+          1
+        ],
+        "explication": "**Règle :** on écrit $\\vec w = a\\vec u + b\\vec v$ coordonnée par coordonnée.\n\n**Pas à pas :** 1re coordonnée : $a = 1$ ; 2e : $b = 1$ ; vérification 3e : $1 + 1 = 2$ ✓. Donc $\\vec w = \\vec u + \\vec v$, soit $\\vec u + \\vec v - \\vec w = \\vec 0$ : la famille est **liée**.\n\n**À retenir :** les coordonnées avec des 0 donnent directement $a$ et $b$ ; la dernière sert à vérifier."
+      },
+      {
+        "intitule": "9. Une base de $F$ :",
+        "type": "choix",
+        "choix": [
+          "$(1, -1, 0)$ et $(0, -1, 1)$",
+          "$(1, 1, 1)$ et $(1, 0, 0)$",
+          "$(1, -1, 0)$ seul",
+          "$(1, -1, 0)$ et $(-2, 2, 0)$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** on isole une variable puis on sépare les paramètres.\n\n**Pas à pas :** $y = -x - z$, donc $(x, y, z) = x(1, -1, 0) + z(0, -1, 1)$ ; ces deux vecteurs ne sont pas proportionnels : base de $F$, $\\dim F = 2$.\n\n**Les autres réponses :** $(1, 1, 1)$ n'est pas dans $F$ ($1 + 1 + 1 \\neq 0$) ; un seul vecteur n'engendre qu'une droite ; $(1, -1, 0)$ et $(-2, 2, 0)$ sont proportionnels (liés).\n\n**À retenir :** une base d'un plan = 2 vecteurs **du plan**, non proportionnels."
+      },
+      {
+        "intitule": "9 bis. $\\dim F$",
+        "type": "nombre",
+        "reponse": 2,
+        "refuses": [
+          "3"
+        ],
+        "explication": "**Règle :** un hyperplan $a_1x_1 + \\dots + a_nx_n = 0$ de $\\mathbb{R}^n$ est de dimension $n - 1$.\n\n**Pas à pas :** $3 - 1 = 2$, ce que confirme la base à 2 vecteurs.\n\n**À retenir :** une équation enlève une dimension."
+      },
+      {
+        "intitule": "10. Une famille de 4 vecteurs de $\\mathbb{R}^3$ peut-elle être libre ? génératrice ?",
+        "type": "choix",
+        "choix": [
+          "Jamais libre, mais elle peut être génératrice",
+          "Elle peut être libre, mais jamais génératrice",
+          "Elle peut être les deux",
+          "Ni l'un ni l'autre"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** dans $\\mathbb{R}^n$, libre $\\Rightarrow$ au plus $n$ vecteurs ; génératrice $\\Rightarrow$ au moins $n$.\n\n**Pas à pas :** $4 > 3$ : jamais libre. $4 \\geq 3$ : génératrice possible (si elle contient une base).\n\n**Les autres réponses :** elles inversent les deux règles ou les ignorent.\n\n**À retenir :** trop de vecteurs = liés ; pas assez = pas générateurs."
+      }
+    ],
+    "indices": [
+      "Dérivées : produit, $\\frac{u'}{u}$, quotient, $(\\sin u)' = u'\\cos u$.",
+      "Pour la famille : lis $a$ sur la 1re coordonnée et $b$ sur la 2e.",
+      "Pour $F$ : $y = -x - z$."
+    ],
+    "correction": "1. $xe^{3x}(2 + 3x)$. 2. $\\frac{2x}{x^2 + 1}$. 3. $\\frac{1 - x^2}{(x^2 + 1)^2}$. 4. $x^3 - 2x^2 + e^x + C$. 5. $2\\ln x + 3\\cos x + C$. 6. $10x\\cos(5x^2)$. 7. $2$.\n\n8. Liée : $\\vec w = \\vec u + \\vec v$.\n\n9. $F = \\text{Vect}((1, -1, 0), (0, -1, 1))$, $\\dim F = 2$.\n\n10. Jamais libre (au plus 3 vecteurs libres dans $\\mathbb{R}^3$), mais peut être génératrice."
+  },
+  {
+    "id": "flash-cc1-2",
+    "titre": "Contrôle flash CC1 n° 2",
+    "difficulte": 2,
+    "enonce": "20 minutes, sans calculatrice, barème sur 20.\n\nDans $\\mathbb{R}^3$ : $\\vec u = (1, 0, 2)$, $\\vec v = (0, 1, 1)$, $\\vec w = (2, -1, 3)$ et $F = \\{(x, y, z) \\mid x - y + z = 0\\}$.",
+    "questions": [
+      {
+        "intitule": "1. Dérivée de $f(x) = x^3e^{2x}$",
+        "type": "expression",
+        "reponse": "x^2*e^(2x)*(3+2x)",
+        "refuses": [
+          "3x^2 e^(2x) + x^3 e^(2x)",
+          "6x^2 e^(2x)"
+        ],
+        "explication": "**Règle :** $(uv)' = u'v + uv'$, $(e^{2x})' = 2e^{2x}$.\n\n**Pas à pas :** $3x^2e^{2x} + 2x^3e^{2x} = x^2e^{2x}(3 + 2x)$.\n\n**Erreur fréquente :** oublier le 2 de $e^{2x}$.\n\n**À retenir :** $(e^{ax})' = ae^{ax}$."
+      },
+      {
+        "intitule": "2. Dérivée de $g(x) = \\ln(x^2 + 4)$",
+        "type": "expression",
+        "reponse": "2x/(x^2+4)",
+        "refuses": [
+          "1/(x^2+4)"
+        ],
+        "explication": "**Règle :** $(\\ln u)' = \\frac{u'}{u}$.\n\n**Pas à pas :** $u = x^2 + 4$, $u' = 2x$ : $g'(x) = \\frac{2x}{x^2 + 4}$.\n\n**À retenir :** la constante 4 disparaît en dérivant, mais reste au dénominateur."
+      },
+      {
+        "intitule": "3. Dérivée simplifiée de $h(x) = \\frac{x}{x^2 + 4}$",
+        "type": "expression",
+        "reponse": "(4-x^2)/(x^2+4)^2",
+        "refuses": [
+          "(x^2-4)/(x^2+4)^2",
+          "(1-x^2)/(x^2+4)^2"
+        ],
+        "explication": "**Règle :** $\\frac{u'v - uv'}{v^2}$.\n\n**Pas à pas :** $\\frac{1 \\cdot (x^2 + 4) - x \\cdot 2x}{(x^2 + 4)^2} = \\frac{4 - x^2}{(x^2 + 4)^2}$.\n\n**Erreur fréquente :** recopier le $1 - x^2$ du flash n° 1 alors que la constante est ici 4.\n\n**À retenir :** refais le calcul, même quand le sujet ressemble à un autre."
+      },
+      {
+        "intitule": "4. Une primitive de $f(x) = 6x^2 + 2x + e^x$",
+        "type": "expression",
+        "reponse": "2x^3+x^2+e^x",
+        "aUneConstantePres": true,
+        "refuses": [
+          "12x+2+e^x",
+          "6x^3+x^2+e^x"
+        ],
+        "explication": "**Règle :** $x^n \\to \\frac{x^{n+1}}{n+1}$.\n\n**Pas à pas :** $6x^2 \\to 2x^3$ ; $2x \\to x^2$ ; $e^x \\to e^x$.\n\n**Erreur fréquente :** oublier de diviser $6x^3$ par 3.\n\n**À retenir :** $(2x^3)' = 6x^2$ : vérifie en dérivant."
+      },
+      {
+        "intitule": "5. Une primitive de $f(x) = \\frac{5}{x} + 2\\cos x$ sur $]0, +\\infty[$",
+        "type": "expression",
+        "reponse": "5ln(x)+2sin(x)",
+        "aUneConstantePres": true,
+        "refuses": [
+          "5ln(x)-2sin(x)"
+        ],
+        "explication": "**Règle :** $\\frac{1}{x} \\to \\ln x$, $\\cos x \\to \\sin x$.\n\n**Pas à pas :** $F(x) = 5\\ln x + 2\\sin x + C$.\n\n**Erreur fréquente :** mettre un signe moins (il n'apparaît que pour la primitive de $\\sin$).\n\n**À retenir :** primitive de $\\cos$ : $\\sin$, sans signe moins."
+      },
+      {
+        "intitule": "6. Dérivée de $f(x) = \\cos(4x^2)$",
+        "type": "expression",
+        "reponse": "-8x sin(4x^2)",
+        "refuses": [
+          "8x sin(4x^2)",
+          "-sin(4x^2)"
+        ],
+        "explication": "**Règle :** $(\\cos u)' = -u'\\sin u$.\n\n**Pas à pas :** $u = 4x^2$, $u' = 8x$ : $f'(x) = -8x\\sin(4x^2)$.\n\n**Erreurs fréquentes :** oublier le signe moins ; oublier $u'$.\n\n**À retenir :** cosinus dérivé = moins sinus."
+      },
+      {
+        "intitule": "7. $\\int_0^1 (4x^3 + 6x^2)\\,dx$",
+        "type": "nombre",
+        "reponse": 3,
+        "refuses": [
+          "10"
+        ],
+        "explication": "**Règle :** $F(b) - F(a)$.\n\n**Pas à pas :** $F(x) = x^4 + 2x^3$ ; $F(1) - F(0) = 3$.\n\n**Erreur fréquente :** évaluer $f(1) = 10$.\n\n**À retenir :** intégrale = primitive évaluée aux bornes."
+      },
+      {
+        "intitule": "8. Donne $(a, b)$ tels que $\\vec w = a\\vec u + b\\vec v$",
+        "type": "vecteur",
+        "reponse": [
+          2,
+          -1
+        ],
+        "refuses": [
+          "(2, 1)"
+        ],
+        "explication": "**Règle :** coordonnée par coordonnée.\n\n**Pas à pas :** 1re : $a = 2$ ; 2e : $b = -1$ ; vérification 3e : $2 \\times 2 + (-1) \\times 1 = 3$ ✓. $\\vec w = 2\\vec u - \\vec v$, donc $2\\vec u - \\vec v - \\vec w = \\vec 0$ : famille **liée**.\n\n**Erreur fréquente :** oublier le signe de $-1$.\n\n**À retenir :** vérifie toujours sur la coordonnée restante."
+      },
+      {
+        "intitule": "9. Une base de $F$ :",
+        "type": "choix",
+        "choix": [
+          "$(1, 1, 0)$ et $(0, 1, 1)$",
+          "$(1, -1, 0)$ et $(0, -1, 1)$",
+          "$(1, 1, 0)$ seul",
+          "$(1, 1, 0)$ et $(2, 2, 0)$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** on isole une variable.\n\n**Pas à pas :** $y = x + z$, donc $(x, y, z) = (x, x + z, z) = x(1, 1, 0) + z(0, 1, 1)$, deux vecteurs non proportionnels : base, $\\dim F = 2$.\n\n**Les autres réponses :** $(1, -1, 0)$ n'est pas dans $F$ ($1 + 1 + 0 \\neq 0$), c'est la base du flash n° 1 ; un vecteur seul ne suffit pas ; $(1, 1, 0)$ et $(2, 2, 0)$ sont liés.\n\n**À retenir :** vérifie que chaque vecteur de ta base vérifie l'équation de $F$."
+      },
+      {
+        "intitule": "10. Une famille de 2 vecteurs de $\\mathbb{R}^3$ peut-elle être libre ? génératrice ?",
+        "type": "choix",
+        "choix": [
+          "Elle peut être libre, mais jamais génératrice",
+          "Jamais libre, mais elle peut être génératrice",
+          "Elle peut être les deux",
+          "Ni l'un ni l'autre"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** génératrice de $\\mathbb{R}^3$ demande au moins 3 vecteurs ; libre en demande au plus 3.\n\n**Pas à pas :** $2 \\leq 3$ : libre possible (deux vecteurs non proportionnels). $2 < 3$ : jamais génératrice (ils n'engendrent qu'un plan).\n\n**À retenir :** pas assez de vecteurs = pas générateurs."
+      }
+    ],
+    "indices": [
+      "$(\\cos u)' = -u'\\sin u$.",
+      "Pour $F$ : $y = x + z$."
+    ],
+    "correction": "1. $x^2e^{2x}(3 + 2x)$. 2. $\\frac{2x}{x^2 + 4}$. 3. $\\frac{4 - x^2}{(x^2 + 4)^2}$. 4. $2x^3 + x^2 + e^x + C$. 5. $5\\ln x + 2\\sin x + C$. 6. $-8x\\sin(4x^2)$. 7. $3$.\n\n8. Liée : $\\vec w = 2\\vec u - \\vec v$.\n\n9. $F = \\text{Vect}((1, 1, 0), (0, 1, 1))$, $\\dim F = 2$.\n\n10. Peut être libre, jamais génératrice."
+  },
+  {
+    "id": "flash-cc1-3",
+    "titre": "Contrôle flash CC1 n° 3",
+    "difficulte": 2,
+    "enonce": "20 minutes, sans calculatrice, barème sur 20.\n\nDans $\\mathbb{R}^3$ : $\\vec u = (1, 1, 0)$, $\\vec v = (0, 1, 1)$, $\\vec w = (1, 3, 2)$ et $F = \\{(x, y, z) \\mid x + y - z = 0\\}$.",
+    "questions": [
+      {
+        "intitule": "1. Dérivée de $f(x) = x^2e^{-2x}$",
+        "type": "expression",
+        "reponse": "x*e^(-2x)*(2-2x)",
+        "acceptes": [
+          "2x e^(-2x) - 2x^2 e^(-2x)"
+        ],
+        "refuses": [
+          "2x e^(-2x) + 2x^2 e^(-2x)",
+          "-4x e^(-2x)"
+        ],
+        "explication": "**Règle :** $(uv)' = u'v + uv'$ et $(e^{-2x})' = -2e^{-2x}$.\n\n**Pas à pas :** $2xe^{-2x} + x^2 \\times (-2e^{-2x}) = 2xe^{-2x} - 2x^2e^{-2x} = xe^{-2x}(2 - 2x)$.\n\n**Erreur fréquente :** oublier le signe moins de $-2x$.\n\n**À retenir :** $(e^{-2x})' = -2e^{-2x}$."
+      },
+      {
+        "intitule": "2. Dérivée de $g(x) = \\ln(x^2 + 9)$",
+        "type": "expression",
+        "reponse": "2x/(x^2+9)",
+        "refuses": [
+          "1/(x^2+9)"
+        ],
+        "explication": "**Règle :** $(\\ln u)' = \\frac{u'}{u}$.\n\n**Pas à pas :** $u' = 2x$, donc $g'(x) = \\frac{2x}{x^2 + 9}$.\n\n**À retenir :** forme $\\frac{u'}{u}$."
+      },
+      {
+        "intitule": "3. Dérivée simplifiée de $h(x) = \\frac{x}{x^2 + 9}$",
+        "type": "expression",
+        "reponse": "(9-x^2)/(x^2+9)^2",
+        "refuses": [
+          "(x^2-9)/(x^2+9)^2"
+        ],
+        "explication": "**Règle :** $\\frac{u'v - uv'}{v^2}$.\n\n**Pas à pas :** $\\frac{(x^2 + 9) - 2x^2}{(x^2 + 9)^2} = \\frac{9 - x^2}{(x^2 + 9)^2}$.\n\n**Erreur fréquente :** inverser l'ordre ($uv' - u'v$), ce qui change le signe.\n\n**À retenir :** pour $\\frac{x}{x^2 + c}$, la dérivée est $\\frac{c - x^2}{(x^2 + c)^2}$."
+      },
+      {
+        "intitule": "4. Une primitive de $f(x) = 4x^3 - 6x + e^x$",
+        "type": "expression",
+        "reponse": "x^4-3x^2+e^x",
+        "aUneConstantePres": true,
+        "refuses": [
+          "12x^2-6+e^x"
+        ],
+        "explication": "**Règle :** $x^n \\to \\frac{x^{n+1}}{n+1}$.\n\n**Pas à pas :** $4x^3 \\to x^4$ ; $-6x \\to -3x^2$ ; $e^x \\to e^x$.\n\n**À retenir :** vérifie en dérivant."
+      },
+      {
+        "intitule": "5. Une primitive de $f(x) = \\frac{4}{x} + 3\\sin x - \\cos x$ sur $]0, +\\infty[$",
+        "type": "expression",
+        "reponse": "4ln(x)-3cos(x)-sin(x)",
+        "aUneConstantePres": true,
+        "refuses": [
+          "4ln(x)+3cos(x)-sin(x)",
+          "4ln(x)-3cos(x)+sin(x)"
+        ],
+        "explication": "**Règle :** $\\frac{1}{x} \\to \\ln x$, $\\sin \\to -\\cos$, $\\cos \\to \\sin$.\n\n**Pas à pas :** $\\frac{4}{x} \\to 4\\ln x$ ; $3\\sin x \\to -3\\cos x$ ; $-\\cos x \\to -\\sin x$.\n\n**Erreur fréquente :** inverser les signes des deux termes trigonométriques.\n\n**À retenir :** seule la primitive de $\\sin$ fait apparaître un signe moins."
+      },
+      {
+        "intitule": "6. Dérivée de $f(x) = \\sin(3x^3)$",
+        "type": "expression",
+        "reponse": "9x^2 cos(3x^3)",
+        "refuses": [
+          "3x^2 cos(3x^3)",
+          "cos(9x^2)"
+        ],
+        "explication": "**Règle :** $(\\sin u)' = u'\\cos u$.\n\n**Pas à pas :** $u = 3x^3$, $u' = 9x^2$, donc $f'(x) = 9x^2\\cos(3x^3)$.\n\n**Erreur fréquente :** $u' = 3x^2$ en oubliant de multiplier par 3.\n\n**À retenir :** $(3x^3)' = 3 \\times 3x^2 = 9x^2$."
+      },
+      {
+        "intitule": "7. $\\int_0^2 (3x^2 - 2x)\\,dx$",
+        "type": "nombre",
+        "reponse": 4,
+        "refuses": [
+          "8"
+        ],
+        "explication": "**Règle :** $F(b) - F(a)$.\n\n**Pas à pas :** $F(x) = x^3 - x^2$ ; $F(2) = 8 - 4 = 4$, $F(0) = 0$. L'intégrale vaut 4.\n\n**Erreur fréquente :** évaluer $f(2) = 12 - 4 = 8$.\n\n**À retenir :** ici la borne haute est 2, pas 1."
+      },
+      {
+        "intitule": "8. Donne $(a, b)$ tels que $\\vec w = a\\vec u + b\\vec v$",
+        "type": "vecteur",
+        "reponse": [
+          1,
+          2
+        ],
+        "refuses": [
+          "(2, 1)"
+        ],
+        "explication": "**Règle :** coordonnée par coordonnée, en commençant par celles qui ont un 0.\n\n**Pas à pas :** 1re coordonnée : $a \\times 1 + b \\times 0 = 1$, donc $a = 1$. 3e : $a \\times 0 + b \\times 1 = 2$, donc $b = 2$. Vérification 2e : $1 + 2 = 3$ ✓. $\\vec w = \\vec u + 2\\vec v$ : famille **liée**.\n\n**À retenir :** choisis les coordonnées où un seul vecteur intervient."
+      },
+      {
+        "intitule": "9. Une base de $F$ :",
+        "type": "choix",
+        "choix": [
+          "$(1, 0, 1)$ et $(0, 1, 1)$",
+          "$(1, 1, 0)$ et $(0, 1, 1)$",
+          "$(1, 0, 1)$ seul",
+          "$(1, 0, 1)$ et $(2, 0, 2)$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** on isole une variable.\n\n**Pas à pas :** $z = x + y$, donc $(x, y, z) = x(1, 0, 1) + y(0, 1, 1)$, deux vecteurs non proportionnels : base, $\\dim F = 2$.\n\n**Les autres réponses :** $(1, 1, 0)$ n'est pas dans $F$ ($1 + 1 - 0 \\neq 0$) ; un vecteur seul ne suffit pas ; $(1, 0, 1)$ et $(2, 0, 2)$ sont liés.\n\n**À retenir :** isole la variable la plus simple ($z$ ici)."
+      },
+      {
+        "intitule": "10. Une famille de 5 vecteurs de $\\mathbb{R}^4$ peut-elle être libre ? génératrice ?",
+        "type": "choix",
+        "choix": [
+          "Jamais libre, mais elle peut être génératrice",
+          "Elle peut être libre, mais jamais génératrice",
+          "Elle peut être les deux",
+          "Ni l'un ni l'autre"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** dans $\\mathbb{R}^4$, libre = au plus 4 vecteurs ; génératrice = au moins 4.\n\n**Pas à pas :** $5 > 4$ : jamais libre ; $5 \\geq 4$ : génératrice possible.\n\n**À retenir :** compare le nombre de vecteurs à la dimension."
+      }
+    ],
+    "indices": [
+      "$(e^{-2x})' = -2e^{-2x}$.",
+      "Pour $F$ : $z = x + y$."
+    ],
+    "correction": "1. $xe^{-2x}(2 - 2x)$. 2. $\\frac{2x}{x^2 + 9}$. 3. $\\frac{9 - x^2}{(x^2 + 9)^2}$. 4. $x^4 - 3x^2 + e^x + C$. 5. $4\\ln x - 3\\cos x - \\sin x + C$. 6. $9x^2\\cos(3x^3)$. 7. $4$.\n\n8. Liée : $\\vec w = \\vec u + 2\\vec v$.\n\n9. $F = \\text{Vect}((1, 0, 1), (0, 1, 1))$, $\\dim F = 2$.\n\n10. Jamais libre, peut être génératrice."
+  },
+  {
+    "id": "flash-seance-6",
+    "titre": "Contrôle flash de la séance 6",
+    "difficulte": 1,
+    "enonce": "20 minutes, sans calculatrice : matrices, déterminants, systèmes, valeurs propres.\n\nÉcris les matrices ligne par ligne : `(a, b, c, d)`.",
+    "questions": [
+      {
+        "intitule": "1. $\\begin{pmatrix} 1 & 2 \\\\ 0 & 3 \\end{pmatrix}\\begin{pmatrix} 2 & 0 \\\\ 1 & 1 \\end{pmatrix}$",
+        "type": "vecteur",
+        "reponse": [
+          4,
+          2,
+          3,
+          3
+        ],
+        "refuses": [
+          "(2, 0, 0, 3)",
+          "(2, 4, 1, 5)"
+        ],
+        "explication": "**Règle :** ligne × colonne.\n\n**Pas à pas :**\n\n| Case | Calcul | Résultat |\n|---|---|---|\n| (1, 1) | $1 \\times 2 + 2 \\times 1$ | $4$ |\n| (1, 2) | $1 \\times 0 + 2 \\times 1$ | $2$ |\n| (2, 1) | $0 \\times 2 + 3 \\times 1$ | $3$ |\n| (2, 2) | $0 \\times 0 + 3 \\times 1$ | $3$ |\n\n**Erreurs fréquentes :** multiplier case par case $(2, 0, 0, 3)$ ; calculer le produit dans l'autre ordre $(2, 4, 1, 5)$.\n\n**À retenir :** chaque case est une somme de produits."
+      },
+      {
+        "intitule": "2. $\\det\\begin{pmatrix} 4 & 2 \\\\ 1 & 3 \\end{pmatrix}$",
+        "type": "nombre",
+        "reponse": 10,
+        "refuses": [
+          "14"
+        ],
+        "explication": "**Règle :** $ad - bc$.\n\n**Pas à pas :** $4 \\times 3 - 2 \\times 1 = 12 - 2 = 10$.\n\n**Erreur fréquente :** additionner ($14$).\n\n**À retenir :** diagonale moins anti-diagonale."
+      },
+      {
+        "intitule": "3. Cette matrice est-elle inversible ?",
+        "type": "choix",
+        "choix": [
+          "Oui, car son déterminant n'est pas nul",
+          "Non, car son déterminant n'est pas nul",
+          "Oui, car elle est carrée"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** $A$ inversible $\\iff \\det A \\neq 0$.\n\n**Pas à pas :** $\\det = 10 \\neq 0$, donc inversible.\n\n**Les autres réponses :** la 2e inverse la règle ; être carrée ne suffit pas (exemple : $\\begin{pmatrix} 1 & 2 \\\\ 2 & 4 \\end{pmatrix}$ a un déterminant nul).\n\n**À retenir :** c'est le déterminant qui décide."
+      },
+      {
+        "intitule": "4. Lors d'un pivot, une ligne devient $0 = 5$. Le système a :",
+        "type": "choix",
+        "choix": [
+          "aucune solution",
+          "une infinité de solutions",
+          "une solution unique"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une ligne $0 = c$ avec $c \\neq 0$ est une contradiction.\n\n**Pas à pas :** aucune valeur des inconnues ne rend $0 = 5$ vrai : système impossible.\n\n**À retenir :** $0 = c \\neq 0$ : aucune solution."
+      },
+      {
+        "intitule": "5. Lors d'un autre pivot, une ligne devient $0 = 0$. Le système a :",
+        "type": "choix",
+        "choix": [
+          "une infinité de solutions",
+          "aucune solution",
+          "une solution unique"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une ligne $0 = 0$ est toujours vraie : l'équation était redondante.\n\n**Pas à pas :** il reste moins d'équations que d'inconnues : une inconnue devient un paramètre libre, d'où une infinité de solutions (si aucune autre ligne n'est contradictoire).\n\n**À retenir :** $0 = 0$ : infinité de solutions."
+      },
+      {
+        "intitule": "6. Valeurs propres de $A = \\begin{pmatrix} 5 & 0 \\\\ 0 & 1 \\end{pmatrix}$, au format `{a, b}`",
+        "type": "ensemble",
+        "reponse": [
+          5,
+          1
+        ],
+        "explication": "**Règle :** matrice diagonale : les valeurs propres se lisent sur la diagonale.\n\n**Pas à pas :** $A(1, 0) = (5, 0) = 5(1, 0)$ et $A(0, 1) = (0, 1) = 1(0, 1)$ : valeurs propres $5$ et $1$.\n\n**À retenir :** diagonale ou triangulaire = lecture directe."
+      }
+    ],
+    "indices": [
+      "Produit : ligne × colonne.",
+      "Inversible $\\iff \\det \\neq 0$."
+    ],
+    "correction": "1. $\\begin{pmatrix} 4 & 2 \\\\ 3 & 3 \\end{pmatrix}$. 2. $\\det = 10$. 3. Inversible ($\\det \\neq 0$). 4. Aucune solution. 5. Infinité de solutions. 6. $\\lambda_1 = 5$, $\\lambda_2 = 1$."
+  },
+  {
+    "id": "examen-blanc",
+    "titre": "Entraînement type examen (séance 8)",
+    "difficulte": 3,
+    "enonce": "Format proche de l'examen (1 h 30, barème indicatif sur 30). L'exercice 5 du sujet ($A = \\begin{pmatrix} 5 & 2 \\\\ 2 & 2 \\end{pmatrix}$) est déjà traité dans le chapitre « Valeurs propres et diagonalisation » (exercices « L'équation caractéristique » et « Trouver les vecteurs propres »).\n\n- Exercice 2 : $\\vec u = (1, 2, 1)$, $\\vec v = (2, 1, 0)$, $\\vec w = (4, 5, 2)$.\n- Exercice 3 : $A = \\begin{pmatrix} 1 & 2 \\\\ 0 & 1 \\end{pmatrix}$, $B = \\begin{pmatrix} 2 & 0 \\\\ 1 & 3 \\end{pmatrix}$ (matrices ligne par ligne `(a, b, c, d)`).\n- Exercice 4 : $x + 3y = 7$ et $2x - y = 0$.\n- Exercice 6 : $\\Sigma = \\begin{pmatrix} 4 & 1{,}5 \\\\ 1{,}5 & 3 \\end{pmatrix}$.",
+    "questions": [
+      {
+        "intitule": "Ex. 1 a) Dérivée de $f(x) = x^2\\cos x$",
+        "type": "expression",
+        "reponse": "2x cos(x) - x^2 sin(x)",
+        "refuses": [
+          "2x cos(x) + x^2 sin(x)",
+          "-2x sin(x)"
+        ],
+        "explication": "**Règle :** $(uv)' = u'v + uv'$ et $(\\cos)' = -\\sin$.\n\n**Pas à pas :** $u = x^2$, $u' = 2x$ ; $v = \\cos x$, $v' = -\\sin x$. $f'(x) = 2x\\cos x - x^2\\sin x$.\n\n**Erreurs fréquentes :** oublier le signe moins de $(\\cos)'$ ; multiplier les dérivées ($-2x\\sin x$).\n\n**À retenir :** $(\\cos)' = -\\sin$."
+      },
+      {
+        "intitule": "Ex. 1 b) $\\int_0^{\\pi/2} \\cos x\\,dx$",
+        "type": "nombre",
+        "reponse": 1,
+        "refuses": [
+          "-1",
+          "0"
+        ],
+        "explication": "**Règle :** une primitive de $\\cos$ est $\\sin$.\n\n**Pas à pas :** $\\left[\\sin x\\right]_0^{\\pi/2} = \\sin\\frac{\\pi}{2} - \\sin 0 = 1 - 0 = 1$.\n\n**Erreurs fréquentes :** prendre $-\\sin$ comme primitive ($-1$) ; utiliser $\\cos\\frac{\\pi}{2} = 0$.\n\n**À retenir :** $\\sin\\frac{\\pi}{2} = 1$, $\\sin 0 = 0$."
+      },
+      {
+        "intitule": "Ex. 2 a) $2\\vec u + \\vec v$, au format `(a, b, c)`",
+        "type": "vecteur",
+        "reponse": [
+          4,
+          5,
+          2
+        ],
+        "explication": "**Règle :** on multiplie puis on additionne coordonnée par coordonnée.\n\n**Pas à pas :** $2\\vec u = (2, 4, 2)$ ; $(2 + 2,\\ 4 + 1,\\ 2 + 0) = (4, 5, 2) = \\vec w$ ✓.\n\n**À retenir :** la vérification demandée se fait en calculant, pas en affirmant."
+      },
+      {
+        "intitule": "Ex. 2 b) Que peut-on en déduire sur $(\\vec u, \\vec v, \\vec w)$ ?",
+        "type": "choix",
+        "choix": [
+          "Elle est liée : $2\\vec u + \\vec v - \\vec w = \\vec 0$",
+          "Elle est libre",
+          "C'est une base de $\\mathbb{R}^3$",
+          "On ne peut rien conclure"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une combinaison **non triviale** (coefficients pas tous nuls) égale à $\\vec 0$ prouve que la famille est liée.\n\n**Pas à pas :** $\\vec w = 2\\vec u + \\vec v$ donne $2\\vec u + 1\\vec v - 1\\vec w = \\vec 0$, avec des coefficients $2, 1, -1$ non nuls.\n\n**Les autres réponses :** libre et base sont exclues par cette relation ; on peut conclure.\n\n**À retenir :** une relation non triviale = famille liée."
+      },
+      {
+        "intitule": "Ex. 3 a) $AB$",
+        "type": "vecteur",
+        "reponse": [
+          4,
+          6,
+          1,
+          3
+        ],
+        "refuses": [
+          "(2, 0, 0, 3)",
+          "(2, 4, 1, 5)"
+        ],
+        "explication": "**Règle :** ligne de $A$ × colonne de $B$.\n\n**Pas à pas :** $(1, 2) \\cdot (2, 1) = 4$ ; $(1, 2) \\cdot (0, 3) = 6$ ; $(0, 1) \\cdot (2, 1) = 1$ ; $(0, 1) \\cdot (0, 3) = 3$.\n\n**Erreurs fréquentes :** case par case $(2, 0, 0, 3)$ ; $BA = (2, 4, 1, 5)$.\n\n**À retenir :** l'ordre compte, $AB \\neq BA$."
+      },
+      {
+        "intitule": "Ex. 3 b) $A^T$",
+        "type": "vecteur",
+        "reponse": [
+          1,
+          0,
+          2,
+          1
+        ],
+        "refuses": [
+          "(1, 2, 0, 1)"
+        ],
+        "explication": "**Règle :** $(A^T)_{ij} = a_{ji}$ : les lignes deviennent les colonnes.\n\n**Pas à pas :** la ligne $(1, 2)$ devient la 1re colonne, la ligne $(0, 1)$ la 2e : $A^T = \\begin{pmatrix} 1 & 0 \\\\ 2 & 1 \\end{pmatrix}$.\n\n**Erreur fréquente :** recopier $A$.\n\n**À retenir :** transposer = symétrie par rapport à la diagonale."
+      },
+      {
+        "intitule": "Ex. 4 a) Le déterminant du système",
+        "type": "nombre",
+        "reponse": -7,
+        "refuses": [
+          "5",
+          "7"
+        ],
+        "explication": "**Règle :** $\\det\\begin{pmatrix} 1 & 3 \\\\ 2 & -1 \\end{pmatrix} = ad - bc$.\n\n**Pas à pas :** $1 \\times (-1) - 3 \\times 2 = -1 - 6 = -7 \\neq 0$ : solution unique.\n\n**Erreur fréquente :** $-1 + 6 = 5$.\n\n**À retenir :** $\\det \\neq 0$ : une seule solution."
+      },
+      {
+        "intitule": "Ex. 4 b) La solution, au format `(x, y)`",
+        "type": "vecteur",
+        "reponse": [
+          1,
+          2
+        ],
+        "refuses": [
+          "(2, 1)"
+        ],
+        "explication": "**Règle :** substitution (ou Cramer).\n\n**Pas à pas :** $2x - y = 0$ donne $y = 2x$ ; dans la 1re : $x + 6x = 7$, donc $x = 1$ et $y = 2$. Cramer : $\\Delta_x = \\begin{vmatrix} 7 & 3 \\\\ 0 & -1 \\end{vmatrix} = -7$, $\\Delta_y = \\begin{vmatrix} 1 & 7 \\\\ 2 & 0 \\end{vmatrix} = -14$, soit $x = 1$, $y = 2$.\n\n**À retenir :** vérifie : $1 + 6 = 7$ et $2 - 2 = 0$."
+      },
+      {
+        "intitule": "Ex. 6 a) La variance totale",
+        "type": "nombre",
+        "reponse": 7,
+        "refuses": [
+          "10"
+        ],
+        "explication": "**Règle :** variance totale = somme de la diagonale de $\\Sigma$ (sa trace) = somme des valeurs propres.\n\n**Pas à pas :** $4 + 3 = 7$.\n\n**Erreur fréquente :** additionner toutes les cases ($4 + 1{,}5 + 1{,}5 + 3 = 10$).\n\n**À retenir :** seulement la diagonale."
+      },
+      {
+        "intitule": "Ex. 6 b) La plus grande valeur propre $\\lambda_1$ (tu peux écrire `(7+sqrt(10))/2`)",
+        "type": "nombre",
+        "reponse": "(7+sqrt(10))/2",
+        "tolerance": 0.01,
+        "acceptes": [
+          "5.08"
+        ],
+        "refuses": [
+          "4"
+        ],
+        "explication": "**Règle :** $\\det(\\Sigma - \\lambda I) = 0$.\n\n**Pas à pas :**\n\n1. $(4 - \\lambda)(3 - \\lambda) - 1{,}5^2 = \\lambda^2 - 7\\lambda + 12 - 2{,}25 = \\lambda^2 - 7\\lambda + 9{,}75$.\n2. $\\Delta = 49 - 39 = 10$.\n3. $\\lambda = \\frac{7 \\pm \\sqrt{10}}{2}$ : $\\lambda_1 \\approx 5{,}08$ et $\\lambda_2 \\approx 1{,}92$.\n\n**Erreur fréquente :** lire la diagonale (4) alors que $\\Sigma$ n'est pas diagonale.\n\n**À retenir :** vérifie que $\\lambda_1 + \\lambda_2 = 7$, la trace."
+      },
+      {
+        "intitule": "Ex. 6 c) Part de variance de la 1re composante, en % (arrondi au dixième)",
+        "type": "nombre",
+        "reponse": 72.6,
+        "tolerance": 0.1,
+        "refuses": [
+          "50.8"
+        ],
+        "explication": "**Règle :** part $= \\frac{\\lambda_1}{\\text{variance totale}}$.\n\n**Pas à pas :** $\\frac{5{,}08}{7} \\approx 0{,}726 = 72{,}6\\,\\%$.\n\n**Erreur fréquente :** diviser par 10 au lieu de 7.\n\n**À retenir :** on divise par la trace."
+      }
+    ],
+    "indices": [
+      "$(\\cos)' = -\\sin$ et une primitive de $\\cos$ est $\\sin$.",
+      "Variance totale = trace de $\\Sigma$.",
+      "$\\lambda^2 - 7\\lambda + 9{,}75 = 0$ : utilise $\\Delta = b^2 - 4ac$."
+    ],
+    "correction": "**Ex. 1.** $f'(x) = 2x\\cos x - x^2\\sin x$ ; $\\int_0^{\\pi/2}\\cos x\\,dx = 1$.\n\n**Ex. 2.** $2\\vec u + \\vec v = (4, 5, 2) = \\vec w$ : la famille est liée.\n\n**Ex. 3.** $AB = \\begin{pmatrix} 4 & 6 \\\\ 1 & 3 \\end{pmatrix}$, $A^T = \\begin{pmatrix} 1 & 0 \\\\ 2 & 1 \\end{pmatrix}$.\n\n**Ex. 4.** $\\det = -7 \\neq 0$ : solution unique $x = 1$, $y = 2$.\n\n**Ex. 5.** Voir le chapitre « Valeurs propres et diagonalisation » : $\\lambda = 6$ et $1$, vecteur propre $(2, 1)$ pour $6$.\n\n**Ex. 6.** Variance totale $7$ ; $\\lambda = \\frac{7 \\pm \\sqrt{10}}{2} \\approx 5{,}08$ et $1{,}92$ ; part $\\approx 72{,}6\\,\\%$."
+  }
+]
