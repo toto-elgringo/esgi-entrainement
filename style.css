@@ -1009,9 +1009,23 @@ pre code.hljs {
   font-size: 14px;
 }
 
-.explication pre code {
+.explication pre code,
+.question-texte pre code {
   padding: 0;
   background: none;
+}
+
+.question-texte.markdown > * {
+  margin: 0 0 10px;
+}
+
+.question-texte.markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.question-texte.markdown pre,
+.question-texte.markdown table {
+  font-weight: 400;
 }
 
 .explication > :last-child,
