@@ -2,6 +2,7 @@ import { access } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { imagesDuCours } from '../js/figures.js';
+import { idVideoValide } from '../js/videos.js';
 import { avecFormules, DOMAINES_CODE, DOMAINES_REPONSES } from '../js/domaines.js';
 import { dollarsEquilibres, validerChapitre, validerExercices, validerProgramme, validerQuiz } from '../js/maths/validation.js';
 import * as contenuCode from '../serveur/contenu-code.js';
@@ -42,12 +43,23 @@ async function imagesManquantes(dossier, cours) {
   return manquantes;
 }
 
+async function miniaturesManquantes(dossier, videos) {
+  const manquantes = [];
+  for (const video of Array.isArray(videos) ? videos : []) {
+    if (!idVideoValide(video?.id)) continue;
+    await access(path.join(dossier, 'images', 'videos', `${video.id}.jpg`)).catch(() => manquantes.push(`miniature introuvable pour la vidéo ${video.id} (node scripts/videos.js miniatures)`));
+  }
+  return manquantes;
+}
+
 async function verifierChapitreReponses(domaine, chapitreId, idsMatieres) {
   const dossier = path.join(dossierContenu, domaine, chapitreId);
   const options = { formules: avecFormules(domaine) };
   const problemes = [];
   try {
-    problemes.push(...validerChapitre(await contenuCode.lireJson(path.join(dossier, 'chapitre.json')), idsMatieres));
+    const meta = await contenuCode.lireJson(path.join(dossier, 'chapitre.json'));
+    problemes.push(...validerChapitre(meta, idsMatieres));
+    problemes.push(...(await miniaturesManquantes(dossier, meta?.videos)));
     const cours = await contenuCode.lireTexte(path.join(dossier, 'cours.md'));
     if (cours === null) problemes.push('cours.md manquant');
     else if (options.formules && !dollarsEquilibres(cours)) problemes.push('cours.md : un « $ » n\'est pas fermé');
@@ -113,7 +125,9 @@ async function verifierExerciceCode(langage, dossier, chapitreId, exerciceId) {
 async function problemesChapitreCode(dossier, chapitreId) {
   const problemes = [];
   try {
-    problemes.push(...validerMetaChapitre(await contenuCode.lireMetaChapitre(dossier, chapitreId)));
+    const meta = await contenuCode.lireMetaChapitre(dossier, chapitreId);
+    problemes.push(...validerMetaChapitre(meta));
+    problemes.push(...(await miniaturesManquantes(path.join(dossier, chapitreId), meta?.videos)));
     problemes.push(...validerQuizCode(await contenuCode.lireQuiz(dossier, chapitreId)));
     const cours = await contenuCode.lireCours(dossier, chapitreId).catch(() => problemes.push('cours.md manquant'));
     if (typeof cours === 'string') problemes.push(...(await imagesManquantes(path.join(dossier, chapitreId), cours)));

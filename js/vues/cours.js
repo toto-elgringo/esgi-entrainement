@@ -5,6 +5,7 @@ import { avecFormules, estDomaineCode, langageDe, LANGAGES, langueDe } from '../
 import { preparerFigures } from '../figures.js';
 import { etiquetteSource } from '../menu.js';
 import { colorerCode, echapper, rendreMarkdown } from '../outils.js';
+import { activerVideos, sectionVideos } from '../videos.js';
 import { bandeauSupports } from './supports.js';
 
 function marquerLangue(article, langue) {
@@ -24,6 +25,7 @@ export async function afficherCours(ctx, chapitre) {
     <p class="fil">${echapper(chapitre.titre)} · Cours ${etiquetteSource(chapitre)}</p>
     ${bandeauSupports(chapitre, ctx.matiere)}
     <article class="markdown">${rendreMarkdown(markdown, { formules: avecFormules(chapitre.domaine) })}</article>
+    ${sectionVideos(chapitre)}
     <div class="pied-cours">
       ${chapitre.nombreQuestions > 0 ? `<a class="bouton" href="#/quiz/${chapitre.cle}">Faire le quiz</a>` : ''}
       ${premier ? `<a class="bouton principal" href="#/exercice/${chapitre.cle}/${premier.id}">Commencer les exercices →</a>` : ''}
@@ -31,6 +33,7 @@ export async function afficherCours(ctx, chapitre) {
   const article = ctx.conteneur.querySelector('article');
   marquerLangue(article, langueDe(chapitre.domaine));
   preparerFigures(article, chapitre);
+  activerVideos(ctx.conteneur);
   activerAnimations(article, chapitre.domaine);
   if (estCode) activerExemples(article, langageDe(chapitre.domaine));
   colorerCode(ctx.conteneur, estCode ? LANGAGES[langageDe(chapitre.domaine)].surligneur : undefined);
