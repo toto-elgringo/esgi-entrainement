@@ -80,6 +80,23 @@ export function assemblerQuestion(html, entete, attributLangue = '') {
   return `<div class="question-texte markdown"${attributLangue}>${contenu}</div>`;
 }
 
+export function positionCentree({ hautElement, hautZone, defilement, hauteurZone, hauteurElement }) {
+  return Math.max(0, hautElement - hautZone + defilement - (hauteurZone - hauteurElement) / 2);
+}
+
+function centrerDansLaZone(element) {
+  const zone = element.closest('.contenu');
+  if (!zone) return;
+  const top = positionCentree({
+    hautElement: element.getBoundingClientRect().top,
+    hautZone: zone.getBoundingClientRect().top,
+    defilement: zone.scrollTop,
+    hauteurZone: zone.clientHeight,
+    hauteurElement: element.offsetHeight,
+  });
+  zone.scrollTo({ top, behavior: 'smooth' });
+}
+
 export function texteCompteur(partie, questions) {
   const total = questionsDeLaPartie(partie, questions).length;
   const repondues = compterRepondues(partie, questions);
@@ -206,7 +223,7 @@ export function lancerQuiz({
 
       if (estTerminee(partie, questions)) {
         if (!partie.selection) enregistrerScore(compterBonnes(partie, questions), questions.length);
-        afficherScore(section, partie).scrollIntoView({ behavior: 'smooth', block: 'center' });
+        centrerDansLaZone(afficherScore(section, partie));
       }
     });
   }

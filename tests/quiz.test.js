@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { assemblerQuestion, htmlQuestion } from '../js/quiz-moteur.js';
+import { readFileSync } from 'node:fs';
+import { assemblerQuestion, htmlQuestion, positionCentree } from '../js/quiz-moteur.js';
 import { compterBonnes, estTerminee, nouvellePartie, partieValide, peutReinitialiser, questionsDeLaPartie, questionsRatees, texteCompteur } from '../js/vues/quiz.js';
 
 const questions = [
@@ -107,5 +108,20 @@ describe('affichage de la question', () => {
   it("met l'en-tête sur sa propre ligne quand la question commence par du code", () => {
     const html = assemblerQuestion('<pre><code>x\n</code></pre>', '<span class="numero">3.</span>');
     assert.equal(html, '<div class="question-texte markdown"><p><span class="numero">3.</span></p><pre><code>x\n</code></pre></div>');
+  });
+});
+
+describe('défilement vers le score', () => {
+  it('centre le score dans la zone de contenu', () => {
+    assert.equal(positionCentree({ hautElement: 900, hautZone: 60, defilement: 400, hauteurZone: 600, hauteurElement: 200 }), 1040);
+  });
+
+  it('ne descend jamais sous zéro', () => {
+    assert.equal(positionCentree({ hautElement: 80, hautZone: 60, defilement: 0, hauteurZone: 600, hauteurElement: 100 }), 0);
+  });
+
+  it('ne fait jamais défiler la page entière', () => {
+    const source = readFileSync(new URL('../js/quiz-moteur.js', import.meta.url), 'utf8');
+    assert.doesNotMatch(source, /scrollIntoView/);
   });
 });
