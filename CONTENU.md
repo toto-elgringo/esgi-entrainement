@@ -71,13 +71,19 @@ Des vidéos YouTube choisies pour revoir les notions **après** le cours. Elles 
 
 ```json
 "videos": [
-  {"id": "g_Y_ZfBQRQc", "titre": "Matrice diagonalisable : méthode du polynôme caractéristique", "chaine": "jaicompris Maths", "duree": "10:55", "explique": "La méthode pas à pas pour savoir si une matrice est diagonalisable."}
+  {"id": "g_Y_ZfBQRQc", "titre": "Matrice diagonalisable : méthode du polynôme caractéristique", "chaine": "jaicompris Maths", "duree": "10:55", "debut": "0:25", "fin": "9:40", "explique": "La méthode pas à pas pour savoir si une matrice est diagonalisable."}
 ]
 ```
 
-- `id` : identifiant YouTube (11 caractères) ; `duree` : `m:ss` ou `h:mm:ss` ; `titre`, `chaine`, `explique` (une phrase simple : ce que la vidéo apporte) obligatoires. Pas deux fois la même vidéo.
-- 1 à 4 vidéos qui couvrent ensemble toutes les notions du chapitre, en français d'abord (sinon « (en anglais) » dans `explique`), la première à regarder en tête.
-- Outil : `node scripts/videos.js chercher "<requête>" [nombre]`, `node scripts/videos.js details <id>` (description, chapitres, durée, vues : à lire avant de choisir), `node scripts/videos.js miniatures [domaine[/chapitre]]` (miniatures dans `images/videos/<id>.jpg`, signalées par `verifier-contenu` si absentes). Il faut `yt-dlp`.
+- `id` : identifiant YouTube (11 caractères) ; `duree` : durée totale, `m:ss` ou `h:mm:ss` ; `titre`, `chaine`, `explique` (phrase simple qui nomme les notions du cours couvertes) obligatoires. Pas deux fois la même vidéo.
+- `debut` / `fin` (facultatifs, `m:ss`) : ne lire que la partie utile d'une vidéo qui déborde du cours (le lecteur démarre et s'arrête là, la carte affiche « extrait de … à … »).
+- **Méthode (exigence de l'élève)** : chaque notion du cours (sections, définitions, formules, méthodes, paramètres, ex. « refroidissement géométrique `T ← α·T` ») doit être expliquée par une vidéo ou un passage, et rien ne doit sortir du cours.
+  1. Lister toutes les notions du `cours.md`.
+  2. Pour chacune, chercher (`chercher`, plusieurs requêtes), puis **vérifier dans la transcription** (`transcription <id>`) que le passage l'explique clairement et correctement ; un titre ou une description ne suffisent pas.
+  3. Refuser une vidéo hors sujet ou trop avancée ; couper avec `debut` / `fin` une vidéo en partie utile ; séries permises (plusieurs épisodes d'une même chaîne, `playlist <id>`) ; pas de doublon entre vidéos ou entre chapitres.
+  4. Français d'abord ; anglais (« (en anglais) » dans `explique`) plutôt qu'une notion sans vidéo. En général 3 à 8 vidéos, dans l'ordre du cours.
+- Outil `node scripts/videos.js` (il faut `yt-dlp`) : `chercher "<requête>" [nombre]`, `details <id>` (description, chapitres, durée, vues), `transcription <id>` (texte par tranches de 30 s), `playlist <id>`, `miniatures [domaine[/chapitre]]` (miniatures dans `images/videos/<id>.jpg`, signalées par `verifier-contenu` si absentes), `attendre`, `route hermes|local`.
+- YouTube bloque vite les transcriptions (erreur 429) : l'outil garde chaque transcription en cache (`<tmp>/esgi-entrainement-videos/`), espace les demandes (20 s, tous programmes confondus) et, après un refus, ne redemande plus rien pendant 20 min, puis 40, 80… (2 h au plus). Ne jamais écrire de boucle qui réessaie. Si ce PC est bloqué, `route hermes` fait passer les transcriptions par hermes (`~/.local/bin/yt-dlp`, installé avec `uv tool install yt-dlp`) ; `route local` revient au PC.
 
 ## Domaines de code (Rust, Python, C)
 

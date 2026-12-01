@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { adresseLecteur, idVideoValide, miniatureVideo, sectionVideos, validerVideos } from '../js/videos.js';
+import { adresseLecteur, idVideoValide, miniatureVideo, secondes, sectionVideos, validerVideos } from '../js/videos.js';
 
 const chapitre = { domaine: 'maths', id: '06-matrices' };
 const video = { id: 'aBc-12_xYz9', titre: 'Les matrices', chaine: 'Maths & co', duree: '12:34', explique: 'Produit de matrices pas à pas.' };
@@ -54,6 +54,27 @@ describe('vidéos des cours', () => {
     assert.match(html, /href="https:\/\/www\.youtube\.com\/watch\?v=aBc-12_xYz9"/);
     assert.match(html, /Maths &amp; co/);
     assert.match(html, /12:34/);
+  });
+
+  it('convertit un temps en secondes', () => {
+    assert.equal(secondes('3:20'), 200);
+    assert.equal(secondes('1:02:03'), 3723);
+    assert.equal(secondes('3 min'), null);
+  });
+
+  it('démarre et arrête la vidéo sur l’extrait choisi', () => {
+    assert.equal(adresseLecteur('aBc-12_xYz9', { debut: '3:20', fin: '7:05' }), 'https://www.youtube-nocookie.com/embed/aBc-12_xYz9?autoplay=1&rel=0&start=200&end=425');
+    const html = sectionVideos({ ...chapitre, videos: [{ ...video, debut: '3:20', fin: '7:05' }] });
+    assert.match(html, /data-debut="3:20" data-fin="7:05"/);
+    assert.match(html, /watch\?v=aBc-12_xYz9&t=200s/);
+    assert.match(html, /extrait de 3:20 à 7:05/);
+  });
+
+  it('vérifie l’extrait', () => {
+    assert.deepEqual(validerVideos([{ ...video, debut: '5:00', fin: '4:00' }]), ['chapitre.json, vidéo 1 : « fin » doit être après « debut »']);
+    assert.deepEqual(validerVideos([{ ...video, debut: '20:00' }]), ['chapitre.json, vidéo 1 : l’extrait dépasse la durée de la vidéo']);
+    assert.deepEqual(validerVideos([{ ...video, debut: 'début' }]), ['chapitre.json, vidéo 1 : « debut » doit s’écrire m:ss ou h:mm:ss']);
+    assert.deepEqual(validerVideos([{ ...video, debut: '1:00', fin: '12:34' }]), []);
   });
 
   it('ignore une vidéo à l’identifiant invalide', () => {

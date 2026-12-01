@@ -13,7 +13,10 @@ La descente reste coincée dans le premier minimum local. Pour en sortir, il fau
 
 Méthode proposée par Kirkpatrick, Gelatt et Vecchi en **1983** (*simulated annealing*).
 
-**Principe** : **explorer d'abord** (accepter beaucoup de dégradations), **optimiser ensuite** (n'accepter presque plus rien). Au départ, la probabilité d'accepter une dégradation vaut presque 1 ; à la fin, presque 0 : la recherche est devenue une simple descente.
+**Principe** : **explorer d'abord** (accepter beaucoup de dégradations), **optimiser ensuite** (n'accepter presque plus rien). Le cours donne les deux extrêmes de la probabilité $P$ d'accepter un changement qui dégrade : $P = 1$ au départ (on accepte tout) et $P = 0{,}00000001$ à la fin (on n'accepte quasiment plus rien) : la recherche est devenue une simple descente.
+
+> [!example] L'image de la bille
+> Imagine une bille dans un paysage de vallées : l'altitude, c'est l'erreur. La descente fait seulement rouler la bille vers le bas, elle reste dans la première cuvette. Le recuit **secoue** le paysage : au début très fort (la bille saute par-dessus les collines), puis de moins en moins fort (elle finit par se poser au fond d'une vallée, si possible la plus profonde).
 
 Deux mots à bien distinguer :
 
@@ -30,14 +33,34 @@ Une première idée, $P = e^{-1/T}$, ne convient pas : elle est très sensible a
 
 Sur l'image : à gauche, un tout petit changement de $T$ (de 0,2 à 0,4) fait passer $P$ de presque 0 à 0,1 : le réglage est très délicat. À droite (attention, l'axe vertical commence à 0,85), dès que $T$ dépasse 20, $P$ est collée à 1 : on accepte tout, petites et grosses dégradations confondues.
 
-On propose un voisin $s'$ de la solution courante $s$ et on note $\Delta E = \text{erreur}(s') - \text{erreur}(s)$.
+### Qu'est-ce que ΔE ?
+
+On a une solution courante $s$ et on tire un voisin $s'$ (le cours l'appelle une « permutation » de $s$). **$\Delta E$ (« delta E ») est la variation de l'erreur** quand on passe de $s$ à $s'$ :
+
+$$\Delta E = \text{erreur}(s') - \text{erreur}(s) \qquad \text{(nouveau moins ancien)}$$
+
+Le $E$ vient de l'**énergie** de la métallurgie : ici, c'est l'erreur (le coût). Exemple : la solution courante a une erreur de 30.
+
+| Voisin | Calcul | $\Delta E$ | Ce que ça veut dire | Décision |
+|---|---|---|---|---|
+| erreur 26 | $26 - 30$ | $-4$ ($< 0$) | l'erreur **baisse** : le voisin est meilleur | on accepte **toujours** |
+| erreur 30 | $30 - 30$ | $0$ | même erreur | on accepte **toujours** |
+| erreur 32 | $32 - 30$ | $+2$ ($> 0$) | l'erreur **monte** : le voisin est pire | on accepte **parfois**, avec une probabilité |
+
+C'est tout le recuit en une phrase : **si c'est mieux, je prends ; si c'est pire, je peux quand même le prendre parfois, pour ne pas rester bloqué.**
+
+### La formule de Metropolis
+
+La probabilité d'accepter le voisin vaut :
 
 $$P(\text{accepter } s') = e^{-\Delta E / T}$$
 
+Le cours l'écrit aussi avec les erreurs de deux instants successifs : $P = \exp\left(\dfrac{\text{erreur}(t-1) - \text{erreur}(t)}{T}\right)$, où $t - 1$ est l'état d'avant (la courante) et $t$ l'état proposé (le voisin). C'est la même chose : $\text{erreur}(t-1) - \text{erreur}(t) = -\Delta E$ (ancien moins nouveau, donc le signe moins est déjà « dedans »).
+
 On tire $r$ au hasard dans $[0, 1[$ et on **accepte** si $r < P$.
 
-- Voisin **meilleur** : $\Delta E \le 0$, donc $P \ge 1$ : **toujours accepté**.
-- Voisin **moins bon** ($\Delta E > 0$) : accepté d'autant moins souvent que la dégradation est **grosse** et qu'il fait **froid** ($T$ petit).
+- Voisin **meilleur** : $\Delta E \le 0$, donc $-\Delta E / T \ge 0$ et $P \ge 1$ : comme $r < 1$, il est **toujours accepté** (pas besoin de tirage, c'est exactement la descente).
+- Voisin **moins bon** ($\Delta E > 0$) : $P$ est entre 0 et 1. Il est accepté d'autant moins souvent que la dégradation est **grosse** ($\Delta E$ grand) et qu'il fait **froid** ($T$ petit).
 
 > [!info] Rappel : l'exponentielle
 > $e \approx 2{,}718$, et $e^x$ se calcule à la calculatrice (touche `exp`). Trois repères : $e^0 = 1$ ; si $x < 0$, $e^x$ est entre 0 et 1 (plus $x$ est négatif, plus c'est proche de 0) ; si $x > 0$, $e^x > 1$. Le logarithme $\ln$ fait l'inverse : $\ln(e^x) = x$, et $\ln P < 0$ dès que $P < 1$.
@@ -84,10 +107,34 @@ Sur l'image : on suit le point rouge. Pour la même dégradation $\Delta E = 10$
 
 Pour trouver la température qui donne exactement $P = e^{-1}$ à une dégradation donnée, il suffit que $\Delta E / T = 1$, donc $T = \Delta E$. Par exemple, une dégradation de 8 passe avec la probabilité $e^{-1}$ quand $T = 8$ (on prend l'**écart** de coût, pas l'erreur du voisin).
 
-> [!warning] Le signe de ΔE
-> En **minimisation**, $\Delta E > 0$ est une dégradation et on calcule $e^{-\Delta E/T}$. En **maximisation** (un profit), une dégradation est une **baisse** du profit : on utilise la taille de cette baisse à la place de $\Delta E$. Vérifie toujours si on minimise ou si on maximise.
+### Minimiser ou maximiser : le sens de ΔE s'inverse
 
-Exemple en maximisation : profit courant 100, profit du voisin 94. C'est une baisse de 6 : on calcule $e^{-6/T}$. Un voisin de profit 105 est une amélioration, toujours accepté.
+Le cours **minimise une erreur**. Mais beaucoup de vidéos, de livres et d'exercices **maximisent un score** $F$ (un profit, une qualité, une fitness). On garde la même définition « nouveau moins ancien » :
+
+$$\Delta E = F(n') - F(n)$$
+
+($n$ = solution courante, $n'$ = voisin). Mais cette fois, un $\Delta E$ **positif est une bonne nouvelle** : le score monte. Les rôles s'inversent :
+
+| | **Minimiser une erreur** (notre cours) | **Maximiser un score** $F$ |
+|---|---|---|
+| $\Delta E$ | $\text{erreur}(s') - \text{erreur}(s)$ | $F(n') - F(n)$ |
+| $\Delta E < 0$ | l'erreur baisse : **amélioration**, on accepte | le score baisse : **dégradation**, probabilité |
+| $\Delta E > 0$ | l'erreur monte : **dégradation**, probabilité | le score monte : **amélioration**, on accepte ($n \leftarrow n'$) |
+| Probabilité d'une dégradation | $P = e^{-\Delta E / T}$ | $P = e^{\Delta E / T}$ (sans le signe moins) |
+
+Pourquoi le signe moins disparaît en maximisation : une dégradation a alors $\Delta E < 0$, donc $\Delta E / T$ est déjà négatif et $e^{\Delta E / T}$ est bien entre 0 et 1. Dans les deux cas, on met dans l'exponentielle **moins la taille de la dégradation divisée par $T$**.
+
+**Exemple en maximisation.** Score courant $F(n) = 50$, $T = 20$.
+
+1. Voisin de score 60 : $\Delta E = 60 - 50 = +10 > 0$, le score monte : **accepté directement**, sans tirage.
+2. Voisin de score 40 : $\Delta E = 40 - 50 = -10 < 0$, le score baisse. $P = e^{-10/20} = e^{-0{,}5} \approx 0{,}607$ : accepté environ 6 fois sur 10 (si le tirage $r < 0{,}607$).
+
+On aurait obtenu exactement le même calcul en minimisant l'erreur $-F$ : une baisse de score de 10 est une hausse d'erreur de 10.
+
+> [!warning] Le piège du signe
+> « $\Delta E > 0$ » ne veut **pas** toujours dire « c'est pire ». Avant de calculer, demande-toi : est-ce qu'on **minimise** (une erreur, un coût, une distance) ou est-ce qu'on **maximise** (un score, un profit) ? On ne parle jamais « d'augmenter l'erreur » en maximisation : c'est le **score** qui augmente.
+
+**À retenir :** minimiser : $\Delta E < 0$ = amélioration, dégradation acceptée avec $e^{-\Delta E/T}$ ; maximiser : $\Delta E > 0$ = amélioration, dégradation acceptée avec $e^{\Delta E/T}$.
 
 **Pourquoi la première idée $e^{-1/T}$ ne marche pas :** à $T = 10$, elle donne $e^{-0{,}1} \approx 0{,}905$ pour **toutes** les dégradations, qu'elles valent 1 ou 1 000. Une catastrophe passerait aussi souvent qu'un petit écart. Avec $e^{-\Delta E/T}$, une dégradation de 1 passe à 90 % et une de 50 presque jamais.
 
@@ -95,13 +142,63 @@ Exemple en maximisation : profit courant 100, profit du voisin 94. C'est une bai
 
 ## 3. Le refroidissement
 
-Plusieurs façons de faire baisser $T$ :
+### À quoi sert-il ?
 
-- selon le **temps** écoulé ;
-- selon le **nombre d'itérations** : décroissance **linéaire** $T(k) = T_0\left(1 - \dfrac{k}{k_{\max}}\right)$ ;
-- selon une **loi géométrique** (la plus courante) : $T \leftarrow \alpha \times T$, soit $T(k) = T_0 \times \alpha^k$, avec $\alpha \in [0{,}95 ; 0{,}999]$.
+Refroidir, c'est **faire baisser $T$ petit à petit** pendant la recherche, pour accepter de moins en moins de dégradations. On passe ainsi doucement de l'exploration à l'optimisation. Avec une dégradation $\Delta E = 10$ :
 
-Plus $\alpha$ est proche de 1, plus le refroidissement est **lent** (on explore plus longtemps). Avec $\alpha$ trop petit (par exemple 0,93), la recherche gèle trop tôt : c'est la **trempe**.
+| Température | $P = e^{-10/T}$ | Comportement |
+|---|---|---|
+| élevée ($T = 100$) | 90,5 % | on accepte facilement les dégradations : **exploration** |
+| moyenne ($T = 10$) | 36,8 % | on en accepte certaines |
+| faible ($T = 2$) | 0,7 % | on en accepte très rarement |
+| proche de 0 ($T = 0{,}5$) | $\approx 0{,}000\,000\,2$ % | on n'en accepte plus : c'est une **descente** (optimisation) |
+
+Le cours propose plusieurs façons de faire baisser $T$ :
+
+- selon le **temps** écoulé (par exemple, $T$ baisse chaque seconde de calcul) ;
+- selon le **nombre maximum d'itérations** : décroissance **linéaire** de $T_0$ à 0 sur le budget, $T(k) = T_0\left(1 - \dfrac{k}{k_{\max}}\right)$ ;
+- selon une **loi géométrique décroissante** (la plus courante) : $T \leftarrow \alpha \times T$, avec $\alpha$ proche de 1, en pratique $\alpha \in [0{,}95 ; 0{,}999]$.
+
+Un **palier** est une étape à température fixe : on fait une ou plusieurs itérations (tirer un voisin, décider) avec la même $T$, puis on refroidit. Dans les formules, $k$ compte les paliers (ou les itérations si on refroidit à chaque pas).
+
+### La loi géométrique et le coefficient α
+
+$\alpha$ (« alpha ») est le **coefficient de refroidissement** : à chaque palier, on **multiplie** la température par $\alpha$.
+
+$$T_{\text{nouvelle}} = \alpha \times T_{\text{actuelle}} \qquad \text{donc} \qquad T(k) = T_0 \times \alpha^k$$
+
+($T_0$ = température de départ, $k$ = nombre de paliers déjà faits). Pas à pas, avec $T_0 = 100$ et $\alpha = 0{,}9$ :
+
+| Palier $k$ | Calcul | Température |
+|---|---|---|
+| 0 | départ | 100 |
+| 1 | $100 \times 0{,}9$ | 90 |
+| 2 | $90 \times 0{,}9$ | 81 |
+| 3 | $81 \times 0{,}9$ | 72,9 |
+| 4 | $72{,}9 \times 0{,}9$ | 65,61 |
+| 5 | $65{,}61 \times 0{,}9$ | 59,05 |
+
+À chaque palier, on perd **10 % de ce qui reste** ($1 - \alpha = 0{,}1$) : la baisse est grosse au début (10 degrés), puis de plus en plus petite (6,6 degrés au 5ᵉ palier). Et $T_0 \times \alpha^k$ donne directement le résultat : $100 \times 0{,}9^5 \approx 59{,}05$.
+
+**Comment choisir α ?** Comparons les trois valeurs du graphique du cours, en partant de $T_0 = 100$ :
+
+| Après $k$ paliers | $\alpha = 0{,}93$ | $\alpha = 0{,}98$ | $\alpha = 0{,}995$ |
+|---|---|---|---|
+| 10 | 48,4 | 81,7 | 95,1 |
+| 20 | 23,4 | 66,8 | 90,5 |
+| 50 | 2,7 | 36,4 | 77,8 |
+| 100 | 0,1 | 13,3 | 60,6 |
+| 200 | ≈ 0 | 1,8 | 36,7 |
+| paliers pour diviser $T$ par 2 | ≈ 10 | ≈ 34 | ≈ 138 |
+
+- $\alpha = 0{,}93$ : refroidissement **rapide**. Après 50 paliers, il fait déjà froid : la recherche a peu exploré et risque de rester bloquée dans un minimum local.
+- $\alpha = 0{,}98$ : refroidissement **intermédiaire**.
+- $\alpha = 0{,}995$ : refroidissement **lent**. On explore longtemps, mais il faut beaucoup plus d'itérations pour finir.
+
+> [!warning] Le sens de α
+> Plus $\alpha$ est **proche de 1**, plus le refroidissement est **lent** (on retire un petit pourcentage à chaque fois). Plus $\alpha$ est **petit**, plus c'est **rapide**. Un $\alpha$ trop petit fait geler la recherche trop tôt : c'est la **trempe**, et on retombe sur les défauts de la descente.
+
+**À retenir :** $T \leftarrow \alpha T$, soit $T(k) = T_0 \alpha^k$ ; $\alpha$ proche de 1 (0,95 à 0,999) = lent = on explore plus longtemps mais il faut plus d'itérations ; $\alpha$ trop petit = trempe.
 
 ![Température T en fonction des itérations k, de 0 à 200, en partant de 100 : une droite pointillée qui descend jusqu'à 0 (linéaire) et trois courbes géométriques ; avec alpha = 0,995 la température reste vers 37, avec 0,98 elle approche 0 vers 200, avec 0,93 elle tombe presque à 0 dès 50 itérations](images/refroidissement-courbes.webp "Quatre façons de refroidir depuis 100 : plus α est proche de 1, plus la courbe descend lentement")
 
@@ -151,7 +248,7 @@ Avec un $\alpha$ plus proche de 1, $\ln \alpha$ est plus proche de 0, donc la di
 **À retenir :** $k = \dfrac{\ln(T_f/T_0)}{\ln \alpha}$ arrondi **au-dessus**, puis vérifie avec $k - 1$ et $k$.
 
 > [!info] Théorème de Hajek (1988)
-> Avec un refroidissement **logarithmique** $T(k) = \dfrac{c}{\log(k+1)}$ (et $c$ assez grand), le recuit converge **en probabilité** vers l'optimum global. Mais c'est beaucoup trop lent : pour diviser $T$ par 2, il faut **élever au carré** le nombre d'itérations ($k + 1$ devient $(k+1)^2$). En pratique on refroidit géométriquement et on renonce à la garantie.
+> Avec un refroidissement **logarithmique** $T(k) = \dfrac{c}{\log(k+1)}$ et une constante $c$ **au moins égale à la profondeur de la plus profonde vallée à franchir** (la plus grosse « remontée » d'erreur nécessaire pour sortir d'un minimum local), le recuit converge **en probabilité** vers l'optimum global : plus on le laisse tourner, plus la chance de finir sur le meilleur optimum se rapproche de 100 %. Mais c'est beaucoup trop lent : pour diviser $T$ par 2, il faut **élever au carré** le nombre d'itérations ($k + 1$ devient $(k+1)^2$). En pratique on refroidit géométriquement, bien plus vite, et on renonce à la garantie : on s'arrête sur un très bon optimum local. C'est « le marché du recuit » (et de toutes les métaheuristiques) : la qualité contre le temps, sans preuve.
 
 **Exemple résolu : pourquoi Hajek est trop lent.** On prend $T(k) = \dfrac{c}{\ln(k+1)}$ et on part de $k = 9$, donc $T = \dfrac{c}{\ln 10}$.
 
@@ -232,8 +329,9 @@ Erreur fréquente : oublier le logarithme et calculer $\dfrac{20}{0{,}9}$.
 ## À retenir
 
 - Recuit simulé = descente + acceptation **contrôlée** des dégradations.
-- Accepter si $r < e^{-\Delta E/T}$ ; une amélioration est toujours acceptée.
+- $\Delta E$ = nouveau moins ancien. En minimisation, $\Delta E \le 0$ = amélioration ; en maximisation, c'est $\Delta E \ge 0$.
+- Accepter si $r < e^{-\Delta E/T}$ (minimisation) ; une amélioration est toujours acceptée.
 - $T$ grand : on explore ; $T$ petit : on exploite. Tout dépend de $\Delta E / T$.
-- Refroidissement géométrique $T \leftarrow \alpha T$ ; trop rapide = trempe.
+- Refroidissement géométrique $T \leftarrow \alpha T$, $T(k) = T_0\alpha^k$ ; $\alpha$ proche de 1 = lent ; trop rapide = trempe.
 - Hajek : garantie avec $T(k) = c / \log(k+1)$, mais inutilisable en pratique.
 - Retourner la **meilleure** solution rencontrée.
