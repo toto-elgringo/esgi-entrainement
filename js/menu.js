@@ -70,5 +70,5 @@ export function dessinerProgressionGlobale(conteneur, chapitres, progression) {
     return;
   }
   const { reussis, total } = compterProgression(chapitres, progression);
-  conteneur.innerHTML = `${barreProgression(reussis, total)}<span>${reussis} / ${total} exercices</span>`;
+  conteneur.innerHTML = `${barreProgression(reussis, total)}<span>${reussis} / ${total}<span class="mot-exercices"> exercices</span></span>`;
 }
