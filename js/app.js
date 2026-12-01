@@ -250,8 +250,8 @@ function basculerMenu() {
 }
 
 boutonMenu.addEventListener('click', basculerMenu);
-contenu.addEventListener('click', () => {
-  if (ecranEtroit.matches) fermerMenuMobile();
+document.querySelector('.disposition').addEventListener('click', (evenement) => {
+  if (ecranEtroit.matches && !evenement.target.closest('#menu-lateral')) fermerMenuMobile();
 });
 
 document.addEventListener('keydown', (evenement) => {
