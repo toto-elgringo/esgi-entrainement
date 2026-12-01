@@ -19,7 +19,9 @@
 - [ ] Anglais : séances 2 et 4 du semestre (absentes des sources), partie écoute du TOEIC et du mini test Sales (audios non fournis)
 - [x] Vidéos YouTube complémentaires en bas des cours MyGES (maths, combinatoire, électif : 110 vidéos, 30/11/2026) ; la synchro `/obsidian -esgi` en ajoute aux nouveaux chapitres
 - [ ] Cours électif : Géoportail ferme en septembre 2026, remplacé par cartes.gouv.fr (chapitre 02 à mettre à jour)
-- [ ] Vidéos : des notions restent sans vidéo (relations d'ordre, produits Π, log en base a, pseudo-polynomial, règle du coude PCA…), à compléter si de bonnes vidéos sortent
+- [x] Vidéos refaites le 01/12/2026 : 218 vidéos vérifiées par transcription, une notion = une vidéo ou un extrait (`debut` / `fin`)
+- [ ] Vidéos : notions encore sans vidéo (recuit : loi linéaire, T0 = −ΔE/ln P0, Hajek ; maths : tan, det = 0 ⇔ valeur propre 0, détection d'anomalies ; combinatoire : comparaison de méthodes sur 30 lancements, Ladner ; électif : thèmes de la BD TOPO, Géoportail sans sous-titres), à compléter si de bonnes vidéos sortent
+- [ ] Cours : réécrire chaque cours dans le style du recuit simulé (comparé section par section aux diapos et supports du prof), après validation du recuit
 - [ ] Cours électif : compléter avec les vrais supports (chapitres 02 à 07 faits d après le chat ; vérifier les noms des champs BD TOPO et des extensions QGIS)
 - [x] Explications « bêtes mais complètes » partout (23/11/2026) : `explication` dans chaque question d'exercice, explications de quiz et cours réécrits pas à pas avec « À retenir » (règle dans `CONTENU.md`, « Style des explications »)
 - [ ] Rust 06 (enums) : plusieurs anciens blocs du cours sont des extraits qui ne compilent pas seuls avec « Essayer » (et l'inventaire du §5 donne des avertissements)
