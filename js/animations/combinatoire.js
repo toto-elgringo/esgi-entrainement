@@ -1143,6 +1143,10 @@ function creerCroisement(zone, options) {
 
   function preparerOx() {
     sequence.annuler();
+    dessinerOx();
+  }
+
+  function dessinerOx() {
     enfantOx = Array(perm1.length).fill(null);
     rangeesOx.replaceChildren();
     const dansSegment = (i) => i >= debut && i <= fin;
@@ -1160,7 +1164,7 @@ function creerCroisement(zone, options) {
   }
 
   async function croiserOx(pause) {
-    preparerOx();
+    dessinerOx();
     const resultat = croisementOX(perm1, perm2, debut, fin);
     const segment = perm1.slice(debut, fin + 1);
     for (let i = debut; i <= fin; i += 1) remplir(i, perm1[i], 'combi-origine-1');
