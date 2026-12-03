@@ -1,12 +1,12 @@
 import { chargerCatalogue } from './catalogue.js';
 import { afficherExerciceCode } from './code/exercice.js';
 import { abandonner, demarrer, etatChrono, formaterDuree, mettreEnPause, tempsEcoule, terminer } from './chrono.js';
-import { avecChrono, avecFormules, estDomaineCode } from './domaines.js';
+import { avecChrono, avecFormules, avecSections, estDomaineCode } from './domaines.js';
 import { afficherExerciceMaths } from './maths/exercice.js';
 import { dessinerMenu, dessinerProgressionGlobale } from './menu.js';
 import { notifier } from './notification.js';
 import { chargerFormules, echapper } from './outils.js';
-import { chapitresDeMatiere, cleExercice, compterProgression } from './parcours.js';
+import { chapitresDeMatiere, cleExercice, compterProgression, trierParSection } from './parcours.js';
 import { chargerListeQuiz, oublierListeQuiz } from './quiz-du-jour.js';
 import { MESSAGE_STOCKAGE_PLEIN, stockage } from './stockage.js';
 import { creerSynchroProgression } from './synchro-progression.js';
@@ -39,7 +39,9 @@ function matiereCourante() {
 }
 
 function chapitresVisibles() {
-  return chapitresDeMatiere(etat.chapitres, matiereCourante());
+  const matiere = matiereCourante();
+  const chapitres = chapitresDeMatiere(etat.chapitres, matiere);
+  return avecSections(matiere) ? trierParSection(chapitres) : chapitres;
 }
 
 function lireRoute() {
@@ -59,7 +61,7 @@ function remplirChoixMatiere() {
 }
 
 function rafraichirMenu() {
-  dessinerMenu(menu, chapitresVisibles(), stockage.progression(), etat.ouverts, location.hash, matiereCourante());
+  dessinerMenu(menu, chapitresVisibles(), stockage.progression(), etat.ouverts, location.hash, matiereCourante(), { sections: avecSections(matiereCourante()) });
   dessinerProgressionGlobale(progressionGlobale, chapitresVisibles(), stockage.progression());
   dessinerChrono();
   rafraichirLienQuizDuJour();

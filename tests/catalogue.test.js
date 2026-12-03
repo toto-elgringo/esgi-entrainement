@@ -17,7 +17,7 @@ globalThis.fetch = async (chemin) => {
   };
 };
 
-const { chargerCatalogue, chargerCours, chargerFichierCode, chargerQuiz, prechargerExercice } = await import('../js/catalogue.js');
+const { chargerCatalogue, fusionnerMatieres, chargerCours, chargerFichierCode, chargerQuiz, prechargerExercice } = await import('../js/catalogue.js');
 
 beforeEach(() => {
   appels = [];
@@ -46,6 +46,15 @@ describe('catalogue', () => {
     const maths = catalogue.chapitres.find((chapitre) => chapitre.cle === 'maths/01-ensembles');
     assert.deepEqual(maths.matieres, ['informatique']);
     assert.equal(maths.exercices.length, 1);
+  });
+
+  it('fusionne une matière déclarée par plusieurs domaines', () => {
+    const matieres = fusionnerMatieres([
+      { id: 'examens-blancs', titre: 'Examens blancs', domaine: 'maths' },
+      { id: 'big-data', titre: 'Big data', domaine: 'maths' },
+      { id: 'examens-blancs', titre: 'Examens blancs', domaine: 'combinatoire' },
+    ]);
+    assert.deepEqual(matieres, [{ id: 'examens-blancs', titre: 'Examens blancs', domaine: null }, { id: 'big-data', titre: 'Big data', domaine: 'maths' }]);
   });
 
   it('masque un domaine vide ou qui ne répond pas', async () => {

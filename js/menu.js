@@ -1,6 +1,6 @@
 import { estDomaineCode } from './domaines.js';
 import { echapper } from './outils.js';
-import { compterProgression, estReussi } from './parcours.js';
+import { compterProgression, estReussi, sectionsDeChapitres } from './parcours.js';
 import { supportsDeChapitre } from './supports.js';
 
 export function barreProgression(reussis, total) {
@@ -54,14 +54,15 @@ function dessinerChapitre(chapitre, numero, progression, ouvert, actif, matiere)
     </div>`;
 }
 
-export function dessinerMenu(conteneur, chapitres, progression, ouverts, actif, matiere) {
+export function dessinerMenu(conteneur, chapitres, progression, ouverts, actif, matiere, { sections = false } = {}) {
   if (chapitres.length === 0) {
     conteneur.innerHTML = '<p class="menu-vide">Choisis une matière pour voir ses chapitres.</p>';
     return;
   }
-  conteneur.innerHTML = chapitres
-    .map((chapitre, index) => dessinerChapitre(chapitre, index + 1, progression, ouverts.has(chapitre.cle), actif, matiere))
-    .join('');
+  const dessiner = (chapitre) => dessinerChapitre(chapitre, chapitres.indexOf(chapitre) + 1, progression, ouverts.has(chapitre.cle), actif, matiere);
+  conteneur.innerHTML = sections
+    ? sectionsDeChapitres(chapitres).map((section) => `<p class="section-menu">${echapper(section.titre)}</p>${section.chapitres.map(dessiner).join('')}`).join('')
+    : chapitres.map(dessiner).join('');
 }
 
 export function dessinerProgressionGlobale(conteneur, chapitres, progression) {

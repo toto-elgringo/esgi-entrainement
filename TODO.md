@@ -9,6 +9,7 @@
 - [ ] Maths : nouvelles séances du trimestre 2 quand les supports arrivent
 - [x] Examens blancs : matière avec chrono, feuille d’entraînement aux examens finaux (4 sujets, 21 exercices) le 03/12/2026
 - [ ] Examens blancs : ajouter les prochains sujets d’entraînement (et ceux des autres matières), vidéos complémentaires des sujets 17 à 20
+- [ ] Examens blancs : sujets des domaines de code (Rust, Python, C) : leur matière est fixée dans `DOMAINES_CODE`, il faudra lire `matieres` dans leur `chapitre.json`
 - [ ] Combinatoire : chapitre 3 (théorie des graphes) et trimestre 2 (programmation linéaire, simplexe, PLNE) quand les supports arrivent
 - [ ] Combinatoire : transformer en exercices Rust le code de la descente, du recuit et de l'algorithme génétique quand il sera distribué
 - [x] Combinatoire : petites animations (recuit, roulette, tournoi) comme dans les slides
