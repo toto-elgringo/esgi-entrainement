@@ -1,0 +1,934 @@
+[
+  {
+    "id": "ex16-determinant-a-parametre",
+    "titre": "Exercice 16 – Déterminant à paramètre et système",
+    "difficulte": 2,
+    "enonce": "Soit $A_m = \\begin{pmatrix} 1 & 1 & 1 \\\\ 1 & m & 1 \\\\ 1 & 1 & m \\end{pmatrix}$, avec $m$ réel.\n\na) Montrer que $\\det A_m = (m - 1)^2$. Pour quelles valeurs de $m$ la matrice est-elle inversible ?\n\nb) Pour $m = 1$, que remarque-t-on sur les colonnes de $A_1$ ?\n\nc) Pour $m = 2$, résoudre le système\n\n$$\\begin{cases} x + y + z = 3 \\\\ x + 2y + z = 4 \\\\ x + y + 2z = 4 \\end{cases}$$",
+    "questions": [
+      {
+        "intitule": "a) Rédige le calcul qui montre que $\\det A_m = (m - 1)^2$.",
+        "type": "auto",
+        "reponse": "On développe selon la première ligne $(1, 1, 1)$, avec les signes $+, -, +$ :\n\n$$\\det A_m = 1 \\times \\begin{vmatrix} m & 1 \\\\ 1 & m \\end{vmatrix} - 1 \\times \\begin{vmatrix} 1 & 1 \\\\ 1 & m \\end{vmatrix} + 1 \\times \\begin{vmatrix} 1 & m \\\\ 1 & 1 \\end{vmatrix}$$\n\n$$\\det A_m = (m^2 - 1) - (m - 1) + (1 - m) = m^2 - 1 - m + 1 + 1 - m = m^2 - 2m + 1$$\n\nOn reconnaît l'identité remarquable $(a - b)^2 = a^2 - 2ab + b^2$ avec $a = m$, $b = 1$ : $\\det A_m = (m - 1)^2$.",
+        "explication": "**Règle :** pour un déterminant $3 \\times 3$, on développe selon une ligne : chaque coefficient de la ligne est multiplié par le déterminant $2 \\times 2$ obtenu en **barrant sa ligne et sa colonne**, avec les signes alternés $+, -, +$.\n\n**Compare ton calcul, étape par étape :**\n\n1. Coefficient $(1,1) = 1$ : on barre la ligne 1 et la colonne 1, il reste $\\begin{pmatrix} m & 1 \\\\ 1 & m \\end{pmatrix}$, de déterminant $m \\times m - 1 \\times 1 = m^2 - 1$. Signe $+$.\n2. Coefficient $(1,2) = 1$ : on barre la ligne 1 et la colonne 2, il reste $\\begin{pmatrix} 1 & 1 \\\\ 1 & m \\end{pmatrix}$, de déterminant $1 \\times m - 1 \\times 1 = m - 1$. Signe $-$.\n3. Coefficient $(1,3) = 1$ : on barre la ligne 1 et la colonne 3, il reste $\\begin{pmatrix} 1 & m \\\\ 1 & 1 \\end{pmatrix}$, de déterminant $1 \\times 1 - m \\times 1 = 1 - m$. Signe $+$.\n4. Total : $(m^2 - 1) - (m - 1) + (1 - m)$. On enlève les parenthèses : $m^2 - 1 - m + 1 + 1 - m = m^2 - 2m + 1$.\n5. On factorise : $m^2 - 2m + 1 = (m - 1)^2$.\n\n**Erreurs fréquentes :**\n\n- Oublier le signe $-$ devant le 2e terme : on trouve alors $m^2 - 1 + m - 1 + 1 - m = m^2 - 1$, faux.\n- Mal barrer : le mineur du coefficient $(1,2)$ garde les colonnes 1 et 3, pas les colonnes 2 et 3.\n- S'arrêter à $m^2 - 2m + 1$ : l'énoncé demande la forme $(m - 1)^2$, il faut montrer la factorisation.\n\n**À retenir :** développement selon une ligne = coefficient × mineur, avec les signes $+, -, +$ ; puis on simplifie et on factorise."
+      },
+      {
+        "intitule": "a) $\\det A_m$ en fonction de $m$",
+        "type": "expression",
+        "variable": "m",
+        "reponse": "(m-1)^2",
+        "acceptes": [
+          "m^2-2m+1",
+          "(1-m)^2",
+          "1(m^2-1)-1(m-1)+1(1-m)"
+        ],
+        "refuses": [
+          "m^2-1",
+          "(m+1)^2",
+          "m^2-2m-1",
+          "(m-1)^3"
+        ],
+        "explication": "**Règle :** développement selon la première ligne, signes $+, -, +$.\n\n**Pas à pas :** $1 \\times (m^2 - 1) - 1 \\times (m - 1) + 1 \\times (1 - m) = m^2 - 2m + 1 = (m - 1)^2$.\n\nVérification rapide avec $m = 2$ : $A_2 = \\begin{pmatrix} 1 & 1 & 1 \\\\ 1 & 2 & 1 \\\\ 1 & 1 & 2 \\end{pmatrix}$ ; la formule donne $(2 - 1)^2 = 1$, et le calcul direct $1 \\times (4 - 1) - 1 \\times (2 - 1) + 1 \\times (1 - 2) = 3 - 1 - 1 = 1$ ✓.\n\n**Erreurs fréquentes :** $m^2 - 1$ (signe $-$ oublié devant le 2e terme) ; $(m + 1)^2$ (erreur de signe dans l'identité remarquable).\n\n**À retenir :** teste ta formule sur une valeur simple de $m$ : c'est la vérification la plus rapide à l'examen."
+      },
+      {
+        "intitule": "a) L'ensemble des valeurs de $m$ pour lesquelles $A_m$ n'est **pas** inversible, au format `{a, b}`",
+        "type": "ensemble",
+        "reponse": [
+          1
+        ],
+        "refuses": [
+          "{1, -1}",
+          "{-1}",
+          "{0}",
+          "{}"
+        ],
+        "explication": "**Règle :** une matrice carrée est inversible si et seulement si son déterminant est **non nul**.\n\n**Pas à pas :** $A_m$ n'est pas inversible quand $(m - 1)^2 = 0$. Un carré est nul seulement si ce qu'il y a dedans est nul : $m - 1 = 0$, donc $m = 1$. L'ensemble est $\\{1\\}$.\n\n**Erreurs fréquentes :** répondre $\\{1, -1\\}$ en confondant avec $m^2 - 1 = 0$ ; répondre $\\{0\\}$ en cherchant quand $m$ s'annule au lieu du déterminant.\n\n**À retenir :** « pas inversible » $\\iff$ $\\det = 0$ ; on résout l'équation $\\det = 0$."
+      },
+      {
+        "intitule": "a) Pour quelles valeurs de $m$ la matrice $A_m$ est-elle inversible ?",
+        "type": "choix",
+        "choix": [
+          "Pour tout réel $m \\neq 1$",
+          "Seulement pour $m = 1$",
+          "Pour tout réel $m$, car un carré est toujours positif",
+          "Pour tout réel $m$ sauf $1$ et $-1$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** $A_m$ inversible $\\iff \\det A_m \\neq 0 \\iff (m - 1)^2 \\neq 0 \\iff m \\neq 1$.\n\n**Pas à pas :** pour $m = 1$, $\\det A_1 = 0$ (pas inversible) ; pour toute autre valeur, $(m - 1)^2 > 0$, donc non nul (inversible).\n\n**Les autres réponses :**\n\n- « Seulement pour $m = 1$ » : c'est exactement l'inverse, $m = 1$ est la seule valeur **interdite**.\n- « Pour tout réel $m$, car un carré est toujours positif » : un carré est positif **ou nul** ; il vaut $0$ en $m = 1$.\n- « Sauf $1$ et $-1$ » : $-1$ annulerait $m^2 - 1$, pas $(m - 1)^2$. Pour $m = -1$ : $(-2)^2 = 4 \\neq 0$.\n\n**À retenir :** inversible $\\iff$ déterminant non nul ; un carré ne s'annule que quand sa base est nulle."
+      },
+      {
+        "intitule": "b) Pour $m = 1$, que remarque-t-on sur les colonnes de $A_1$ ?",
+        "type": "choix",
+        "choix": [
+          "Les trois colonnes sont égales à $(1, 1, 1)$ : la famille est liée, ce qui colle avec $\\det A_1 = 0$",
+          "Les colonnes forment une base de $\\mathbb{R}^3$, car elles sont non nulles",
+          "Les colonnes sont deux à deux orthogonales",
+          "On ne peut rien dire sans calculer $A_1^{-1}$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** $\\det A = 0 \\iff$ les colonnes de $A$ forment une famille **liée** (l'une s'écrit avec les autres).\n\n**Pas à pas :** avec $m = 1$, $A_1 = \\begin{pmatrix} 1 & 1 & 1 \\\\ 1 & 1 & 1 \\\\ 1 & 1 & 1 \\end{pmatrix}$. Chaque colonne vaut $(1, 1, 1)$. Par exemple $C_1 - C_2 = \\vec 0$ : c'est une relation de dépendance, la famille est liée. C'est cohérent avec $\\det A_1 = (1 - 1)^2 = 0$.\n\n**Les autres réponses :**\n\n- « Une base car non nulles » : être non nul ne suffit pas, trois vecteurs **égaux** ne décrivent qu'une seule direction.\n- « Orthogonales » : le produit scalaire $(1,1,1) \\cdot (1,1,1) = 3 \\neq 0$.\n- « Calculer $A_1^{-1}$ » : impossible, $A_1$ n'est pas inversible.\n\n**À retenir :** déterminant nul $\\iff$ colonnes liées ; deux colonnes égales donnent toujours $\\det = 0$."
+      },
+      {
+        "intitule": "c) La solution $(x, y, z)$ du système pour $m = 2$, au format `(x, y, z)`",
+        "type": "vecteur",
+        "reponse": [
+          1,
+          1,
+          1
+        ],
+        "refuses": [
+          "(3, 4, 4)",
+          "(1, 1, 0)",
+          "(2, 1, 1)"
+        ],
+        "explication": "**Règle :** on combine les lignes pour faire disparaître des inconnues. Ici les trois équations commencent par $x + \\dots$ : on soustrait la 1re ligne aux deux autres.\n\n**Pas à pas :**\n\n1. $L_2 - L_1$ : $(x + 2y + z) - (x + y + z) = 4 - 3$, donc $y = 1$.\n2. $L_3 - L_1$ : $(x + y + 2z) - (x + y + z) = 4 - 3$, donc $z = 1$.\n3. On remplace dans $L_1$ : $x = 3 - y - z = 3 - 1 - 1 = 1$.\n4. Vérification dans les trois équations : $1 + 1 + 1 = 3$ ✓, $1 + 2 + 1 = 4$ ✓, $1 + 1 + 2 = 4$ ✓.\n\nSolution : $(1, 1, 1)$.\n\n**Erreurs fréquentes :** recopier le second membre $(3, 4, 4)$ ; oublier de revenir dans $L_1$ pour trouver $x$ ; se tromper de signe en soustrayant.\n\n**À retenir :** quand toutes les lignes ont le même début, la soustraction $L_i - L_1$ isole directement une inconnue ; vérifie toujours ta solution dans **toutes** les équations."
+      },
+      {
+        "intitule": "c) Pourquoi la solution trouvée est-elle **unique** ?",
+        "type": "choix",
+        "choix": [
+          "Car la matrice du système est $A_2$ et $\\det A_2 = (2 - 1)^2 = 1 \\neq 0$",
+          "Car le second membre $(3, 4, 4)$ est non nul",
+          "Car le système a autant d'équations que d'inconnues, ce qui suffit toujours",
+          "Car $x = y = z$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un système carré $AX = B$ a une **unique** solution $X = A^{-1}B$ dès que $\\det A \\neq 0$.\n\n**Pas à pas :** les coefficients du système forment la matrice $A_2$ (on lit $1, 1, 1$ / $1, 2, 1$ / $1, 1, 2$). Or $\\det A_2 = (2 - 1)^2 = 1 \\neq 0$ : $A_2$ est inversible, la solution est unique.\n\n**Les autres réponses :**\n\n- « Second membre non nul » : ça ne joue pas sur l'unicité. Avec $A_1$ (déterminant nul), on aurait aucune solution ou une infinité, quel que soit le second membre.\n- « Autant d'équations que d'inconnues » : nécessaire pour parler de déterminant, mais pas suffisant (pense à $A_1$).\n- « Car $x = y = z$ » : c'est une remarque sur la solution, pas une raison.\n\n**À retenir :** système carré + déterminant non nul = une seule solution."
+      }
+    ],
+    "indices": [
+      "Pour a), développe selon la première ligne avec les signes $+, -, +$.",
+      "Pour b), écris $A_1$ en entier et regarde ses colonnes.",
+      "Pour c), calcule $L_2 - L_1$ et $L_3 - L_1$ : chacune ne garde qu'une inconnue."
+    ],
+    "correction": "**a)** Développement selon la première ligne :\n\n$$\\det A_m = 1 \\times \\begin{vmatrix} m & 1 \\\\ 1 & m \\end{vmatrix} - 1 \\times \\begin{vmatrix} 1 & 1 \\\\ 1 & m \\end{vmatrix} + 1 \\times \\begin{vmatrix} 1 & m \\\\ 1 & 1 \\end{vmatrix} = (m^2 - 1) - (m - 1) + (1 - m)$$\n\nsoit $\\det A_m = m^2 - 2m + 1 = (m - 1)^2$.\n\n$A_m$ est inversible si et seulement si $\\det A_m \\neq 0$, c'est-à-dire $(m - 1)^2 \\neq 0$, soit $m \\neq 1$.\n\n**b)** Pour $m = 1$, les trois colonnes de $A_1$ sont égales à $(1, 1, 1)$ : la famille est liée (par exemple $C_1 - C_2 = \\vec 0$). C'est cohérent avec $\\det A_1 = 0$.\n\n**c)** Pour $m = 2$, la matrice du système est $A_2$.\n\n- $L_2 - L_1$ : $y = 1$.\n- $L_3 - L_1$ : $z = 1$.\n- $L_1$ : $x = 3 - y - z = 1$.\n\nSolution unique $(1, 1, 1)$, ce qui est cohérent avec $\\det A_2 = 1 \\neq 0$.\n\n> [!tip] À retenir\n> $\\det A \\neq 0 \\iff A$ inversible $\\iff$ colonnes libres $\\iff$ le système $AX = B$ a une unique solution."
+  },
+  {
+    "id": "ex17-matrice-non-diagonalisable",
+    "titre": "Exercice 17 – Une matrice non diagonalisable",
+    "difficulte": 3,
+    "enonce": "Soient $N = \\begin{pmatrix} 0 & 2 \\\\ 0 & 0 \\end{pmatrix}$ et $A = I_2 + N$.\n\na) Calculer $N^2$.\n\nb) Montrer par récurrence que $A^n = I_2 + nN$ pour tout $n \\in \\mathbb{N}$. Expliciter $A^n$.\n\nc) Calculer $A^{-1}$. La formule de b) reste-t-elle vraie pour $n = -1$ ?\n\nd) Quelles sont les valeurs propres de $A$ ? En raisonnant par l'absurde, montrer que $A$ n'est pas diagonalisable.",
+    "questions": [
+      {
+        "intitule": "a) $N^2$, ligne par ligne au format `(a, b, c, d)`",
+        "type": "vecteur",
+        "reponse": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "refuses": [
+          "(0, 4, 0, 0)",
+          "(0, 2, 0, 0)"
+        ],
+        "explication": "**Règle :** produit de matrices : le coefficient $(i, j)$ de $NN$ est la ligne $i$ de $N$ fois la colonne $j$ de $N$.\n\n**Pas à pas :** lignes de $N$ : $(0, 2)$ et $(0, 0)$ ; colonnes de $N$ : $(0, 0)$ et $(2, 0)$.\n\n- $(1,1)$ : $(0, 2) \\cdot (0, 0) = 0$.\n- $(1,2)$ : $(0, 2) \\cdot (2, 0) = 0 \\times 2 + 2 \\times 0 = 0$.\n- $(2,1)$ et $(2,2)$ : la ligne $(0, 0)$ donne $0$.\n\n$N^2 = \\begin{pmatrix} 0 & 0 \\\\ 0 & 0 \\end{pmatrix}$ : $N$ est **nilpotente**.\n\n**Erreur fréquente :** élever chaque coefficient au carré ($2^2 = 4$, d'où $(0, 4, 0, 0)$) : le carré d'une matrice n'est **pas** le carré de ses coefficients.\n\n**À retenir :** $N^2 = N \\times N$ se calcule ligne × colonne ; une matrice triangulaire avec des $0$ sur la diagonale finit toujours par donner la matrice nulle."
+      },
+      {
+        "intitule": "b) Rédige la récurrence qui montre que $A^n = I_2 + nN$ pour tout $n \\in \\mathbb{N}$.",
+        "type": "auto",
+        "reponse": "Pour $n \\in \\mathbb{N}$, on note $\\mathcal{P}(n)$ : « $A^n = I_2 + nN$ ».\n\n**Initialisation ($n = 0$) :** $A^0 = I_2$ et $I_2 + 0 \\times N = I_2$. Donc $\\mathcal{P}(0)$ est vraie.\n\n**Hérédité :** soit $n \\in \\mathbb{N}$ tel que $\\mathcal{P}(n)$ soit vraie, c'est-à-dire $A^n = I_2 + nN$. Alors\n\n$$A^{n+1} = A^n \\times A = (I_2 + nN)(I_2 + N) = I_2 + N + nN + nN^2$$\n\nOr $N^2 = 0$ (question a), donc $A^{n+1} = I_2 + (n + 1)N$ : $\\mathcal{P}(n + 1)$ est vraie.\n\n**Conclusion :** par récurrence, $A^n = I_2 + nN$ pour tout $n \\in \\mathbb{N}$, soit $A^n = \\begin{pmatrix} 1 & 2n \\\\ 0 & 1 \\end{pmatrix}$.",
+        "explication": "**Règle :** une récurrence a trois temps : **initialisation** (vrai au premier rang), **hérédité** (si c'est vrai au rang $n$, c'est vrai au rang $n + 1$), **conclusion**.\n\n**Compare ta rédaction :**\n\n1. Tu as bien écrit la propriété $\\mathcal{P}(n)$ avant de commencer.\n2. Initialisation à $n = 0$ (l'énoncé dit $n \\in \\mathbb{N}$, qui commence à $0$) : $A^0 = I_2$ par convention.\n3. Hérédité : tu pars de $A^{n+1} = A^n \\times A$, tu **remplaces** $A^n$ grâce à l'hypothèse, tu développes $(I_2 + nN)(I_2 + N)$ en quatre termes : $I_2 \\cdot I_2 = I_2$, $I_2 \\cdot N = N$, $nN \\cdot I_2 = nN$, $nN \\cdot N = nN^2$.\n4. Tu utilises $N^2 = 0$ pour faire disparaître le dernier terme, et tu regroupes $N + nN = (n + 1)N$.\n5. Tu conclus, et tu explicites $A^n$ : $I_2 + nN = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix} + \\begin{pmatrix} 0 & 2n \\\\ 0 & 0 \\end{pmatrix} = \\begin{pmatrix} 1 & 2n \\\\ 0 & 1 \\end{pmatrix}$.\n\n**Erreurs fréquentes :**\n\n- Écrire « $(I_2 + N)^n = I_2^n + N^n$ » : faux en général pour les matrices comme pour les nombres.\n- Oublier de citer la question a) au moment où $N^2$ disparaît : c'est **la** clé de la preuve.\n- Initialiser à $n = 1$ seulement : ça ne couvre pas $n = 0$.\n\n**À retenir :** dans l'hérédité, on écrit $A^{n+1} = A^n \\times A$, on remplace $A^n$ par l'hypothèse, puis on simplifie avec ce qu'on sait déjà ($N^2 = 0$)."
+      },
+      {
+        "intitule": "b) Le coefficient $(1, 2)$ de $A^n$, en fonction de $n$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "2n",
+        "acceptes": [
+          "n*2",
+          "2*n"
+        ],
+        "refuses": [
+          "2^n",
+          "n",
+          "2",
+          "2n+1"
+        ],
+        "explication": "**Règle :** $A^n = I_2 + nN$, donc on additionne $I_2$ et $n$ fois $N$ coefficient par coefficient.\n\n**Pas à pas :** le coefficient $(1, 2)$ de $I_2$ vaut $0$ ; celui de $nN$ vaut $n \\times 2 = 2n$. Total : $2n$. Donc $A^n = \\begin{pmatrix} 1 & 2n \\\\ 0 & 1 \\end{pmatrix}$.\n\nVérification : $n = 1$ donne $2$, c'est bien le coefficient de $A = \\begin{pmatrix} 1 & 2 \\\\ 0 & 1 \\end{pmatrix}$ ✓ ; $n = 2$ donne $4$, et $A^2 = \\begin{pmatrix} 1 & 2 \\\\ 0 & 1 \\end{pmatrix}\\begin{pmatrix} 1 & 2 \\\\ 0 & 1 \\end{pmatrix} = \\begin{pmatrix} 1 & 4 \\\\ 0 & 1 \\end{pmatrix}$ ✓.\n\n**Erreur fréquente :** $2^n$ (on élève le coefficient à la puissance) : le coefficient **s'ajoute** à chaque multiplication, il ne se multiplie pas.\n\n**À retenir :** avec une matrice nilpotente ($N^2 = 0$), les puissances de $I + N$ grandissent de façon **linéaire** en $n$."
+      },
+      {
+        "intitule": "b) $A^5$, ligne par ligne au format `(a, b, c, d)`",
+        "type": "vecteur",
+        "reponse": [
+          1,
+          10,
+          0,
+          1
+        ],
+        "refuses": [
+          "(1, 32, 0, 1)",
+          "(1, 2, 0, 1)",
+          "(5, 10, 0, 5)"
+        ],
+        "explication": "**Règle :** on applique la formule $A^n = \\begin{pmatrix} 1 & 2n \\\\ 0 & 1 \\end{pmatrix}$ avec $n = 5$.\n\n**Pas à pas :** $2 \\times 5 = 10$, donc $A^5 = \\begin{pmatrix} 1 & 10 \\\\ 0 & 1 \\end{pmatrix}$, soit $(1, 10, 0, 1)$.\n\n**Erreurs fréquentes :** $(1, 32, 0, 1)$ en calculant $2^5$ ; $(5, 10, 0, 5)$ en multipliant toute la matrice par $5$.\n\n**À retenir :** une fois la formule de $A^n$ démontrée, une puissance précise se lit sans aucun produit de matrices."
+      },
+      {
+        "intitule": "c) $A^{-1}$, ligne par ligne au format `(a, b, c, d)`",
+        "type": "vecteur",
+        "reponse": [
+          1,
+          -2,
+          0,
+          1
+        ],
+        "refuses": [
+          "(1, 2, 0, 1)",
+          "(1, -1/2, 0, 1)",
+          "(-1, 2, 0, -1)"
+        ],
+        "explication": "**Règle :** pour $\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$ avec $ad - bc \\neq 0$ : $\\dfrac{1}{ad - bc}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$ (on échange $a$ et $d$, on change le signe de $b$ et $c$, on divise par le déterminant).\n\n**Pas à pas :** $A = \\begin{pmatrix} 1 & 2 \\\\ 0 & 1 \\end{pmatrix}$.\n\n1. $\\det A = 1 \\times 1 - 2 \\times 0 = 1$.\n2. On échange $a = 1$ et $d = 1$ (rien ne change), on change les signes : $b = 2 \\to -2$, $c = 0 \\to 0$.\n3. On divise par $1$ : $A^{-1} = \\begin{pmatrix} 1 & -2 \\\\ 0 & 1 \\end{pmatrix}$.\n4. Vérification : $AA^{-1} = \\begin{pmatrix} 1 \\times 1 + 2 \\times 0 & 1 \\times (-2) + 2 \\times 1 \\\\ 0 & 1 \\end{pmatrix} = I_2$ ✓.\n\n**Erreurs fréquentes :** oublier de changer le signe de $b$ (on retrouve $A$) ; inverser chaque coefficient ($\\frac12$) : l'inverse d'une matrice n'est pas la matrice des inverses ; changer le signe de $a$ et $d$ au lieu de $b$ et $c$.\n\n**À retenir :** $2 \\times 2$ : échanger la diagonale, changer le signe de l'autre diagonale, diviser par le déterminant, puis vérifier $AA^{-1} = I$."
+      },
+      {
+        "intitule": "c) La formule $A^n = I_2 + nN$ reste-t-elle vraie pour $n = -1$ ?",
+        "type": "choix",
+        "choix": [
+          "Oui : $I_2 + (-1)N = I_2 - N = \\begin{pmatrix} 1 & -2 \\\\ 0 & 1 \\end{pmatrix} = A^{-1}$",
+          "Non : une récurrence ne démontre jamais rien pour un entier négatif, donc la formule est fausse",
+          "Non : $I_2 - N = \\begin{pmatrix} 1 & 2 \\\\ 0 & 1 \\end{pmatrix}$",
+          "On ne peut pas savoir, car $A$ n'est pas inversible"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** pour savoir si la formule « marche » en $n = -1$, on la calcule en $n = -1$ et on compare avec $A^{-1}$ trouvée juste avant.\n\n**Pas à pas :** $I_2 + (-1)N = I_2 - N = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix} - \\begin{pmatrix} 0 & 2 \\\\ 0 & 0 \\end{pmatrix} = \\begin{pmatrix} 1 & -2 \\\\ 0 & 1 \\end{pmatrix}$. C'est exactement $A^{-1}$ : oui, la formule reste vraie.\n\nOn peut aussi le voir directement : $(I_2 + N)(I_2 - N) = I_2 - N^2 = I_2$ car $N^2 = 0$.\n\n**Les autres réponses :**\n\n- « Une récurrence ne démontre rien pour $n < 0$ » : c'est vrai que la récurrence ne **prouve** pas le cas $n = -1$, mais ça ne rend pas la formule fausse ; ici on la vérifie à part, par le calcul.\n- « $I_2 - N = \\begin{pmatrix} 1 & 2 \\\\ 0 & 1 \\end{pmatrix}$ » : erreur de signe, c'est $A$ elle-même.\n- « $A$ n'est pas inversible » : $\\det A = 1 \\neq 0$, elle l'est.\n\n**À retenir :** pour tester une formule hors de son domaine de preuve, calcule-la et compare avec le résultat connu."
+      },
+      {
+        "intitule": "d) L'ensemble des valeurs propres de $A$, au format `{a, b}`",
+        "type": "ensemble",
+        "reponse": [
+          1
+        ],
+        "refuses": [
+          "{1, 2}",
+          "{0}",
+          "{1, 0}",
+          "{2}"
+        ],
+        "explication": "**Règle :** $\\lambda$ est valeur propre de $A$ $\\iff \\det(A - \\lambda I_2) = 0$.\n\n**Pas à pas :** $A - \\lambda I_2 = \\begin{pmatrix} 1 - \\lambda & 2 \\\\ 0 & 1 - \\lambda \\end{pmatrix}$, donc $\\det(A - \\lambda I_2) = (1 - \\lambda)(1 - \\lambda) - 2 \\times 0 = (1 - \\lambda)^2$. Il s'annule seulement pour $\\lambda = 1$ : une seule valeur propre, $\\{1\\}$ (dite **double**).\n\nRaccourci : $A$ est triangulaire, ses valeurs propres sont ses coefficients diagonaux, $1$ et $1$.\n\n**Erreurs fréquentes :** ajouter le $2$ (coefficient hors diagonale) ; répondre $\\{0\\}$ en confondant avec les valeurs propres de $N$.\n\n**À retenir :** matrice triangulaire = valeurs propres sur la diagonale ; dans un ensemble, une valeur double ne s'écrit qu'une fois."
+      },
+      {
+        "intitule": "d) Rédige le raisonnement par l'absurde qui montre que $A$ n'est pas diagonalisable.",
+        "type": "auto",
+        "reponse": "On a $\\det(A - \\lambda I_2) = (1 - \\lambda)^2$ : la seule valeur propre de $A$ est $1$.\n\nSupposons par l'absurde que $A$ soit diagonalisable : il existe $P$ inversible et $D$ diagonale telles que $A = PDP^{-1}$. Les coefficients diagonaux de $D$ sont les valeurs propres de $A$, donc $D = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix} = I_2$.\n\nAlors $A = PI_2P^{-1} = PP^{-1} = I_2$. Or $A = \\begin{pmatrix} 1 & 2 \\\\ 0 & 1 \\end{pmatrix} \\neq I_2$ (son coefficient $(1,2)$ vaut $2$). C'est une contradiction.\n\nDonc $A$ n'est pas diagonalisable.",
+        "explication": "**Règle :** raisonner par l'absurde = supposer le contraire de ce qu'on veut montrer, en tirer une conséquence, et tomber sur quelque chose de **faux**. Ici on utilise : si $A = PDP^{-1}$, la diagonale de $D$ contient les valeurs propres de $A$.\n\n**Compare ta rédaction :**\n\n1. Tu as rappelé que $1$ est la **seule** valeur propre.\n2. Tu as écrit clairement « supposons par l'absurde que $A$ soit diagonalisable » et posé $A = PDP^{-1}$.\n3. Tu en as déduit $D = I_2$ (seule valeur propre possible : $1$, deux fois).\n4. Tu as calculé $PI_2P^{-1} = PP^{-1} = I_2$ : la matrice identité ne bouge pas quand on la « coince » entre $P$ et $P^{-1}$.\n5. Tu as dit **pourquoi** c'est faux ($A \\neq I_2$ car il y a un $2$ en haut à droite) et conclu.\n\n**Erreurs fréquentes :**\n\n- Dire « une seule valeur propre donc pas diagonalisable » sans plus : c'est faux en général ($I_2$ a une seule valeur propre et elle est diagonale). Il faut ajouter $A \\neq I_2$.\n- Oublier la phrase de contradiction et la conclusion.\n\n**À retenir :** si une matrice $2 \\times 2$ n'a qu'une valeur propre $\\lambda$ et n'est pas égale à $\\lambda I_2$, elle n'est pas diagonalisable."
+      },
+      {
+        "intitule": "d) Conclusion : $A$ est-elle diagonalisable ?",
+        "type": "choix",
+        "choix": [
+          "Non : sinon on aurait $D = I_2$ et $A = PI_2P^{-1} = I_2$, ce qui est faux",
+          "Oui, car elle est inversible",
+          "Oui, car elle est triangulaire",
+          "Non, car son déterminant vaut $1$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** diagonalisable $\\iff$ on peut écrire $A = PDP^{-1}$ avec $D$ diagonale.\n\n**Pas à pas :** une seule valeur propre $1$ $\\Rightarrow$ $D$ serait $I_2$ $\\Rightarrow$ $A = I_2$, faux. Donc non.\n\n**Les autres réponses :**\n\n- « Oui, car inversible » : inversible et diagonalisable sont deux notions **indépendantes**. $A$ est inversible mais pas diagonalisable.\n- « Oui, car triangulaire » : triangulaire permet de **lire** les valeurs propres, pas de diagonaliser. Ici le $2$ hors diagonale empêche tout.\n- « Non, car $\\det A = 1$ » : la bonne conclusion, mais pour une mauvaise raison. $I_2$ a aussi un déterminant égal à $1$ et elle est diagonale.\n\n**À retenir :** une seule valeur propre $\\lambda$ et $A \\neq \\lambda I$ $\\Rightarrow$ non diagonalisable."
+      }
+    ],
+    "indices": [
+      "Pour b), écris $A^{n+1} = A^n \\times A$ et utilise $N^2$ trouvé en a).",
+      "Pour c), applique la formule de l'inverse $2 \\times 2$ et compare avec $I_2 - N$.",
+      "Pour d), $A$ est triangulaire. Si $A = PDP^{-1}$, que vaut forcément $D$ ?"
+    ],
+    "correction": "**a)** $N^2 = \\begin{pmatrix} 0 & 2 \\\\ 0 & 0 \\end{pmatrix}\\begin{pmatrix} 0 & 2 \\\\ 0 & 0 \\end{pmatrix} = \\begin{pmatrix} 0 & 0 \\\\ 0 & 0 \\end{pmatrix}$.\n\n**b)** Récurrence sur $n \\in \\mathbb{N}$.\n\n- **Initialisation :** $A^0 = I_2 = I_2 + 0 \\times N$.\n- **Hérédité :** si $A^n = I_2 + nN$, alors $A^{n+1} = (I_2 + nN)(I_2 + N) = I_2 + N + nN + nN^2 = I_2 + (n + 1)N$ car $N^2 = 0$.\n- **Conclusion :** $A^n = I_2 + nN$ pour tout $n \\in \\mathbb{N}$, donc\n\n$$A^n = \\begin{pmatrix} 1 & 2n \\\\ 0 & 1 \\end{pmatrix}$$\n\n**c)** $\\det A = 1 \\times 1 - 2 \\times 0 = 1$, donc $A^{-1} = \\begin{pmatrix} 1 & -2 \\\\ 0 & 1 \\end{pmatrix} = I_2 - N$. La formule de b) avec $n = -1$ donne $I_2 - N$ : elle reste vraie pour $n = -1$.\n\n**d)** $\\det(A - \\lambda I_2) = (1 - \\lambda)^2$ : seule valeur propre $1$. Si $A$ était diagonalisable, on aurait $A = PDP^{-1}$ avec $D = I_2$, donc $A = PP^{-1} = I_2$ : c'est faux. $A$ n'est pas diagonalisable.\n\n> [!tip] À retenir\n> $N^2 = 0 \\Rightarrow (I + N)^n = I + nN$. Une matrice qui n'a qu'une valeur propre $\\lambda$ et qui n'est pas $\\lambda I$ n'est jamais diagonalisable."
+  },
+  {
+    "id": "ex18-compter-des-chemins",
+    "titre": "Exercice 18 – Compter des chemins",
+    "difficulte": 2,
+    "enonce": "Trois serveurs sont reliés deux à deux. On note\n\n$$G = \\begin{pmatrix} 0 & 1 & 1 \\\\ 1 & 0 & 1 \\\\ 1 & 1 & 0 \\end{pmatrix}$$\n\nleur matrice d'adjacence : $G_{ij} = 1$ si les serveurs $i$ et $j$ sont reliés, $0$ sinon. On admet que le coefficient $(i, j)$ de $G^n$ est le nombre de chemins de longueur $n$ allant de $i$ à $j$.\n\na) Calculer $G^2$ et interpréter ses coefficients.\n\nb) Vérifier que $G^2 = G + 2I_3$. En déduire $G^3$ en fonction de $G$ et $I_3$ : combien y a-t-il de chemins de longueur 3 d'un serveur vers lui-même ? vers un autre serveur ?\n\nc) Calculer $\\det G$. À l'aide de b), montrer que $G$ est inversible et exprimer $G^{-1}$.",
+    "questions": [
+      {
+        "intitule": "a) $G^2$, ligne par ligne (9 nombres) au format `(a, b, c, …)`",
+        "type": "vecteur",
+        "reponse": [
+          2,
+          1,
+          1,
+          1,
+          2,
+          1,
+          1,
+          1,
+          2
+        ],
+        "refuses": [
+          "(0, 1, 1, 1, 0, 1, 1, 1, 0)",
+          "(2, 2, 2, 2, 2, 2, 2, 2, 2)",
+          "(1, 1, 1, 1, 1, 1, 1, 1, 1)"
+        ],
+        "explication": "**Règle :** coefficient $(i, j)$ de $G^2$ = ligne $i$ de $G$ fois colonne $j$ de $G$ (produit terme à terme, puis somme).\n\n**Pas à pas :** $G$ est symétrique, ses lignes et ses colonnes sont $(0, 1, 1)$, $(1, 0, 1)$, $(1, 1, 0)$.\n\n| Coefficient | Calcul | Résultat |\n|---|---|---|\n| $(1,1)$ | $(0,1,1) \\cdot (0,1,1) = 0 + 1 + 1$ | $2$ |\n| $(1,2)$ | $(0,1,1) \\cdot (1,0,1) = 0 + 0 + 1$ | $1$ |\n| $(1,3)$ | $(0,1,1) \\cdot (1,1,0) = 0 + 1 + 0$ | $1$ |\n| $(2,2)$ | $(1,0,1) \\cdot (1,0,1) = 1 + 0 + 1$ | $2$ |\n| $(2,3)$ | $(1,0,1) \\cdot (1,1,0) = 1 + 0 + 0$ | $1$ |\n| $(3,3)$ | $(1,1,0) \\cdot (1,1,0) = 1 + 1 + 0$ | $2$ |\n\nPar symétrie, $(2,1) = (1,2)$, etc. Donc $G^2 = \\begin{pmatrix} 2 & 1 & 1 \\\\ 1 & 2 & 1 \\\\ 1 & 1 & 2 \\end{pmatrix}$.\n\n**Erreurs fréquentes :** élever chaque coefficient au carré (on retrouve $G$, car $0^2 = 0$ et $1^2 = 1$) ; faire ligne × ligne au lieu de ligne × colonne (ici sans conséquence car $G$ est symétrique, mais faux en général).\n\n**À retenir :** $G^2 = G \\times G$ se calcule ligne × colonne, jamais coefficient par coefficient."
+      },
+      {
+        "intitule": "a) Que signifie le coefficient $(1, 1)$ de $G^2$, égal à $2$ ?",
+        "type": "choix",
+        "choix": [
+          "Il y a $2$ chemins de longueur $2$ du serveur 1 vers lui-même : $1 \\to 2 \\to 1$ et $1 \\to 3 \\to 1$",
+          "Le serveur 1 est relié deux fois à lui-même",
+          "Il y a $2$ chemins de longueur $1$ du serveur 1 vers lui-même",
+          "Il faut au moins $2$ étapes pour aller du serveur 1 au serveur 2"
+        ],
+        "reponse": 0,
+        "explication": "**Règle (admise) :** le coefficient $(i, j)$ de $G^n$ compte les chemins de **longueur $n$** (donc $n$ liaisons empruntées) de $i$ vers $j$.\n\n**Pas à pas :** un chemin de longueur 2 de 1 vers 1 passe par un serveur intermédiaire $k$ relié à 1 : $k = 2$ ou $k = 3$. On a donc les allers-retours $1 \\to 2 \\to 1$ et $1 \\to 3 \\to 1$ : $2$ chemins.\n\nDe même, un coefficient hors diagonale vaut $1$ : pour aller de $i$ à $j \\neq i$ en deux pas, on doit passer par le **troisième** serveur (un seul choix).\n\n**Les autres réponses :**\n\n- « Relié deux fois à lui-même » : $G_{11} = 0$, aucun serveur n'est relié à lui-même.\n- « Chemins de longueur 1 » : ceux-là se lisent dans $G$, pas dans $G^2$.\n- « Au moins 2 étapes de 1 à 2 » : faux, $1$ et $2$ sont reliés directement ($G_{12} = 1$).\n\n**À retenir :** la puissance $n$ = la longueur du chemin ; la diagonale compte les chemins qui reviennent au départ."
+      },
+      {
+        "intitule": "a) Combien y a-t-il de chemins de longueur 2 du serveur 1 vers le serveur 3 ?",
+        "type": "nombre",
+        "reponse": 1,
+        "refuses": [
+          "2",
+          "0"
+        ],
+        "explication": "**Règle :** on lit le coefficient $(1, 3)$ de $G^2$.\n\n**Pas à pas :** $(G^2)_{13} = 1$. Le seul chemin est $1 \\to 2 \\to 3$ (on passe par le troisième serveur). Le chemin $1 \\to 3 \\to 3$ n'existe pas car $3$ n'est pas relié à lui-même.\n\n**Erreurs fréquentes :** répondre $2$ en lisant la diagonale ; répondre $0$ en pensant qu'il faut un chemin « direct ».\n\n**À retenir :** pour compter les chemins de longueur $n$ de $i$ vers $j$, on lit la case $(i, j)$ de $G^n$."
+      },
+      {
+        "intitule": "b) Rédige la vérification de $G^2 = G + 2I_3$ et le calcul de $G^3$ en fonction de $G$ et $I_3$.",
+        "type": "auto",
+        "reponse": "On calcule $G + 2I_3 = \\begin{pmatrix} 0 & 1 & 1 \\\\ 1 & 0 & 1 \\\\ 1 & 1 & 0 \\end{pmatrix} + \\begin{pmatrix} 2 & 0 & 0 \\\\ 0 & 2 & 0 \\\\ 0 & 0 & 2 \\end{pmatrix} = \\begin{pmatrix} 2 & 1 & 1 \\\\ 1 & 2 & 1 \\\\ 1 & 1 & 2 \\end{pmatrix}$, qui est bien $G^2$.\n\nPuis $G^3 = G \\times G^2 = G(G + 2I_3) = G^2 + 2G = (G + 2I_3) + 2G = 3G + 2I_3$.\n\nDonc $G^3 = \\begin{pmatrix} 2 & 3 & 3 \\\\ 3 & 2 & 3 \\\\ 3 & 3 & 2 \\end{pmatrix}$ : il y a $2$ chemins de longueur 3 d'un serveur vers lui-même et $3$ vers chacun des autres serveurs.",
+        "explication": "**Règle :** quand on connaît une relation comme $G^2 = G + 2I_3$, on calcule les puissances suivantes **sans produit de matrices** : on multiplie la relation par $G$, puis on remplace $G^2$ dès qu'il réapparaît.\n\n**Compare ta rédaction :**\n\n1. $2I_3$ ajoute $2$ sur la diagonale de $G$ (qui contient des $0$) : on obtient des $2$ sur la diagonale et des $1$ ailleurs, c'est $G^2$ ✓.\n2. $G^3 = G \\times G^2$, puis on remplace $G^2$ par $G + 2I_3$ : $G(G + 2I_3) = G^2 + 2G$ (car $G \\times I_3 = G$).\n3. On remplace **encore** $G^2$ : $G + 2I_3 + 2G = 3G + 2I_3$.\n4. Lecture : diagonale $3 \\times 0 + 2 = 2$ ; hors diagonale $3 \\times 1 + 0 = 3$.\n\n**Erreurs fréquentes :**\n\n- S'arrêter à $G^2 + 2G$ : l'énoncé veut $G^3$ en fonction de $G$ et $I_3$ seulement.\n- Écrire $2I_3$ avec des $2$ partout : $I_3$ n'a des $1$ que sur la diagonale.\n\n**À retenir :** relation polynomiale ($G^2 = aG + bI$) → on multiplie par $G$ et on remplace $G^2$ jusqu'à n'avoir plus que $G$ et $I$."
+      },
+      {
+        "intitule": "b) $G^3 = aG + bI_3$ : donne $(a, b)$",
+        "type": "vecteur",
+        "reponse": [
+          3,
+          2
+        ],
+        "refuses": [
+          "(1, 2)",
+          "(2, 3)",
+          "(3, 0)"
+        ],
+        "explication": "**Règle :** $G^3 = G \\times G^2$ et on remplace $G^2$ par $G + 2I_3$.\n\n**Pas à pas :** $G^3 = G(G + 2I_3) = G^2 + 2G = G + 2I_3 + 2G = 3G + 2I_3$. Donc $a = 3$, $b = 2$.\n\n**Erreurs fréquentes :** $(1, 2)$ : c'est la relation de $G^2$, pas de $G^3$ ; $(2, 3)$ : ordre inversé.\n\n**À retenir :** chaque fois que $G^2$ apparaît, on le remplace par $G + 2I_3$."
+      },
+      {
+        "intitule": "b) Nombre de chemins de longueur 3 d'un serveur vers **lui-même**",
+        "type": "nombre",
+        "reponse": 2,
+        "refuses": [
+          "3",
+          "0",
+          "6"
+        ],
+        "explication": "**Règle :** on lit un coefficient diagonal de $G^3 = 3G + 2I_3$.\n\n**Pas à pas :** sur la diagonale, $G$ vaut $0$ et $I_3$ vaut $1$ : $3 \\times 0 + 2 \\times 1 = 2$. Les deux chemins de 1 vers 1 sont $1 \\to 2 \\to 3 \\to 1$ et $1 \\to 3 \\to 2 \\to 1$ (le tour du triangle dans un sens ou dans l'autre).\n\n**Erreurs fréquentes :** lire $3$ (coefficient hors diagonale) ; répondre $0$ en pensant qu'un nombre impair de pas ne peut pas revenir au départ (vrai dans certains graphes, pas dans un triangle).\n\n**À retenir :** diagonale de $G^n$ = chemins qui reviennent à leur point de départ."
+      },
+      {
+        "intitule": "b) Nombre de chemins de longueur 3 d'un serveur vers **un autre** serveur donné",
+        "type": "nombre",
+        "reponse": 3,
+        "refuses": [
+          "2",
+          "1",
+          "6"
+        ],
+        "explication": "**Règle :** on lit un coefficient hors diagonale de $G^3 = 3G + 2I_3$.\n\n**Pas à pas :** hors diagonale, $G$ vaut $1$ et $I_3$ vaut $0$ : $3 \\times 1 + 2 \\times 0 = 3$. Par exemple de 1 vers 2 : $1 \\to 2 \\to 1 \\to 2$, $1 \\to 2 \\to 3 \\to 2$, $1 \\to 3 \\to 1 \\to 2$.\n\n**Erreurs fréquentes :** répondre $6$ en comptant les chemins vers **les deux** autres serveurs ensemble ; l'énoncé demande vers **un** autre serveur.\n\n**À retenir :** hors diagonale de $G^n$ = chemins d'un serveur vers un autre précis."
+      },
+      {
+        "intitule": "c) $\\det G$",
+        "type": "nombre",
+        "reponse": 2,
+        "refuses": [
+          "0",
+          "-2",
+          "1"
+        ],
+        "explication": "**Règle :** développement selon la première ligne $(0, 1, 1)$, signes $+, -, +$.\n\n**Pas à pas :**\n\n1. $0 \\times \\begin{vmatrix} 0 & 1 \\\\ 1 & 0 \\end{vmatrix} = 0$.\n2. $-1 \\times \\begin{vmatrix} 1 & 1 \\\\ 1 & 0 \\end{vmatrix} = -1 \\times (1 \\times 0 - 1 \\times 1) = -1 \\times (-1) = 1$.\n3. $+1 \\times \\begin{vmatrix} 1 & 0 \\\\ 1 & 1 \\end{vmatrix} = 1 \\times (1 \\times 1 - 0 \\times 1) = 1$.\n\nTotal : $0 + 1 + 1 = 2$.\n\nVérification par Sarrus : $0 + 1 + 1 - (0 + 0 + 0) = 2$ ✓.\n\n**Erreurs fréquentes :** $-2$ (oubli du « moins fois moins » à l'étape 2) ; $0$ en croyant qu'une diagonale nulle donne un déterminant nul.\n\n**À retenir :** un $0$ dans la ligne de développement supprime un terme entier : choisis la ligne qui a le plus de zéros."
+      },
+      {
+        "intitule": "c) Rédige la preuve que $G$ est inversible et l'expression de $G^{-1}$ à l'aide de b).",
+        "type": "auto",
+        "reponse": "$\\det G = 2 \\neq 0$, donc $G$ est inversible.\n\nDe $G^2 = G + 2I_3$ on tire $G^2 - G = 2I_3$, soit $G(G - I_3) = 2I_3$, donc\n\n$$G \\times \\frac{G - I_3}{2} = I_3$$\n\nPar définition de l'inverse, $G^{-1} = \\dfrac{1}{2}(G - I_3) = \\dfrac{1}{2}\\begin{pmatrix} -1 & 1 & 1 \\\\ 1 & -1 & 1 \\\\ 1 & 1 & -1 \\end{pmatrix}$.",
+        "explication": "**Règle :** si l'on trouve une matrice $B$ telle que $G \\times B = I$, alors $G$ est inversible et $G^{-1} = B$. Une relation polynomiale permet de fabriquer $B$ sans calculer de comatrice.\n\n**Compare ta rédaction :**\n\n1. Tu as justifié l'inversibilité ($\\det G \\neq 0$) **ou** directement par la relation $G \\times B = I_3$ (les deux suffisent).\n2. Tu as passé $G$ à gauche : $G^2 - G = 2I_3$.\n3. Tu as **factorisé par $G$** : $G^2 - G = G(G - I_3)$. Attention, on écrit $G - I_3$ et pas $G - 1$ : on ne soustrait pas un nombre à une matrice.\n4. Tu as divisé par $2$ pour obtenir $I_3$ à droite, puis lu $G^{-1}$.\n5. Tu as explicité la matrice : $G - I_3$ remplace les $0$ de la diagonale par $-1$.\n\n**Erreurs fréquentes :**\n\n- Factoriser en $G(G - 1)$ : écriture interdite.\n- Oublier le $\\frac12$.\n- Vérification à faire : $G \\times \\frac12(G - I_3) = \\frac12(G^2 - G) = \\frac12 \\times 2I_3 = I_3$ ✓.\n\n**À retenir :** relation $G^2 - G = 2I$ → on factorise $G(\\dots) = I$ et ce qu'il y a dans la parenthèse (divisé) est $G^{-1}$."
+      },
+      {
+        "intitule": "c) $G^{-1}$, ligne par ligne (9 nombres) au format `(a, b, c, …)`",
+        "type": "vecteur",
+        "reponse": [
+          "-1/2",
+          "1/2",
+          "1/2",
+          "1/2",
+          "-1/2",
+          "1/2",
+          "1/2",
+          "1/2",
+          "-1/2"
+        ],
+        "acceptes": [
+          "(-0.5, 0.5, 0.5, 0.5, -0.5, 0.5, 0.5, 0.5, -0.5)",
+          "(-0,5; 0,5; 0,5; 0,5; -0,5; 0,5; 0,5; 0,5; -0,5)"
+        ],
+        "refuses": [
+          "(-1, 1, 1, 1, -1, 1, 1, 1, -1)",
+          "(1/2, 1/2, 1/2, 1/2, 1/2, 1/2, 1/2, 1/2, 1/2)",
+          "(1/2, -1/2, -1/2, -1/2, 1/2, -1/2, -1/2, -1/2, 1/2)"
+        ],
+        "explication": "**Règle :** $G^{-1} = \\frac12(G - I_3)$.\n\n**Pas à pas :**\n\n1. $G - I_3$ : on retire $1$ sur la diagonale, $\\begin{pmatrix} -1 & 1 & 1 \\\\ 1 & -1 & 1 \\\\ 1 & 1 & -1 \\end{pmatrix}$.\n2. On divise tout par $2$ : $-\\frac12$ sur la diagonale, $\\frac12$ ailleurs.\n3. Vérification de la 1re case de $GG^{-1}$ : $(0, 1, 1) \\cdot (-\\frac12, \\frac12, \\frac12) = 0 + \\frac12 + \\frac12 = 1$ ✓ ; case $(1,2)$ : $(0, 1, 1) \\cdot (\\frac12, -\\frac12, \\frac12) = 0 - \\frac12 + \\frac12 = 0$ ✓.\n\n**Erreurs fréquentes :** oublier de diviser par $2$ ; prendre $I_3 - G$ (signes inversés).\n\n**À retenir :** vérifie au moins une case diagonale (doit donner $1$) et une case hors diagonale (doit donner $0$) de $GG^{-1}$."
+      }
+    ],
+    "indices": [
+      "Pour a), $G$ est symétrique : la colonne $j$ est égale à la ligne $j$.",
+      "Pour b), $G^3 = G \\times G^2$ : remplace $G^2$ par $G + 2I_3$, deux fois.",
+      "Pour c), écris $G^2 - G = 2I_3$ et factorise par $G$ à gauche."
+    ],
+    "correction": "**a)** $G^2 = \\begin{pmatrix} 2 & 1 & 1 \\\\ 1 & 2 & 1 \\\\ 1 & 1 & 2 \\end{pmatrix}$.\n\n- **Diagonale :** $2$ allers-retours possibles $i \\to j \\to i$, avec $j$ l'un des deux autres serveurs.\n- **Hors diagonale :** un seul chemin $i \\to k \\to j$, via le troisième serveur $k$.\n\n**b)** $G + 2I_3$ ajoute $2$ sur la diagonale de $G$ : c'est bien la matrice ci-dessus. Alors\n\n$$G^3 = G \\times G^2 = G(G + 2I_3) = G^2 + 2G = 3G + 2I_3 = \\begin{pmatrix} 2 & 3 & 3 \\\\ 3 & 2 & 3 \\\\ 3 & 3 & 2 \\end{pmatrix}$$\n\nIl y a $2$ chemins de longueur 3 d'un serveur vers lui-même, et $3$ vers chacun des autres.\n\n**c)** Développement selon la 1re ligne : $\\det G = 0 - 1 \\times (0 - 1) + 1 \\times (1 - 0) = 2 \\neq 0$, donc $G$ est inversible.\n\nDe $G^2 - G = 2I_3$, on tire $G \\times \\dfrac{G - I_3}{2} = I_3$, donc\n\n$$G^{-1} = \\frac12(G - I_3) = \\frac12\\begin{pmatrix} -1 & 1 & 1 \\\\ 1 & -1 & 1 \\\\ 1 & 1 & -1 \\end{pmatrix}$$\n\n> [!tip] À retenir\n> Coefficient $(i, j)$ de $G^n$ = nombre de chemins de longueur $n$ de $i$ vers $j$. Une relation $G^2 = aG + bI$ donne toutes les puissances de $G$ et, si $b \\neq 0$, son inverse $G^{-1} = \\frac{1}{b}(G - aI)$."
+  },
+  {
+    "id": "ex19-migration-ville-campagne",
+    "titre": "Exercice 19 – Migration ville ↔ campagne",
+    "difficulte": 3,
+    "enonce": "Chaque année, $10\\ \\%$ des citadins partent vivre à la campagne et $20\\ \\%$ des ruraux s'installent en ville. On note $v_n$ et $c_n$ les proportions de citadins et de ruraux l'année $n$ ($v_n + c_n = 1$), avec $v_0 = c_0 = 0{,}5$, et $X_n = \\begin{pmatrix} v_n \\\\ c_n \\end{pmatrix}$.\n\na) Justifier que $X_{n+1} = MX_n$ avec $M = \\begin{pmatrix} 0{,}9 & 0{,}2 \\\\ 0{,}1 & 0{,}8 \\end{pmatrix}$.\n\nb) Montrer que les valeurs propres de $M$ sont $1$ et $0{,}7$, et donner un vecteur propre pour chacune.\n\nc) Diagonaliser $M$, puis calculer $X_n = PD^nP^{-1}X_0$. En déduire $v_n$ et $c_n$.\n\nd) Quelle est la répartition à long terme ? Vérifier qu'elle est inchangée par $M$.",
+    "questions": [
+      {
+        "intitule": "a) Rédige la justification de $X_{n+1} = MX_n$.",
+        "type": "auto",
+        "reponse": "Les citadins de l'année $n + 1$ sont :\n\n- les citadins qui restent en ville : $90\\ \\%$ d'entre eux (car $10\\ \\%$ partent), soit $0{,}9\\,v_n$ ;\n- les ruraux qui arrivent en ville : $20\\ \\%$ des ruraux, soit $0{,}2\\,c_n$.\n\nDonc $v_{n+1} = 0{,}9\\,v_n + 0{,}2\\,c_n$.\n\nDe même, les ruraux de l'année $n + 1$ sont les citadins qui partent ($0{,}1\\,v_n$) et les ruraux qui restent ($80\\ \\%$, soit $0{,}8\\,c_n$) : $c_{n+1} = 0{,}1\\,v_n + 0{,}8\\,c_n$.\n\nMatriciellement : $\\begin{pmatrix} v_{n+1} \\\\ c_{n+1} \\end{pmatrix} = \\begin{pmatrix} 0{,}9 & 0{,}2 \\\\ 0{,}1 & 0{,}8 \\end{pmatrix}\\begin{pmatrix} v_n \\\\ c_n \\end{pmatrix}$, c'est-à-dire $X_{n+1} = MX_n$.",
+        "explication": "**Règle :** pour traduire un texte en système, on écrit pour **chaque** catégorie de l'année $n + 1$ d'où viennent ses membres (ceux qui restent + ceux qui arrivent).\n\n**Compare ta rédaction :**\n\n1. « Restent en ville » : si $10\\ \\%$ partent, $100 - 10 = 90\\ \\%$ restent, d'où $0{,}9\\,v_n$.\n2. « Arrivent en ville » : $20\\ \\%$ des **ruraux**, d'où $0{,}2\\,c_n$ (on multiplie par $c_n$, pas par $v_n$).\n3. Même travail pour la campagne : $0{,}1\\,v_n + 0{,}8\\,c_n$.\n4. Passage à la matrice : la ligne 1 de $M$ contient les coefficients de $v_{n+1}$, la ligne 2 ceux de $c_{n+1}$.\n\n**Erreurs fréquentes :**\n\n- Écrire $0{,}1$ en haut à gauche (on met ceux qui **partent** au lieu de ceux qui restent).\n- Échanger $0{,}2$ et $0{,}1$ (ce qui donne la transposée de $M$).\n- Contrôle simple : chaque **colonne** de $M$ a pour somme $1$ ($0{,}9 + 0{,}1$ et $0{,}2 + 0{,}8$) : personne ne disparaît.\n\n**À retenir :** une ligne de $M$ = « d'où viennent » les membres d'une catégorie ; dans une chaîne de Markov écrite $X_{n+1} = MX_n$, chaque colonne a pour somme $1$."
+      },
+      {
+        "intitule": "a) Calcule $X_1 = MX_0$, au format `(v1, c1)` (décimaux ou fractions)",
+        "type": "vecteur",
+        "reponse": [
+          0.55,
+          0.45
+        ],
+        "acceptes": [
+          "(0,55; 0,45)",
+          "(11/20, 9/20)"
+        ],
+        "refuses": [
+          "(0.5, 0.5)",
+          "(0.45, 0.55)",
+          "(0.55, 0.55)"
+        ],
+        "explication": "**Règle :** matrice × vecteur : chaque ligne de $M$ fois $X_0$.\n\n**Pas à pas :** $X_0 = (0{,}5;\\ 0{,}5)$.\n\n1. $v_1 = 0{,}9 \\times 0{,}5 + 0{,}2 \\times 0{,}5 = 0{,}45 + 0{,}1 = 0{,}55$.\n2. $c_1 = 0{,}1 \\times 0{,}5 + 0{,}8 \\times 0{,}5 = 0{,}05 + 0{,}4 = 0{,}45$.\n3. Contrôle : $0{,}55 + 0{,}45 = 1$ ✓.\n\n**Erreurs fréquentes :** utiliser les colonnes de $M$ au lieu des lignes ($0{,}9 \\times 0{,}5 + 0{,}1 \\times 0{,}5 = 0{,}5$, on croit alors que rien ne bouge) ; échanger les deux résultats. Un total différent de $1$ signale aussi une erreur.\n\n**À retenir :** après chaque étape d'une chaîne de Markov, les proportions doivent toujours avoir une somme de $1$."
+      },
+      {
+        "intitule": "b) Développe $\\det(M - \\lambda I_2)$. Écris $\\lambda$ avec la lettre `x`.",
+        "type": "expression",
+        "reponse": "x^2-1.7x+0.7",
+        "acceptes": [
+          "(0.9-x)(0.8-x)-0.02",
+          "(x-1)(x-0.7)",
+          "(0,9-x)(0,8-x)-0,02"
+        ],
+        "refuses": [
+          "(0.9-x)(0.8-x)",
+          "x^2-1.7x+0.72",
+          "x^2+1.7x+0.7",
+          "x^2-1.7x-0.7"
+        ],
+        "explication": "**Règle :** $\\det\\begin{pmatrix} a - \\lambda & b \\\\ c & d - \\lambda \\end{pmatrix} = (a - \\lambda)(d - \\lambda) - bc$.\n\n**Pas à pas :**\n\n1. $M - \\lambda I_2 = \\begin{pmatrix} 0{,}9 - \\lambda & 0{,}2 \\\\ 0{,}1 & 0{,}8 - \\lambda \\end{pmatrix}$.\n2. $\\det = (0{,}9 - \\lambda)(0{,}8 - \\lambda) - 0{,}2 \\times 0{,}1$.\n3. $(0{,}9 - \\lambda)(0{,}8 - \\lambda) = 0{,}72 - 0{,}9\\lambda - 0{,}8\\lambda + \\lambda^2 = \\lambda^2 - 1{,}7\\lambda + 0{,}72$.\n4. On retire $0{,}02$ : $\\lambda^2 - 1{,}7\\lambda + 0{,}7$.\n5. Factorisation : on cherche deux nombres de somme $1{,}7$ et de produit $0{,}7$ : $1$ et $0{,}7$. Donc $(\\lambda - 1)(\\lambda - 0{,}7)$.\n\nContrôle : somme des valeurs propres $= 1{,}7 =$ trace $(0{,}9 + 0{,}8)$ ✓ ; produit $= 0{,}7 = \\det M = 0{,}72 - 0{,}02$ ✓.\n\n**Erreurs fréquentes :** oublier $-bc$ (on reste à $\\lambda^2 - 1{,}7\\lambda + 0{,}72$) ; erreur de signe sur $-1{,}7\\lambda$.\n\n**À retenir :** pour une $2 \\times 2$, $\\det(M - \\lambda I) = \\lambda^2 - (\\text{trace})\\,\\lambda + \\det M$."
+      },
+      {
+        "intitule": "b) L'ensemble des valeurs propres de $M$, au format `{a, b}`",
+        "type": "ensemble",
+        "reponse": [
+          1,
+          0.7
+        ],
+        "acceptes": [
+          "{0.7, 1}",
+          "{1; 0,7}",
+          "{1, 7/10}"
+        ],
+        "refuses": [
+          "{0.9, 0.8}",
+          "{1}",
+          "{1, -0.7}"
+        ],
+        "explication": "**Règle :** les valeurs propres sont les racines de $\\det(M - \\lambda I_2) = 0$.\n\n**Pas à pas :** $(\\lambda - 1)(\\lambda - 0{,}7) = 0 \\iff \\lambda = 1$ ou $\\lambda = 0{,}7$.\n\n**Erreurs fréquentes :** lire la diagonale $\\{0{,}9;\\ 0{,}8\\}$ : ce raccourci ne marche que pour une matrice **triangulaire**, or $M$ ne l'est pas.\n\n**À retenir :** une matrice de Markov (colonnes de somme $1$) a toujours $1$ comme valeur propre."
+      },
+      {
+        "intitule": "b) Un vecteur propre pour $\\lambda = 1$, de la forme `(2, b)`",
+        "type": "vecteur",
+        "reponse": [
+          2,
+          1
+        ],
+        "refuses": [
+          "(2, -1)",
+          "(2, 2)",
+          "(1, 2)"
+        ],
+        "explication": "**Règle :** un vecteur propre pour $\\lambda$ est une solution non nulle de $(M - \\lambda I_2)\\vec v = \\vec 0$.\n\n**Pas à pas :**\n\n1. $M - I_2 = \\begin{pmatrix} -0{,}1 & 0{,}2 \\\\ 0{,}1 & -0{,}2 \\end{pmatrix}$.\n2. 1re ligne : $-0{,}1x + 0{,}2y = 0$, donc $x = 2y$ (la 2e ligne donne la même équation).\n3. Avec $x = 2$ : $y = 1$. Vecteur $(2, 1)$.\n4. Vérification : $M(2, 1) = (1{,}8 + 0{,}2;\\ 0{,}2 + 0{,}8) = (2, 1)$ ✓.\n\n**Erreurs fréquentes :** $(1, 2)$ (coordonnées inversées : $x = 2y$, pas $y = 2x$) ; oublier le $-\\lambda$ sur la diagonale.\n\n**À retenir :** un vecteur propre n'est défini qu'à un facteur près : $(2, 1)$, $(4, 2)$, $(\\frac23, \\frac13)$… sont tous des vecteurs propres pour $1$. On fixe une coordonnée pour en choisir un."
+      },
+      {
+        "intitule": "b) Un vecteur propre pour $\\lambda = 0{,}7$, de la forme `(1, b)`",
+        "type": "vecteur",
+        "reponse": [
+          1,
+          -1
+        ],
+        "refuses": [
+          "(1, 1)",
+          "(1, 2)",
+          "(1, -2)"
+        ],
+        "explication": "**Règle :** on résout $(M - 0{,}7\\,I_2)\\vec v = \\vec 0$.\n\n**Pas à pas :**\n\n1. $M - 0{,}7\\,I_2 = \\begin{pmatrix} 0{,}2 & 0{,}2 \\\\ 0{,}1 & 0{,}1 \\end{pmatrix}$.\n2. 1re ligne : $0{,}2x + 0{,}2y = 0$, donc $y = -x$.\n3. Avec $x = 1$ : $y = -1$. Vecteur $(1, -1)$.\n4. Vérification : $M(1, -1) = (0{,}9 - 0{,}2;\\ 0{,}1 - 0{,}8) = (0{,}7;\\ -0{,}7) = 0{,}7 \\times (1, -1)$ ✓.\n\n**Erreur fréquente :** $(1, 1)$ : erreur de signe dans $0{,}2x + 0{,}2y = 0$.\n\n**À retenir :** vérifie toujours $M\\vec v = \\lambda \\vec v$ : c'est rapide et ça attrape les erreurs de signe."
+      },
+      {
+        "intitule": "c) $P$ (vecteur propre de $1$ en 1re colonne, de $0{,}7$ en 2e), ligne par ligne au format `(a, b, c, d)`",
+        "type": "vecteur",
+        "reponse": [
+          2,
+          1,
+          1,
+          -1
+        ],
+        "acceptes": [
+          "(2; 1; 1; -1)"
+        ],
+        "refuses": [
+          "(2, 1, -1, 1)",
+          "(2, 1, 1, 1)",
+          "(1, 2, -1, 1)"
+        ],
+        "explication": "**Règle :** les **colonnes** de $P$ sont les vecteurs propres, dans le même ordre que les valeurs propres dans $D$.\n\n**Pas à pas :** colonne 1 = $(2, 1)$, colonne 2 = $(1, -1)$. Donc $P = \\begin{pmatrix} 2 & 1 \\\\ 1 & -1 \\end{pmatrix}$ et, ligne par ligne, $(2, 1, 1, -1)$. Alors $D = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0{,}7 \\end{pmatrix}$.\n\nIci $P$ est symétrique : la ranger en lignes ou en colonnes donne le même tableau, mais ce n'est pas le cas en général (voir l'exercice 20, où $P = \\begin{pmatrix} 2 & 3 \\\\ 1 & -1 \\end{pmatrix}$).\n\n**Erreurs fréquentes :** $(1, 2, -1, 1)$ : vecteurs de $0{,}7$ puis de $1$, alors que l'énoncé de la question impose l'ordre $1$ puis $0{,}7$ ; $(2, 1, -1, 1)$ : coordonnées mélangées, la 2e colonne devient $(1, 1)$, qui n'est pas un vecteur propre.\n\n**À retenir :** vecteurs propres en **colonnes**, et même ordre dans $P$ et dans $D$."
+      },
+      {
+        "intitule": "c) $P^{-1}X_0$, au format `(a, b)` (fractions exactes)",
+        "type": "vecteur",
+        "reponse": [
+          "1/3",
+          "-1/6"
+        ],
+        "acceptes": [
+          "(1/3; -1/6)",
+          "(2/6, -1/6)"
+        ],
+        "refuses": [
+          "(1/3, 1/6)",
+          "(1/2, 1/2)",
+          "(-1/3, 1/6)"
+        ],
+        "explication": "**Règle :** $P^{-1} = \\dfrac{1}{\\det P}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$, puis on l'applique **au vecteur** $X_0$ (c'est plus rapide que de calculer $PD^nP^{-1}$ en entier).\n\n**Pas à pas :**\n\n1. $\\det P = 2 \\times (-1) - 1 \\times 1 = -3$.\n2. $P^{-1} = \\dfrac{1}{-3}\\begin{pmatrix} -1 & -1 \\\\ -1 & 2 \\end{pmatrix} = \\dfrac13\\begin{pmatrix} 1 & 1 \\\\ 1 & -2 \\end{pmatrix}$.\n3. $P^{-1}X_0 = \\dfrac13\\begin{pmatrix} 0{,}5 + 0{,}5 \\\\ 0{,}5 - 1 \\end{pmatrix} = \\dfrac13\\begin{pmatrix} 1 \\\\ -0{,}5 \\end{pmatrix} = \\begin{pmatrix} 1/3 \\\\ -1/6 \\end{pmatrix}$.\n4. Contrôle : $P(\\frac13, -\\frac16) = (\\frac23 - \\frac16;\\ \\frac13 + \\frac16) = (\\frac12, \\frac12) = X_0$ ✓.\n\n**Erreurs fréquentes :** oublier le signe $-$ de $\\det P$ (on trouve l'opposé) ; oublier de diviser par $3$.\n\n**À retenir :** calcule $P^{-1}X_0$ (un vecteur) avant tout le reste, et contrôle que $P \\times (P^{-1}X_0) = X_0$."
+      },
+      {
+        "intitule": "c) $v_n$ en fonction de $n$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "2/3-0.7^n/6",
+        "acceptes": [
+          "(4-0.7^n)/6",
+          "2/3-(1/6)*0.7^n",
+          "2/3 - 0,7^n/6"
+        ],
+        "refuses": [
+          "2/3",
+          "2/3+0.7^n/6",
+          "1/2*0.7^n",
+          "1/3+0.7^n/6"
+        ],
+        "explication": "**Règle :** $X_n = PD^n(P^{-1}X_0)$ : on multiplie chaque coordonnée de $P^{-1}X_0$ par la puissance de la valeur propre correspondante, puis on applique $P$.\n\n**Pas à pas :**\n\n1. $D^n = \\begin{pmatrix} 1^n & 0 \\\\ 0 & 0{,}7^n \\end{pmatrix} = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0{,}7^n \\end{pmatrix}$.\n2. $D^n(P^{-1}X_0) = \\left(\\frac13;\\ -\\frac{0{,}7^n}{6}\\right)$.\n3. On applique $P$ : $X_n = \\frac13 \\begin{pmatrix} 2 \\\\ 1 \\end{pmatrix} - \\frac{0{,}7^n}{6}\\begin{pmatrix} 1 \\\\ -1 \\end{pmatrix}$.\n4. 1re coordonnée : $v_n = \\frac23 - \\frac{0{,}7^n}{6}$.\n5. Contrôle $n = 0$ : $\\frac23 - \\frac16 = \\frac12$ ✓ ; $n = 1$ : $\\frac23 - \\frac{0{,}7}{6} = \\frac{4 - 0{,}7}{6} = \\frac{3{,}3}{6} = 0{,}55$, c'est bien $v_1$ ✓.\n\n**Erreurs fréquentes :** se tromper de signe ($+$ au lieu de $-$, à cause du $-\\frac16$) ; donner seulement la limite $\\frac23$.\n\n**À retenir :** $X_n = \\alpha\\,\\lambda_1^n\\,\\vec v_1 + \\beta\\,\\lambda_2^n\\,\\vec v_2$ où $(\\alpha, \\beta) = P^{-1}X_0$ ; vérifie toujours $n = 0$ et $n = 1$."
+      },
+      {
+        "intitule": "c) $c_n$ en fonction de $n$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "1/3+0.7^n/6",
+        "acceptes": [
+          "(2+0.7^n)/6",
+          "1-(2/3-0.7^n/6)"
+        ],
+        "refuses": [
+          "1/3",
+          "1/3-0.7^n/6",
+          "2/3-0.7^n/6"
+        ],
+        "explication": "**Règle :** 2e coordonnée de $X_n = \\frac13(2, 1) - \\frac{0{,}7^n}{6}(1, -1)$.\n\n**Pas à pas :** $c_n = \\frac13 \\times 1 - \\frac{0{,}7^n}{6} \\times (-1) = \\frac13 + \\frac{0{,}7^n}{6}$.\n\nContrôles : $v_n + c_n = \\frac23 + \\frac13 = 1$ ✓ (les termes en $0{,}7^n$ s'annulent) ; $c_0 = \\frac13 + \\frac16 = \\frac12$ ✓ ; $c_1 = \\frac{2 + 0{,}7}{6} = 0{,}45$ ✓.\n\n**Erreur fréquente :** oublier que $-\\times- = +$ avec la coordonnée $-1$ du vecteur propre.\n\n**À retenir :** contrôle gratuit : $c_n = 1 - v_n$ dans une chaîne de Markov à deux états."
+      },
+      {
+        "intitule": "d) La répartition à long terme $\\lim X_n$, au format `(v, c)` (fractions exactes)",
+        "type": "vecteur",
+        "reponse": [
+          "2/3",
+          "1/3"
+        ],
+        "acceptes": [
+          "(2/3; 1/3)",
+          "(4/6, 2/6)"
+        ],
+        "refuses": [
+          "(1/2, 1/2)",
+          "(0, 0)",
+          "(1/3, 2/3)",
+          "(2, 1)"
+        ],
+        "explication": "**Règle :** si $|q| < 1$, alors $q^n \\to 0$. Les termes liés à une valeur propre de valeur absolue $< 1$ disparaissent.\n\n**Pas à pas :** $0 < 0{,}7 < 1$, donc $0{,}7^n \\to 0$ et $v_n \\to \\frac23$, $c_n \\to \\frac13$. À long terme, $\\frac23$ de citadins et $\\frac13$ de ruraux.\n\n**Erreurs fréquentes :** $(\\frac12, \\frac12)$ : c'est la situation de départ ; $(0, 0)$ : seul le terme en $0{,}7^n$ disparaît, pas le terme en $1^n = 1$ ; $(2, 1)$ : c'est un vecteur propre, mais pas une répartition (la somme doit faire $1$).\n\n**À retenir :** la limite est le vecteur propre de la valeur propre $1$, **normalisé** pour que la somme des coordonnées vaille $1$."
+      },
+      {
+        "intitule": "d) Calcule $M \\begin{pmatrix} 2/3 \\\\ 1/3 \\end{pmatrix}$, au format `(a, b)`",
+        "type": "vecteur",
+        "reponse": [
+          "2/3",
+          "1/3"
+        ],
+        "acceptes": [
+          "(2/3; 1/3)"
+        ],
+        "refuses": [
+          "(0, 0)",
+          "(1/3, 2/3)",
+          "(0.7, 0.3)"
+        ],
+        "explication": "**Règle :** une répartition est **stationnaire** si $M$ la laisse inchangée : $MX = X$, c'est-à-dire que $X$ est un vecteur propre pour la valeur propre $1$.\n\n**Pas à pas :**\n\n1. 1re ligne : $0{,}9 \\times \\frac23 + 0{,}2 \\times \\frac13 = 0{,}6 + \\frac{0{,}2}{3} = \\frac{1{,}8 + 0{,}2}{3} = \\frac23$.\n2. 2e ligne : $0{,}1 \\times \\frac23 + 0{,}8 \\times \\frac13 = \\frac{0{,}2 + 0{,}8}{3} = \\frac13$.\n\nOn retrouve $(\\frac23, \\frac13)$ : la répartition limite est inchangée par $M$ (état stationnaire).\n\n**Erreur fréquente :** croire qu'on doit trouver $(0, 0)$ ou une autre répartition : un état stationnaire ne bouge plus.\n\n**À retenir :** état stationnaire $X$ : $MX = X$ et somme des coordonnées $= 1$."
+      }
+    ],
+    "indices": [
+      "Pour a), les citadins de l'année $n + 1$ = ceux qui restent + ceux qui arrivent.",
+      "Pour b), $\\det(M - \\lambda I) = \\lambda^2 - (\\text{trace})\\lambda + \\det M$ ; pour $\\lambda = 1$, $-0{,}1x + 0{,}2y = 0$.",
+      "Pour c), $P = \\begin{pmatrix} 2 & 1 \\\\ 1 & -1 \\end{pmatrix}$ ; calcule d'abord $P^{-1}X_0$, puis multiplie ses coordonnées par $1^n$ et $0{,}7^n$."
+    ],
+    "correction": "**a)** Restent en ville $90\\ \\%$ des citadins, et y arrivent $20\\ \\%$ des ruraux : $v_{n+1} = 0{,}9\\,v_n + 0{,}2\\,c_n$. De même $c_{n+1} = 0{,}1\\,v_n + 0{,}8\\,c_n$. D'où $X_{n+1} = MX_n$ avec $M = \\begin{pmatrix} 0{,}9 & 0{,}2 \\\\ 0{,}1 & 0{,}8 \\end{pmatrix}$.\n\n**b)** $\\det(M - \\lambda I_2) = (0{,}9 - \\lambda)(0{,}8 - \\lambda) - 0{,}02 = \\lambda^2 - 1{,}7\\lambda + 0{,}7 = (\\lambda - 1)(\\lambda - 0{,}7)$.\n\n- $\\lambda = 1$ : $-0{,}1x + 0{,}2y = 0$, vecteur propre $(2, 1)$.\n- $\\lambda = 0{,}7$ : $0{,}2x + 0{,}2y = 0$, vecteur propre $(1, -1)$.\n\n**c)** $P = \\begin{pmatrix} 2 & 1 \\\\ 1 & -1 \\end{pmatrix}$, $D = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0{,}7 \\end{pmatrix}$, $\\det P = -3$, $P^{-1} = \\dfrac13\\begin{pmatrix} 1 & 1 \\\\ 1 & -2 \\end{pmatrix}$.\n\n$P^{-1}X_0 = \\begin{pmatrix} 1/3 \\\\ -1/6 \\end{pmatrix}$, $D^nP^{-1}X_0 = \\begin{pmatrix} 1/3 \\\\ -0{,}7^n/6 \\end{pmatrix}$, d'où\n\n$$v_n = \\frac23 - \\frac{0{,}7^n}{6}, \\qquad c_n = \\frac13 + \\frac{0{,}7^n}{6}$$\n\n(contrôle : $v_0 = c_0 = \\frac12$ et $v_1 = 0{,}55$).\n\n**d)** $0{,}7^n \\to 0$ : à long terme, $\\frac23$ de citadins et $\\frac13$ de ruraux. Et\n\n$$M\\begin{pmatrix} 2/3 \\\\ 1/3 \\end{pmatrix} = \\begin{pmatrix} 0{,}6 + 0{,}2/3 \\\\ 0{,}1 \\times \\frac23 + 0{,}8 \\times \\frac13 \\end{pmatrix} = \\begin{pmatrix} 2/3 \\\\ 1/3 \\end{pmatrix}$$\n\nc'est un vecteur propre pour la valeur propre $1$ (état stationnaire).\n\n> [!tip] À retenir (corrigé du prof)\n> Pour une évolution $X_{n+1} = MX_n$ : on diagonalise $M$, on calcule $X_n = PD^nP^{-1}X_0$ en appliquant d'abord $P^{-1}$ au vecteur, et c'est la plus grande valeur propre (en valeur absolue) qui gouverne le comportement à long terme."
+  },
+  {
+    "id": "ex20-population-deux-classes-age",
+    "titre": "Exercice 20 – Une population à deux classes d’âge",
+    "difficulte": 3,
+    "enonce": "Dans une population animale, chaque adulte donne naissance à $3$ jeunes par an ; la moitié des jeunes survivent et deviennent adultes l'année suivante ; la moitié des adultes survivent d'une année sur l'autre. On note $J_n$ et $A_n$ les effectifs (en milliers) de jeunes et d'adultes l'année $n$, avec $J_0 = 10$, $A_0 = 0$.\n\na) Justifier que $J_{n+1} = 3A_n$ et $A_{n+1} = \\frac12 J_n + \\frac12 A_n$, et écrire ce système sous la forme $X_{n+1} = LX_n$.\n\nb) Montrer que les valeurs propres de $L$ sont $\\frac32$ et $-1$, et donner un vecteur propre pour chacune.\n\nc) En déduire $J_n$ et $A_n$ en fonction de $n$. Vérifier pour $n = 1$.\n\nd) Décrire l'évolution de la population à long terme. Vers quoi tend le rapport $J_n / A_n$ ?",
+    "questions": [
+      {
+        "intitule": "a) Rédige la justification de $J_{n+1} = 3A_n$ et $A_{n+1} = \\frac12 J_n + \\frac12 A_n$.",
+        "type": "auto",
+        "reponse": "- Les jeunes de l'année $n + 1$ sont les petits nés dans l'année : chacun des $A_n$ adultes en a $3$, donc $J_{n+1} = 3A_n$ (les jeunes de l'année $n$ ne font pas de petits).\n- Les adultes de l'année $n + 1$ sont les jeunes survivants (la moitié des $J_n$) et les adultes survivants (la moitié des $A_n$) : $A_{n+1} = \\frac12 J_n + \\frac12 A_n$.\n\nAvec $X_n = \\begin{pmatrix} J_n \\\\ A_n \\end{pmatrix}$, on a $X_{n+1} = LX_n$ où $L = \\begin{pmatrix} 0 & 3 \\\\ \\frac12 & \\frac12 \\end{pmatrix}$.",
+        "explication": "**Règle :** comme pour une chaîne de Markov, on décrit d'où viennent les membres de chaque catégorie l'année suivante. Ici ce n'est **pas** une chaîne de Markov : les naissances créent des individus, les colonnes n'ont pas pour somme $1$.\n\n**Compare ta rédaction :**\n\n1. Jeunes : uniquement les naissances, $3$ par adulte, d'où $3A_n$ et le coefficient $0$ devant $J_n$.\n2. Adultes : jeunes survivants $\\frac12 J_n$ + adultes survivants $\\frac12 A_n$.\n3. Matrice : ligne 1 $= (0, 3)$ (coefficients de $J_{n+1}$), ligne 2 $= (\\frac12, \\frac12)$.\n\n**Erreurs fréquentes :**\n\n- Mettre le $3$ en bas à gauche (confusion lignes / colonnes).\n- Ajouter les jeunes de l'année $n$ dans $J_{n+1}$ : un jeune devient adulte ou meurt, il ne reste pas jeune.\n\n**À retenir :** ligne $i$ de $L$ = coefficients de la catégorie $i$ à l'année $n + 1$."
+      },
+      {
+        "intitule": "a) $L$, ligne par ligne au format `(a, b, c, d)`",
+        "type": "vecteur",
+        "reponse": [
+          0,
+          3,
+          "1/2",
+          "1/2"
+        ],
+        "acceptes": [
+          "(0; 3; 0,5; 0,5)",
+          "(0, 3, 0.5, 0.5)"
+        ],
+        "refuses": [
+          "(0, 1/2, 3, 1/2)",
+          "(3, 0, 1/2, 1/2)",
+          "(1/2, 1/2, 0, 3)"
+        ],
+        "explication": "**Règle :** $X_{n+1} = LX_n$ avec $X_n = (J_n, A_n)$ : la ligne 1 de $L$ donne $J_{n+1}$, la ligne 2 donne $A_{n+1}$.\n\n**Pas à pas :** $J_{n+1} = 0 \\times J_n + 3 \\times A_n$ donne la ligne $(0, 3)$ ; $A_{n+1} = \\frac12 J_n + \\frac12 A_n$ donne la ligne $(\\frac12, \\frac12)$. Donc $L = \\begin{pmatrix} 0 & 3 \\\\ \\frac12 & \\frac12 \\end{pmatrix}$.\n\n**Erreurs fréquentes :** $(0, \\frac12, 3, \\frac12)$ : c'est la transposée ; $(3, 0, \\dots)$ : le $3$ multiplie $A_n$ (2e coordonnée), il va donc en 2e colonne.\n\n**À retenir :** colonne $j$ = ce que devient la catégorie $j$ ; ligne $i$ = d'où vient la catégorie $i$."
+      },
+      {
+        "intitule": "b) Développe $\\det(L - \\lambda I_2)$. Écris $\\lambda$ avec la lettre `x`.",
+        "type": "expression",
+        "reponse": "x^2-x/2-3/2",
+        "acceptes": [
+          "-x(1/2-x)-3/2",
+          "(x-3/2)(x+1)",
+          "x^2-0.5x-1.5"
+        ],
+        "refuses": [
+          "x^2-x/2+3/2",
+          "-x(1/2-x)",
+          "x^2+x/2-3/2",
+          "2x^2-x-3"
+        ],
+        "explication": "**Règle :** $\\det\\begin{pmatrix} a - \\lambda & b \\\\ c & d - \\lambda \\end{pmatrix} = (a - \\lambda)(d - \\lambda) - bc$.\n\n**Pas à pas :**\n\n1. $L - \\lambda I_2 = \\begin{pmatrix} -\\lambda & 3 \\\\ \\frac12 & \\frac12 - \\lambda \\end{pmatrix}$.\n2. $\\det = (-\\lambda)(\\frac12 - \\lambda) - 3 \\times \\frac12 = -\\frac{\\lambda}{2} + \\lambda^2 - \\frac32$.\n3. Donc $\\det(L - \\lambda I_2) = \\lambda^2 - \\frac12\\lambda - \\frac32$.\n4. En multipliant par $2$ : $2\\lambda^2 - \\lambda - 3 = (2\\lambda - 3)(\\lambda + 1)$. Les racines sont $\\frac32$ et $-1$.\n\nContrôle : somme $\\frac32 - 1 = \\frac12 =$ trace ($0 + \\frac12$) ✓ ; produit $-\\frac32 = \\det L = 0 - \\frac32$ ✓.\n\n**Erreurs fréquentes :** $+\\frac32$ au lieu de $-\\frac32$ (on oublie le « $- bc$ ») ; écrire $2\\lambda^2 - \\lambda - 3$ : ce polynôme a les mêmes racines, mais il vaut **deux fois** le déterminant, ce n'est pas le même nombre.\n\n**À retenir :** trace et déterminant contrôlent tout : $\\lambda_1 + \\lambda_2 = $ trace, $\\lambda_1\\lambda_2 = \\det$."
+      },
+      {
+        "intitule": "b) L'ensemble des valeurs propres de $L$, au format `{a, b}`",
+        "type": "ensemble",
+        "reponse": [
+          "3/2",
+          -1
+        ],
+        "acceptes": [
+          "{1.5, -1}",
+          "{-1; 1,5}"
+        ],
+        "refuses": [
+          "{3/2, 1}",
+          "{0, 1/2}",
+          "{-3/2, 1}"
+        ],
+        "explication": "**Règle :** racines de $\\lambda^2 - \\frac12\\lambda - \\frac32 = 0$.\n\n**Pas à pas :** $\\Delta = \\frac14 + 6 = \\frac{25}{4}$, $\\sqrt\\Delta = \\frac52$, $\\lambda = \\dfrac{\\frac12 \\pm \\frac52}{2}$, soit $\\frac32$ ou $-1$.\n\n**Erreurs fréquentes :** lire la diagonale $\\{0, \\frac12\\}$ (la matrice n'est pas triangulaire) ; perdre le signe de $-1$.\n\n**À retenir :** une valeur propre négative fait **osciller** le terme correspondant ($(-1)^n$ alterne entre $1$ et $-1$)."
+      },
+      {
+        "intitule": "b) Un vecteur propre pour $\\lambda = \\frac32$, de la forme `(2, b)`",
+        "type": "vecteur",
+        "reponse": [
+          2,
+          1
+        ],
+        "refuses": [
+          "(2, -1)",
+          "(2, 3)",
+          "(1, 2)"
+        ],
+        "explication": "**Règle :** on résout $(L - \\frac32 I_2)\\vec v = \\vec 0$.\n\n**Pas à pas :**\n\n1. 1re ligne de $L - \\frac32 I_2$ : $(-\\frac32, 3)$, d'où $-\\frac32 x + 3y = 0$, soit $x = 2y$.\n2. Avec $x = 2$ : $y = 1$. Vecteur $(2, 1)$.\n3. Vérification : $L(2, 1) = (0 + 3;\\ 1 + \\frac12) = (3;\\ \\frac32) = \\frac32(2, 1)$ ✓.\n\n**Erreur fréquente :** $(1, 2)$ (coordonnées inversées).\n\n**À retenir :** le vecteur propre de la plus grande valeur propre donne la **proportion** jeunes / adultes à long terme."
+      },
+      {
+        "intitule": "b) Un vecteur propre pour $\\lambda = -1$, de la forme `(3, b)`",
+        "type": "vecteur",
+        "reponse": [
+          3,
+          -1
+        ],
+        "refuses": [
+          "(3, 1)",
+          "(3, -3)",
+          "(-1, 3)"
+        ],
+        "explication": "**Règle :** on résout $(L + I_2)\\vec v = \\vec 0$.\n\n**Pas à pas :**\n\n1. $L + I_2 = \\begin{pmatrix} 1 & 3 \\\\ \\frac12 & \\frac32 \\end{pmatrix}$, 1re ligne : $x + 3y = 0$, soit $x = -3y$.\n2. Avec $x = 3$ : $y = -1$. Vecteur $(3, -1)$.\n3. Vérification : $L(3, -1) = (-3;\\ \\frac32 - \\frac12) = (-3, 1) = -1 \\times (3, -1)$ ✓.\n\n**Erreur fréquente :** oublier que $L - (-1)I_2 = L + I_2$ : on **ajoute** $1$ sur la diagonale.\n\n**À retenir :** $\\lambda$ négatif → on soustrait un négatif → on ajoute."
+      },
+      {
+        "intitule": "c) $J_n$ en fonction de $n$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "4*(3/2)^n+6*(-1)^n",
+        "acceptes": [
+          "4*1.5^n+6(-1)^n",
+          "2*2*(3/2)^n+2*3*(-1)^n"
+        ],
+        "refuses": [
+          "4*(3/2)^n-6*(-1)^n",
+          "4*(3/2)^n",
+          "10*(3/2)^n",
+          "2*(3/2)^n+3*(-1)^n"
+        ],
+        "explication": "**Règle :** $X_n = \\alpha\\left(\\frac32\\right)^n(2, 1) + \\beta(-1)^n(3, -1)$, où $(\\alpha, \\beta) = P^{-1}X_0$.\n\n**Pas à pas :**\n\n1. $P = \\begin{pmatrix} 2 & 3 \\\\ 1 & -1 \\end{pmatrix}$, $\\det P = -2 - 3 = -5$.\n2. $P^{-1} = \\dfrac{1}{-5}\\begin{pmatrix} -1 & -3 \\\\ -1 & 2 \\end{pmatrix} = \\dfrac15\\begin{pmatrix} 1 & 3 \\\\ 1 & -2 \\end{pmatrix}$.\n3. $P^{-1}X_0 = \\frac15(10 + 0;\\ 10 - 0) = (2, 2)$.\n4. $X_n = 2\\left(\\frac32\\right)^n\\begin{pmatrix} 2 \\\\ 1 \\end{pmatrix} + 2(-1)^n\\begin{pmatrix} 3 \\\\ -1 \\end{pmatrix}$.\n5. 1re coordonnée : $J_n = 4\\left(\\frac32\\right)^n + 6(-1)^n$.\n\nContrôle $n = 0$ : $4 + 6 = 10 = J_0$ ✓.\n\n**Erreurs fréquentes :** oublier le coefficient $\\alpha = 2$ (on écrit $2(\\frac32)^n + 3(-1)^n$, qui donne $J_0 = 5$) ; erreur de signe sur $(-1)^n$.\n\n**À retenir :** contrôle $n = 0$ : la formule doit redonner $X_0$."
+      },
+      {
+        "intitule": "c) $A_n$ en fonction de $n$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "2*(3/2)^n-2*(-1)^n",
+        "acceptes": [
+          "2*1.5^n-2(-1)^n",
+          "2((3/2)^n-(-1)^n)"
+        ],
+        "refuses": [
+          "2*(3/2)^n+2*(-1)^n",
+          "2*(3/2)^n",
+          "(3/2)^n-(-1)^n"
+        ],
+        "explication": "**Règle :** 2e coordonnée de $X_n = 2\\left(\\frac32\\right)^n(2, 1) + 2(-1)^n(3, -1)$.\n\n**Pas à pas :** $A_n = 2\\left(\\frac32\\right)^n \\times 1 + 2(-1)^n \\times (-1) = 2\\left(\\frac32\\right)^n - 2(-1)^n$.\n\nContrôle $n = 0$ : $2 - 2 = 0 = A_0$ ✓.\n\n**Erreur fréquente :** oublier la coordonnée $-1$ du 2e vecteur propre ($+2(-1)^n$ au lieu de $-2(-1)^n$, ce qui donne $A_0 = 4$).\n\n**À retenir :** chaque coordonnée de $X_n$ utilise la coordonnée correspondante de **chaque** vecteur propre."
+      },
+      {
+        "intitule": "c) Vérification : $(J_1, A_1)$ au format `(a, b)`",
+        "type": "vecteur",
+        "reponse": [
+          0,
+          5
+        ],
+        "refuses": [
+          "(10, 0)",
+          "(6, 3)",
+          "(12, 1)"
+        ],
+        "explication": "**Règle :** on calcule $X_1$ de deux façons : avec les formules, et directement avec $X_1 = LX_0$. Les deux doivent coïncider.\n\n**Pas à pas :**\n\n1. Formules : $J_1 = 4 \\times \\frac32 + 6 \\times (-1) = 6 - 6 = 0$ ; $A_1 = 2 \\times \\frac32 - 2 \\times (-1) = 3 + 2 = 5$.\n2. Directement : $J_1 = 3A_0 = 0$ ✓ ; $A_1 = \\frac12 J_0 + \\frac12 A_0 = 5$ ✓.\n\n**Erreur fréquente :** $(6, 3)$ : on a oublié les termes en $(-1)^n$.\n\n**À retenir :** vérifier $n = 1$ avec la relation de départ, c'est 30 secondes et ça valide toute la diagonalisation."
+      },
+      {
+        "intitule": "d) Comment évolue la population à long terme ?",
+        "type": "choix",
+        "choix": [
+          "Elle est multipliée par environ $1{,}5$ chaque année ; l'oscillation due à $(-1)^n$ devient négligeable",
+          "Elle s'éteint, car l'une des valeurs propres est négative",
+          "Elle se stabilise vers un effectif fixe",
+          "Elle oscille indéfiniment entre deux valeurs, à cause de $(-1)^n$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** à long terme, c'est la valeur propre de plus grande **valeur absolue** qui gouverne : ici $|\\frac32| > |-1|$.\n\n**Pas à pas :** $\\left(\\frac32\\right)^n \\to +\\infty$, alors que $6(-1)^n$ reste égal à $\\pm 6$. Le terme en $\\left(\\frac32\\right)^n$ devient énorme devant $\\pm 6$ : $J_n \\approx 4\\left(\\frac32\\right)^n$, $A_n \\approx 2\\left(\\frac32\\right)^n$. La population croît d'environ $50\\ \\%$ par an.\n\n**Les autres réponses :**\n\n- « Elle s'éteint » : une valeur propre négative ne fait pas disparaître, elle fait **alterner** un terme ; et ce terme est écrasé par $\\left(\\frac32\\right)^n$.\n- « Se stabilise » : il faudrait une plus grande valeur propre égale à $1$.\n- « Oscille indéfiniment » : l'oscillation existe mais devient négligeable devant la croissance.\n\n**À retenir :** plus grande $|\\lambda| > 1$ → croissance ; $= 1$ → stabilisation ; $< 1$ → extinction."
+      },
+      {
+        "intitule": "d) Vers quoi tend le rapport $J_n / A_n$ ?",
+        "type": "nombre",
+        "reponse": 2,
+        "refuses": [
+          "0.5",
+          "1.5",
+          "3",
+          "-3"
+        ],
+        "explication": "**Règle :** on divise numérateur et dénominateur par le terme dominant $\\left(\\frac32\\right)^n$.\n\n**Pas à pas :**\n\n$$\\frac{J_n}{A_n} = \\frac{4\\left(\\frac32\\right)^n + 6(-1)^n}{2\\left(\\frac32\\right)^n - 2(-1)^n} = \\frac{4 + 6\\left(-\\frac23\\right)^n}{2 - 2\\left(-\\frac23\\right)^n}$$\n\nComme $\\left|-\\frac23\\right| < 1$, $\\left(-\\frac23\\right)^n \\to 0$ et le rapport tend vers $\\frac42 = 2$ : deux jeunes pour un adulte, c'est la direction du vecteur propre $(2, 1)$.\n\n**Erreurs fréquentes :** $\\frac12$ (rapport inversé $A_n / J_n$) ; $1{,}5$ (c'est le facteur de croissance, pas le rapport).\n\n**À retenir :** le rapport des coordonnées tend vers celui du vecteur propre de la valeur propre dominante."
+      }
+    ],
+    "indices": [
+      "Pour a), les jeunes de l'année $n + 1$ ne viennent que des naissances.",
+      "Pour b), $\\det(L - \\lambda I) = \\lambda^2 - \\frac12\\lambda - \\frac32$ ; multiplie par $2$ pour factoriser.",
+      "Pour c), $P = \\begin{pmatrix} 2 & 3 \\\\ 1 & -1 \\end{pmatrix}$ et $P^{-1}X_0 = (2, 2)$."
+    ],
+    "correction": "**a)** Les jeunes de l'année $n + 1$ naissent des $A_n$ adultes ($3$ chacun) : $J_{n+1} = 3A_n$. Les adultes de l'année $n + 1$ sont les jeunes survivants et les adultes survivants : $A_{n+1} = \\frac12 J_n + \\frac12 A_n$. Avec $X_n = \\begin{pmatrix} J_n \\\\ A_n \\end{pmatrix}$ : $X_{n+1} = LX_n$, $L = \\begin{pmatrix} 0 & 3 \\\\ \\frac12 & \\frac12 \\end{pmatrix}$.\n\n**b)** $\\det(L - \\lambda I_2) = -\\lambda\\left(\\frac12 - \\lambda\\right) - \\frac32 = \\lambda^2 - \\frac12\\lambda - \\frac32$, soit $\\frac12(2\\lambda^2 - \\lambda - 3) = \\frac12(2\\lambda - 3)(\\lambda + 1)$ : valeurs propres $\\frac32$ et $-1$.\n\n- $\\lambda = \\frac32$ : $-\\frac32 x + 3y = 0$, vecteur $(2, 1)$.\n- $\\lambda = -1$ : $x + 3y = 0$, vecteur $(3, -1)$.\n\n**c)** $P = \\begin{pmatrix} 2 & 3 \\\\ 1 & -1 \\end{pmatrix}$, $\\det P = -5$, $P^{-1} = \\dfrac15\\begin{pmatrix} 1 & 3 \\\\ 1 & -2 \\end{pmatrix}$, $P^{-1}X_0 = \\begin{pmatrix} 2 \\\\ 2 \\end{pmatrix}$. Donc\n\n$$X_n = 2\\left(\\frac32\\right)^n\\begin{pmatrix} 2 \\\\ 1 \\end{pmatrix} + 2(-1)^n\\begin{pmatrix} 3 \\\\ -1 \\end{pmatrix}, \\quad J_n = 4\\left(\\frac32\\right)^n + 6(-1)^n, \\quad A_n = 2\\left(\\frac32\\right)^n - 2(-1)^n$$\n\nVérification : $J_1 = 6 - 6 = 0 = 3A_0$ et $A_1 = 3 + 2 = 5 = \\frac12 J_0$.\n\n**d)** Le terme en $\\left(\\frac32\\right)^n$ domine : la population est multipliée par environ $1{,}5$ chaque année, et l'oscillation due à $(-1)^n$ devient négligeable. $\\dfrac{J_n}{A_n} \\to \\dfrac42 = 2$ : à long terme, deux jeunes pour un adulte, soit la direction du vecteur propre $(2, 1)$.\n\n> [!tip] À retenir (corrigé du prof)\n> Pour une évolution $X_{n+1} = MX_n$ : on diagonalise $M$, on calcule $X_n = PD^nP^{-1}X_0$ en appliquant d'abord $P^{-1}$ au vecteur, et c'est la plus grande valeur propre (en valeur absolue) qui gouverne le comportement à long terme."
+  },
+  {
+    "id": "ex21-deux-sites-trafic",
+    "titre": "Exercice 21 – Deux sites qui s’échangent du trafic",
+    "difficulte": 2,
+    "enonce": "Deux sites web reçoivent des requêtes. À chaque étape, chaque site double son propre trafic et reçoit en plus le trafic de l'autre : $a_{n+1} = 2a_n + b_n$ et $b_{n+1} = a_n + 2b_n$, avec $a_0 = 100$ et $b_0 = 0$.\n\na) Écrire le système sous forme matricielle avec $S = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$.\n\nb) Diagonaliser $S$, puis calculer $S^n$.\n\nc) En déduire $a_n$ et $b_n$. Que vaut $a_n - b_n$ ? Vers quoi tend $a_n / b_n$ ? Interpréter.",
+    "questions": [
+      {
+        "intitule": "a) Écris le système sous forme matricielle.",
+        "type": "auto",
+        "reponse": "$$\\begin{pmatrix} a_{n+1} \\\\ b_{n+1} \\end{pmatrix} = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}\\begin{pmatrix} a_n \\\\ b_n \\end{pmatrix}$$\n\nc'est-à-dire $X_{n+1} = SX_n$ avec $X_n = \\begin{pmatrix} a_n \\\\ b_n \\end{pmatrix}$. En effet, la 1re ligne donne $2a_n + 1 \\times b_n = a_{n+1}$ et la 2e ligne $1 \\times a_n + 2b_n = b_{n+1}$.",
+        "explication": "**Règle :** on range les inconnues dans un vecteur colonne $X_n$ ; la ligne $i$ de la matrice contient les coefficients de la $i$-ème équation.\n\n**Compare ta rédaction :** tu dois avoir écrit le vecteur $X_n = (a_n, b_n)$ en colonne, la matrice $S$, et **vérifié** une ligne au moins ($2a_n + b_n$ pour la première).\n\n**Erreur fréquente :** écrire $X_{n+1} = X_n S$ (produit dans le mauvais ordre : un vecteur colonne se met à droite).\n\n**À retenir :** $X_{n+1} = SX_n$, la matrice à gauche du vecteur."
+      },
+      {
+        "intitule": "a) $X_1 = (a_1, b_1)$, au format `(a, b)`",
+        "type": "vecteur",
+        "reponse": [
+          200,
+          100
+        ],
+        "refuses": [
+          "(100, 0)",
+          "(200, 0)",
+          "(100, 200)"
+        ],
+        "explication": "**Règle :** $X_1 = SX_0$.\n\n**Pas à pas :** $a_1 = 2 \\times 100 + 0 = 200$ ; $b_1 = 100 + 2 \\times 0 = 100$.\n\n**Erreur fréquente :** $(200, 0)$ : on oublie que $b$ reçoit le trafic de $a$.\n\n**À retenir :** chaque étape mélange les deux sites : c'est pour ça qu'on a besoin d'une matrice."
+      },
+      {
+        "intitule": "b) L'ensemble des valeurs propres de $S$, au format `{a, b}`",
+        "type": "ensemble",
+        "reponse": [
+          1,
+          3
+        ],
+        "acceptes": [
+          "{3, 1}",
+          "{3; 1}"
+        ],
+        "refuses": [
+          "{2}",
+          "{2, 1}",
+          "{-1, -3}"
+        ],
+        "explication": "**Règle :** racines de $\\det(S - \\lambda I_2) = 0$.\n\n**Pas à pas :**\n\n1. $\\det(S - \\lambda I_2) = (2 - \\lambda)^2 - 1 \\times 1 = (2 - \\lambda)^2 - 1$.\n2. Identité $u^2 - 1 = (u - 1)(u + 1)$ avec $u = 2 - \\lambda$ : $(1 - \\lambda)(3 - \\lambda)$, soit $(\\lambda - 1)(\\lambda - 3)$.\n3. Valeurs propres : $1$ et $3$.\n\nContrôle : somme $4 =$ trace ; produit $3 = \\det S = 4 - 1$ ✓.\n\n**Erreurs fréquentes :** $\\{2\\}$ en lisant la diagonale (la matrice n'est pas triangulaire) ; $\\{-1, -3\\}$ (signes inversés en résolvant $(\\lambda - 1)(\\lambda - 3) = 0$).\n\n**À retenir :** $(a - \\lambda)^2 - b^2 = (a - b - \\lambda)(a + b - \\lambda)$ : valeurs propres $a - b$ et $a + b$."
+      },
+      {
+        "intitule": "b) Un vecteur propre pour $\\lambda = 3$, de la forme `(1, b)`",
+        "type": "vecteur",
+        "reponse": [
+          1,
+          1
+        ],
+        "refuses": [
+          "(1, -1)",
+          "(1, 3)",
+          "(1, 2)"
+        ],
+        "explication": "**Règle :** on résout $(S - 3I_2)\\vec v = \\vec 0$.\n\n**Pas à pas :** $S - 3I_2 = \\begin{pmatrix} -1 & 1 \\\\ 1 & -1 \\end{pmatrix}$ ; $-x + y = 0$, donc $y = x$. Avec $x = 1$ : $(1, 1)$. Vérification : $S(1, 1) = (3, 3)$ ✓.\n\n**Erreur fréquente :** $(1, -1)$ : c'est le vecteur de l'autre valeur propre.\n\n**À retenir :** $(1, 1)$ = les deux sites ont le même trafic."
+      },
+      {
+        "intitule": "b) Un vecteur propre pour $\\lambda = 1$, de la forme `(1, b)`",
+        "type": "vecteur",
+        "reponse": [
+          1,
+          -1
+        ],
+        "refuses": [
+          "(1, 1)",
+          "(1, 0)"
+        ],
+        "explication": "**Règle :** on résout $(S - I_2)\\vec v = \\vec 0$.\n\n**Pas à pas :** $S - I_2 = \\begin{pmatrix} 1 & 1 \\\\ 1 & 1 \\end{pmatrix}$ ; $x + y = 0$, donc $y = -x$. Avec $x = 1$ : $(1, -1)$. Vérification : $S(1, -1) = (2 - 1;\\ 1 - 2) = (1, -1)$ ✓.\n\n**Erreur fréquente :** $(1, 1)$ : erreur de signe.\n\n**À retenir :** $(1, -1)$ = l'**écart** entre les deux sites ; valeur propre $1$ = cet écart ne change pas."
+      },
+      {
+        "intitule": "b) Le coefficient $(1, 1)$ de $S^n$, en fonction de $n$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "(3^n+1)/2",
+        "acceptes": [
+          "3^n/2+1/2",
+          "0.5*(3^n+1)"
+        ],
+        "refuses": [
+          "3^n",
+          "(3^n-1)/2",
+          "2^n",
+          "3^n+1"
+        ],
+        "explication": "**Règle :** $S^n = PD^nP^{-1}$.\n\n**Pas à pas :**\n\n1. $P = \\begin{pmatrix} 1 & 1 \\\\ 1 & -1 \\end{pmatrix}$ (vecteur de $3$, puis de $1$), $D = \\begin{pmatrix} 3 & 0 \\\\ 0 & 1 \\end{pmatrix}$.\n2. $\\det P = -1 - 1 = -2$, $P^{-1} = \\dfrac{1}{-2}\\begin{pmatrix} -1 & -1 \\\\ -1 & 1 \\end{pmatrix} = \\dfrac12\\begin{pmatrix} 1 & 1 \\\\ 1 & -1 \\end{pmatrix}$.\n3. $PD^n = \\begin{pmatrix} 3^n & 1 \\\\ 3^n & -1 \\end{pmatrix}$.\n4. $PD^nP^{-1} = \\dfrac12\\begin{pmatrix} 3^n + 1 & 3^n - 1 \\\\ 3^n - 1 & 3^n + 1 \\end{pmatrix}$.\n\nCoefficient $(1, 1)$ : $\\dfrac{3^n + 1}{2}$. Contrôle $n = 1$ : $\\frac{4}{2} = 2$ ✓ ; $n = 0$ : $1$ ✓ (car $S^0 = I_2$).\n\n**Erreurs fréquentes :** oublier le $\\frac12$ de $P^{-1}$ ; élever $S$ coefficient par coefficient ($2^n$).\n\n**À retenir :** contrôle $n = 0$ ($S^0 = I$) et $n = 1$ ($S^1 = S$)."
+      },
+      {
+        "intitule": "b) $S^2$, ligne par ligne au format `(a, b, c, d)`",
+        "type": "vecteur",
+        "reponse": [
+          5,
+          4,
+          4,
+          5
+        ],
+        "refuses": [
+          "(4, 1, 1, 4)",
+          "(5, 4, 4, 4)"
+        ],
+        "explication": "**Règle :** on applique la formule de $S^n$ avec $n = 2$ (ou on calcule $S \\times S$, ce qui sert de vérification).\n\n**Pas à pas :** $3^2 = 9$ ; $\\frac{9 + 1}{2} = 5$ et $\\frac{9 - 1}{2} = 4$. Donc $S^2 = \\begin{pmatrix} 5 & 4 \\\\ 4 & 5 \\end{pmatrix}$. Direct : $(2, 1) \\cdot (2, 1) = 5$ et $(2, 1) \\cdot (1, 2) = 4$ ✓.\n\n**Erreur fréquente :** $(4, 1, 1, 4)$ : carré de chaque coefficient.\n\n**À retenir :** $S^2 = S \\times S$ (ligne × colonne), jamais coefficient par coefficient."
+      },
+      {
+        "intitule": "c) $a_n$ en fonction de $n$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "50(3^n+1)",
+        "acceptes": [
+          "50*3^n+50",
+          "100*(3^n+1)/2"
+        ],
+        "refuses": [
+          "100*3^n",
+          "50*3^n",
+          "50(3^n-1)",
+          "100(3^n+1)"
+        ],
+        "explication": "**Règle :** $X_n = S^nX_0$, avec $X_0 = (100, 0)$ : seule la 1re colonne de $S^n$ compte.\n\n**Pas à pas :** $a_n = \\dfrac{3^n + 1}{2} \\times 100 + \\dfrac{3^n - 1}{2} \\times 0 = 50(3^n + 1)$.\n\nContrôles : $a_0 = 50 \\times 2 = 100$ ✓ ; $a_1 = 50 \\times 4 = 200$ ✓.\n\n**Erreurs fréquentes :** $100 \\times 3^n$ (on ne garde que la valeur propre dominante) ; oublier le $\\frac12$ ($100(3^n + 1)$, qui donne $a_0 = 200$).\n\n**À retenir :** vérifie $a_0$ : c'est la donnée de l'énoncé."
+      },
+      {
+        "intitule": "c) $b_n$ en fonction de $n$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "50(3^n-1)",
+        "acceptes": [
+          "50*3^n-50"
+        ],
+        "refuses": [
+          "50(3^n+1)",
+          "50*3^n",
+          "100*3^n"
+        ],
+        "explication": "**Règle :** 2e coordonnée de $S^nX_0$.\n\n**Pas à pas :** $b_n = \\dfrac{3^n - 1}{2} \\times 100 + \\dfrac{3^n + 1}{2} \\times 0 = 50(3^n - 1)$.\n\nContrôles : $b_0 = 50 \\times 0 = 0$ ✓ ; $b_1 = 50 \\times 2 = 100$ ✓.\n\n**À retenir :** quand $X_0$ n'a qu'une coordonnée non nulle, $X_n$ = la colonne correspondante de $S^n$ multipliée par cette coordonnée."
+      },
+      {
+        "intitule": "c) $a_n - b_n$ (un nombre)",
+        "type": "nombre",
+        "reponse": 100,
+        "refuses": [
+          "0",
+          "50",
+          "200"
+        ],
+        "explication": "**Règle :** on soustrait les deux formules.\n\n**Pas à pas :** $50(3^n + 1) - 50(3^n - 1) = 50 \\times 3^n + 50 - 50 \\times 3^n + 50 = 100$, pour tout $n$.\n\nExplication directe : $a_{n+1} - b_{n+1} = (2a_n + b_n) - (a_n + 2b_n) = a_n - b_n$ ; l'écart ne change jamais, il vaut toujours $a_0 - b_0 = 100$. C'est le sens de la valeur propre $1$ associée à $(1, -1)$.\n\n**Erreur fréquente :** $0$ en pensant que les sites s'équilibrent exactement.\n\n**À retenir :** une valeur propre égale à $1$ signale une quantité **conservée**."
+      },
+      {
+        "intitule": "c) Vers quoi tend $a_n / b_n$ ?",
+        "type": "nombre",
+        "reponse": 1,
+        "refuses": [
+          "0",
+          "3",
+          "100"
+        ],
+        "explication": "**Règle :** on divise par le terme dominant $3^n$.\n\n**Pas à pas :** $\\dfrac{a_n}{b_n} = \\dfrac{3^n + 1}{3^n - 1} = \\dfrac{1 + 3^{-n}}{1 - 3^{-n}}$ (pour $n \\geq 1$). Comme $3^{-n} \\to 0$, le rapport tend vers $1$.\n\n**Erreurs fréquentes :** $3$ (facteur de croissance) ; $0$ ou $+\\infty$ (en croyant que l'écart de $100$ compte encore).\n\n**À retenir :** le rapport tend vers celui des coordonnées du vecteur propre dominant, ici $(1, 1)$."
+      },
+      {
+        "intitule": "c) Comment interpréter ces résultats ?",
+        "type": "choix",
+        "choix": [
+          "Le trafic est multiplié par environ $3$ à chaque étape ; l'écart de $100$ requêtes reste fixe et devient négligeable : les charges s'équilibrent",
+          "Le site $a$ garde toujours beaucoup plus de trafic que $b$, car $a_n - b_n$ ne tend pas vers $0$",
+          "Le trafic total se stabilise, car l'une des valeurs propres vaut $1$",
+          "Le trafic de $b$ finit par dépasser celui de $a$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** la plus grande valeur propre ($3$) gouverne la croissance ; la direction de son vecteur propre $(1, 1)$ donne la répartition limite.\n\n**Pas à pas :** $a_n$ et $b_n$ sont de l'ordre de $50 \\times 3^n$ ; l'écart vaut toujours $100$, mais $\\frac{100}{50 \\times 3^n} \\to 0$ : en **proportion**, il disparaît. Les deux sites tendent vers une charge équilibrée.\n\n**Les autres réponses :**\n\n- « $a$ garde beaucoup plus » : $100$ requêtes de plus sur des millions, c'est négligeable ; le rapport tend vers $1$.\n- « Le total se stabilise » : le total $a_n + b_n = 100 \\times 3^n$ explose ; la valeur propre $1$ concerne seulement l'écart.\n- « $b$ dépasse $a$ » : impossible, $a_n - b_n = 100 > 0$ toujours.\n\n**À retenir :** écart constant + total qui explose = rapport qui tend vers $1$."
+      }
+    ],
+    "indices": [
+      "Pour b), $\\det(S - \\lambda I) = (2 - \\lambda)^2 - 1$ : c'est une différence de deux carrés.",
+      "Pour b), $P = \\begin{pmatrix} 1 & 1 \\\\ 1 & -1 \\end{pmatrix}$ et $P^{-1} = \\frac12 P$.",
+      "Pour c), $X_n = S^nX_0$ avec $X_0 = (100, 0)$ : seule la 1re colonne de $S^n$ sert."
+    ],
+    "correction": "**a)** $\\begin{pmatrix} a_{n+1} \\\\ b_{n+1} \\end{pmatrix} = S\\begin{pmatrix} a_n \\\\ b_n \\end{pmatrix}$ avec $S = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$.\n\n**b)** $\\det(S - \\lambda I_2) = (2 - \\lambda)^2 - 1 = (\\lambda - 1)(\\lambda - 3)$. Vecteurs propres : $(1, 1)$ pour $3$, $(1, -1)$ pour $1$. Avec $P = \\begin{pmatrix} 1 & 1 \\\\ 1 & -1 \\end{pmatrix}$ et $P^{-1} = \\dfrac12\\begin{pmatrix} 1 & 1 \\\\ 1 & -1 \\end{pmatrix}$ :\n\n$$S^n = P\\begin{pmatrix} 3^n & 0 \\\\ 0 & 1 \\end{pmatrix}P^{-1} = \\frac12\\begin{pmatrix} 3^n + 1 & 3^n - 1 \\\\ 3^n - 1 & 3^n + 1 \\end{pmatrix}$$\n\n**c)** $X_n = S^nX_0$ avec $X_0 = (100, 0)$ : $a_n = 50(3^n + 1)$ et $b_n = 50(3^n - 1)$. Donc $a_n - b_n = 100$ pour tout $n$, et\n\n$$\\frac{a_n}{b_n} = \\frac{3^n + 1}{3^n - 1} \\xrightarrow[n \\to +\\infty]{} 1$$\n\nLe trafic est multiplié par $3$ à chaque étape, et l'écart initial de $100$ requêtes devient négligeable devant le trafic total : les deux sites tendent vers une charge équilibrée.\n\n> [!tip] À retenir (corrigé du prof)\n> Pour une évolution $X_{n+1} = MX_n$ : on diagonalise $M$, on calcule $X_n = PD^nP^{-1}X_0$ en appliquant d'abord $P^{-1}$ au vecteur, et c'est la plus grande valeur propre (en valeur absolue) qui gouverne le comportement à long terme."
+  }
+]

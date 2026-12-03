@@ -1,0 +1,430 @@
+[
+  {
+    "id": "ex7-somme-des-carres",
+    "titre": "Exercice 7 – Somme des carrés par télescopage",
+    "difficulte": 2,
+    "enonce": "**a)** Développer $(i+1)^3 - i^3$.\n\n**b)** En sommant cette égalité pour $i$ allant de $0$ à $n$, montrer que\n$$\\sum_{i=0}^{n} i^2 = \\frac{n(n+1)(2n+1)}{6}.$$\n\n**c)** Vérifier la formule pour $n = 3$.\n\n**d)** *(Pour aller plus loin)* Par la même méthode avec $(i+1)^4 - i^4$, établir\n$$\\sum_{i=0}^{n} i^3 = \\left(\\frac{n(n+1)}{2}\\right)^2.$$",
+    "questions": [
+      {
+        "intitule": "a) Développe et simplifie $(i+1)^3 - i^3$ (écris ta réponse avec la lettre $i$, puissance avec ^).",
+        "type": "expression",
+        "variable": "i",
+        "reponse": "3i^2+3i+1",
+        "acceptes": [
+          "1 + 3i + 3i^2",
+          "3i(i+1)+1",
+          "3*i^2 + 3*i + 1"
+        ],
+        "refuses": [
+          "3i^2+3i",
+          "1",
+          "i^3+3i^2+3i+1",
+          "3i^2+1",
+          "3i^2+2i+1"
+        ],
+        "explication": "**Règle :** $(a+b)^3 = a^3 + 3a^2b + 3ab^2 + b^3$ (coefficients $1, 3, 3, 1$ du triangle de Pascal).\n\n**Pas à pas :**\n1. Avec $a = i$ et $b = 1$ : $(i+1)^3 = i^3 + 3i^2 \\times 1 + 3i \\times 1^2 + 1^3 = i^3 + 3i^2 + 3i + 1$.\n2. On retire $i^3$ : $(i+1)^3 - i^3 = 3i^2 + 3i + 1$. Le $i^3$ disparaît : c'est tout l'intérêt, il ne reste qu'un polynôme de degré 2.\n3. Contrôle avec $i = 2$ : $3^3 - 2^3 = 27 - 8 = 19$ et $3 \\times 4 + 3 \\times 2 + 1 = 19$ ✓.\n\n**Erreurs fréquentes :**\n- écrire $(i+1)^3 = i^3 + 1$ : on oublie les deux termes du milieu, il reste alors $1$ ;\n- oublier de soustraire $i^3$ ($i^3 + 3i^2 + 3i + 1$) ;\n- oublier le terme $1^3 = 1$ ($3i^2 + 3i$).\n\n**À retenir :** $(i+1)^3 - i^3 = 3i^2 + 3i + 1$ : la différence de deux cubes voisins fait apparaître des carrés, c'est le point de départ du télescopage."
+      },
+      {
+        "intitule": "b) Que vaut la somme télescopique $\\sum_{i=0}^{n} \\big((i+1)^3 - i^3\\big)$ ? (en fonction de $n$)",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "(n+1)^3",
+        "acceptes": [
+          "n^3+3n^2+3n+1"
+        ],
+        "refuses": [
+          "n^3",
+          "(n+1)^3-1",
+          "(n+1)^3+1",
+          "0"
+        ],
+        "explication": "**Règle :** dans une somme **télescopique** $\\sum (a_{i+1} - a_i)$, chaque terme s'annule avec le suivant : il ne reste que **le dernier moins le premier**.\n\n**Pas à pas :** on écrit les termes un par un.\n\n| $i$ | terme |\n|---|---|\n| $0$ | $1^3 - 0^3$ |\n| $1$ | $2^3 - 1^3$ |\n| $2$ | $3^3 - 2^3$ |\n| … | … |\n| $n$ | $(n+1)^3 - n^3$ |\n\nLe $+1^3$ de la ligne $0$ s'annule avec le $-1^3$ de la ligne $1$, le $+2^3$ avec le $-2^3$, etc. Il reste le $+(n+1)^3$ de la dernière ligne et le $-0^3 = 0$ de la première : la somme vaut $(n+1)^3$.\n\nContrôle avec $n = 1$ : $(1 - 0) + (8 - 1) = 8 = 2^3$ ✓.\n\n**Erreurs fréquentes :**\n- $n^3$ : le dernier terme est $(n+1)^3$, pas $n^3$ (pour $i = n$, on a $(n+1)^3$) ;\n- $(n+1)^3 - 1$ : ce serait le résultat si la somme commençait à $i = 1$ ; ici elle commence à $0$ et $0^3 = 0$.\n\n**À retenir :** somme télescopique = dernier terme « en avant » moins premier terme « en arrière » : $\\sum_{i=0}^{n}(a_{i+1} - a_i) = a_{n+1} - a_0$."
+      },
+      {
+        "intitule": "b) Rappel utile pour la suite : que vaut $\\sum_{i=0}^{n} i$ ? (en fonction de $n$)",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "n(n+1)/2",
+        "acceptes": [
+          "(n^2+n)/2",
+          "0.5n(n+1)",
+          "n^2/2 + n/2"
+        ],
+        "refuses": [
+          "n(n-1)/2",
+          "n(n+1)",
+          "(n+1)(n+2)/2",
+          "n^2/2"
+        ],
+        "explication": "**Règle (somme de Gauss) :** $0 + 1 + 2 + \\dots + n = \\frac{n(n+1)}{2}$. Le terme $i = 0$ vaut $0$, donc commencer à $0$ ou à $1$ ne change rien.\n\n**Pas à pas (l'astuce de Gauss) :** on écrit la somme à l'endroit et à l'envers, puis on additionne colonne par colonne : $(1 + n) + (2 + (n-1)) + \\dots$ ; chaque colonne vaut $n + 1$ et il y a $n$ colonnes (de $1$ à $n$). Donc $2S = n(n+1)$ et $S = \\frac{n(n+1)}{2}$.\n\nContrôle avec $n = 4$ : $1 + 2 + 3 + 4 = 10$ et $\\frac{4 \\times 5}{2} = 10$ ✓.\n\n**Erreurs fréquentes :** $\\frac{n(n-1)}{2}$ (c'est la somme de $0$ à $n - 1$) ; oublier de diviser par $2$.\n\n**À retenir :** $\\sum_{i=0}^{n} i = \\frac{n(n+1)}{2}$, formule à connaître par cœur : elle sert à chaque télescopage."
+      },
+      {
+        "intitule": "b) Rédige la démonstration de $\\sum_{i=0}^{n} i^2 = \\frac{n(n+1)(2n+1)}{6}$ comme à l'examen, puis compare avec la réponse modèle.",
+        "type": "auto",
+        "reponse": "On note $S = \\sum_{i=0}^{n} i^2$.\n\n**1. On somme l'égalité du a)** pour $i = 0, 1, \\dots, n$ :\n$$\\sum_{i=0}^{n} \\big((i+1)^3 - i^3\\big) = \\sum_{i=0}^{n} \\big(3i^2 + 3i + 1\\big).$$\n\n**2. Le membre de gauche est télescopique** :\n$$(1^3 - 0^3) + (2^3 - 1^3) + \\dots + \\big((n+1)^3 - n^3\\big) = (n+1)^3 - 0^3 = (n+1)^3.$$\n\n**3. Le membre de droite se coupe en trois sommes** (linéarité) :\n$$3\\sum_{i=0}^{n} i^2 + 3\\sum_{i=0}^{n} i + \\sum_{i=0}^{n} 1 = 3S + 3 \\cdot \\frac{n(n+1)}{2} + (n+1),$$\ncar $\\sum_{i=0}^{n} 1 = n + 1$ (il y a $n + 1$ termes, de $0$ à $n$).\n\n**4. On isole $3S$** puis on factorise par $(n+1)$ :\n$$3S = (n+1)^3 - \\frac{3n(n+1)}{2} - (n+1) = (n+1)\\left[(n+1)^2 - \\frac{3n}{2} - 1\\right].$$\nDans le crochet : $(n+1)^2 - 1 = n^2 + 2n$, donc $n^2 + 2n - \\frac{3n}{2} = n^2 + \\frac{n}{2} = \\frac{n(2n+1)}{2}$. Ainsi\n$$3S = \\frac{n(n+1)(2n+1)}{2}.$$\n\n**5. On divise par 3** :\n$$S = \\sum_{i=0}^{n} i^2 = \\frac{n(n+1)(2n+1)}{6}.$$",
+        "explication": "**Ce que le correcteur attend, dans l'ordre :**\n1. sommer l'égalité du a) de $i = 0$ à $n$ (une égalité vraie pour chaque $i$ reste vraie quand on additionne) ;\n2. reconnaître le **télescopage** à gauche : il reste $(n+1)^3$ ;\n3. couper la droite en trois sommes avec la **linéarité** : $3S + 3\\sum i + \\sum 1$ ;\n4. remplacer $\\sum i$ par $\\frac{n(n+1)}{2}$ et $\\sum 1$ par $n + 1$ ;\n5. isoler $S$ en **factorisant par $(n+1)$** (bien plus rapide que tout développer).\n\n**Pièges :**\n- $\\sum_{i=0}^{n} 1 = n + 1$, pas $n$ : on compte les termes de $0$ à $n$ inclus ;\n- oublier le facteur $3$ devant $\\sum i$ ;\n- développer $(n+1)^3$ puis tout regrouper marche aussi, mais on se trompe plus facilement : factoriser par $(n+1)$ dès qu'on le voit partout.\n\n**Contrôle final conseillé :** tester la formule obtenue avec $n = 1$ : $0 + 1 = 1$ et $\\frac{1 \\times 2 \\times 3}{6} = 1$ ✓.\n\n**À retenir :** pour trouver $\\sum i^p$, on télescope $(i+1)^{p+1} - i^{p+1}$, on coupe en sommes connues et on isole la somme cherchée."
+      },
+      {
+        "intitule": "c) Pour $n = 3$, calcule $\\sum_{i=0}^{3} i^2$ (directement, puis avec la formule : les deux doivent donner le même nombre).",
+        "type": "nombre",
+        "reponse": 14,
+        "refuses": [
+          "30",
+          "13",
+          "36",
+          "6",
+          "28"
+        ],
+        "explication": "**Règle :** vérifier une formule, c'est calculer les deux côtés séparément et constater qu'ils sont égaux.\n\n**Pas à pas :**\n- **Directement :** $0^2 + 1^2 + 2^2 + 3^2 = 0 + 1 + 4 + 9 = 14$.\n- **Avec la formule :** $\\frac{3 \\times (3+1) \\times (2 \\times 3 + 1)}{6} = \\frac{3 \\times 4 \\times 7}{6} = \\frac{84}{6} = 14$ ✓.\n\n**Erreurs fréquentes :**\n- $30$ : c'est la somme jusqu'à $4$ ($1 + 4 + 9 + 16$) ;\n- $6$ : on a additionné $0 + 1 + 2 + 3$ sans mettre au carré ;\n- $36$ : c'est la somme des **cubes** $0 + 1 + 8 + 27$ (question d).\n\n**À retenir :** à l'examen, écris les deux calculs (somme à la main **et** formule) et conclus « les deux valent 14, la formule est vérifiée pour $n = 3$ »."
+      },
+      {
+        "intitule": "d) Développe et simplifie $(i+1)^4 - i^4$ (avec la lettre $i$).",
+        "type": "expression",
+        "variable": "i",
+        "reponse": "4i^3+6i^2+4i+1",
+        "acceptes": [
+          "1 + 4i + 6i^2 + 4i^3"
+        ],
+        "refuses": [
+          "4i^3+6i^2+4i",
+          "i^4+4i^3+6i^2+4i+1",
+          "4i^3+4i^2+4i+1",
+          "4i^3+1"
+        ],
+        "explication": "**Règle :** $(a+b)^4 = a^4 + 4a^3b + 6a^2b^2 + 4ab^3 + b^4$. Les coefficients $1, 4, 6, 4, 1$ sont la ligne 4 du triangle de Pascal ($1, 3, 3, 1$ donne $1, 1+3, 3+3, 3+1, 1$).\n\n**Pas à pas :**\n1. Avec $a = i$ et $b = 1$ : $(i+1)^4 = i^4 + 4i^3 + 6i^2 + 4i + 1$.\n2. On retire $i^4$ : $(i+1)^4 - i^4 = 4i^3 + 6i^2 + 4i + 1$.\n3. Contrôle avec $i = 1$ : $2^4 - 1^4 = 15$ et $4 + 6 + 4 + 1 = 15$ ✓.\n\n**Erreurs fréquentes :** mettre $4$ au lieu de $6$ devant $i^2$ ; oublier le $1$ final ; oublier de retirer $i^4$.\n\n**À retenir :** une ligne du triangle de Pascal s'obtient en additionnant les voisins de la ligne du dessus : $1, 4, 6, 4, 1$ pour la puissance 4."
+      },
+      {
+        "intitule": "d) Rédige la démonstration de $\\sum_{i=0}^{n} i^3 = \\left(\\frac{n(n+1)}{2}\\right)^2$, puis compare avec la réponse modèle.",
+        "type": "auto",
+        "reponse": "On note $T = \\sum_{i=0}^{n} i^3$ et on somme $(i+1)^4 - i^4 = 4i^3 + 6i^2 + 4i + 1$ pour $i = 0, \\dots, n$.\n\n**Gauche (télescopage) :** $\\sum_{i=0}^{n} \\big((i+1)^4 - i^4\\big) = (n+1)^4 - 0^4 = (n+1)^4$.\n\n**Droite (linéarité + sommes connues) :**\n$$4T + 6 \\cdot \\frac{n(n+1)(2n+1)}{6} + 4 \\cdot \\frac{n(n+1)}{2} + (n+1) = 4T + n(n+1)(2n+1) + 2n(n+1) + (n+1).$$\n\n**On isole $4T$ et on factorise par $(n+1)$ :**\n$$4T = (n+1)\\Big[(n+1)^3 - n(2n+1) - 2n - 1\\Big].$$\nDans le crochet : $n^3 + 3n^2 + 3n + 1 - 2n^2 - n - 2n - 1 = n^3 + n^2 = n^2(n+1)$.\n\nDonc $4T = n^2(n+1)^2$, et\n$$T = \\frac{n^2(n+1)^2}{4} = \\left(\\frac{n(n+1)}{2}\\right)^2.$$",
+        "explication": "**Ce que le correcteur attend :** exactement le même plan qu'en b), un cran plus haut :\n1. sommer $(i+1)^4 - i^4 = 4i^3 + 6i^2 + 4i + 1$ de $0$ à $n$ ;\n2. télescopage à gauche : $(n+1)^4$ ;\n3. à droite : $4T + 6\\sum i^2 + 4\\sum i + \\sum 1$, en **réutilisant** la formule de $\\sum i^2$ démontrée en b) ;\n4. factoriser par $(n+1)$ et simplifier le crochet jusqu'à $n^2(n+1)$.\n\n**Pièges :** $6 \\times \\frac{n(n+1)(2n+1)}{6}$ se simplifie en $n(n+1)(2n+1)$ (ne pas garder le $6$) ; dans le crochet, bien distribuer le signe moins sur $n(2n+1) = 2n^2 + n$.\n\n**Résultat à remarquer :** $\\sum i^3 = \\left(\\sum i\\right)^2$ : la somme des cubes est le carré de la somme de Gauss.\n\n**À retenir :** chaque nouvelle somme $\\sum i^p$ se démontre en réutilisant les précédentes ($\\sum 1$, $\\sum i$, $\\sum i^2$…)."
+      },
+      {
+        "intitule": "d) Contrôle : pour $n = 3$, que vaut $\\sum_{i=0}^{3} i^3$ ?",
+        "type": "nombre",
+        "reponse": 36,
+        "refuses": [
+          "100",
+          "6",
+          "27",
+          "14",
+          "18"
+        ],
+        "explication": "**Pas à pas :**\n- **Directement :** $0^3 + 1^3 + 2^3 + 3^3 = 0 + 1 + 8 + 27 = 36$.\n- **Avec la formule :** $\\left(\\frac{3 \\times 4}{2}\\right)^2 = 6^2 = 36$ ✓.\n\n**Erreurs fréquentes :** $6$ (on oublie le carré, $6$ est la somme $0 + 1 + 2 + 3$) ; $14$ (somme des carrés) ; $100$ (somme jusqu'à $4$).\n\n**À retenir :** $\\sum_{i=0}^{n} i^3 = \\left(\\frac{n(n+1)}{2}\\right)^2$ : calcule d'abord la somme de Gauss, puis mets-la au carré."
+      }
+    ],
+    "indices": [
+      "a) Utilise $(a+b)^3 = a^3 + 3a^2b + 3ab^2 + b^3$ avec $a = i$ et $b = 1$.",
+      "b) Écris les premiers et les derniers termes de $\\sum_{i=0}^{n}\\big((i+1)^3 - i^3\\big)$ : presque tout s'annule, il reste $(n+1)^3$.",
+      "b) À droite, coupe en $3\\sum i^2 + 3\\sum i + \\sum 1$ avec $\\sum_{i=0}^{n} i = \\frac{n(n+1)}{2}$ et $\\sum_{i=0}^{n} 1 = n + 1$, puis factorise par $(n+1)$."
+    ],
+    "correction": "### a) Développement\n\n$(i+1)^3 = i^3 + 3i^2 + 3i + 1$ (coefficients $1, 3, 3, 1$), donc\n$$(i+1)^3 - i^3 = 3i^2 + 3i + 1.$$\n\n### b) Somme des carrés\n\nOn note $S = \\sum_{i=0}^{n} i^2$ et on somme l'égalité du a) pour $i = 0, \\dots, n$.\n\n- **Gauche, télescopique :** $\\sum_{i=0}^{n}\\big((i+1)^3 - i^3\\big) = (1^3 - 0^3) + (2^3 - 1^3) + \\dots + \\big((n+1)^3 - n^3\\big) = (n+1)^3$.\n- **Droite, par linéarité :** $3S + 3\\sum_{i=0}^{n} i + \\sum_{i=0}^{n} 1 = 3S + \\frac{3n(n+1)}{2} + (n+1)$.\n\nDonc $(n+1)^3 = 3S + \\frac{3n(n+1)}{2} + (n+1)$, et en factorisant par $(n+1)$ :\n$$3S = (n+1)\\left[(n+1)^2 - 1 - \\frac{3n}{2}\\right] = (n+1)\\left(n^2 + \\frac{n}{2}\\right) = \\frac{n(n+1)(2n+1)}{2},$$\nd'où\n$$S = \\frac{n(n+1)(2n+1)}{6}.$$\n\n### c) Vérification pour $n = 3$\n\n$0 + 1 + 4 + 9 = 14$ et $\\frac{3 \\times 4 \\times 7}{6} = \\frac{84}{6} = 14$ : la formule est vérifiée.\n\n### d) Somme des cubes\n\n$(i+1)^4 - i^4 = 4i^3 + 6i^2 + 4i + 1$. En sommant de $0$ à $n$, avec $T = \\sum_{i=0}^{n} i^3$ :\n$$(n+1)^4 = 4T + n(n+1)(2n+1) + 2n(n+1) + (n+1),$$\ndonc\n$$4T = (n+1)\\big[(n+1)^3 - n(2n+1) - 2n - 1\\big] = (n+1)(n^3 + n^2) = n^2(n+1)^2,$$\nd'où $T = \\left(\\frac{n(n+1)}{2}\\right)^2$. Contrôle pour $n = 3$ : $0 + 1 + 8 + 27 = 36 = 6^2$ ✓.\n\n> [!tip] À retenir\n> Pour calculer $\\sum i^p$ : on écrit $(i+1)^{p+1} - i^{p+1}$, on somme (télescopage à gauche, sommes déjà connues à droite), puis on isole la somme cherchée en factorisant par $(n+1)$."
+  },
+  {
+    "id": "ex8-somme-ponderee",
+    "titre": "Exercice 8 – Une somme pondérée",
+    "difficulte": 3,
+    "enonce": "**a)** Rappeler, pour $x \\neq 1$, la valeur de $f(x) = \\sum_{k=0}^{n} x^k$.\n\n**b)** En dérivant les deux expressions de $f(x)$, exprimer $\\sum_{k=1}^{n} k\\,x^{k-1}$.\n\n**c)** En déduire que $\\sum_{k=0}^{n} k\\,2^k = (n-1)\\,2^{n+1} + 2$. Vérifier pour $n = 3$.",
+    "questions": [
+      {
+        "intitule": "a) Pour $x \\neq 1$, $f(x) = \\sum_{k=0}^{n} x^k = 1 + x + x^2 + \\dots + x^n$ vaut :",
+        "type": "choix",
+        "choix": [
+          "$\\frac{x^{n+1} - 1}{x - 1}$",
+          "$\\frac{x^{n} - 1}{x - 1}$",
+          "$\\frac{1 - x^{n+1}}{x - 1}$",
+          "$\\frac{x^{n+1}}{x - 1}$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle (somme géométrique finie) :** pour $x \\neq 1$, $1 + x + \\dots + x^n = \\frac{x^{n+1} - 1}{x - 1}$. L'exposant du haut est **le nombre de termes**, ici $n + 1$ (de $x^0$ à $x^n$).\n\n**D'où ça vient :** $(x - 1)f(x) = (x + x^2 + \\dots + x^{n+1}) - (1 + x + \\dots + x^n) = x^{n+1} - 1$ (télescopage), puis on divise par $x - 1 \\neq 0$.\n\n**Contrôle avec $x = 2$, $n = 2$ :** $1 + 2 + 4 = 7$ et $\\frac{2^3 - 1}{2 - 1} = 7$ ✓.\n\n**Les autres réponses :**\n- $\\frac{x^n - 1}{x - 1}$ ne compte que $n$ termes : avec $x = 2$, $n = 2$, elle donne $3$ au lieu de $7$ ;\n- $\\frac{1 - x^{n+1}}{x - 1}$ a le mauvais signe ($-7$) : la version avec $1 - x^{n+1}$ en haut demande $1 - x$ en bas ;\n- $\\frac{x^{n+1}}{x - 1}$ oublie le $-1$ ($8$ au lieu de $7$).\n\n**À retenir :** $\\sum_{k=0}^{n} x^k = \\frac{x^{n+1} - 1}{x - 1}$ : « (raison puissance nombre de termes, moins 1) sur (raison moins 1) »."
+      },
+      {
+        "intitule": "a) Contrôle : pour $x = 3$ et $n = 4$, calcule $f(3) = 1 + 3 + 9 + 27 + 81$ avec la formule.",
+        "type": "nombre",
+        "reponse": 121,
+        "refuses": [
+          "40",
+          "242",
+          "364",
+          "81"
+        ],
+        "explication": "**Règle :** $f(x) = \\frac{x^{n+1} - 1}{x - 1}$ avec ici $n + 1 = 5$ termes.\n\n**Pas à pas :** $\\frac{3^5 - 1}{3 - 1} = \\frac{243 - 1}{2} = \\frac{242}{2} = 121$. Contrôle à la main : $1 + 3 + 9 + 27 + 81 = 121$ ✓.\n\n**Erreurs fréquentes :** $\\frac{3^4 - 1}{2} = 40$ (exposant $n$ au lieu de $n + 1$) ; $242$ (oubli de diviser par $x - 1 = 2$).\n\n**À retenir :** compte les termes pour trouver l'exposant : de $x^0$ à $x^4$, il y en a $5$."
+      },
+      {
+        "intitule": "b) Rédige le calcul de $\\sum_{k=1}^{n} k\\,x^{k-1}$ en dérivant les deux expressions de $f(x)$, puis compare avec la réponse modèle.",
+        "type": "auto",
+        "reponse": "**Dérivée de la somme** (terme par terme ; le terme $k = 0$ est la constante $x^0 = 1$, de dérivée nulle, d'où le départ à $k = 1$) :\n$$f'(x) = \\sum_{k=1}^{n} k\\,x^{k-1}.$$\n\n**Dérivée du quotient** $f(x) = \\frac{u}{v}$ avec $u = x^{n+1} - 1$, $u' = (n+1)x^n$, $v = x - 1$, $v' = 1$ :\n$$f'(x) = \\frac{u'v - uv'}{v^2} = \\frac{(n+1)x^n(x-1) - (x^{n+1} - 1)}{(x-1)^2}.$$\n\n**Numérateur développé :** $(n+1)x^{n+1} - (n+1)x^n - x^{n+1} + 1 = n\\,x^{n+1} - (n+1)\\,x^n + 1$.\n\n**Conclusion**, pour $x \\neq 1$ :\n$$\\sum_{k=1}^{n} k\\,x^{k-1} = \\frac{n\\,x^{n+1} - (n+1)\\,x^n + 1}{(x-1)^2}.$$",
+        "explication": "**Idée :** $f(x)$ s'écrit de deux façons (somme et quotient). Deux fonctions égales ont la même dérivée : on dérive chaque écriture et on égalise.\n\n**Ce que le correcteur attend :**\n1. la dérivée de la somme, terme par terme : $(x^k)' = k\\,x^{k-1}$, et le terme $k = 0$ disparaît ;\n2. la dérivée du quotient avec $\\left(\\frac{u}{v}\\right)' = \\frac{u'v - uv'}{v^2}$, en écrivant $u$, $u'$, $v$, $v'$ ;\n3. le numérateur développé et regroupé : $(n+1)x^{n+1} - x^{n+1} = n\\,x^{n+1}$.\n\n**Pièges :** $(x^{n+1})' = (n+1)x^n$ (on baisse l'exposant de 1) ; le signe moins devant $(x^{n+1} - 1)$ change $-1$ en $+1$ ; la somme dérivée commence à $k = 1$.\n\n**Contrôle :** pour $n = 2$ et $x = 2$, $1 + 2 \\times 2 = 5$ et $\\frac{2 \\times 8 - 3 \\times 4 + 1}{1} = 5$ ✓.\n\n**À retenir :** pour obtenir une somme $\\sum k\\,x^{k-1}$, on **dérive** la somme géométrique (les deux écritures)."
+      },
+      {
+        "intitule": "b) Une fois développé, le numérateur de $f'(x) = \\frac{(n+1)x^n(x-1) - (x^{n+1} - 1)}{(x-1)^2}$ vaut :",
+        "type": "choix",
+        "choix": [
+          "$n\\,x^{n+1} - (n+1)\\,x^n + 1$",
+          "$(n+1)\\,x^{n+1} - (n+1)\\,x^n + 1$",
+          "$n\\,x^{n+1} - (n+1)\\,x^n - 1$",
+          "$(n+1)\\,x^n$"
+        ],
+        "reponse": 0,
+        "explication": "**Pas à pas :**\n1. $(n+1)x^n(x - 1) = (n+1)x^{n+1} - (n+1)x^n$.\n2. $-(x^{n+1} - 1) = -x^{n+1} + 1$ (le moins change les deux signes).\n3. On regroupe les $x^{n+1}$ : $(n+1)x^{n+1} - x^{n+1} = n\\,x^{n+1}$.\n4. Total : $n\\,x^{n+1} - (n+1)\\,x^n + 1$.\n\n**Les autres réponses :**\n- $(n+1)\\,x^{n+1} - (n+1)\\,x^n + 1$ oublie le $-x^{n+1}$ ;\n- $n\\,x^{n+1} - (n+1)\\,x^n - 1$ oublie que $-(-1) = +1$ ;\n- $(n+1)\\,x^n$ est seulement $u'$, la dérivée du haut : on a oublié la formule du quotient.\n\n**À retenir :** un moins devant une parenthèse change **tous** les signes à l'intérieur."
+      },
+      {
+        "intitule": "c) En prenant $x = 2$ dans le résultat du b), exprime $\\sum_{k=1}^{n} k\\,2^{k-1}$ en fonction de $n$.",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "(n-1)2^n+1",
+        "acceptes": [
+          "n*2^(n+1)-(n+1)*2^n+1",
+          "(n-1)*2^n+1",
+          "n2^n-2^n+1"
+        ],
+        "refuses": [
+          "(n-1)2^(n+1)+2",
+          "n2^n+1",
+          "(n-1)2^n",
+          "n2^(n+1)-(n+1)2^n"
+        ],
+        "explication": "**Pas à pas :**\n1. En $x = 2$ : $(x - 1)^2 = 1^2 = 1$, le dénominateur disparaît.\n2. Le numérateur vaut $n \\cdot 2^{n+1} - (n+1) \\cdot 2^n + 1$.\n3. On écrit $2^{n+1} = 2 \\times 2^n$ et on factorise par $2^n$ : $2^n\\big(2n - (n+1)\\big) + 1 = 2^n(n - 1) + 1$.\n4. Donc $\\sum_{k=1}^{n} k\\,2^{k-1} = (n-1)\\,2^n + 1$.\n\nContrôle avec $n = 2$ : $1 \\times 1 + 2 \\times 2 = 5$ et $(2 - 1) \\times 4 + 1 = 5$ ✓.\n\n**Erreurs fréquentes :**\n- $(n-1)2^{n+1} + 2$ : c'est la somme **suivante** (avec $2^k$), déjà multipliée par $2$ ;\n- oublier le $+1$ du numérateur.\n\n**À retenir :** pour simplifier $a \\cdot 2^{n+1} - b \\cdot 2^n$, écris $2^{n+1} = 2 \\cdot 2^n$ et factorise par $2^n$."
+      },
+      {
+        "intitule": "c) Rédige le passage à $\\sum_{k=0}^{n} k\\,2^k = (n-1)\\,2^{n+1} + 2$, puis compare avec la réponse modèle (qui donne aussi la variante sans dérivée).",
+        "type": "auto",
+        "reponse": "**Avec le b), en $x = 2$** (alors $(x-1)^2 = 1$) :\n$$\\sum_{k=1}^{n} k\\,2^{k-1} = n\\,2^{n+1} - (n+1)\\,2^n + 1 = 2^n(2n - n - 1) + 1 = (n-1)\\,2^n + 1.$$\n\n**On multiplie par 2** (car $2 \\times 2^{k-1} = 2^k$) :\n$$\\sum_{k=1}^{n} k\\,2^{k} = (n-1)\\,2^{n+1} + 2.$$\n\n**On ajoute le terme $k = 0$**, qui vaut $0 \\times 2^0 = 0$ : $\\sum_{k=0}^{n} k\\,2^k = (n-1)\\,2^{n+1} + 2$.\n\n**Vérification pour $n = 3$ :** $0 + 1 \\times 2 + 2 \\times 4 + 3 \\times 8 = 0 + 2 + 8 + 24 = 34$ et $(3 - 1) \\times 2^4 + 2 = 32 + 2 = 34$ ✓.\n\n---\n\n**Variante sans dérivée ($2S - S$) :** on pose $S = \\sum_{k=0}^{n} k\\,2^k$. Alors $2S = \\sum_{k=0}^{n} k\\,2^{k+1} = \\sum_{j=1}^{n+1} (j-1)\\,2^j$ (on a posé $j = k + 1$). En soustrayant $S = \\sum_{j=1}^{n} j\\,2^j$ (le terme $0$ est nul) :\n$$2S - S = n\\,2^{n+1} + \\sum_{j=1}^{n} \\big((j-1) - j\\big)\\,2^j = n\\,2^{n+1} - \\sum_{j=1}^{n} 2^j.$$\nOr $\\sum_{j=1}^{n} 2^j = 2^{n+1} - 2$ (somme géométrique), donc $S = n\\,2^{n+1} - 2^{n+1} + 2 = (n-1)\\,2^{n+1} + 2$.",
+        "explication": "**Ce que le correcteur attend :**\n1. remplacer $x$ par $2$ dans la formule du b) ;\n2. simplifier en factorisant par $2^n$ ;\n3. **multiplier par 2** pour passer de $2^{k-1}$ à $2^k$ (c'est l'étape que tout le monde oublie) ;\n4. justifier qu'ajouter le terme $k = 0$ ne change rien ($0 \\times 2^0 = 0$) ;\n5. vérifier pour $n = 3$, comme le demande l'énoncé.\n\n**Variante 2S − S :** quand on multiplie par la raison $2$, les puissances avancent d'un cran ; en soustrayant, les coefficients $j - 1$ et $j$ ne diffèrent que de $1$, il reste une simple somme géométrique. Elle évite la dérivée du quotient.\n\n**Pièges :** $2 \\times (n - 1)2^n = (n-1)2^{n+1}$ et $2 \\times 1 = 2$ : multiplier **les deux** termes ; dans $2S - S$, ne pas oublier le dernier terme $n\\,2^{n+1}$ qui n'a pas de partenaire.\n\n**À retenir :** $\\sum k\\,x^k = x \\sum k\\,x^{k-1}$ : on dérive la somme géométrique, puis on multiplie par $x$."
+      },
+      {
+        "intitule": "c) Vérification pour $n = 3$ : que vaut $\\sum_{k=0}^{3} k\\,2^k$ ?",
+        "type": "nombre",
+        "reponse": 34,
+        "refuses": [
+          "17",
+          "24",
+          "15",
+          "30"
+        ],
+        "explication": "**Pas à pas :**\n- **Directement :** $0 \\times 1 + 1 \\times 2 + 2 \\times 4 + 3 \\times 8 = 0 + 2 + 8 + 24 = 34$.\n- **Avec la formule :** $(3 - 1) \\times 2^{3+1} + 2 = 2 \\times 16 + 2 = 34$ ✓.\n\n**Erreurs fréquentes :**\n- $17$ : c'est $\\sum k\\,2^{k-1}$ (avant de multiplier par 2) ;\n- $15$ : c'est $2^0 + 2^1 + 2^2 + 2^3$, on a oublié de multiplier **chaque** $2^k$ par son $k$ ;\n- $24$ : c'est seulement le dernier terme $3 \\times 8$.\n\n**À retenir :** une somme pondérée $\\sum k\\,2^k$ : on écrit chaque terme $k \\times 2^k$ avant d'additionner."
+      }
+    ],
+    "indices": [
+      "a) C'est la somme géométrique : $1 + x + \\dots + x^n$ a $n + 1$ termes.",
+      "b) Dérive la somme terme par terme ($(x^k)' = k\\,x^{k-1}$), puis le quotient avec $\\left(\\frac{u}{v}\\right)' = \\frac{u'v - uv'}{v^2}$.",
+      "c) Remplace $x$ par $2$ (alors $(x-1)^2 = 1$), factorise par $2^n$, puis multiplie tout par $2$ pour passer de $2^{k-1}$ à $2^k$."
+    ],
+    "correction": "### a) Somme géométrique\n\nPour $x \\neq 1$ :\n$$f(x) = \\sum_{k=0}^{n} x^k = \\frac{x^{n+1} - 1}{x - 1}.$$\n(Preuve : $(x - 1)f(x) = (x + \\dots + x^{n+1}) - (1 + \\dots + x^n) = x^{n+1} - 1$.)\n\n### b) Dérivée\n\n- Dérivée de la somme : $f'(x) = \\sum_{k=1}^{n} k\\,x^{k-1}$ (le terme $k = 0$ est constant).\n- Dérivée du quotient ($u = x^{n+1} - 1$, $u' = (n+1)x^n$, $v = x - 1$, $v' = 1$) :\n$$f'(x) = \\frac{(n+1)x^n(x - 1) - (x^{n+1} - 1)}{(x-1)^2} = \\frac{n\\,x^{n+1} - (n+1)\\,x^n + 1}{(x-1)^2}.$$\n\nDonc, pour $x \\neq 1$ : $\\sum_{k=1}^{n} k\\,x^{k-1} = \\frac{n\\,x^{n+1} - (n+1)\\,x^n + 1}{(x-1)^2}$.\n\n### c) En $x = 2$\n\n$$\\sum_{k=1}^{n} k\\,2^{k-1} = n\\,2^{n+1} - (n+1)\\,2^n + 1 = (n-1)\\,2^n + 1.$$\nEn multipliant par $2$ (et le terme $k = 0$ est nul) :\n$$\\sum_{k=0}^{n} k\\,2^k = (n-1)\\,2^{n+1} + 2.$$\nPour $n = 3$ : $0 + 2 + 8 + 24 = 34 = 2 \\times 16 + 2$ ✓.\n\n> [!tip] Variante sans dérivée\n> On pose $S = \\sum_{k=0}^{n} k\\,2^k$ et on calcule $2S - S$ par décalage d'indice : $2S - S = n\\,2^{n+1} - \\sum_{j=1}^{n} 2^j = n\\,2^{n+1} - (2^{n+1} - 2)$, d'où $S = (n-1)\\,2^{n+1} + 2$.\n\n> [!tip] À retenir\n> $\\sum k\\,x^{k-1}$ s'obtient en dérivant la somme géométrique ; $\\sum k\\,x^k$ en multipliant ensuite par $x$, ou directement par l'astuce $xS - S$."
+  },
+  {
+    "id": "ex9-nombre-moyen-essais",
+    "titre": "Exercice 9 – Nombre moyen d’essais",
+    "difficulte": 2,
+    "enonce": "On lance un dé équilibré jusqu'à obtenir un 6. La probabilité qu'il faille exactement $n$ lancers ($n \\geq 1$) vaut\n$$p_n = \\left(\\frac{5}{6}\\right)^{n-1} \\cdot \\frac{1}{6}.$$\n\n**a)** Vérifier que $\\sum_{n=1}^{+\\infty} p_n = 1$.\n\n**b)** Le nombre moyen de lancers est $E = \\sum_{n=1}^{+\\infty} n\\,p_n$. Calculer $E$, en admettant que\n$$\\sum_{n=1}^{+\\infty} n\\,q^{n-1} = \\frac{1}{(1-q)^2} \\quad \\text{pour } |q| < 1.$$\n\n**c)** Généraliser : si un événement a une probabilité $p \\in \\,]0\\,;1]$ de se produire à chaque essai, combien d'essais faut-il en moyenne ?",
+    "questions": [
+      {
+        "intitule": "a) La série $\\sum_{n \\geq 1} p_n$ est géométrique. Quelle est sa raison $q$ ?",
+        "type": "nombre",
+        "reponse": "5/6",
+        "acceptes": [
+          "0.8333333",
+          "10/12"
+        ],
+        "refuses": [
+          "1/6",
+          "6/5",
+          "5",
+          "1"
+        ],
+        "explication": "**Règle :** une suite est géométrique de raison $q$ quand on passe d'un terme au suivant en multipliant par $q$ : $p_{n+1} = q \\cdot p_n$.\n\n**Pas à pas :** $p_n = \\frac{1}{6}\\left(\\frac{5}{6}\\right)^{n-1}$, donc $p_{n+1} = \\frac{1}{6}\\left(\\frac{5}{6}\\right)^{n} = \\frac{5}{6} \\cdot p_n$. La raison est $q = \\frac{5}{6}$ et le premier terme $p_1 = \\frac{1}{6}$.\n\nSens concret : pour qu'il faille un lancer de plus, il faut **rater** un lancer de plus, ce qui arrive avec probabilité $\\frac{5}{6}$.\n\n**Erreur fréquente :** $\\frac{1}{6}$ est le **premier terme** (la probabilité de réussir), pas la raison.\n\n**À retenir :** dans $a \\cdot q^{n-1}$, $a$ est le premier terme et $q$ la raison (le nombre mis à la puissance)."
+      },
+      {
+        "intitule": "a) Pourquoi a-t-on le droit d'utiliser la formule $\\sum_{m=0}^{+\\infty} q^m = \\frac{1}{1-q}$ ici ?",
+        "type": "choix",
+        "choix": [
+          "Parce que la raison vérifie $|q| = \\frac{5}{6} < 1$",
+          "Parce que le premier terme $\\frac{1}{6}$ est plus petit que $1$",
+          "Parce que $p_n \\to 0$, ce qui suffit pour qu'une série converge",
+          "Parce qu'une somme de probabilités vaut toujours $1$, sans calcul"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** la série géométrique $\\sum_{m \\geq 0} q^m$ converge **si et seulement si** $|q| < 1$, et alors sa somme vaut $\\frac{1}{1 - q}$.\n\n**Ici :** $q = \\frac{5}{6}$ et $\\left|\\frac{5}{6}\\right| < 1$ : la formule s'applique. À l'examen, il faut **écrire** cette condition avant d'utiliser la formule.\n\n**Les autres réponses :**\n- « le premier terme $\\frac{1}{6}$ est plus petit que $1$ » : le premier terme ne joue aucun rôle dans la convergence, seule la raison compte ;\n- « $p_n \\to 0$ suffit » : faux, $\\frac{1}{n} \\to 0$ et pourtant $\\sum \\frac{1}{n}$ diverge ; tendre vers $0$ est **nécessaire**, pas suffisant ;\n- « une somme de probabilités vaut toujours $1$ » : c'est justement ce qu'on demande de **vérifier** ; on ne peut pas l'utiliser comme argument.\n\n**À retenir :** avant toute formule de série géométrique, écris « $|q| < 1$ »."
+      },
+      {
+        "intitule": "a) Rédige la vérification de $\\sum_{n=1}^{+\\infty} p_n = 1$, puis compare avec la réponse modèle.",
+        "type": "auto",
+        "reponse": "On sort la constante $\\frac{1}{6}$ et on pose $m = n - 1$ (quand $n$ va de $1$ à $+\\infty$, $m$ va de $0$ à $+\\infty$) :\n$$\\sum_{n=1}^{+\\infty} p_n = \\frac{1}{6}\\sum_{n=1}^{+\\infty}\\left(\\frac{5}{6}\\right)^{n-1} = \\frac{1}{6}\\sum_{m=0}^{+\\infty}\\left(\\frac{5}{6}\\right)^{m}.$$\nC'est une série géométrique de raison $q = \\frac{5}{6}$ avec $\\left|\\frac{5}{6}\\right| < 1$, donc elle converge et\n$$\\sum_{n=1}^{+\\infty} p_n = \\frac{1}{6} \\cdot \\frac{1}{1 - \\frac{5}{6}} = \\frac{1}{6} \\cdot \\frac{1}{\\frac{1}{6}} = \\frac{1}{6} \\times 6 = 1.$$",
+        "explication": "**Ce que le correcteur attend :**\n1. reconnaître une **série géométrique** et donner sa raison $\\frac{5}{6}$ ;\n2. justifier la convergence par $\\left|\\frac{5}{6}\\right| < 1$ ;\n3. faire attention au premier indice : la somme commence à $n = 1$ mais l'exposant à $0$, le changement $m = n - 1$ le montre clairement ;\n4. faire le calcul jusqu'au bout : $\\frac{1}{1 - 5/6} = 6$, puis $\\frac{1}{6} \\times 6 = 1$.\n\n**Piège :** écrire $\\frac{1}{1 - q}$ alors que la somme commencerait à la puissance $1$ (il faudrait alors $\\frac{q}{1-q}$). Ici l'exposant $n - 1$ commence bien à $0$.\n\n**Sens :** la somme vaut $1$ parce qu'on finit **toujours** par obtenir un 6 (la probabilité de ne jamais l'avoir est nulle).\n\n**À retenir :** $\\sum_{n \\geq 1} a\\,q^{n-1} = \\frac{a}{1 - q}$ = premier terme sur $(1 - \\text{raison})$, si $|q| < 1$."
+      },
+      {
+        "intitule": "b) Calcule le nombre moyen de lancers $E$.",
+        "type": "nombre",
+        "reponse": 6,
+        "refuses": [
+          "36",
+          "1/6",
+          "5",
+          "1.2",
+          "7"
+        ],
+        "explication": "**Règle :** on sort la constante et on applique la formule admise $\\sum_{n \\geq 1} n\\,q^{n-1} = \\frac{1}{(1-q)^2}$ (valable car $|q| < 1$).\n\n**Pas à pas :**\n1. $E = \\sum_{n=1}^{+\\infty} n \\cdot \\frac{1}{6}\\left(\\frac{5}{6}\\right)^{n-1} = \\frac{1}{6}\\sum_{n=1}^{+\\infty} n\\left(\\frac{5}{6}\\right)^{n-1}$.\n2. Avec $q = \\frac{5}{6}$ : $1 - q = \\frac{1}{6}$, donc $\\frac{1}{(1-q)^2} = \\frac{1}{(1/6)^2} = 36$.\n3. $E = \\frac{1}{6} \\times 36 = 6$.\n\nIl faut en moyenne **6 lancers** pour obtenir un 6 : logique, une face sur six.\n\n**Erreurs fréquentes :**\n- $36$ : on oublie le facteur $\\frac{1}{6}$ sorti au début ;\n- $5$ : c'est le nombre moyen d'**échecs** avant le 6, pas le nombre de lancers ;\n- $\\frac{1}{6}$ : c'est la probabilité, pas le nombre moyen.\n\n**À retenir :** sors toujours les constantes de la somme avant d'appliquer une formule admise."
+      },
+      {
+        "intitule": "b) Rédige le calcul de $E$, puis compare avec la réponse modèle.",
+        "type": "auto",
+        "reponse": "$$E = \\sum_{n=1}^{+\\infty} n\\,p_n = \\sum_{n=1}^{+\\infty} n \\cdot \\frac{1}{6}\\left(\\frac{5}{6}\\right)^{n-1} = \\frac{1}{6}\\sum_{n=1}^{+\\infty} n\\left(\\frac{5}{6}\\right)^{n-1}.$$\nOn applique le résultat admis avec $q = \\frac{5}{6}$, qui vérifie $|q| < 1$ :\n$$E = \\frac{1}{6} \\cdot \\frac{1}{\\left(1 - \\frac{5}{6}\\right)^2} = \\frac{1}{6} \\cdot \\frac{1}{\\left(\\frac{1}{6}\\right)^2} = \\frac{1}{6} \\times 36 = 6.$$\nIl faut en moyenne **6 lancers** pour obtenir un 6.",
+        "explication": "**Ce que le correcteur attend :** remplacer $p_n$ par son expression, sortir $\\frac{1}{6}$, citer la condition $|q| < 1$ du résultat admis, puis calculer proprement $\\left(\\frac{1}{6}\\right)^2 = \\frac{1}{36}$ et $\\frac{1}{1/36} = 36$. Une phrase de conclusion avec l'unité (« 6 lancers ») est attendue.\n\n**D'où vient la formule admise :** c'est la dérivée de $\\sum_{n \\geq 0} q^n = \\frac{1}{1-q}$ ; en dérivant à gauche terme par terme on obtient $\\sum_{n \\geq 1} n\\,q^{n-1}$, et à droite $\\frac{1}{(1-q)^2}$. C'est la version infinie de l'exercice 8.\n\n**À retenir :** espérance d'une loi géométrique = $\\sum n \\cdot (\\text{proba d'avoir le 1er succès au } n\\text{-ième essai})$, calculée avec $\\sum n\\,q^{n-1} = \\frac{1}{(1-q)^2}$."
+      },
+      {
+        "intitule": "c) Si l'événement a une probabilité $p$ à chaque essai, combien d'essais faut-il en moyenne ? (réponse en fonction de $p$)",
+        "type": "expression",
+        "variable": "p",
+        "points": [
+          0.1,
+          0.2,
+          0.25,
+          0.5,
+          0.8,
+          1
+        ],
+        "reponse": "1/p",
+        "acceptes": [
+          "p^(-1)",
+          "1/(1-(1-p))"
+        ],
+        "refuses": [
+          "p",
+          "1-p",
+          "1/(1-p)",
+          "1/p^2",
+          "(1-p)/p"
+        ],
+        "explication": "**Pas à pas :** on refait le b) en remplaçant $\\frac{1}{6}$ par $p$ et $\\frac{5}{6}$ par $q = 1 - p$.\n1. La probabilité qu'il faille exactement $n$ essais : $p_n = (1-p)^{n-1}\\,p$ ($n - 1$ échecs puis un succès).\n2. $E = p\\sum_{n \\geq 1} n\\,q^{n-1}$ avec $q = 1 - p \\in [0\\,;1[$, donc $|q| < 1$.\n3. $E = p \\cdot \\frac{1}{(1 - q)^2} = p \\cdot \\frac{1}{p^2} = \\frac{1}{p}$.\n\nContrôles : avec $p = \\frac{1}{6}$, on retrouve $6$ ✓ ; avec $p = 1$ (succès certain), il faut $1$ essai ✓.\n\n**Erreurs fréquentes :**\n- $\\frac{1}{1 - p}$ : on a mis la probabilité d'**échec** à la place de celle de succès ;\n- $\\frac{1}{p^2}$ : on a oublié le facteur $p$ devant la somme ;\n- $\\frac{1-p}{p}$ : c'est le nombre moyen d'**échecs** avant le premier succès (un de moins).\n\n**À retenir :** un événement de probabilité $p$ demande en moyenne $\\frac{1}{p}$ essais (1 chance sur 20 → 20 essais en moyenne)."
+      }
+    ],
+    "indices": [
+      "a) Sors le $\\frac{1}{6}$ de la somme : il reste une série géométrique de raison $\\frac{5}{6}$ dont l'exposant commence à $0$.",
+      "Série géométrique : $\\sum_{m=0}^{+\\infty} q^m = \\frac{1}{1-q}$ si $|q| < 1$.",
+      "b) $E = \\frac{1}{6}\\sum n\\left(\\frac{5}{6}\\right)^{n-1}$ : applique la formule admise avec $q = \\frac{5}{6}$. c) Remplace $\\frac{1}{6}$ par $p$ et $\\frac{5}{6}$ par $1 - p$."
+    ],
+    "correction": "### a) La somme des probabilités vaut 1\n\nSérie géométrique de raison $\\frac{5}{6}$, avec $\\left|\\frac{5}{6}\\right| < 1$ :\n$$\\sum_{n=1}^{+\\infty} \\frac{1}{6}\\left(\\frac{5}{6}\\right)^{n-1} = \\frac{1}{6}\\sum_{m=0}^{+\\infty}\\left(\\frac{5}{6}\\right)^{m} = \\frac{1}{6} \\cdot \\frac{1}{1 - \\frac{5}{6}} = \\frac{1}{6} \\times 6 = 1.$$\n\n### b) Nombre moyen de lancers\n\n$$E = \\frac{1}{6}\\sum_{n=1}^{+\\infty} n\\left(\\frac{5}{6}\\right)^{n-1} = \\frac{1}{6} \\cdot \\frac{1}{\\left(1 - \\frac{5}{6}\\right)^2} = \\frac{1}{6} \\cdot \\frac{1}{(1/6)^2} = \\frac{1}{6} \\times 36 = 6.$$\nIl faut en moyenne **6 lancers**.\n\n### c) Cas général\n\nAvec une probabilité $p$ de succès et $q = 1 - p$ ($|q| < 1$ car $p \\in \\,]0\\,;1]$) : $p_n = q^{n-1}p$ et\n$$E = p\\sum_{n=1}^{+\\infty} n\\,q^{n-1} = p \\cdot \\frac{1}{(1 - q)^2} = p \\cdot \\frac{1}{p^2} = \\frac{1}{p}.$$\n\n> [!tip] À retenir\n> Nombre moyen d'essais jusqu'au premier succès = $\\frac{1}{p}$. Les calculs reposent sur la série géométrique $\\sum q^n = \\frac{1}{1-q}$ et sa dérivée $\\sum n\\,q^{n-1} = \\frac{1}{(1-q)^2}$, toutes deux valables pour $|q| < 1$."
+  },
+  {
+    "id": "ex10-integrale-et-serie-1-sur-n2",
+    "titre": "Exercice 10 – Intégrale et série de 1/n²",
+    "difficulte": 3,
+    "enonce": "**a)** Calculer $\\int_1^N \\frac{dx}{x^2}$ pour $N \\geq 1$, puis sa limite quand $N \\to +\\infty$.\n\n**b)** Soit $k \\geq 2$. Justifier que $\\frac{1}{k^2} \\leq \\int_{k-1}^{k} \\frac{dx}{x^2}$.\n\n**c)** En déduire que pour tout $n \\geq 1$, $\\sum_{k=1}^{n} \\frac{1}{k^2} \\leq 2$.\n\n**d)** Conclure que la série $\\sum \\frac{1}{n^2}$ converge. Comparer avec l'exercice 6.",
+    "questions": [
+      {
+        "intitule": "a) Calcule $\\int_1^N \\frac{dx}{x^2}$ en fonction de $N$ (écris la lettre N en **majuscule**).",
+        "type": "expression",
+        "variable": "N",
+        "points": [
+          1,
+          2,
+          3,
+          5,
+          10,
+          100
+        ],
+        "reponse": "1-1/N",
+        "acceptes": [
+          "(N-1)/N",
+          "-1/N+1"
+        ],
+        "refuses": [
+          "1/N-1",
+          "-1/N",
+          "ln(N)",
+          "1-1/N^2",
+          "1+1/N"
+        ],
+        "explication": "**Règle :** $\\frac{1}{x^2} = x^{-2}$ et une primitive de $x^{a}$ est $\\frac{x^{a+1}}{a+1}$ ; avec $a = -2$ : $\\frac{x^{-1}}{-1} = -\\frac{1}{x}$.\n\n**Pas à pas :**\n$$\\int_1^N \\frac{dx}{x^2} = \\left[-\\frac{1}{x}\\right]_1^N = \\left(-\\frac{1}{N}\\right) - \\left(-\\frac{1}{1}\\right) = 1 - \\frac{1}{N}.$$\nContrôle avec $N = 1$ : intégrale sur un intervalle de longueur nulle, elle vaut $0$, et $1 - 1 = 0$ ✓.\n\n**Erreurs fréquentes :**\n- $\\ln N$ : c'est la primitive de $\\frac{1}{x}$, pas de $\\frac{1}{x^2}$ ;\n- $\\frac{1}{N} - 1$ : on a fait « bas moins haut » ou oublié le signe de $-\\frac{1}{x}$ ; une intégrale d'une fonction positive avec $1 \\leq N$ doit être positive ;\n- $-\\frac{1}{N}$ : on a oublié la borne du bas.\n\n**À retenir :** $\\int_1^N \\frac{dx}{x^2} = 1 - \\frac{1}{N}$ : primitive $-\\frac{1}{x}$, puis « haut moins bas »."
+      },
+      {
+        "intitule": "a) Quelle est la limite de $\\int_1^N \\frac{dx}{x^2}$ quand $N \\to +\\infty$ ?",
+        "type": "nombre",
+        "reponse": 1,
+        "refuses": [
+          "0",
+          "2",
+          "-1"
+        ],
+        "explication": "**Pas à pas :** quand $N \\to +\\infty$, $\\frac{1}{N} \\to 0$, donc $1 - \\frac{1}{N} \\to 1 - 0 = 1$.\n\n**Sens :** l'aire sous la courbe de $\\frac{1}{x^2}$ entre $1$ et $+\\infty$ est **finie** (elle vaut $1$), alors que la bande est infiniment longue : la courbe s'écrase assez vite vers $0$.\n\n**Comparaison :** pour $\\frac{1}{x}$, $\\int_1^N \\frac{dx}{x} = \\ln N \\to +\\infty$ : l'aire est infinie. C'est toute la différence entre $\\sum \\frac{1}{n^2}$ et $\\sum \\frac{1}{n}$.\n\n**Erreur fréquente :** répondre $0$ en confondant la limite de $\\frac{1}{N}$ avec celle de l'intégrale.\n\n**À retenir :** $\\int_1^{+\\infty} \\frac{dx}{x^2} = 1$ (finie), $\\int_1^{+\\infty} \\frac{dx}{x} = +\\infty$."
+      },
+      {
+        "intitule": "b) Sur $[k-1\\,;k]$ (avec $k \\geq 2$), quelle comparaison permet de justifier l'inégalité ?",
+        "type": "choix",
+        "choix": [
+          "$\\frac{1}{x^2} \\geq \\frac{1}{k^2}$, car $0 < x \\leq k$ et $t \\mapsto \\frac{1}{t^2}$ est décroissante sur $]0\\,;+\\infty[$",
+          "$\\frac{1}{x^2} \\leq \\frac{1}{k^2}$, car $x \\leq k$",
+          "$\\frac{1}{x^2} \\geq \\frac{1}{(k-1)^2}$, car $x \\geq k - 1$",
+          "$\\frac{1}{x^2} = \\frac{1}{k^2}$ sur tout l'intervalle"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une fonction **décroissante** renverse les inégalités : si $a \\leq b$, alors $f(a) \\geq f(b)$. La fonction $t \\mapsto \\frac{1}{t^2}$ est décroissante sur $]0\\,;+\\infty[$.\n\n**Pas à pas :** pour $x \\in [k-1\\,;k]$ avec $k \\geq 2$, on a $1 \\leq k - 1 \\leq x \\leq k$, donc $x > 0$ et $x \\leq k$. En appliquant la fonction décroissante : $\\frac{1}{x^2} \\geq \\frac{1}{k^2}$.\n\n**Les autres réponses :**\n- « $\\frac{1}{x^2} \\leq \\frac{1}{k^2}$ car $x \\leq k$ » : le sens est faux, on a oublié que $\\frac{1}{t^2}$ **décroît** ;\n- « $\\frac{1}{x^2} \\geq \\frac{1}{(k-1)^2}$ car $x \\geq k - 1$ » : même erreur de sens, en fait $x \\geq k - 1$ donne $\\frac{1}{x^2} \\leq \\frac{1}{(k-1)^2}$ (vrai, mais inutile ici) ;\n- « égalité sur tout l'intervalle » : $\\frac{1}{x^2}$ n'est pas constante.\n\n**À retenir :** pour comparer $f(k)$ à une intégrale de $f$ décroissante, regarde de quel côté de l'intervalle est $k$ : à droite, $f(k)$ est le **minimum**."
+      },
+      {
+        "intitule": "b) Rédige la justification de $\\frac{1}{k^2} \\leq \\int_{k-1}^{k} \\frac{dx}{x^2}$, puis compare avec la réponse modèle.",
+        "type": "auto",
+        "reponse": "Soit $k \\geq 2$ et $x \\in [k-1\\,;k]$. Alors $1 \\leq k - 1 \\leq x \\leq k$, donc $0 < x \\leq k$.\n\nLa fonction $t \\mapsto \\frac{1}{t^2}$ est décroissante sur $]0\\,;+\\infty[$, donc $\\frac{1}{x^2} \\geq \\frac{1}{k^2}$ pour tout $x \\in [k-1\\,;k]$.\n\nOn intègre cette inégalité sur $[k-1\\,;k]$ (bornes dans le bon ordre, croissance de l'intégrale) :\n$$\\int_{k-1}^{k} \\frac{dx}{x^2} \\geq \\int_{k-1}^{k} \\frac{dx}{k^2} = \\frac{1}{k^2} \\times \\big(k - (k-1)\\big) = \\frac{1}{k^2}.$$",
+        "explication": "**Ce que le correcteur attend :**\n1. encadrer $x$ : $0 < x \\leq k$ (le $x > 0$ est indispensable pour utiliser la décroissance de $\\frac{1}{t^2}$, et il vient de $k \\geq 2$) ;\n2. passer à $\\frac{1}{x^2} \\geq \\frac{1}{k^2}$ en citant la **décroissance** ;\n3. intégrer en citant la **croissance de l'intégrale** (bornes $k - 1 < k$) ;\n4. calculer l'intégrale d'une constante : constante × longueur, et la longueur vaut $1$.\n\n**Piège :** l'intégrale d'une constante $c$ sur $[a\\,;b]$ vaut $c\\,(b - a)$, pas $c$ ; ici c'est pareil car $b - a = 1$, mais il faut l'écrire.\n\n**Pourquoi $k \\geq 2$ ?** Pour $k = 1$, l'intervalle serait $[0\\,;1]$ et $\\frac{1}{x^2}$ n'est pas définie en $0$ (et son intégrale est infinie).\n\n**À retenir :** « encadrer $x$, appliquer la fonction monotone, intégrer sur un intervalle de longueur 1 » : la méthode est la même que pour $\\frac{1}{x}$ dans l'exercice 6."
+      },
+      {
+        "intitule": "c) En sommant b) pour $k = 2$ à $n$ et en mettant le terme $k = 1$ à part, quel majorant exact (en fonction de $n$) obtient-on pour $\\sum_{k=1}^{n} \\frac{1}{k^2}$ avant de conclure ?",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "2-1/n",
+        "acceptes": [
+          "1+(1-1/n)",
+          "(2n-1)/n"
+        ],
+        "refuses": [
+          "1-1/n",
+          "2",
+          "2+1/n",
+          "1-1/n^2"
+        ],
+        "explication": "**Pas à pas :**\n1. Terme $k = 1$ à part : $\\sum_{k=1}^{n} \\frac{1}{k^2} = 1 + \\sum_{k=2}^{n} \\frac{1}{k^2}$.\n2. Chaque $\\frac{1}{k^2}$ (pour $k \\geq 2$) est majoré par $\\int_{k-1}^{k} \\frac{dx}{x^2}$ (question b).\n3. Relation de Chasles : $\\int_1^2 + \\int_2^3 + \\dots + \\int_{n-1}^{n} = \\int_1^n$.\n4. Donc $\\sum_{k=1}^{n} \\frac{1}{k^2} \\leq 1 + \\int_1^n \\frac{dx}{x^2} = 1 + \\left(1 - \\frac{1}{n}\\right) = 2 - \\frac{1}{n}$.\n\nContrôle avec $n = 2$ : $1 + \\frac{1}{4} = 1{,}25 \\leq 2 - \\frac{1}{2} = 1{,}5$ ✓.\n\n**Erreurs fréquentes :**\n- $1 - \\frac{1}{n}$ : on a oublié le terme $k = 1$, qui vaut $1$ ;\n- majorer aussi $\\frac{1}{1^2}$ par $\\int_0^1 \\frac{dx}{x^2}$ : cette intégrale est infinie, c'est pour ça qu'on met $k = 1$ à part.\n\n**À retenir :** somme ≤ (premier terme) + (intégrale) ; on recolle les petites intégrales avec Chasles."
+      },
+      {
+        "intitule": "c) Rédige la preuve de $\\sum_{k=1}^{n} \\frac{1}{k^2} \\leq 2$ pour tout $n \\geq 1$, puis compare avec la réponse modèle.",
+        "type": "auto",
+        "reponse": "Soit $n \\geq 1$. On isole le premier terme ($\\frac{1}{1^2} = 1$), puis on majore chaque terme $k \\geq 2$ grâce au b) :\n$$\\sum_{k=1}^{n} \\frac{1}{k^2} = 1 + \\sum_{k=2}^{n} \\frac{1}{k^2} \\leq 1 + \\sum_{k=2}^{n} \\int_{k-1}^{k} \\frac{dx}{x^2}.$$\nPar la relation de Chasles, $\\sum_{k=2}^{n} \\int_{k-1}^{k} \\frac{dx}{x^2} = \\int_1^n \\frac{dx}{x^2} = 1 - \\frac{1}{n}$ (question a). Donc\n$$\\sum_{k=1}^{n} \\frac{1}{k^2} \\leq 1 + 1 - \\frac{1}{n} = 2 - \\frac{1}{n} \\leq 2.$$\n(Pour $n = 1$, la somme $\\sum_{k=2}^{1}$ est vide, nulle, et l'inégalité $1 \\leq 2$ est vraie.)",
+        "explication": "**Ce que le correcteur attend :**\n1. mettre le terme $k = 1$ à part (b) n'est valable que pour $k \\geq 2$) ;\n2. sommer les inégalités du b) pour $k = 2, \\dots, n$ ;\n3. citer **Chasles** pour recoller les intégrales en $\\int_1^n$ ;\n4. utiliser le a) : $\\int_1^n \\frac{dx}{x^2} = 1 - \\frac{1}{n}$ ;\n5. conclure avec $-\\frac{1}{n} \\leq 0$, donc $2 - \\frac{1}{n} \\leq 2$.\n\n**Piège :** oublier le cas $n = 1$ (somme vide) ; ce n'est pas grave à l'examen mais une phrase suffit pour être complet.\n\n**À retenir :** pour majorer une somme de termes décroissants, on compare chaque terme à l'intégrale sur l'intervalle **à sa gauche**, $[k-1\\,;k]$."
+      },
+      {
+        "intitule": "d) La série $\\sum_{n \\geq 1} \\frac{1}{n^2}$ :",
+        "type": "choix",
+        "choix": [
+          "converge, car ses sommes partielles sont croissantes et majorées par $2$",
+          "diverge, comme $\\sum \\frac{1}{n}$",
+          "converge, car $\\frac{1}{n^2} \\to 0$",
+          "converge, et sa somme vaut exactement $2$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle (théorème de la limite monotone) :** une suite **croissante** et **majorée** converge.\n\n**Pas à pas :**\n1. Sommes partielles $S_n = \\sum_{k=1}^{n} \\frac{1}{k^2}$.\n2. Croissante : $S_{n+1} - S_n = \\frac{1}{(n+1)^2} > 0$.\n3. Majorée : $S_n \\leq 2$ (question c).\n4. Donc $(S_n)$ converge : la série $\\sum \\frac{1}{n^2}$ converge.\n\n**Les autres réponses :**\n- « diverge, comme $\\sum \\frac{1}{n}$ » : non, $\\frac{1}{n^2}$ diminue beaucoup plus vite que $\\frac{1}{n}$ ;\n- « converge, car $\\frac{1}{n^2} \\to 0$ » : la conclusion est juste mais l'argument est **faux** ($\\frac{1}{n} \\to 0$ aussi et $\\sum \\frac{1}{n}$ diverge) ; à l'examen, cet argument vaut 0 ;\n- « sa somme vaut exactement 2 » : $2$ est seulement un majorant ; la vraie somme est $\\frac{\\pi^2}{6} \\approx 1{,}645$ (Euler).\n\n**À retenir :** série à termes positifs + sommes partielles majorées = série convergente."
+      },
+      {
+        "intitule": "d) Par rapport à l'exercice 6 (la série $\\sum \\frac{1}{n}$), que faut-il retenir ?",
+        "type": "choix",
+        "choix": [
+          "Les deux termes généraux tendent vers $0$, mais seule $\\sum \\frac{1}{n^2}$ converge : $\\frac{1}{n^2}$ décroît assez vite",
+          "Les deux séries convergent, puisque leurs termes tendent vers $0$",
+          "Les deux séries divergent, puisque ce sont des sommes infinies",
+          "$\\sum \\frac{1}{n}$ converge et $\\sum \\frac{1}{n^2}$ diverge"
+        ],
+        "reponse": 0,
+        "explication": "**Rappel de l'exercice 6 :** $H_n = \\sum_{k=1}^{n} \\frac{1}{k} \\geq \\ln(n+1) \\to +\\infty$, donc $\\sum \\frac{1}{n}$ **diverge**, alors que $\\frac{1}{n} \\to 0$.\n\n**Ici :** $\\sum_{k=1}^{n} \\frac{1}{k^2} \\leq 2$, donc $\\sum \\frac{1}{n^2}$ **converge**.\n\n**Pourquoi la différence :** l'aire sous $\\frac{1}{x}$ de $1$ à $+\\infty$ est infinie ($\\ln N \\to +\\infty$), celle sous $\\frac{1}{x^2}$ est finie ($1 - \\frac{1}{N} \\to 1$).\n\n**Les autres réponses :**\n- « les deux convergent car le terme tend vers $0$ » : faux pour $\\frac{1}{n}$ ;\n- « les deux divergent car ce sont des sommes infinies » : une somme infinie peut avoir une valeur finie (série géométrique, $\\sum \\frac{1}{n^2}$) ;\n- la dernière inverse les deux résultats.\n\n**À retenir :** $\\sum \\frac{1}{n^\\alpha}$ (Riemann) converge si et seulement si $\\alpha > 1$ ; « terme général → 0 » est nécessaire mais **pas suffisant**."
+      },
+      {
+        "intitule": "d) Rédige la conclusion et la comparaison avec l'exercice 6, puis compare avec la réponse modèle.",
+        "type": "auto",
+        "reponse": "On note $S_n = \\sum_{k=1}^{n} \\frac{1}{k^2}$.\n\n- **Croissante :** $S_{n+1} - S_n = \\frac{1}{(n+1)^2} > 0$ (termes positifs).\n- **Majorée :** $S_n \\leq 2$ pour tout $n \\geq 1$ (question c).\n\nUne suite croissante et majorée converge : $(S_n)$ a une limite finie, donc **la série $\\sum \\frac{1}{n^2}$ converge**, et sa somme est $\\leq 2$. (Résultat d'Euler : elle vaut $\\frac{\\pi^2}{6} \\approx 1{,}645$.)\n\n**Comparaison avec l'exercice 6 :** $\\sum \\frac{1}{n}$ diverge (ses sommes partielles $H_n \\geq \\ln(n+1)$ tendent vers $+\\infty$), alors que $\\frac{1}{n} \\to 0$ comme $\\frac{1}{n^2} \\to 0$. La différence vient de la vitesse : $\\frac{1}{n^2}$ décroît assez vite pour que la série converge, ce que traduisent les intégrales ($\\int_1^{+\\infty} \\frac{dx}{x^2} = 1$ est finie, $\\int_1^{+\\infty} \\frac{dx}{x}$ est infinie).",
+        "explication": "**Ce que le correcteur attend :**\n1. nommer la suite des sommes partielles ;\n2. prouver qu'elle est **croissante** (termes positifs) et **majorée** (question c) ;\n3. citer le théorème : croissante + majorée ⇒ convergente ;\n4. comparer : même « terme → 0 », conclusions opposées.\n\n**Piège :** écrire « la somme vaut 2 » : faux, $2$ n'est qu'un majorant ; la limite est seulement $\\leq 2$.\n\n**À retenir :** pour une série à termes positifs, il suffit de **majorer** les sommes partielles pour prouver la convergence ; la comparaison avec une intégrale donne ce majorant."
+      }
+    ],
+    "indices": [
+      "a) Une primitive de $\\frac{1}{x^2} = x^{-2}$ est $-\\frac{1}{x}$.",
+      "b) Sur $[k-1\\,;k]$, compare $x$ et $k$, passe à $\\frac{1}{x^2}$ (fonction décroissante pour $x > 0$), puis intègre sur un intervalle de longueur $1$.",
+      "c) Mets le terme $k = 1$ à part, majore chaque $\\frac{1}{k^2}$ ($k \\geq 2$) par son intégrale et recolle avec Chasles. d) Suite croissante et majorée ⇒ convergente."
+    ],
+    "correction": "### a) L'intégrale\n\n$$\\int_1^N \\frac{dx}{x^2} = \\left[-\\frac{1}{x}\\right]_1^N = 1 - \\frac{1}{N} \\xrightarrow[N \\to +\\infty]{} 1.$$\n\n### b) Comparaison terme / intégrale\n\nPour $x \\in [k-1\\,;k]$ avec $k \\geq 2$ : $0 < x \\leq k$, donc $\\frac{1}{x^2} \\geq \\frac{1}{k^2}$ (la fonction $t \\mapsto \\frac{1}{t^2}$ est décroissante sur $]0\\,;+\\infty[$). On intègre sur $[k-1\\,;k]$, de longueur $1$ :\n$$\\int_{k-1}^{k} \\frac{dx}{x^2} \\geq \\frac{1}{k^2}.$$\n\n### c) Majoration\n\n$$\\sum_{k=1}^{n} \\frac{1}{k^2} = 1 + \\sum_{k=2}^{n} \\frac{1}{k^2} \\leq 1 + \\sum_{k=2}^{n} \\int_{k-1}^{k} \\frac{dx}{x^2} = 1 + \\int_1^n \\frac{dx}{x^2} = 2 - \\frac{1}{n} \\leq 2.$$\n\n### d) Conclusion\n\nLes sommes partielles sont croissantes (termes positifs) et majorées par $2$ : la série $\\sum \\frac{1}{n^2}$ converge (sa somme vaut $\\frac{\\pi^2}{6} \\approx 1{,}645$, résultat d'Euler). Contrairement à $\\frac{1}{n}$ (exercice 6, série divergente), $\\frac{1}{n^2}$ décroît assez vite pour que la série converge, alors que les deux termes tendent vers $0$.\n\n> [!tip] À retenir\n> Encadrer $f(k)$ par des intégrales sur $[k-1\\,;k]$ ou $[k\\,;k+1]$ permet d'étudier une somme quand on sait calculer l'intégrale : c'est le même découpage en intervalles $[k\\,;k+1]$ qu'avec la partie entière."
+  }
+]

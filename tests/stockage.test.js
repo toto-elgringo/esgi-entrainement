@@ -238,6 +238,17 @@ describe('signalement des changements', () => {
     assert.ok(touches.every((t) => t.cle === 'rust/01/a' && t.valeur === null));
   });
 
+  it('enregistrerChrono écrit tout de suite et signale le chrono', () => {
+    const { onglet, appels } = espion();
+    const chrono = { cumul: 0, demarreLe: 10, essais: [] };
+    onglet.enregistrerChrono('maths/17-a', chrono);
+    chrono.demarreLe = 99;
+    assert.deepEqual(onglet.chrono('maths/17-a'), { cumul: 0, demarreLe: 10, essais: [] });
+    assert.equal(onglet.chrono('maths/18-b'), null);
+    assert.deepEqual(appels[0].touches, [{ partie: 'chronos', cle: 'maths/17-a', valeur: { cumul: 0, demarreLe: 10, essais: [] } }]);
+    assert.equal(appels[0].options.immediat, true);
+  });
+
   it('reinitialiser signale null pour chaque clé qui existait', () => {
     const { onglet, appels } = espion();
     onglet.enregistrerEssai('a', true);

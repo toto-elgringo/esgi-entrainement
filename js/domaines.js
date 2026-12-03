@@ -21,6 +21,7 @@ export const DOMAINES_REPONSES = {
 export const ORDRE_MATIERES = [
   'informatique',
   'big-data',
+  'examens-blancs',
   'combinatoire',
   'algo-avancee',
   'python',
@@ -29,6 +30,12 @@ export const ORDRE_MATIERES = [
   'anglais',
   'electif',
 ];
+
+export const MATIERES_AVEC_CHRONO = ['examens-blancs'];
+
+export function avecChrono(matiere) {
+  return MATIERES_AVEC_CHRONO.includes(matiere);
+}
 
 export function estDomaineCode(domaine) {
   return Object.hasOwn(DOMAINES_CODE, domaine);
@@ -56,6 +63,11 @@ export const PRESENTATIONS_MATIERES = {
     icone: '∫',
     couleur: '#2f9e8f',
     texte: 'Étude de fonctions et espaces vectoriels : les bases mathématiques du machine learning.',
+  },
+  'examens-blancs': {
+    icone: '⏱',
+    couleur: '#e07b39',
+    texte: 'Les sujets d’entraînement aux examens, à faire en conditions réelles avec un chrono : ton temps et tes exercices réussis sont gardés à chaque essai.',
   },
   combinatoire: {
     icone: 'n!',

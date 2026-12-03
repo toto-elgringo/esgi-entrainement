@@ -1,12 +1,13 @@
 import { SERVEUR_ARRETE } from '../api.js';
 import { etatOutils } from '../code/compilateur.js';
-import { avecFormules, estDomaineCode, langageDe, presentationMatiere } from '../domaines.js';
+import { avecChrono, avecFormules, estDomaineCode, langageDe, presentationMatiere } from '../domaines.js';
 import { barreProgression, etiquetteSource } from '../menu.js';
 import { notifier } from '../notification.js';
 import { echapper, rendreLatex } from '../outils.js';
 import { chapitresDeMatiere, compterProgression, lienExercice, prochainExercice } from '../parcours.js';
 import { supportsDeChapitre } from '../supports.js';
 import { brancherMyges, brancherSchooding } from './myges.js';
+import { resumeChrono } from './chrono.js';
 import { remplirEncadreQuizDuJour } from './quiz-du-jour.js';
 
 const AIDE_SAISIE = [
@@ -43,6 +44,7 @@ function carteChapitre(chapitre, numero, progression, matiere) {
       <div><span class="numero">${String(numero).padStart(2, '0')}</span> ${etiquetteSource(chapitre)}</div>
       <h3>${echapper(chapitre.titre)}</h3>
       <p>${echapper(chapitre.description ?? '')}</p>
+      ${avecChrono(matiere) ? resumeChrono(chapitre, progression.chronos?.[chapitre.cle]) : ''}
       ${barreProgression(reussis, total)}
       <div class="carte-pied">
         <span>${reussis} / ${total} exercices${quiz ? ` · quiz ${quiz.score}/${quiz.total}` : ''}</span>

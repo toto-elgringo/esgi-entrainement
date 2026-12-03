@@ -1,15 +1,17 @@
 import { chargerCatalogue } from './catalogue.js';
 import { afficherExerciceCode } from './code/exercice.js';
-import { avecFormules, estDomaineCode } from './domaines.js';
+import { abandonner, demarrer, etatChrono, formaterDuree, mettreEnPause, tempsEcoule, terminer } from './chrono.js';
+import { avecChrono, avecFormules, estDomaineCode } from './domaines.js';
 import { afficherExerciceMaths } from './maths/exercice.js';
 import { dessinerMenu, dessinerProgressionGlobale } from './menu.js';
 import { notifier } from './notification.js';
 import { chargerFormules, echapper } from './outils.js';
-import { chapitresDeMatiere } from './parcours.js';
+import { chapitresDeMatiere, cleExercice, compterProgression } from './parcours.js';
 import { chargerListeQuiz, oublierListeQuiz } from './quiz-du-jour.js';
 import { MESSAGE_STOCKAGE_PLEIN, stockage } from './stockage.js';
 import { creerSynchroProgression } from './synchro-progression.js';
 import { afficherAccueil } from './vues/accueil.js';
+import { contenuPanneauChrono, mettreAJourTemps, widgetChrono } from './vues/chrono.js';
 import { afficherCours } from './vues/cours.js';
 import { afficherQuiz } from './vues/quiz.js';
 import { afficherListeQuizDuJour, afficherQuizDuJour, dessinerLienQuizDuJour } from './vues/quiz-du-jour.js';
@@ -20,6 +22,7 @@ const lienQuizDuJour = document.getElementById('lien-quiz-du-jour');
 const contenu = document.getElementById('contenu');
 const progressionGlobale = document.getElementById('progression-globale');
 const choixMatiere = document.getElementById('choix-matiere');
+const zoneChrono = document.getElementById('chrono');
 const NOM_SITE = 'ESGI Entraînement';
 
 const etat = {
@@ -58,8 +61,74 @@ function remplirChoixMatiere() {
 function rafraichirMenu() {
   dessinerMenu(menu, chapitresVisibles(), stockage.progression(), etat.ouverts, location.hash, matiereCourante());
   dessinerProgressionGlobale(progressionGlobale, chapitresVisibles(), stockage.progression());
+  dessinerChrono();
   rafraichirLienQuizDuJour();
 }
+
+function trouverChapitre(cle) {
+  return etat.chapitres.find((chapitre) => chapitre.cle === cle) ?? null;
+}
+
+function sujetDeLaRoute() {
+  if (!avecChrono(matiereCourante())) return null;
+  const { chapitreCle } = lireRoute();
+  return chapitresVisibles().find((chapitre) => chapitre.cle === chapitreCle) ?? null;
+}
+
+function sujetLance() {
+  return etat.chapitres.find((chapitre) => chapitre.matieres.some(avecChrono) && etatChrono(stockage.chrono(chapitre.cle)) !== 'arrete') ?? null;
+}
+
+function dessinerChrono() {
+  const surLaPage = sujetDeLaRoute();
+  const sujet = surLaPage ?? sujetLance();
+  zoneChrono.hidden = !sujet;
+  zoneChrono.innerHTML = sujet ? widgetChrono(sujet, stockage.chrono(sujet.cle), Date.now(), { surLaPage: Boolean(surLaPage) }) : '';
+}
+
+function dessinerPanneauxChrono() {
+  for (const panneau of document.querySelectorAll('[data-panneau-chrono]')) {
+    const chapitre = trouverChapitre(panneau.dataset.panneauChrono);
+    if (chapitre) panneau.innerHTML = contenuPanneauChrono(chapitre, stockage.chrono(chapitre.cle), Date.now());
+  }
+}
+
+function agirChrono(action, chapitre) {
+  const actuel = stockage.chrono(chapitre.cle);
+  const maintenant = Date.now();
+  const enregistrer = (chrono) => stockage.enregistrerChrono(chapitre.cle, chrono);
+  if (action === 'demarrer' || action === 'reprendre') enregistrer(demarrer(actuel, maintenant));
+  else if (action === 'pause') enregistrer(mettreEnPause(actuel, maintenant));
+  else if (action === 'terminer') {
+    const duree = tempsEcoule(actuel, maintenant);
+    const compte = compterProgression([chapitre], stockage.progression());
+    if (!confirm(`Terminer « ${chapitre.titre} » ?
+Temps : ${formaterDuree(duree)}
+Exercices réussis : ${compte.reussis} / ${compte.total}`)) return;
+    enregistrer(terminer(actuel, maintenant, compte));
+    notifier(`Sujet terminé en ${formaterDuree(duree)} : ${compte.reussis} / ${compte.total} exercices réussis.`, { type: 'succes' });
+  } else if (action === 'abandonner') {
+    if (!confirm('Abandonner cet essai ? Le temps en cours ne sera pas gardé.')) return;
+    enregistrer(abandonner(actuel));
+  } else if (action === 'effacer-reponses') {
+    if (!confirm(`Effacer tes réponses aux exercices de « ${chapitre.titre} » pour le refaire depuis le début ?
+Ton historique de temps est gardé.`)) return;
+    for (const exercice of chapitre.exercices) stockage.reinitialiserExercice(cleExercice(chapitre.cle, exercice.id));
+    afficherRoute();
+    return;
+  }
+  dessinerChrono();
+  dessinerPanneauxChrono();
+}
+
+document.addEventListener('click', (evenement) => {
+  const bouton = evenement.target.closest('[data-action-chrono]');
+  if (!bouton) return;
+  const chapitre = trouverChapitre(bouton.dataset.sujet);
+  if (chapitre) agirChrono(bouton.dataset.actionChrono, chapitre);
+});
+
+setInterval(() => mettreAJourTemps(document, (cle) => stockage.chrono(cle), trouverChapitre, Date.now()), 1000);
 
 async function rafraichirLienQuizDuJour() {
   const liste = await chargerListeQuiz();
@@ -98,6 +167,7 @@ function creerContexte(numeroNavigation) {
     enregistrerCode: (cle, code) => stockage.enregistrerCode(cle, code),
     affichage: (cle) => stockage.affichage(cle),
     enregistrerAffichage: (cle, changements) => stockage.enregistrerAffichage(cle, changements),
+    chrono: (cle) => stockage.chrono(cle),
     partieQuiz: (chapitreCle) => stockage.partieQuiz(chapitreCle),
     enregistrerPartieQuiz: (chapitreCle, partie) => stockage.enregistrerPartieQuiz(chapitreCle, partie),
     enregistrerEssai: (cle, reussi) => {
@@ -323,6 +393,7 @@ creerSynchroProgression({
 stockage.surChangementExterne(() => {
   remplirChoixMatiere();
   rafraichirMenu();
+  dessinerPanneauxChrono();
   appliquerTheme();
 });
 window.addEventListener('beforeunload', () => etat.nettoyage?.());

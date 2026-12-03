@@ -1,0 +1,485 @@
+[
+  {
+    "id": "ex11-nombre-d-or",
+    "titre": "Exercice 11 – Une suite qui converge vers le nombre d'or",
+    "difficulte": 2,
+    "enonce": "On pose $u_0 = 3$ et $u_{n+1} = 1 + \\dfrac{1}{u_n}$ pour tout $n \\in \\mathbb{N}$, et $\\varphi = \\dfrac{1 + \\sqrt 5}{2}$.\n\n**a)** Calculer $u_1$, $u_2$, $u_3$ sous forme de fractions.\n\n**b)** Montrer par récurrence que $u_n \\ge 1$ pour tout $n$.\n\n**c)** Vérifier que $\\varphi^2 = \\varphi + 1$, puis que $\\varphi = 1 + \\dfrac{1}{\\varphi}$.\n\n**d)** Montrer que $|u_{n+1} - \\varphi| = \\dfrac{|u_n - \\varphi|}{u_n\\,\\varphi} \\le \\dfrac{|u_n - \\varphi|}{\\varphi}$.\n\n**e)** En déduire que $|u_n - \\varphi| \\le \\dfrac{|u_0 - \\varphi|}{\\varphi^n}$, puis la limite de $(u_n)$.",
+    "questions": [
+      {
+        "intitule": "a) $u_1$ (fraction)",
+        "type": "nombre",
+        "reponse": "4/3",
+        "acceptes": [
+          "4/3",
+          "1+1/3",
+          "8/6"
+        ],
+        "refuses": [
+          "3/4",
+          "1/3",
+          "1.33",
+          "4"
+        ],
+        "explication": "**Règle :** $u_1$ se calcule avec la formule $u_{n+1} = 1 + \\dfrac{1}{u_n}$ en prenant $n = 0$ : $u_1 = 1 + \\dfrac{1}{u_0}$.\n\n**Pas à pas :**\n1. $u_0 = 3$, donc $\\dfrac{1}{u_0} = \\dfrac{1}{3}$.\n2. $u_1 = 1 + \\dfrac13 = \\dfrac33 + \\dfrac13 = \\dfrac43$.\n\n**Erreurs fréquentes :** écrire $\\dfrac34$ (on a retourné la fraction alors qu'il n'y avait rien à retourner) ; oublier le $1 +$ et répondre $\\dfrac13$ ; donner un arrondi ($1{,}33$) alors qu'on demande une fraction.\n\n**À retenir :** on remplace $u_n$ par la valeur précédente, puis on met au même dénominateur."
+      },
+      {
+        "intitule": "a) $u_2$ (fraction)",
+        "type": "nombre",
+        "reponse": "7/4",
+        "acceptes": [
+          "7/4",
+          "1.75",
+          "1+3/4"
+        ],
+        "refuses": [
+          "4/7",
+          "7/3",
+          "1.7"
+        ],
+        "explication": "**Règle :** $u_2 = 1 + \\dfrac{1}{u_1}$, et l'inverse d'une fraction se **retourne** : $\\dfrac{1}{a/b} = \\dfrac{b}{a}$.\n\n**Pas à pas :**\n1. $u_1 = \\dfrac43$, donc $\\dfrac{1}{u_1} = \\dfrac34$.\n2. $u_2 = 1 + \\dfrac34 = \\dfrac44 + \\dfrac34 = \\dfrac74$.\n\n**Erreurs fréquentes :** ne pas retourner la fraction ($1 + \\dfrac43 = \\dfrac73$) ; répondre l'inverse $\\dfrac47$.\n\n**À retenir :** $\\dfrac{1}{4/3} = \\dfrac34$ : diviser par une fraction, c'est multiplier par son inverse."
+      },
+      {
+        "intitule": "a) $u_3$ (fraction)",
+        "type": "nombre",
+        "reponse": "11/7",
+        "acceptes": [
+          "11/7",
+          "1+4/7"
+        ],
+        "refuses": [
+          "7/11",
+          "11/4",
+          "1.57"
+        ],
+        "explication": "**Règle :** $u_3 = 1 + \\dfrac{1}{u_2}$.\n\n**Pas à pas :**\n1. $u_2 = \\dfrac74$, donc $\\dfrac{1}{u_2} = \\dfrac47$.\n2. $u_3 = 1 + \\dfrac47 = \\dfrac77 + \\dfrac47 = \\dfrac{11}{7}$.\n\n**Contrôle :** $u_0 = 3$, $u_1 \\approx 1{,}333$, $u_2 = 1{,}75$, $u_3 \\approx 1{,}571$ : les termes oscillent autour de $\\varphi \\approx 1{,}618$ en s'en rapprochant, c'est cohérent avec la suite de l'exercice.\n\n**Erreurs fréquentes :** $\\dfrac{7}{11}$ (fraction retournée) ; $\\dfrac{11}{4}$ (mauvais dénominateur).\n\n**À retenir :** un terme à la fois, en retournant la fraction précédente. (On reconnaît les nombres de Fibonacci : $\\dfrac43, \\dfrac74, \\dfrac{11}{7}$, chaque numérateur est la somme des deux nombres de la fraction d'avant.)"
+      },
+      {
+        "intitule": "b) Rédige la récurrence qui montre que $u_n \\ge 1$ pour tout $n$.",
+        "type": "auto",
+        "reponse": "On note $P(n)$ : « $u_n \\ge 1$ ».\n\n**Initialisation :** $u_0 = 3 \\ge 1$, donc $P(0)$ est vraie.\n\n**Hérédité :** soit $n \\in \\mathbb{N}$ tel que $P(n)$ est vraie, c'est-à-dire $u_n \\ge 1$. Alors $u_n > 0$, donc $\\dfrac{1}{u_n} > 0$ (et $u_n$ n'est pas nul, la suite est bien définie). Par conséquent $u_{n+1} = 1 + \\dfrac{1}{u_n} > 1$, donc $u_{n+1} \\ge 1$ : $P(n+1)$ est vraie.\n\n**Conclusion :** par récurrence, $u_n \\ge 1$ pour tout $n \\in \\mathbb{N}$.",
+        "explication": "**Règle :** une récurrence a trois parties : initialisation, hérédité (on suppose $P(n)$ pour **un** $n$ et on prouve $P(n+1)$), conclusion.\n\n**Compare ta rédaction :**\n1. **$P(n)$ est écrite** clairement : « $u_n \\ge 1$ ».\n2. **Initialisation :** on vérifie avec la vraie valeur $u_0 = 3$.\n3. **Hérédité :** on part de $u_n \\ge 1$, on en tire $u_n > 0$, donc $\\dfrac{1}{u_n} > 0$, donc $1 + \\dfrac{1}{u_n} > 1$. Le point clé : **l'hypothèse $u_n \\ge 1$ sert à dire que $\\dfrac{1}{u_n}$ est positif**.\n4. **Conclusion** en une phrase.\n\n**Erreurs fréquentes :**\n- Vérifier sur $u_1$, $u_2$, $u_3$ et conclure : quelques exemples ne prouvent rien pour **tout** $n$.\n- Écrire « $\\dfrac{1}{u_n} \\ge 1$ » : c'est faux, $\\dfrac{1}{u_n} \\le 1$ quand $u_n \\ge 1$ ; on a seulement besoin de $\\dfrac{1}{u_n} > 0$.\n- Oublier de dire que $u_n \\ne 0$ : c'est ce qui garantit que $u_{n+1}$ existe.\n\n**À retenir :** dans l'hérédité, pars de l'hypothèse sur $u_n$ et fais-la « traverser » la formule $u_{n+1} = 1 + \\dfrac{1}{u_n}$."
+      },
+      {
+        "intitule": "c) Calcule $\\varphi^2$ (valeur exacte, par exemple sous la forme $\\dfrac{a + \\sqrt 5}{2}$).",
+        "type": "nombre",
+        "reponse": "(3+sqrt(5))/2",
+        "acceptes": [
+          "(3+sqrt(5))/2",
+          "3/2+sqrt(5)/2",
+          "(6+2sqrt(5))/4",
+          "(1+sqrt(5))/2+1",
+          "2.618034"
+        ],
+        "refuses": [
+          "3/2",
+          "3+sqrt(5)",
+          "(1+sqrt(5))/2",
+          "6/4"
+        ],
+        "explication": "**Règle :** $(a + b)^2 = a^2 + 2ab + b^2$, et $(\\sqrt 5)^2 = 5$.\n\n**Pas à pas :**\n1. $\\varphi^2 = \\left(\\dfrac{1 + \\sqrt 5}{2}\\right)^2 = \\dfrac{(1 + \\sqrt 5)^2}{4}$ (on élève le numérateur **et** le dénominateur au carré).\n2. $(1 + \\sqrt 5)^2 = 1 + 2\\sqrt 5 + 5 = 6 + 2\\sqrt 5$.\n3. $\\varphi^2 = \\dfrac{6 + 2\\sqrt 5}{4} = \\dfrac{3 + \\sqrt 5}{2}$ (on simplifie par 2).\n4. Valeur approchée : $\\dfrac{3 + 2{,}236}{2} \\approx 2{,}618$, et $\\varphi + 1 \\approx 1{,}618 + 1 = 2{,}618$ : on retrouve bien $\\varphi + 1$.\n\n**Erreurs fréquentes :** oublier le double produit ($(1 + \\sqrt 5)^2 = 6$, d'où $\\dfrac64 = 1{,}5$) ; oublier de mettre le 2 au carré ($\\dfrac{6 + 2\\sqrt 5}{2} = 3 + \\sqrt 5$).\n\n**À retenir :** pour un carré avec une racine, développe avec $a^2 + 2ab + b^2$ et n'oublie pas le dénominateur au carré."
+      },
+      {
+        "intitule": "c) Rédige la vérification de $\\varphi^2 = \\varphi + 1$, puis de $\\varphi = 1 + \\dfrac{1}{\\varphi}$.",
+        "type": "auto",
+        "reponse": "**Calcul de $\\varphi^2$ :** $\\varphi^2 = \\dfrac{(1 + \\sqrt 5)^2}{4} = \\dfrac{1 + 2\\sqrt 5 + 5}{4} = \\dfrac{6 + 2\\sqrt 5}{4} = \\dfrac{3 + \\sqrt 5}{2}$.\n\n**Calcul de $\\varphi + 1$ :** $\\varphi + 1 = \\dfrac{1 + \\sqrt 5}{2} + \\dfrac{2}{2} = \\dfrac{3 + \\sqrt 5}{2}$.\n\nLes deux sont égaux : $\\varphi^2 = \\varphi + 1$.\n\n**Deuxième égalité :** $\\varphi > 0$ donc $\\varphi \\ne 0$ ; en divisant $\\varphi^2 = \\varphi + 1$ par $\\varphi$, on obtient $\\varphi = 1 + \\dfrac{1}{\\varphi}$.",
+        "explication": "**Règle :** pour montrer une égalité $A = B$, on calcule $A$ d'un côté, $B$ de l'autre, et on constate qu'on obtient la même chose. Pour passer d'une égalité à une autre, on peut diviser les deux membres par un **même nombre non nul**.\n\n**Compare ta rédaction :**\n1. $\\varphi^2$ développé avec $(a+b)^2$ : $\\dfrac{3 + \\sqrt 5}{2}$.\n2. $\\varphi + 1$ mis au même dénominateur : $\\dfrac{3 + \\sqrt 5}{2}$.\n3. Phrase « donc $\\varphi^2 = \\varphi + 1$ ».\n4. Division par $\\varphi$, **en justifiant** $\\varphi \\ne 0$ : $\\dfrac{\\varphi^2}{\\varphi} = \\varphi$ et $\\dfrac{\\varphi + 1}{\\varphi} = 1 + \\dfrac1\\varphi$.\n\n**Erreurs fréquentes :** partir de $\\varphi^2 = \\varphi + 1$ pour « prouver » $\\varphi^2 = \\varphi + 1$ (on suppose ce qu'on veut montrer) ; diviser par $\\varphi$ sans dire qu'il est non nul.\n\n**Remarque :** la 2e égalité dit que $\\varphi$ est un **point fixe** de $f(x) = 1 + \\dfrac1x$ : c'est pour ça que la suite peut converger vers $\\varphi$.\n\n**À retenir :** une égalité se vérifie en calculant **séparément** les deux membres."
+      },
+      {
+        "intitule": "d) Rédige la preuve de $|u_{n+1} - \\varphi| = \\dfrac{|u_n - \\varphi|}{u_n\\,\\varphi} \\le \\dfrac{|u_n - \\varphi|}{\\varphi}$.",
+        "type": "auto",
+        "reponse": "D'après c), $\\varphi = 1 + \\dfrac{1}{\\varphi}$. Donc\n\n$$u_{n+1} - \\varphi = \\left(1 + \\frac{1}{u_n}\\right) - \\left(1 + \\frac{1}{\\varphi}\\right) = \\frac{1}{u_n} - \\frac{1}{\\varphi} = \\frac{\\varphi - u_n}{u_n\\,\\varphi}.$$\n\nEn valeur absolue, comme $u_n > 0$ et $\\varphi > 0$ : $|u_{n+1} - \\varphi| = \\dfrac{|\\varphi - u_n|}{u_n\\,\\varphi} = \\dfrac{|u_n - \\varphi|}{u_n\\,\\varphi}$ (car $|\\varphi - u_n| = |u_n - \\varphi|$).\n\nD'après b), $u_n \\ge 1$, donc $u_n\\,\\varphi \\ge \\varphi > 0$ et $\\dfrac{1}{u_n\\,\\varphi} \\le \\dfrac{1}{\\varphi}$. En multipliant par $|u_n - \\varphi| \\ge 0$ :\n\n$$|u_{n+1} - \\varphi| \\le \\frac{|u_n - \\varphi|}{\\varphi}.$$",
+        "explication": "**Règle :** pour comparer $u_{n+1}$ à $\\varphi$, on écrit **les deux** avec la même formule : $u_{n+1} = 1 + \\dfrac{1}{u_n}$ et $\\varphi = 1 + \\dfrac{1}{\\varphi}$ (question c). Les « 1 » disparaissent en faisant la différence.\n\n**Compare ta rédaction :**\n1. **Remplacer $\\varphi$ par $1 + \\dfrac1\\varphi$** : c'est l'astuce, sinon le calcul ne se simplifie pas.\n2. **Même dénominateur** : $\\dfrac{1}{u_n} - \\dfrac{1}{\\varphi} = \\dfrac{\\varphi}{u_n\\varphi} - \\dfrac{u_n}{u_n\\varphi} = \\dfrac{\\varphi - u_n}{u_n\\varphi}$.\n3. **Valeur absolue** : le dénominateur est positif, il sort tel quel ; $|\\varphi - u_n| = |u_n - \\varphi|$.\n4. **Inégalité** : $u_n \\ge 1$ (question b) donne $u_n\\varphi \\ge \\varphi$, donc la fraction $\\dfrac{1}{u_n\\varphi}$ est **plus petite** que $\\dfrac{1}{\\varphi}$.\n\n**Erreurs fréquentes :**\n- Écrire $\\dfrac{1}{u_n} - \\dfrac{1}{\\varphi} = \\dfrac{1}{u_n - \\varphi}$ : c'est faux, on ne soustrait pas des fractions en soustrayant les dénominateurs.\n- Se tromper de sens : plus le dénominateur est **grand**, plus la fraction est **petite**.\n- Ne pas citer la question b) : c'est elle qui donne $u_n \\ge 1$.\n\n**À retenir :** écart du terme suivant = différence de deux images par $f$ ; on met au même dénominateur, puis on **minore** le dénominateur pour **majorer** la fraction."
+      },
+      {
+        "intitule": "e) Rédige la preuve par récurrence de $|u_n - \\varphi| \\le \\dfrac{|u_0 - \\varphi|}{\\varphi^n}$, puis la conclusion sur la limite.",
+        "type": "auto",
+        "reponse": "On note $P(n)$ : « $|u_n - \\varphi| \\le \\dfrac{|u_0 - \\varphi|}{\\varphi^n}$ ».\n\n**Initialisation :** $\\varphi^0 = 1$, donc $P(0)$ s'écrit $|u_0 - \\varphi| \\le |u_0 - \\varphi|$ : vrai.\n\n**Hérédité :** supposons $P(n)$ vraie. D'après d) puis l'hypothèse de récurrence (et $\\varphi > 0$) :\n\n$$|u_{n+1} - \\varphi| \\le \\frac{|u_n - \\varphi|}{\\varphi} \\le \\frac{1}{\\varphi} \\cdot \\frac{|u_0 - \\varphi|}{\\varphi^n} = \\frac{|u_0 - \\varphi|}{\\varphi^{n+1}}.$$\n\nDonc $P(n+1)$ est vraie.\n\n**Conclusion :** par récurrence, $|u_n - \\varphi| \\le \\dfrac{|u_0 - \\varphi|}{\\varphi^n}$ pour tout $n$.\n\n**Limite :** $\\varphi \\approx 1{,}618 > 1$, donc $\\varphi^n \\to +\\infty$ et $\\dfrac{1}{\\varphi^n} \\to 0$. Ainsi $0 \\le |u_n - \\varphi| \\le \\dfrac{|u_0 - \\varphi|}{\\varphi^n} \\to 0$ : par le théorème des gendarmes, $|u_n - \\varphi| \\to 0$, c'est-à-dire $u_n \\to \\varphi = \\dfrac{1 + \\sqrt 5}{2}$.",
+        "explication": "**Règle :** si l'écart est divisé par au moins $\\varphi$ à chaque étape, après $n$ étapes il est divisé par au moins $\\varphi^n$. On le prouve par récurrence, puis on utilise $\\dfrac{1}{\\varphi^n} \\to 0$ car $\\varphi > 1$.\n\n**Compare ta rédaction :**\n1. $P(n)$ écrite, initialisation avec $\\varphi^0 = 1$.\n2. Hérédité : **d'abord** l'inégalité de d), **ensuite** l'hypothèse de récurrence ; on divise une inégalité par $\\varphi > 0$ sans changer son sens.\n3. Limite : on cite $\\varphi > 1$ (sinon $\\varphi^n$ ne tend pas vers l'infini) et on encadre $|u_n - \\varphi|$ entre 0 et une quantité qui tend vers 0.\n\n**Erreurs fréquentes :** oublier de justifier $\\varphi > 1$ ; dire « la suite est décroissante donc elle converge » (elle ne l'est pas : $3$, $1{,}33$, $1{,}75$, $1{,}57$… oscille) ; conclure $u_n \\to 1$ à cause de b) ($u_n \\ge 1$ donne seulement une borne).\n\n**À retenir :** $|u_{n+1} - \\ell| \\le q\\,|u_n - \\ell|$ avec $q < 1$ ⟹ $|u_n - \\ell| \\le q^n |u_0 - \\ell| \\to 0$ ⟹ $u_n \\to \\ell$. Ici $q = \\dfrac1\\varphi \\approx 0{,}618$."
+      },
+      {
+        "intitule": "e) La limite de $(u_n)$ (valeur exacte)",
+        "type": "nombre",
+        "reponse": "(1+sqrt(5))/2",
+        "acceptes": [
+          "(1+sqrt(5))/2",
+          "1/2+sqrt(5)/2",
+          "1.618034"
+        ],
+        "refuses": [
+          "1",
+          "0",
+          "3",
+          "(1-sqrt(5))/2"
+        ],
+        "explication": "**Règle :** d'après la majoration de e), $|u_n - \\varphi| \\to 0$, donc $u_n \\to \\varphi$.\n\n**Pas à pas :** $\\varphi = \\dfrac{1 + \\sqrt 5}{2} \\approx \\dfrac{1 + 2{,}236}{2} \\approx 1{,}618$. Les premiers termes ($3$ ; $1{,}333$ ; $1{,}75$ ; $1{,}571$ ; puis $u_4 = \\dfrac{18}{11} \\approx 1{,}636$) s'en rapprochent bien.\n\n**Erreurs fréquentes :** répondre $1$ (c'est seulement un minorant, question b) ; répondre $3$ (le premier terme) ; répondre $0$ (c'est la limite de l'**écart** $|u_n - \\varphi|$, pas de la suite).\n\n**À retenir :** le point fixe $\\ell = f(\\ell)$ qui respecte les bornes de la suite est la limite, une fois la convergence prouvée."
+      }
+    ],
+    "indices": [
+      "a) Remplace $u_n$ par la valeur précédente, et retourne la fraction pour calculer $\\dfrac{1}{u_n}$.",
+      "b) et e) Récurrence : initialisation, hérédité, conclusion. c) Développe $(1 + \\sqrt 5)^2$ avec $a^2 + 2ab + b^2$.",
+      "d) Écris $\\varphi = 1 + \\dfrac1\\varphi$ pour que $u_{n+1} - \\varphi = \\dfrac{1}{u_n} - \\dfrac{1}{\\varphi}$, puis mets au même dénominateur et utilise $u_n \\ge 1$."
+    ],
+    "correction": "**a)** $u_1 = 1 + \\dfrac13 = \\dfrac43$, $u_2 = 1 + \\dfrac34 = \\dfrac74$, $u_3 = 1 + \\dfrac47 = \\dfrac{11}{7}$.\n\n**b)** $P(n)$ : « $u_n \\ge 1$ ». *Initialisation :* $u_0 = 3 \\ge 1$. *Hérédité :* si $u_n \\ge 1$, alors $u_n > 0$, donc $\\dfrac{1}{u_n} > 0$ et $u_{n+1} = 1 + \\dfrac{1}{u_n} > 1$. *Conclusion :* $u_n \\ge 1$ pour tout $n$.\n\n**c)** $\\varphi^2 = \\dfrac{1 + 2\\sqrt 5 + 5}{4} = \\dfrac{6 + 2\\sqrt 5}{4} = \\dfrac{3 + \\sqrt 5}{2}$ et $\\varphi + 1 = \\dfrac{1 + \\sqrt 5 + 2}{2} = \\dfrac{3 + \\sqrt 5}{2}$ : donc $\\varphi^2 = \\varphi + 1$. Comme $\\varphi \\ne 0$, on divise par $\\varphi$ : $\\varphi = 1 + \\dfrac{1}{\\varphi}$.\n\n**d)** $u_{n+1} - \\varphi = \\left(1 + \\dfrac{1}{u_n}\\right) - \\left(1 + \\dfrac1\\varphi\\right) = \\dfrac{1}{u_n} - \\dfrac{1}{\\varphi} = \\dfrac{\\varphi - u_n}{u_n\\,\\varphi}$. En valeur absolue (dénominateur positif) : $|u_{n+1} - \\varphi| = \\dfrac{|u_n - \\varphi|}{u_n\\,\\varphi}$. Comme $u_n \\ge 1$ (b), $u_n\\varphi \\ge \\varphi$, donc $\\dfrac{1}{u_n\\varphi} \\le \\dfrac1\\varphi$ et $|u_{n+1} - \\varphi| \\le \\dfrac{|u_n - \\varphi|}{\\varphi}$.\n\n**e)** Récurrence sur $P(n)$ : « $|u_n - \\varphi| \\le \\dfrac{|u_0 - \\varphi|}{\\varphi^n}$ ». $P(0)$ est une égalité. Si $P(n)$ est vraie : $|u_{n+1} - \\varphi| \\le \\dfrac{|u_n - \\varphi|}{\\varphi} \\le \\dfrac{|u_0 - \\varphi|}{\\varphi^{n+1}}$. Donc vrai pour tout $n$.\n\nComme $\\varphi > 1$, $\\dfrac{1}{\\varphi^n} \\to 0$, donc $|u_n - \\varphi| \\to 0$ (gendarmes, entre 0 et une suite qui tend vers 0) : $\\boxed{u_n \\to \\varphi = \\dfrac{1 + \\sqrt 5}{2}}$.\n\n**À retenir :** pour une suite $u_{n+1} = f(u_n)$, on trouve la limite avec $\\ell = f(\\ell)$, puis on prouve la convergence en majorant l'écart par une suite géométrique de raison $< 1$."
+  },
+  {
+    "id": "ex12-encadrer-sans-resoudre",
+    "titre": "Exercice 12 – Encadrer sans résoudre",
+    "difficulte": 2,
+    "enonce": "On pose $u_0 = u_1 = 1$ et $u_{n+2} = u_{n+1} + 2u_n$ pour tout $n \\in \\mathbb{N}$.\n\n> [!info] Rappel – récurrence double\n> Si $P(0)$ et $P(1)$ sont vraies, et si pour tout $n$, « $P(n)$ et $P(n+1)$ » implique $P(n+2)$, alors $P(n)$ est vraie pour tout $n \\in \\mathbb{N}$.\n\n**a)** Calculer $u_2, \\dots, u_6$.\n\n**b)** Montrer par récurrence double que pour tout $n \\in \\mathbb{N}$ : $2^{n-1} \\le u_n \\le 2^n$.\n\n**c)** En déduire $\\displaystyle\\lim_{n \\to +\\infty} \\frac{\\ln u_n}{n}$.",
+    "questions": [
+      {
+        "intitule": "a) $(u_2, u_3, u_4, u_5, u_6)$, au format `(a, b, c, d, e)`",
+        "type": "vecteur",
+        "reponse": [
+          3,
+          5,
+          11,
+          21,
+          43
+        ],
+        "acceptes": [
+          "(3, 5, 11, 21, 43)",
+          "3; 5; 11; 21; 43"
+        ],
+        "refuses": [
+          "(3, 7, 17, 41, 99)",
+          "(2, 3, 5, 8, 13)",
+          "(3, 5, 11, 21)"
+        ],
+        "explication": "**Règle :** chaque terme = le terme d'avant **plus deux fois** celui d'encore avant : $u_{n+2} = u_{n+1} + 2u_n$.\n\n**Pas à pas :**\n\n| Terme | Calcul | Valeur |\n|---|---|---|\n| $u_2$ | $u_1 + 2u_0 = 1 + 2 \\times 1$ | $3$ |\n| $u_3$ | $u_2 + 2u_1 = 3 + 2 \\times 1$ | $5$ |\n| $u_4$ | $u_3 + 2u_2 = 5 + 2 \\times 3$ | $11$ |\n| $u_5$ | $u_4 + 2u_3 = 11 + 2 \\times 5$ | $21$ |\n| $u_6$ | $u_5 + 2u_4 = 21 + 2 \\times 11$ | $43$ |\n\n**Contrôle avec b) :** $2^5 = 32 \\le u_6 = 43 \\le 2^6 = 64$ ✓.\n\n**Erreurs fréquentes :** doubler le mauvais terme ($2u_{n+1} + u_n$ donne $3, 7, 17, 41, 99$) ; oublier le facteur 2 (Fibonacci : $2, 3, 5, 8, 13$).\n\n**À retenir :** écris à chaque ligne quels termes tu utilises : le **dernier** tel quel, l'**avant-dernier** multiplié par 2."
+      },
+      {
+        "intitule": "b) Pourquoi faut-il ici une récurrence **double** plutôt qu'une récurrence simple ?",
+        "type": "choix",
+        "choix": [
+          "Parce que $u_{n+2}$ dépend à la fois de $u_{n+1}$ et de $u_n$",
+          "Parce que l'encadrement a deux bornes (une inférieure et une supérieure)",
+          "Parce que la suite est croissante",
+          "Parce qu'on ne peut pas calculer $u_0$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** dans une récurrence simple, l'hérédité utilise seulement $P(n)$ pour prouver $P(n+1)$. Ici, pour connaître $u_{n+2}$ il faut $u_{n+1}$ **et** $u_n$, donc il faut une information sur les deux : $P(n)$ et $P(n+1)$.\n\n**Pourquoi les autres réponses sont fausses :**\n- « Parce que l'encadrement a deux bornes » : deux bornes se prouvent très bien dans une récurrence simple (le §2 du cours en contient). Ce qui compte, c'est **de combien de termes dépend** $u_{n+2}$.\n- « Parce que la suite commence à $u_0$ et $u_1$ » : c'est une conséquence de la même raison (on donne deux termes car la formule en utilise deux), mais l'argument est la dépendance de la formule.\n- « Parce que la suite est croissante » : la monotonie n'a rien à voir avec le type de récurrence.\n\n**À retenir :** autant de termes précédents dans la formule, autant d'hypothèses (et d'initialisations) dans la récurrence."
+      },
+      {
+        "intitule": "b) Rédige la récurrence double qui prouve $2^{n-1} \\le u_n \\le 2^n$ pour tout $n$.",
+        "type": "auto",
+        "reponse": "On note $P(n)$ : « $2^{n-1} \\le u_n \\le 2^n$ ».\n\n**Initialisation (deux cas) :**\n- $P(0)$ : $2^{-1} = \\dfrac12 \\le u_0 = 1 \\le 2^0 = 1$ : vrai.\n- $P(1)$ : $2^0 = 1 \\le u_1 = 1 \\le 2^1 = 2$ : vrai.\n\n**Hérédité :** soit $n \\in \\mathbb{N}$ tel que $P(n)$ et $P(n+1)$ sont vraies, c'est-à-dire $2^{n-1} \\le u_n \\le 2^n$ et $2^n \\le u_{n+1} \\le 2^{n+1}$.\n- Majoration : $u_{n+2} = u_{n+1} + 2u_n \\le 2^{n+1} + 2 \\cdot 2^n = 2^{n+1} + 2^{n+1} = 2^{n+2}$.\n- Minoration : $u_{n+2} = u_{n+1} + 2u_n \\ge 2^n + 2 \\cdot 2^{n-1} = 2^n + 2^n = 2^{n+1}$.\n\nDonc $2^{n+1} \\le u_{n+2} \\le 2^{n+2}$ : c'est $P(n+2)$.\n\n**Conclusion :** par récurrence double, $2^{n-1} \\le u_n \\le 2^n$ pour tout $n \\in \\mathbb{N}$.",
+        "explication": "**Règle :** récurrence double = **deux** initialisations ($P(0)$ et $P(1)$), puis « $P(n)$ et $P(n+1)$ ⟹ $P(n+2)$ ».\n\n**Compare ta rédaction :**\n1. $P(n)$ écrite, puis **$P(n+2)$ écrite** pour savoir où aller : $2^{n+1} \\le u_{n+2} \\le 2^{n+2}$ (on remplace $n$ par $n+2$ : $2^{(n+2)-1} = 2^{n+1}$).\n2. Initialisation sur $P(0)$ **et** $P(1)$, avec $2^{-1} = \\dfrac12$.\n3. Hérédité : on remplace $u_{n+1}$ et $u_n$ par leurs bornes **du même côté** (les deux majorants pour majorer, les deux minorants pour minorer). C'est permis car $2u_n$ conserve le sens des inégalités (on multiplie par $2 > 0$).\n4. Calcul des puissances : $2 \\cdot 2^n = 2^{n+1}$ et $2 \\cdot 2^{n-1} = 2^n$.\n\n**Erreurs fréquentes :**\n- N'initialiser que $P(0)$.\n- Écrire $2^{n+1} + 2^{n+1} = 2^{2n+2}$ ou $4^{n+1}$ : en fait $2^{n+1} + 2^{n+1} = 2 \\times 2^{n+1} = 2^{n+2}$.\n- Croire $2^{-1} < 0$ : c'est $\\dfrac12$.\n\n**À retenir :** pour encadrer $u_{n+2}$, encadre chaque morceau de la formule avec les hypothèses $P(n)$ et $P(n+1)$, puis simplifie les puissances."
+      },
+      {
+        "intitule": "c) Rédige le calcul de $\\displaystyle\\lim_{n \\to +\\infty} \\frac{\\ln u_n}{n}$.",
+        "type": "auto",
+        "reponse": "D'après b), $u_n \\ge 2^{n-1} > 0$, donc $\\ln u_n$ existe. La fonction $\\ln$ est croissante sur $]0, +\\infty[$, donc en l'appliquant à l'encadrement :\n\n$$\\ln(2^{n-1}) \\le \\ln u_n \\le \\ln(2^n), \\quad \\text{soit} \\quad (n-1)\\ln 2 \\le \\ln u_n \\le n \\ln 2.$$\n\nPour $n \\ge 1$, on divise par $n > 0$ :\n\n$$\\frac{n-1}{n}\\ln 2 \\le \\frac{\\ln u_n}{n} \\le \\ln 2.$$\n\nOr $\\dfrac{n-1}{n} = 1 - \\dfrac1n \\to 1$, donc la borne de gauche tend vers $\\ln 2$, et la borne de droite vaut $\\ln 2$. Par le théorème des gendarmes :\n\n$$\\lim_{n \\to +\\infty} \\frac{\\ln u_n}{n} = \\ln 2.$$\n\nInterprétation : $u_n$ croît « comme $2^n$ ».",
+        "explication": "**Règle :** pour obtenir la limite d'une quantité encadrée, on applique le **théorème des gendarmes** : deux bornes qui ont la **même** limite forcent la quantité du milieu à avoir cette limite.\n\n**Compare ta rédaction :**\n1. Justifier $u_n > 0$ (sinon $\\ln u_n$ n'existe pas) et citer la **croissance** de $\\ln$ (elle garde le sens des inégalités).\n2. $\\ln(2^{n-1}) = (n-1)\\ln 2$ et $\\ln(2^n) = n\\ln 2$ (règle $\\ln(a^k) = k\\ln a$).\n3. Diviser par $n > 0$ (donc $n \\ge 1$).\n4. Limites des deux bornes, puis gendarmes.\n\n**Erreurs fréquentes :**\n- $\\ln(2^{n-1}) = n\\ln 2 - 1$ : faux, le $-1$ est dans l'exposant, donc $(n-1)\\ln 2 = n\\ln 2 - \\ln 2$.\n- Dire « $u_n \\to +\\infty$ donc $\\dfrac{\\ln u_n}{n}$ est une forme indéterminée, on ne sait pas » : c'est justement l'encadrement qui lève l'indétermination.\n\n**À retenir :** encadrement → $\\ln$ (tout $> 0$) → diviser par $n$ → gendarmes."
+      },
+      {
+        "intitule": "c) La valeur de $\\displaystyle\\lim_{n \\to +\\infty} \\frac{\\ln u_n}{n}$",
+        "type": "nombre",
+        "reponse": "ln(2)",
+        "acceptes": [
+          "ln(2)",
+          "0.693147"
+        ],
+        "refuses": [
+          "2",
+          "0",
+          "1",
+          "ln(2)/2"
+        ],
+        "explication": "**Règle :** d'après le calcul précédent, $\\dfrac{n-1}{n}\\ln 2 \\le \\dfrac{\\ln u_n}{n} \\le \\ln 2$ et les deux bornes tendent vers $\\ln 2$.\n\n**Pas à pas :** la limite vaut $\\ln 2 \\approx 0{,}693$. Écris `ln(2)` (ou une valeur à $10^{-6}$ près).\n\n**Erreurs fréquentes :**\n- Répondre $2$ : c'est la limite de $\\sqrt[n]{u_n}$ (car $e^{\\ln 2} = 2$), pas de $\\dfrac{\\ln u_n}{n}$.\n- Répondre $+\\infty$ : $\\ln u_n$ tend vers l'infini, mais **divisé par $n$** il reste borné.\n- Répondre $0$ : ce serait le cas si $u_n$ grandissait comme un polynôme, pas comme $2^n$.\n\n**À retenir :** si $u_n$ croît « comme $b^n$ », alors $\\dfrac{\\ln u_n}{n} \\to \\ln b$."
+      }
+    ],
+    "indices": [
+      "a) Chaque terme = le précédent + 2 fois l'avant-précédent.",
+      "b) Initialise $P(0)$ **et** $P(1)$, puis majore $u_{n+1} + 2u_n$ par $2^{n+1} + 2 \\cdot 2^n$ et minore-le par $2^n + 2 \\cdot 2^{n-1}$.",
+      "c) Prends le $\\ln$ de l'encadrement (tout est $> 0$), divise par $n$, puis applique le théorème des gendarmes."
+    ],
+    "correction": "**a)** $u_2 = 1 + 2 = 3$, $u_3 = 3 + 2 = 5$, $u_4 = 5 + 6 = 11$, $u_5 = 11 + 10 = 21$, $u_6 = 21 + 22 = 43$.\n\n**b)** $P(n)$ : « $2^{n-1} \\le u_n \\le 2^n$ ».\n- *Initialisation :* $P(0)$ : $\\dfrac12 \\le 1 \\le 1$ ; $P(1)$ : $1 \\le 1 \\le 2$.\n- *Hérédité :* si $P(n)$ et $P(n+1)$ sont vraies :\n  - $u_{n+2} = u_{n+1} + 2u_n \\le 2^{n+1} + 2 \\cdot 2^n = 2^{n+2}$ ;\n  - $u_{n+2} \\ge 2^n + 2 \\cdot 2^{n-1} = 2^{n+1}$.\n\n  Donc $P(n+2)$ est vraie.\n- *Conclusion :* par récurrence double, l'encadrement est vrai pour tout $n$.\n\n**c)** $u_n > 0$ et $\\ln$ est croissante : $(n-1)\\ln 2 \\le \\ln u_n \\le n \\ln 2$. Pour $n \\ge 1$, en divisant par $n$ : $\\left(1 - \\dfrac1n\\right)\\ln 2 \\le \\dfrac{\\ln u_n}{n} \\le \\ln 2$. Les deux bornes tendent vers $\\ln 2$ : par les gendarmes, $\\boxed{\\dfrac{\\ln u_n}{n} \\to \\ln 2}$. La suite croît « comme $2^n$ ».\n\n**Pour aller plus loin :** on peut même résoudre exactement : $u_n = \\dfrac{2^{n+1} + (-1)^n}{3}$ (racines $2$ et $-1$ de $x^2 = x + 2$). Le titre « encadrer sans résoudre » montre qu'on obtient le comportement sans cette formule.\n\n**À retenir :** une récurrence double se rédige avec deux initialisations ; un encadrement par deux puissances de même base donne la vitesse de croissance par les gendarmes."
+  },
+  {
+    "id": "ex13-tours-de-hanoi",
+    "titre": "Exercice 13 – Les tours de Hanoï",
+    "difficulte": 2,
+    "enonce": "On doit déplacer une tour de $n$ disques de tailles décroissantes d'un piquet à un autre, en utilisant un piquet intermédiaire, un disque à la fois, sans jamais poser un disque sur un plus petit. On note $h(n)$ le nombre minimal de déplacements.\n\n**a)** Expliquer pourquoi $h(1) = 1$ et $h(n) = 2\\,h(n-1) + 1$ pour $n \\ge 2$.\n\n**b)** On pose $k(n) = h(n) + 1$. Montrer que $(k(n))$ est géométrique ; en déduire $h(n)$.\n\n**c)** À raison d'un déplacement par seconde, combien de temps faut-il pour une tour de 64 disques ? On utilisera $2^{10} \\approx 10^3$ et $1$ an $\\approx 3 \\times 10^7$ secondes.",
+    "questions": [
+      {
+        "intitule": "a) Explique pourquoi $h(1) = 1$ et $h(n) = 2\\,h(n-1) + 1$ pour $n \\ge 2$.",
+        "type": "auto",
+        "reponse": "**$h(1) = 1$ :** avec un seul disque, on le pose directement sur le piquet d'arrivée : un déplacement suffit, et il en faut au moins un.\n\n**Relation pour $n \\ge 2$ :** on veut déplacer la tour du piquet A vers le piquet C, avec B comme intermédiaire.\n1. On déplace les $n - 1$ petits disques de A vers B (en se servant de C) : $h(n-1)$ déplacements au minimum.\n2. On déplace le grand disque de A vers C : $1$ déplacement.\n3. On déplace les $n - 1$ petits disques de B vers C, par-dessus le grand : $h(n-1)$ déplacements.\n\nTotal : $h(n) \\le 2\\,h(n-1) + 1$.\n\n**On ne peut pas faire mieux :** le grand disque doit bouger au moins une fois. Au moment où il quitte A, aucun disque ne peut être au-dessus de lui ni sur C (il s'y poserait sur un plus petit) : les $n - 1$ autres sont donc tous sur B, ce qui a demandé au moins $h(n-1)$ déplacements. Après son dernier déplacement vers C, il faut encore ramener les $n - 1$ disques sur lui : au moins $h(n-1)$ déplacements. Donc $h(n) \\ge 2\\,h(n-1) + 1$.\n\nConclusion : $h(n) = 2\\,h(n-1) + 1$.",
+        "explication": "**Règle :** pour un problème récursif, on se demande ce qui est **obligatoire** pour que le plus gros élément bouge. Ici : tous les petits disques doivent être rangés sur le piquet intermédiaire.\n\n**Compare ta rédaction :**\n1. Cas $n = 1$ : un seul coup.\n2. La stratégie en trois étapes (petits → intermédiaire, grand → arrivée, petits → arrivée) donne $2h(n-1) + 1$ coups : c'est **possible**.\n3. L'argument du minimum : quand le grand disque bouge, les $n - 1$ autres sont forcément tous sur le troisième piquet, **avant** et **après**. Cela montre qu'on ne peut **pas faire moins**.\n\n**Vérification :** $h(2) = 2 \\times 1 + 1 = 3$ (petit sur B, grand sur C, petit sur C) ✓ ; $h(3) = 2 \\times 3 + 1 = 7$.\n\n**Erreurs fréquentes :** donner seulement la stratégie (on prouve « au plus », pas « au minimum ») ; écrire $h(n) = h(n-1) + 2$ en oubliant qu'il faut déplacer **toute** la petite tour deux fois.\n\n**À retenir :** « avant / pendant / après » le mouvement du plus grand disque donne la relation $h(n) = 2h(n-1) + 1$."
+      },
+      {
+        "intitule": "b) Rédige la preuve que $(k(n))$ est géométrique.",
+        "type": "auto",
+        "reponse": "Pour $n \\ge 2$, en utilisant $h(n) = 2\\,h(n-1) + 1$ :\n\n$$k(n) = h(n) + 1 = 2\\,h(n-1) + 1 + 1 = 2\\,h(n-1) + 2 = 2\\big(h(n-1) + 1\\big) = 2\\,k(n-1).$$\n\nDonc $(k(n))$ est géométrique de raison $2$, de premier terme $k(1) = h(1) + 1 = 2$.\n\nOn en déduit $k(n) = k(1) \\times 2^{n-1} = 2 \\times 2^{n-1} = 2^n$, puis $h(n) = k(n) - 1 = 2^n - 1$.\n\nVérification : $h(1) = 2 - 1 = 1$ ✓, $h(2) = 4 - 1 = 3$ ✓, $h(3) = 8 - 1 = 7$ ✓.",
+        "explication": "**Règle :** une suite est géométrique de raison $q$ si $k(n) = q \\cdot k(n-1)$ pour tout $n$. Pour une suite arithmético-géométrique $h(n) = a\\,h(n-1) + b$, on ajoute la bonne constante (ici $+1$) pour faire apparaître une factorisation.\n\n**Compare ta rédaction :**\n1. On part de $k(n)$, on remplace $h(n)$ par $2h(n-1) + 1$.\n2. On **factorise par 2** : $2h(n-1) + 2 = 2(h(n-1) + 1)$, et on reconnaît $k(n-1)$.\n3. Premier terme : la suite commence à $n = 1$, donc $k(n) = k(1)\\,q^{n-1}$ (et pas $q^n$).\n4. Retour à $h(n)$ et vérification sur un ou deux termes.\n\n**Erreurs fréquentes :** écrire $k(n) = 2^{n-1}$ (on oublie $k(1) = 2$) ; écrire $k(n) = k(1) \\cdot 2^n = 2^{n+1}$ (la suite démarre à 1, pas à 0).\n\n**À retenir :** $h(n) = 2h(n-1) + 1$ : point fixe $c = -1$, on pose $k = h + 1$, géométrique de raison 2."
+      },
+      {
+        "intitule": "b) $k(n)$ en fonction de $n$",
+        "type": "expression",
+        "reponse": "2^n",
+        "variable": "n",
+        "acceptes": [
+          "2*2^(n-1)",
+          "2^n"
+        ],
+        "refuses": [
+          "2^(n-1)",
+          "2^(n+1)",
+          "2^n-1",
+          "2n"
+        ],
+        "explication": "**Règle :** une suite géométrique de raison $q$ qui commence à $n = 1$ s'écrit $k(n) = k(1)\\,q^{n-1}$.\n\n**Pas à pas :** $k(1) = h(1) + 1 = 2$ et $q = 2$, donc $k(n) = 2 \\times 2^{n-1} = 2^n$.\n\n**Erreurs fréquentes :** $2^{n-1}$ (on a pris $k(1) = 1$) ; $2^{n+1}$ (on a écrit $k(1) \\cdot 2^n$ comme si la suite commençait à 0) ; $2^n - 1$ (c'est $h(n)$, pas $k(n)$).\n\n**À retenir :** vérifie toujours la formule sur le premier terme : $k(1) = 2^1 = 2$ ✓."
+      },
+      {
+        "intitule": "b) $h(n)$ en fonction de $n$",
+        "type": "expression",
+        "reponse": "2^n-1",
+        "variable": "n",
+        "acceptes": [
+          "2*2^(n-1)-1",
+          "2^n - 1"
+        ],
+        "refuses": [
+          "2^n",
+          "2^n+1",
+          "2n-1",
+          "2^(n-1)"
+        ],
+        "explication": "**Règle :** $h(n) = k(n) - 1$.\n\n**Pas à pas :** $h(n) = 2^n - 1$. Vérification : $h(1) = 1$, $h(2) = 3$, $h(3) = 7$, $h(4) = 15$ : chaque valeur est bien $2 \\times$ la précédente $+ 1$.\n\n**Erreurs fréquentes :** $2^n$ (on oublie de retirer 1) ; $2^n + 1$ (on a ajouté au lieu de retirer) ; $2n - 1$ (croissance linéaire, beaucoup trop lente : $h(4)$ vaudrait 7 au lieu de 15).\n\n**À retenir :** le nombre minimal de déplacements pour $n$ disques est $2^n - 1$ : il **double** (presque) à chaque disque ajouté."
+      },
+      {
+        "intitule": "c) Durée pour 64 disques, **en secondes** (valeur approchée, par exemple `1.6*10^19`)",
+        "type": "nombre",
+        "reponse": "16*10^18",
+        "tolerance": 3e+18,
+        "acceptes": [
+          "1.6*10^19",
+          "16*10^18",
+          "2^64",
+          "2^64-1",
+          "1.8*10^19"
+        ],
+        "refuses": [
+          "1.6*10^18",
+          "10^18",
+          "64",
+          "1.6*10^20"
+        ],
+        "explication": "**Règle :** $h(64) = 2^{64} - 1 \\approx 2^{64}$ déplacements, donc environ $2^{64}$ secondes. On utilise $2^{10} \\approx 10^3$.\n\n**Pas à pas :**\n1. On écrit $64 = 4 + 60 = 4 + 6 \\times 10$.\n2. $2^{64} = 2^4 \\times (2^{10})^6 \\approx 16 \\times (10^3)^6 = 16 \\times 10^{18}$.\n3. Soit $1{,}6 \\times 10^{19}$ secondes. (La vraie valeur est $1{,}8 \\times 10^{19}$ : l'approximation $1024 \\approx 1000$ fait perdre un peu à chaque puissance, c'est normal ; les deux sont acceptées.)\n\n**Erreurs fréquentes :** $(10^3)^6 = 10^{9}$ au lieu de $10^{18}$ (on **multiplie** les exposants) ; oublier le facteur $2^4 = 16$ ; répondre $64$ ou $2 \\times 64$.\n\n**À retenir :** $2^{10k + r} \\approx 2^r \\times 10^{3k}$."
+      },
+      {
+        "intitule": "c) Durée pour 64 disques, **en années** (valeur approchée, par exemple `5*10^11`)",
+        "type": "nombre",
+        "reponse": "16*10^18/(3*10^7)",
+        "tolerance": 100000000000.0,
+        "acceptes": [
+          "5*10^11",
+          "5.3*10^11",
+          "6*10^11",
+          "1.6*10^19/(3*10^7)",
+          "500 000 000 000"
+        ],
+        "refuses": [
+          "5*10^10",
+          "5*10^12",
+          "1.6*10^19",
+          "3*10^7"
+        ],
+        "explication": "**Règle :** pour passer des secondes aux années, on **divise** par le nombre de secondes dans un an, ici $3 \\times 10^7$.\n\n**Pas à pas :**\n1. $\\dfrac{1{,}6 \\times 10^{19}}{3 \\times 10^7} = \\dfrac{1{,}6}{3} \\times 10^{19 - 7} \\approx 0{,}53 \\times 10^{12}$.\n2. Soit environ $5 \\times 10^{11}$ ans, c'est-à-dire plus de **500 milliards d'années** (l'Univers a environ $1{,}4 \\times 10^{10}$ ans : c'est plus de 35 fois son âge).\n\nToute réponse entre environ $4{,}4 \\times 10^{11}$ et $6{,}3 \\times 10^{11}$ est acceptée (avec la vraie valeur $2^{64}$, on trouve $6{,}1 \\times 10^{11}$).\n\n**Erreurs fréquentes :** multiplier au lieu de diviser ($4{,}8 \\times 10^{26}$) ; se tromper dans la soustraction des exposants ($10^{19 - 7} = 10^{12}$, puis $0{,}53 \\times 10^{12} = 5{,}3 \\times 10^{11}$) ; diviser par $3 \\times 10^7$ deux fois.\n\n**À retenir :** une complexité en $2^n$ devient impraticable très vite : 64 disques suffisent à dépasser l'âge de l'Univers."
+      }
+    ],
+    "indices": [
+      "a) Pour que le plus grand disque bouge, où doivent se trouver les $n - 1$ autres ?",
+      "b) $k(n) = h(n) + 1 = 2h(n-1) + 2$ : factorise par 2. Attention, la suite commence à $n = 1$.",
+      "c) $2^{64} = 2^4 \\times (2^{10})^6$, puis divise par $3 \\times 10^7$ pour avoir des années."
+    ],
+    "correction": "**a)** Avec un disque, un déplacement suffit : $h(1) = 1$. Avec $n$ disques (de A vers C) : on déplace les $n - 1$ disques du haut vers le piquet intermédiaire B ($h(n-1)$ coups), puis le grand disque vers C ($1$ coup), puis les $n - 1$ disques par-dessus ($h(n-1)$ coups). On ne peut pas faire mieux : le grand disque ne peut bouger que si les $n - 1$ autres sont tous sur le troisième piquet, avant et après son déplacement. Donc $h(n) = 2h(n-1) + 1$.\n\n**b)** $k(n) = h(n) + 1 = 2h(n-1) + 2 = 2\\,k(n-1)$ : suite géométrique de raison 2, avec $k(1) = 2$. Donc $k(n) = 2 \\times 2^{n-1} = 2^n$ et $\\boxed{h(n) = 2^n - 1}$.\n\n**c)** $h(64) \\approx 2^{64} = 2^4 \\times (2^{10})^6 \\approx 16 \\times 10^{18} = 1{,}6 \\times 10^{19}$ secondes, soit environ $\\dfrac{1{,}6 \\times 10^{19}}{3 \\times 10^7} \\approx 5 \\times 10^{11}$ ans : **plus de 500 milliards d'années**.\n\n**À retenir :** relation récursive « $2 \\times$ le problème plus petit $+ 1$ » ⟹ coût en $2^n$ ; on la résout en posant $k = h + 1$."
+  },
+  {
+    "id": "ex14-exponentiation-rapide",
+    "titre": "Exercice 14 – Exponentiation rapide",
+    "difficulte": 3,
+    "enonce": "Pour calculer $a^n$, on utilise :\n\n$$a^n = \\left(a^{n/2}\\right)^2 \\text{ si } n \\text{ est pair}, \\qquad a^n = a \\cdot \\left(a^{\\lfloor n/2 \\rfloor}\\right)^2 \\text{ si } n \\text{ est impair}, \\qquad \\text{et } a^1 = a.$$\n\nOn note $m(n)$ le nombre de multiplications effectuées.\n\n**a)** Détailler le calcul de $a^{13}$ et compter les multiplications. Comparer avec la méthode naïve $a \\times a \\times \\dots \\times a$.\n\n**b)** Justifier que $m(1) = 0$ et $m(n) \\le m(\\lfloor n/2 \\rfloor) + 2$ pour $n \\ge 2$.\n\n**c)** Soit $k \\ge 1$. Montrer que si $2^k \\le n < 2^{k+1}$, alors $2^{k-1} \\le \\lfloor n/2 \\rfloor < 2^k$.\n\n**d)** En déduire, par récurrence sur $k$, que $m(n) \\le 2\\lfloor \\log_2 n \\rfloor$.\n\n**e)** Pour $n = 10^6$, comparer le nombre de multiplications des deux méthodes ($2^{20} = 1\\,048\\,576$).",
+    "questions": [
+      {
+        "intitule": "a) Détaille le calcul de $a^{13}$ par exponentiation rapide.",
+        "type": "auto",
+        "reponse": "On descend en divisant l'exposant par 2 : $13 \\to 6 \\to 3 \\to 1$. Puis on remonte :\n\n| Étape | Calcul | Multiplications |\n|---|---|---|\n| $a^3$ | $a \\cdot (a^1)^2$ ($3$ impair, $\\lfloor 3/2 \\rfloor = 1$) | 2 (le carré, puis $\\times a$) |\n| $a^6$ | $(a^3)^2$ ($6$ pair) | 1 |\n| $a^{13}$ | $a \\cdot (a^6)^2$ ($13$ impair, $\\lfloor 13/2 \\rfloor = 6$) | 2 |\n\nTotal : $2 + 1 + 2 = 5$ multiplications.\n\nMéthode naïve : $a^{13} = a \\times a \\times \\dots \\times a$ (13 facteurs) demande $12$ multiplications.",
+        "explication": "**Règle :** exposant **pair** : un carré, soit 1 multiplication. Exposant **impair** : un carré **et** une multiplication par $a$, soit 2 multiplications.\n\n**Compare ta rédaction :**\n1. La descente : $\\lfloor 13/2 \\rfloor = 6$, $6/2 = 3$, $\\lfloor 3/2 \\rfloor = 1$.\n2. La remontée avec le compte à chaque étape (le tableau).\n3. La comparaison : $5$ contre $12$.\n\n**Vérification des exposants :** $a \\cdot (a^1)^2 = a^{1 + 2} = a^3$ ; $(a^3)^2 = a^6$ ; $a \\cdot (a^6)^2 = a^{1 + 12} = a^{13}$ ✓.\n\n**Erreurs fréquentes :** compter 1 seule multiplication pour les exposants impairs ; écrire $a^{13} = (a^{6{,}5})^2$ (l'exposant doit rester entier, d'où la partie entière).\n\n**À retenir :** descends par divisions par 2, remonte en comptant 1 (pair) ou 2 (impair)."
+      },
+      {
+        "intitule": "a) Nombre de multiplications pour $a^{13}$ par exponentiation rapide",
+        "type": "nombre",
+        "reponse": 5,
+        "refuses": [
+          "3",
+          "4",
+          "6",
+          "12",
+          "13"
+        ],
+        "explication": "**Règle :** 1 multiplication pour un exposant pair, 2 pour un impair (sauf $a^1$ qui ne coûte rien).\n\n**Pas à pas :** $a^3$ : 2 ; $a^6$ : 1 ; $a^{13}$ : 2. Total $5$.\n\n**Astuce de contrôle :** $13 = 1101$ en binaire (4 chiffres, trois « 1 ») : nombre exact $= (4 - 1) + (3 - 1) = 3 + 2 = 5$ ✓.\n\n**Erreurs fréquentes :** $3$ (on a compté seulement les carrés) ; $4$ (on a oublié un « $\\times a$ ») ; $12$ ou $13$ (méthode naïve).\n\n**À retenir :** nombre de carrés + nombre de « fois $a$ »."
+      },
+      {
+        "intitule": "a) Nombre de multiplications pour $a^{13}$ par la méthode naïve",
+        "type": "nombre",
+        "reponse": 12,
+        "refuses": [
+          "13",
+          "11",
+          "5"
+        ],
+        "explication": "**Règle :** un produit de $n$ facteurs demande $n - 1$ multiplications (il y a un signe $\\times$ **entre** deux facteurs consécutifs).\n\n**Pas à pas :** $a^{13}$ = 13 facteurs $a$, donc $13 - 1 = 12$ signes $\\times$.\n\n**Erreur fréquente :** répondre $13$ : avec 2 facteurs ($a \\times a$) il n'y a qu'**une** multiplication.\n\n**À retenir :** méthode naïve pour $a^n$ : $n - 1$ multiplications. Ici l'exponentiation rapide en fait $5$, plus de deux fois moins."
+      },
+      {
+        "intitule": "b) Justifie que $m(1) = 0$ et $m(n) \\le m(\\lfloor n/2 \\rfloor) + 2$ pour $n \\ge 2$.",
+        "type": "auto",
+        "reponse": "**$m(1) = 0$ :** par définition $a^1 = a$, il n'y a rien à calculer.\n\n**Pour $n \\ge 2$ :** dans les deux cas de la formule, on calcule d'abord $a^{\\lfloor n/2 \\rfloor}$ (quand $n$ est pair, $\\lfloor n/2 \\rfloor = n/2$), ce qui coûte $m(\\lfloor n/2 \\rfloor)$ multiplications. Ensuite :\n- on l'élève au carré : $1$ multiplication ;\n- si $n$ est impair, on multiplie encore par $a$ : $1$ multiplication de plus (0 si $n$ est pair).\n\nDonc $m(n) = m(\\lfloor n/2 \\rfloor) + 1$ si $n$ est pair et $m(n) = m(\\lfloor n/2 \\rfloor) + 2$ si $n$ est impair ; dans tous les cas $m(n) \\le m(\\lfloor n/2 \\rfloor) + 2$.",
+        "explication": "**Règle :** on compte le coût d'un appel = coût du sous-calcul + ce qu'on ajoute à cette étape.\n\n**Compare ta rédaction :**\n1. $m(1) = 0$ car $a^1 = a$ est donné directement.\n2. Remarque utile : si $n$ est pair, $n/2 = \\lfloor n/2 \\rfloor$, donc les deux cas passent par $a^{\\lfloor n/2 \\rfloor}$.\n3. Coût ajouté : 1 (carré) + 0 ou 1 (« fois $a$ ») $\\le 2$.\n\n**Erreur fréquente :** écrire une égalité $m(n) = m(\\lfloor n/2 \\rfloor) + 2$ : elle est fausse pour $n$ pair (par exemple $m(2) = 1$, pas 2). C'est pour ça qu'on a un $\\le$.\n\n**À retenir :** $\\le$ permet de traiter pair et impair en une seule formule (on prend le pire cas)."
+      },
+      {
+        "intitule": "c) Montre que si $2^k \\le n < 2^{k+1}$, alors $2^{k-1} \\le \\lfloor n/2 \\rfloor < 2^k$.",
+        "type": "auto",
+        "reponse": "On part de $2^k \\le n < 2^{k+1}$ et on divise par 2 : $2^{k-1} \\le \\dfrac n2 < 2^k$.\n\n**Borne de gauche :** $k \\ge 1$, donc $2^{k-1}$ est un **entier**. Par définition, $\\lfloor n/2 \\rfloor$ est le plus grand entier inférieur ou égal à $\\dfrac n2$. Comme $2^{k-1}$ est un entier $\\le \\dfrac n2$, on a $2^{k-1} \\le \\lfloor n/2 \\rfloor$.\n\n**Borne de droite :** $\\lfloor n/2 \\rfloor \\le \\dfrac n2 < 2^k$.\n\nDonc $2^{k-1} \\le \\lfloor n/2 \\rfloor < 2^k$.",
+        "explication": "**Règle :** la partie entière $\\lfloor x \\rfloor$ est le **plus grand entier** $\\le x$. Deux conséquences : $\\lfloor x \\rfloor \\le x$, et tout entier $p \\le x$ vérifie $p \\le \\lfloor x \\rfloor$.\n\n**Compare ta rédaction :**\n1. Diviser l'encadrement par $2 > 0$.\n2. Pour la gauche, utiliser que $2^{k-1}$ est **entier** (c'est là que sert $k \\ge 1$ : pour $k = 0$, $2^{-1} = \\tfrac12$ n'est pas entier).\n3. Pour la droite, $\\lfloor n/2 \\rfloor \\le n/2$.\n\n**Exemple :** $k = 3$, $8 \\le n < 16$. Pour $n = 15$ : $\\lfloor 7{,}5 \\rfloor = 7 < 8$ ✓ ; pour $n = 8$ : $\\lfloor 4 \\rfloor = 4 \\ge 4$ ✓.\n\n**Erreur fréquente :** écrire directement « $\\lfloor n/2 \\rfloor \\ge n/2$ » : c'est faux pour $n$ impair.\n\n**À retenir :** passer d'une inégalité sur $x$ à une inégalité sur $\\lfloor x \\rfloor$ : à gauche, il faut une borne **entière**."
+      },
+      {
+        "intitule": "d) Rédige la récurrence sur $k$ qui prouve $m(n) \\le 2\\lfloor \\log_2 n \\rfloor$.",
+        "type": "auto",
+        "reponse": "Pour $k \\in \\mathbb{N}$, on note $P(k)$ : « pour tout entier $n$ tel que $2^k \\le n < 2^{k+1}$, $m(n) \\le 2k$ ».\n\n**Initialisation :** pour $k = 0$, la seule valeur est $n = 1$ ($1 \\le n < 2$), et $m(1) = 0 \\le 2 \\times 0$. $P(0)$ est vraie.\n\n**Hérédité :** supposons $P(k)$ vraie et prenons $n$ tel que $2^{k+1} \\le n < 2^{k+2}$. D'après c) (appliquée avec $k + 1 \\ge 1$), $2^k \\le \\lfloor n/2 \\rfloor < 2^{k+1}$, donc par $P(k)$ : $m(\\lfloor n/2 \\rfloor) \\le 2k$. Avec b) :\n\n$$m(n) \\le m(\\lfloor n/2 \\rfloor) + 2 \\le 2k + 2 = 2(k+1).$$\n\nDonc $P(k+1)$ est vraie.\n\n**Conclusion :** $P(k)$ est vraie pour tout $k$.\n\n**Lien avec $\\log_2$ :** pour tout $n \\ge 1$, il existe un unique $k$ tel que $2^k \\le n < 2^{k+1}$, et cette double inégalité veut dire $k \\le \\log_2 n < k + 1$, c'est-à-dire $k = \\lfloor \\log_2 n \\rfloor$. Donc $m(n) \\le 2\\lfloor \\log_2 n \\rfloor$.",
+        "explication": "**Règle :** on ne fait pas la récurrence sur $n$, mais sur $k$, le « bloc » $[2^k, 2^{k+1}[$ qui contient $n$. Diviser $n$ par 2 fait descendre d'un bloc : c'est ce que dit c).\n\n**Compare ta rédaction :**\n1. **$P(k)$ porte sur tous les $n$ du bloc** $k$ (« pour tout $n$ tel que… »).\n2. Initialisation : le bloc $k = 0$ ne contient que $n = 1$.\n3. Hérédité : prendre $n$ dans le bloc $k + 1$, utiliser c) pour placer $\\lfloor n/2 \\rfloor$ dans le bloc $k$, puis l'hypothèse $P(k)$, puis b).\n4. Traduire $2^k \\le n < 2^{k+1}$ en $k = \\lfloor \\log_2 n \\rfloor$ (on applique $\\log_2$, croissante).\n\n**Exemple :** $n = 13$ : $8 \\le 13 < 16$ donc $k = 3$ et $m(13) \\le 6$ ; on a trouvé $m(13) = 5$ en a) ✓.\n\n**Erreurs fréquentes :** faire une récurrence « de $n$ à $n + 1$ » (la formule relie $n$ à $\\lfloor n/2 \\rfloor$, pas à $n - 1$) ; appliquer c) avec $k$ au lieu de $k + 1$ ; oublier de faire le lien entre $k$ et $\\lfloor \\log_2 n \\rfloor$.\n\n**À retenir :** chaque division par 2 coûte au plus 2 multiplications, et on peut diviser par 2 environ $\\log_2 n$ fois avant d'arriver à 1."
+      },
+      {
+        "intitule": "e) $\\lfloor \\log_2 (10^6) \\rfloor$",
+        "type": "nombre",
+        "reponse": 19,
+        "refuses": [
+          "20",
+          "6",
+          "19.93"
+        ],
+        "explication": "**Règle :** $\\lfloor \\log_2 n \\rfloor = k$ veut dire $2^k \\le n < 2^{k+1}$.\n\n**Pas à pas :**\n1. $2^{20} = 1\\,048\\,576 > 10^6$ (donné).\n2. $2^{19} = \\dfrac{2^{20}}{2} = 524\\,288 \\le 10^6$.\n3. Donc $2^{19} \\le 10^6 < 2^{20}$ et $\\lfloor \\log_2 10^6 \\rfloor = 19$.\n\n**Erreurs fréquentes :** $20$ (on prend la puissance **au-dessus** de $10^6$ ; or $2^{20}$ dépasse $10^6$) ; $19{,}93$ (c'est $\\log_2 10^6$ sans partie entière) ; $6$ (c'est $\\log_{10}$).\n\n**À retenir :** cherche la plus grande puissance de 2 qui **ne dépasse pas** $n$."
+      },
+      {
+        "intitule": "e) Nombre maximal de multiplications pour $a^{10^6}$ par exponentiation rapide (la borne de d)",
+        "type": "nombre",
+        "reponse": 38,
+        "refuses": [
+          "40",
+          "19",
+          "20"
+        ],
+        "explication": "**Règle :** d'après d), $m(n) \\le 2\\lfloor \\log_2 n \\rfloor$.\n\n**Pas à pas :** $m(10^6) \\le 2 \\times 19 = 38$.\n\n**Pour aller plus loin :** le nombre exact est même plus petit. $10^6$ s'écrit en binaire avec 20 chiffres dont sept « 1 », donc $m(10^6) = (20 - 1) + (7 - 1) = 25$. La question demande la comparaison avec la borne : **au plus 38**.\n\n**Erreurs fréquentes :** $40$ (avec $\\lfloor \\log_2 \\rfloor = 20$) ; $19$ (on a oublié le facteur 2) ; $20$.\n\n**À retenir :** quelques dizaines de multiplications suffisent pour un exposant d'un million."
+      },
+      {
+        "intitule": "e) Nombre de multiplications pour $a^{10^6}$ par la méthode naïve",
+        "type": "nombre",
+        "reponse": 999999,
+        "acceptes": [
+          "999 999",
+          "10^6-1",
+          "999999"
+        ],
+        "refuses": [
+          "1000000",
+          "10^6",
+          "38"
+        ],
+        "explication": "**Règle :** la méthode naïve fait $n - 1$ multiplications.\n\n**Pas à pas :** $10^6 - 1 = 999\\,999$.\n\n**Comparaison :** au plus $38$ contre $999\\,999$ : l'exponentiation rapide fait environ $26\\,000$ fois moins de multiplications. C'est la différence entre une complexité **logarithmique** ($\\log_2 n$) et **linéaire** ($n$).\n\n**Erreurs fréquentes :** $1\\,000\\,000$ ou $10^6$ (une multiplication de trop) ; $2^{20}$.\n\n**À retenir :** naïf $n - 1$ ; rapide au plus $2\\log_2 n$."
+      }
+    ],
+    "indices": [
+      "a) $13 \\to 6 \\to 3 \\to 1$ : un exposant pair coûte 1 multiplication (le carré), un impair en coûte 2.",
+      "c) $\\lfloor x \\rfloor$ est le plus grand entier $\\le x$ : un entier $\\le \\dfrac n2$ est donc $\\le \\lfloor n/2 \\rfloor$.",
+      "d) Récurrence sur $P(k)$ : « pour tout $n$ de $[2^k, 2^{k+1}[$, $m(n) \\le 2k$ ». e) Encadre $10^6$ entre $2^{19}$ et $2^{20}$."
+    ],
+    "correction": "**a)** $a^3 = a \\cdot (a)^2$ (2 multiplications), $a^6 = (a^3)^2$ (1), $a^{13} = a \\cdot (a^6)^2$ (2) : **5 multiplications**, contre **12** pour la méthode naïve ($13$ facteurs, $12$ signes $\\times$).\n\n**b)** $a^1 = a$ ne demande aucun calcul : $m(1) = 0$. Pour $n \\ge 2$ : on calcule $a^{\\lfloor n/2 \\rfloor}$ ($m(\\lfloor n/2 \\rfloor)$ multiplications), on l'élève au carré ($1$), et on multiplie éventuellement par $a$ ($1$ si $n$ est impair, $0$ sinon). Donc $m(n) \\le m(\\lfloor n/2 \\rfloor) + 2$.\n\n**c)** $2^k \\le n < 2^{k+1}$ donne $2^{k-1} \\le \\dfrac n2 < 2^k$. Comme $2^{k-1}$ est un entier (car $k \\ge 1$) inférieur ou égal à $\\dfrac n2$, il est inférieur ou égal à $\\lfloor n/2 \\rfloor$ ; et $\\lfloor n/2 \\rfloor \\le \\dfrac n2 < 2^k$.\n\n**d)** $P(k)$ : « pour tout $n$ tel que $2^k \\le n < 2^{k+1}$, $m(n) \\le 2k$ ».\n- *Initialisation :* $k = 0$ : $n = 1$ et $m(1) = 0$.\n- *Hérédité :* si $P(k)$ est vraie et $2^{k+1} \\le n < 2^{k+2}$, d'après c) $2^k \\le \\lfloor n/2 \\rfloor < 2^{k+1}$, donc $m(n) \\le m(\\lfloor n/2 \\rfloor) + 2 \\le 2k + 2 = 2(k+1)$.\n- *Conclusion :* $P(k)$ vraie pour tout $k$. Enfin, $2^k \\le n < 2^{k+1}$ signifie $k = \\lfloor \\log_2 n \\rfloor$ : $m(n) \\le 2\\lfloor \\log_2 n \\rfloor$.\n\n**e)** $2^{19} = 524\\,288 \\le 10^6 < 2^{20}$, donc $\\lfloor \\log_2 10^6 \\rfloor = 19$ : **au plus 38 multiplications**, contre **999 999** pour la méthode naïve. (Le compte exact est même de 25.)\n\n**À retenir :** l'exponentiation rapide passe d'un coût linéaire ($n - 1$) à un coût logarithmique ($\\le 2\\log_2 n$)."
+  },
+  {
+    "id": "ex15-polynomial-contre-exponentiel",
+    "titre": "Exercice 15 – Polynomial contre exponentiel",
+    "difficulte": 2,
+    "enonce": "Deux algorithmes traitent une donnée de taille $n$ : l'algorithme A en $n^{10}$ opérations, l'algorithme B en $2^n$ opérations.\n\n**a)** Déterminer $\\displaystyle\\lim_{n \\to +\\infty} \\frac{n^{10}}{2^n}$.\n\n**b)** Pour $n = 10$, lequel est le plus rapide ? Montrer que pour $n \\ge 2$ :\n\n$$2^n > n^{10} \\iff \\frac{n}{\\ln n} > \\frac{10}{\\ln 2} \\approx 14{,}43.$$\n\n**c)** À l'aide du tableau, déterminer à partir de quelle taille B devient plus coûteux que A. On admet que $n \\mapsto n / \\ln n$ est croissante sur $[3 ; +\\infty[$.\n\n| $n$ | 50 | 55 | 58 | 59 | 60 |\n|---|---|---|---|---|---|\n| $n / \\ln n$ | 12,78 | 13,72 | 14,28 | 14,47 | 14,65 |",
+    "questions": [
+      {
+        "intitule": "a) $\\displaystyle\\lim_{n \\to +\\infty} \\frac{n^{10}}{2^n}$",
+        "type": "choix",
+        "choix": [
+          "$0$",
+          "$+\\infty$",
+          "$1$",
+          "On ne peut pas conclure : c'est une forme indéterminée"
+        ],
+        "reponse": 0,
+        "explication": "**Règle (croissances comparées) :** pour tout $p > 0$ et tout $b > 1$, $\\dfrac{n^p}{b^n} \\to 0$ : l'exponentielle l'emporte sur toute puissance.\n\n**Pas à pas :** on écrit $2^n = e^{n \\ln 2}$ avec $\\ln 2 > 0$, donc $\\dfrac{n^{10}}{2^n} = \\dfrac{n^{10}}{e^{n\\ln 2}} \\to 0$ par croissances comparées.\n\n**Pourquoi les autres réponses sont fausses :**\n- « $+\\infty$ » : c'est ce qu'on croit en regardant de petites valeurs ($n = 10$ : $\\dfrac{10^{10}}{1024} \\approx 10^7$), mais pour $n$ grand, $2^n$ finit par écraser $n^{10}$.\n- « $1$ » : il n'y a aucune raison que les deux s'équilibrent.\n- « On ne peut pas conclure, c'est une forme indéterminée » : c'est bien une forme $\\dfrac{\\infty}{\\infty}$, mais le théorème des croissances comparées **lève** l'indétermination.\n\n**À retenir :** $\\dfrac{\\text{puissance de } n}{\\text{exponentielle}} \\to 0$."
+      },
+      {
+        "intitule": "a) Justifie la limite.",
+        "type": "auto",
+        "reponse": "On écrit $2^n = e^{n \\ln 2}$, avec $\\ln 2 > 0$. Alors\n\n$$\\frac{n^{10}}{2^n} = \\frac{n^{10}}{e^{n \\ln 2}} \\xrightarrow[n \\to +\\infty]{} 0$$\n\npar croissances comparées (pour tout $p > 0$ et tout $c > 0$, $\\dfrac{n^p}{e^{cn}} \\to 0$). Ainsi $\\displaystyle\\lim_{n \\to +\\infty} \\frac{n^{10}}{2^n} = 0$ : pour $n$ assez grand, $2^n$ est beaucoup plus grand que $n^{10}$.",
+        "explication": "**Règle :** pour utiliser les croissances comparées, on fait apparaître une **exponentielle** $e^{cn}$ : $b^n = e^{n \\ln b}$.\n\n**Compare ta rédaction :** réécriture $2^n = e^{n\\ln 2}$, positivité de $\\ln 2$, citation du théorème des croissances comparées, phrase de conclusion.\n\n**Autre méthode possible :** $\\ln\\left(\\dfrac{n^{10}}{2^n}\\right) = 10\\ln n - n\\ln 2 = n\\left(10\\dfrac{\\ln n}{n} - \\ln 2\\right) \\to -\\infty$ (car $\\dfrac{\\ln n}{n} \\to 0$), donc le quotient tend vers $e^{-\\infty} = 0$.\n\n**Erreur fréquente :** « $n^{10}$ et $2^n$ tendent vers $+\\infty$, donc le quotient tend vers 1 » : faux, $\\dfrac{\\infty}{\\infty}$ est indéterminé.\n\n**À retenir :** $b^n = e^{n \\ln b}$, puis croissances comparées."
+      },
+      {
+        "intitule": "b) Pour $n = 10$, lequel est le plus rapide ?",
+        "type": "choix",
+        "choix": [
+          "B ($2^{10} = 1024$ opérations, contre $10^{10}$ pour A)",
+          "A, car un algorithme polynomial est toujours plus rapide qu'un exponentiel",
+          "Ils font le même nombre d'opérations",
+          "On ne peut pas savoir sans le tableau"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le plus rapide est celui qui fait **le moins** d'opérations.\n\n**Pas à pas :**\n- A : $10^{10}$ = dix milliards d'opérations.\n- B : $2^{10} = 1024$ opérations.\n\nB fait environ 10 millions de fois moins d'opérations : **B est le plus rapide** pour $n = 10$.\n\n**Pourquoi les autres réponses sont fausses :**\n- « A, car un polynôme est toujours plus rapide qu'une exponentielle » : c'est vrai seulement **pour $n$ assez grand** (question c) ; pour de petites tailles, ce peut être l'inverse.\n- « Ils font le même nombre d'opérations » : on a confondu $10^{10}$ et $2^{10}$.\n- « On ne peut pas savoir sans le tableau » : un calcul direct suffit pour $n = 10$.\n\n**À retenir :** « exponentiel plus lent que polynomial » est un résultat **asymptotique** (pour $n$ grand)."
+      },
+      {
+        "intitule": "b) Rédige la preuve de l'équivalence $2^n > n^{10} \\iff \\dfrac{n}{\\ln n} > \\dfrac{10}{\\ln 2}$ pour $n \\ge 2$.",
+        "type": "auto",
+        "reponse": "Soit $n \\ge 2$. Les deux nombres $2^n$ et $n^{10}$ sont strictement positifs et la fonction $\\ln$ est **strictement croissante** sur $]0, +\\infty[$, donc elle conserve l'inégalité dans les deux sens :\n\n$$2^n > n^{10} \\iff \\ln(2^n) > \\ln(n^{10}) \\iff n \\ln 2 > 10 \\ln n.$$\n\nComme $n \\ge 2$, $\\ln n \\ge \\ln 2 > 0$ ; on peut diviser par $\\ln n > 0$ et par $\\ln 2 > 0$ sans changer le sens :\n\n$$n \\ln 2 > 10 \\ln n \\iff \\frac{n}{\\ln n} > \\frac{10}{\\ln 2}.$$\n\nEnfin $\\dfrac{10}{\\ln 2} \\approx \\dfrac{10}{0{,}6931} \\approx 14{,}43$.",
+        "explication": "**Règle :** $\\ln$ est strictement croissante, donc pour $a, b > 0$ : $a > b \\iff \\ln a > \\ln b$. Et $\\ln(a^k) = k \\ln a$.\n\n**Compare ta rédaction :**\n1. Positivité des deux membres, **stricte croissance** de $\\ln$ (pour avoir une **équivalence**, pas seulement une implication).\n2. $\\ln(2^n) = n\\ln 2$ et $\\ln(n^{10}) = 10\\ln n$.\n3. Division par $\\ln n$ et $\\ln 2$, en disant **pourquoi ils sont positifs** (c'est là que sert $n \\ge 2$ : pour $n = 1$, $\\ln 1 = 0$ et on ne peut pas diviser).\n\n**Erreurs fréquentes :** diviser par $\\ln n$ sans parler de son signe ; écrire $\\ln(n^{10}) = \\ln(10n)$ ou $(\\ln n)^{10}$.\n\n**À retenir :** pour comparer une exponentielle et une puissance, passe au $\\ln$ et isole $\\dfrac{n}{\\ln n}$."
+      },
+      {
+        "intitule": "b) Valeur de $\\dfrac{10}{\\ln 2}$ arrondie au centième",
+        "type": "nombre",
+        "reponse": "10/ln(2)",
+        "tolerance": 0.01,
+        "acceptes": [
+          "14.43",
+          "14,43",
+          "14.427"
+        ],
+        "refuses": [
+          "6.93",
+          "14.4",
+          "33.22",
+          "5"
+        ],
+        "explication": "**Règle :** $\\ln 2 \\approx 0{,}6931$.\n\n**Pas à pas :** $\\dfrac{10}{0{,}6931} \\approx 14{,}427$, soit $14{,}43$ au centième.\n\n**Erreurs fréquentes :** $6{,}93$ (c'est $10 \\ln 2$, on a multiplié au lieu de diviser) ; $33{,}2$ (c'est $\\dfrac{10}{\\log_{10} 2}$, mauvais logarithme) ; $5$ (on a pris $\\ln 2 \\approx 2$).\n\n**À retenir :** $\\dfrac{p}{\\ln 2}$ est le seuil pour $\\dfrac{n}{\\ln n}$ quand on compare $2^n$ à $n^p$."
+      },
+      {
+        "intitule": "c) À partir de quelle taille $n$ l'algorithme B devient-il plus coûteux que A ?",
+        "type": "nombre",
+        "reponse": 59,
+        "refuses": [
+          "58",
+          "60",
+          "14",
+          "55"
+        ],
+        "explication": "**Règle :** d'après b), B est plus coûteux que A ($2^n > n^{10}$) exactement quand $\\dfrac{n}{\\ln n} > 14{,}43$. On cherche la **première** valeur du tableau au-dessus du seuil, puis on utilise la **croissance** de $n / \\ln n$ pour toutes les suivantes.\n\n**Pas à pas :**\n\n| $n$ | $n / \\ln n$ | $> 14{,}43$ ? | Le plus coûteux |\n|---|---|---|---|\n| 58 | 14,28 | non | A |\n| 59 | 14,47 | **oui** | B |\n| 60 | 14,65 | oui | B |\n\nLe passage se fait entre $58$ et $59$ ; comme $n \\mapsto n/\\ln n$ est croissante, $\\dfrac{n}{\\ln n} \\ge 14{,}47 > 14{,}43$ pour **tout** $n \\ge 59$. Réponse : **$n = 59$**.\n\nVérification : $2^{59} \\approx 5{,}8 \\times 10^{17}$ et $59^{10} \\approx 5{,}1 \\times 10^{17}$ ✓ ; $2^{58} \\approx 2{,}9 \\times 10^{17} < 58^{10} \\approx 4{,}3 \\times 10^{17}$.\n\n**Erreurs fréquentes :** $58$ (dernière valeur **sous** le seuil) ; $60$ (la dernière colonne du tableau) ; $14$ (on a répondu le seuil au lieu de la taille).\n\n**À retenir :** cherche la première valeur au-dessus du seuil, et cite la croissance pour conclure « pour tout $n$ au-delà »."
+      },
+      {
+        "intitule": "c) Rédige la conclusion de c).",
+        "type": "auto",
+        "reponse": "D'après b), pour $n \\ge 2$, B est plus coûteux que A si et seulement si $\\dfrac{n}{\\ln n} > \\dfrac{10}{\\ln 2} \\approx 14{,}43$.\n\nD'après le tableau, $\\dfrac{58}{\\ln 58} \\approx 14{,}28 < 14{,}43$ et $\\dfrac{59}{\\ln 59} \\approx 14{,}47 > 14{,}43$.\n\nComme $n \\mapsto \\dfrac{n}{\\ln n}$ est croissante sur $[3 ; +\\infty[$, pour tout $n \\ge 59$ on a $\\dfrac{n}{\\ln n} \\ge \\dfrac{59}{\\ln 59} > 14{,}43$, et pour tout $3 \\le n \\le 58$ on a $\\dfrac{n}{\\ln n} \\le \\dfrac{58}{\\ln 58} < 14{,}43$ (et pour $n = 2$, $\\dfrac{2}{\\ln 2} \\approx 2{,}9 < 14{,}43$).\n\n**Conclusion :** B est moins coûteux que A pour $2 \\le n \\le 58$, et **plus coûteux pour tout $n \\ge 59$**. À long terme, un algorithme exponentiel finit toujours par être plus lent qu'un algorithme polynomial, même de degré élevé.",
+        "explication": "**Règle :** une lecture de tableau ne donne que quelques valeurs ; c'est la **croissance** de $n / \\ln n$ qui permet de conclure pour **tous** les entiers.\n\n**Compare ta rédaction :**\n1. Rappel du critère de b).\n2. Les deux valeurs qui encadrent le seuil (58 et 59).\n3. Croissance ⟹ conclusion pour tout $n \\ge 59$ (et pour $n \\le 58$).\n4. Phrase d'interprétation (lien avec la limite de a).\n\n**Erreur fréquente :** conclure « pour $n = 59$ et $n = 60$ » sans parler de la croissance : on n'a alors rien prouvé pour $n = 1000$.\n\n**À retenir :** seuil + croissance = conclusion valable pour tout $n$ au-delà du seuil."
+      }
+    ],
+    "indices": [
+      "a) Écris $2^n = e^{n \\ln 2}$ et pense aux croissances comparées.",
+      "b) Applique $\\ln$ (strictement croissante) aux deux membres, puis divise par $\\ln n > 0$ et $\\ln 2 > 0$.",
+      "c) Repère dans le tableau la première valeur de $n / \\ln n$ qui dépasse $14{,}43$, puis utilise la croissance."
+    ],
+    "correction": "**a)** $\\dfrac{n^{10}}{2^n} = \\dfrac{n^{10}}{e^{n \\ln 2}} \\to 0$ par croissances comparées ($\\ln 2 > 0$).\n\n**b)** Pour $n = 10$ : A coûte $10^{10}$ opérations, B seulement $2^{10} = 1024$ : **B est bien plus rapide**.\n\nPour $n \\ge 2$, $\\ln$ étant strictement croissante et tout étant positif :\n$$2^n > n^{10} \\iff n \\ln 2 > 10 \\ln n \\iff \\frac{n}{\\ln n} > \\frac{10}{\\ln 2} \\approx 14{,}43$$\n(on divise par $\\ln n > 0$ et $\\ln 2 > 0$).\n\n**c)** D'après le tableau, $n / \\ln n$ passe au-dessus de $14{,}43$ entre $n = 58$ ($14{,}28$) et $n = 59$ ($14{,}47$). Par croissance, **B est plus coûteux que A pour tout $n \\ge 59$** (et moins coûteux pour $2 \\le n \\le 58$).\n\n**Conclusion :** à long terme, un algorithme exponentiel finit toujours par être plus lent qu'un algorithme polynomial, même de degré élevé ; mais pour de petites tailles, l'exponentiel peut être bien plus rapide.\n\n**À retenir :** limite par croissances comparées ; seuil exact en passant au $\\ln$ et en étudiant $\\dfrac{n}{\\ln n}$."
+  }
+]

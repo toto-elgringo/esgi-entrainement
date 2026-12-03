@@ -51,6 +51,7 @@ export function validerChapitre(meta, idsMatieres) {
   if (!texteRempli(meta.titre)) problemes.push('chapitre.json : « titre » manquant');
   if (!Array.isArray(meta.matieres) || meta.matieres.length === 0) problemes.push('chapitre.json : « matieres » manquant');
   else if (!meta.matieres.every((id) => idsMatieres.includes(id))) problemes.push(`chapitre.json : matière inconnue (connues : ${idsMatieres.join(', ')})`);
+  if (meta.duree !== undefined && !(Number.isInteger(meta.duree) && meta.duree > 0)) problemes.push('chapitre.json : « duree » doit être un nombre entier de minutes');
   problemes.push(...validerSupports(meta.supports));
   problemes.push(...validerVideos(meta.videos));
   return problemes;

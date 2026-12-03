@@ -19,6 +19,13 @@ function aideSaisie(question) {
   return aides[question.type] ?? '';
 }
 
+const LETTRE_EN_TETE = /^[a-z]\) /;
+
+export function reperesQuestions(questions) {
+  const lettresDansIntitules = questions.every((question) => LETTRE_EN_TETE.test(question.intitule ?? ''));
+  return questions.map((_, index) => (lettresDansIntitules ? `${index + 1}.` : `${LETTRES[index]})`));
+}
+
 export function etiquettesQuestion(index, total, avecIntitule) {
   const nom = total > 1 ? `Réponse ${LETTRES[index]}` : 'Réponse';
   const etiquette = avecIntitule ? `aria-labelledby="intitule-${index}"` : `aria-label="${nom}"`;
@@ -47,8 +54,8 @@ function champ(question, index, saisie, rendu, etiquettes) {
     <div class="apercu" data-apercu="${index}"></div>`;
 }
 
-function blocQuestion(question, index, total, saisie, options) {
-  const prefixe = total > 1 ? `<span class="lettre">${LETTRES[index]})</span> ` : '';
+function blocQuestion(question, index, total, saisie, options, repere) {
+  const prefixe = total > 1 ? `<span class="lettre">${repere}</span> ` : '';
   const avecIntitule = Boolean(question.intitule || total > 1);
   const intitule = avecIntitule
     ? `<div class="intitule" id="intitule-${index}">${prefixe}${rendreMarkdownEnLigne(question.intitule ?? '', options)}</div>`
@@ -70,6 +77,7 @@ export function afficherExerciceMaths(ctx, chapitre, exercice) {
   const { precedent, suivant } = voisins(ctx.chapitres, chapitre.cle, exercice.id);
   let reussi = estReussi(ctx.progression, chapitre.cle, exercice.id);
   const options = { formules: avecFormules(chapitre.domaine) };
+  const reperes = reperesQuestions(exercice.questions);
 
   ctx.conteneur.innerHTML = `
     <section class="exercice-maths">
@@ -78,7 +86,7 @@ export function afficherExerciceMaths(ctx, chapitre, exercice) {
       <div class="meta">${etoiles(exercice.difficulte)}<span class="badge-reussi" data-badge ${reussi ? '' : 'hidden'}>Réussi</span></div>
       <div class="markdown enonce">${rendreMarkdown(exercice.enonce, options)}</div>
       <form class="questions" data-formulaire novalidate>
-        ${exercice.questions.map((question, index) => blocQuestion(question, index, exercice.questions.length, saisies[index], options)).join('')}
+        ${exercice.questions.map((question, index) => blocQuestion(question, index, exercice.questions.length, saisies[index], options, reperes[index])).join('')}
         <div class="barre-outils">
           <button type="submit" class="bouton principal">Vérifier <kbd>Entrée</kbd></button>
           <button type="button" class="bouton" data-action="indice" ${indices.length ? '' : 'hidden'}></button>

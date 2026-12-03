@@ -1,4 +1,4 @@
-export const PARTIES = ['exercices', 'quiz', 'saisies', 'codes', 'partiesQuiz', 'affichages', 'quizDuJour', 'notesQuiz'];
+export const PARTIES = ['exercices', 'quiz', 'saisies', 'codes', 'partiesQuiz', 'affichages', 'quizDuJour', 'notesQuiz', 'chronos'];
 export const PARTIES_GARDEES_A_ZERO = ['notesQuiz'];
 
 const CLES_INTERDITES = ['__proto__', 'constructor', 'prototype'];
@@ -20,6 +20,18 @@ const quizValide = (valeur) => estObjet(valeur)
 
 const noteValide = (valeur) => typeof valeur === 'string' && valeur.length >= 1 && valeur.length <= 20000;
 
+const dureeValide = (n) => typeof n === 'number' && Number.isFinite(n) && n >= 0;
+
+const essaiValide = (essai) => estObjet(essai)
+  && typeof essai.finiLe === 'number' && Number.isFinite(essai.finiLe)
+  && dureeValide(essai.duree)
+  && entierPositif(essai.reussis) && entierPositif(essai.total) && essai.reussis <= essai.total;
+
+const chronoValide = (valeur) => estObjet(valeur)
+  && dureeValide(valeur.cumul)
+  && (valeur.demarreLe === null || (typeof valeur.demarreLe === 'number' && Number.isFinite(valeur.demarreLe)))
+  && Array.isArray(valeur.essais) && valeur.essais.length <= 100 && valeur.essais.every(essaiValide);
+
 export function changementValide(changement) {
   if (!estObjet(changement)) return false;
   const { partie, cle, valeur, faitLe } = changement;
@@ -31,6 +43,7 @@ export function changementValide(changement) {
   if (partie === 'exercices') return exerciceValide(valeur);
   if (partie === 'quiz' || partie === 'quizDuJour') return quizValide(valeur);
   if (partie === 'notesQuiz') return noteValide(valeur);
+  if (partie === 'chronos') return chronoValide(valeur);
   return true;
 }
 

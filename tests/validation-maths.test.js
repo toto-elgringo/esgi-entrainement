@@ -22,6 +22,9 @@ describe('validation du contenu', () => {
   it('vérifie les matières d’un chapitre', () => {
     assert.deepEqual(validerChapitre({ titre: 'A', matieres: ['info'] }, ['info']), []);
     assert.equal(validerChapitre({ titre: 'A', matieres: ['autre'] }, ['info']).length, 1);
+    assert.deepEqual(validerChapitre({ titre: 'A', matieres: ['info'], duree: 90 }, ['info']), []);
+    assert.equal(validerChapitre({ titre: 'A', matieres: ['info'], duree: '1 h' }, ['info']).length, 1);
+    assert.equal(validerChapitre({ titre: 'A', matieres: ['info'], duree: 0 }, ['info']).length, 1);
   });
 
   it('accepte un exercice correct', () => {

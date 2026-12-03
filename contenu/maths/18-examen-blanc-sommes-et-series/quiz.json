@@ -1,0 +1,112 @@
+[
+  {
+    "question": "Avec le changement d'indice $j = k - 1$, la somme $\\sum_{k=1}^{5} x^{k-1}$ s'écrit :",
+    "choix": [
+      "$\\sum_{j=0}^{4} x^{j}$",
+      "$\\sum_{j=0}^{5} x^{j}$",
+      "$\\sum_{j=1}^{4} x^{j}$",
+      "$\\sum_{j=2}^{6} x^{j}$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** quand on pose $j = k - 1$, on change **les bornes** et **le terme** en même temps : $k = 1$ donne $j = 0$, $k = 5$ donne $j = 4$, et $x^{k-1}$ devient $x^j$.\n\n**Pas à pas :** on vérifie en écrivant les termes : $\\sum_{k=1}^{5} x^{k-1} = x^0 + x^1 + x^2 + x^3 + x^4$, soit exactement $\\sum_{j=0}^{4} x^{j}$ (5 termes des deux côtés).\n\n**Les autres réponses :**\n- $\\sum_{j=0}^{5} x^{j}$ a $6$ termes : on a changé la borne du bas sans changer celle du haut ;\n- $\\sum_{j=1}^{4} x^{j}$ oublie $x^0 = 1$ ;\n- $\\sum_{j=2}^{6} x^{j}$ décale dans le mauvais sens (c'est $j = k + 1$).\n\n**À retenir :** un changement d'indice ne change pas le **nombre de termes** : vérifie-le en écrivant le premier et le dernier."
+  },
+  {
+    "question": "Que vaut la somme télescopique $\\sum_{k=1}^{n} \\left(\\frac{1}{k} - \\frac{1}{k+1}\\right)$ ?",
+    "choix": [
+      "$1 - \\frac{1}{n+1}$",
+      "$1 - \\frac{1}{n}$",
+      "$\\frac{1}{n+1}$",
+      "$0$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** dans $\\sum (a_k - a_{k+1})$, chaque $-a_{k+1}$ s'annule avec le $+a_{k+1}$ du terme suivant : il reste **le premier moins le dernier**.\n\n**Pas à pas :** $\\left(1 - \\frac12\\right) + \\left(\\frac12 - \\frac13\\right) + \\dots + \\left(\\frac1n - \\frac{1}{n+1}\\right)$. Les $\\frac12$, $\\frac13$, …, $\\frac1n$ s'annulent deux à deux ; il reste $1 - \\frac{1}{n+1}$. Contrôle avec $n = 1$ : $1 - \\frac12 = \\frac12$ ✓.\n\n**Les autres réponses :**\n- $1 - \\frac{1}{n}$ : le dernier terme qui reste est $\\frac{1}{n+1}$, pas $\\frac{1}{n}$ ;\n- $\\frac{1}{n+1}$ : on a gardé le dernier terme mais perdu le premier ($1$) ;\n- $0$ : tout ne s'annule pas, les deux extrémités restent.\n\n**À retenir :** écris toujours les deux premiers et le dernier terme pour voir ce qui survit au télescopage."
+  },
+  {
+    "question": "Que vaut $\\sum_{k=1}^{10} k^2$ ?",
+    "choix": [
+      "$385$",
+      "$55$",
+      "$3025$",
+      "$330$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $\\sum_{k=1}^{n} k^2 = \\frac{n(n+1)(2n+1)}{6}$.\n\n**Pas à pas :** avec $n = 10$ : $\\frac{10 \\times 11 \\times 21}{6} = \\frac{2310}{6} = 385$.\n\n**Les autres réponses :**\n- $55$ : c'est $\\sum k = \\frac{10 \\times 11}{2}$, sans les carrés ;\n- $3025$ : c'est $55^2$, la somme des **cubes** $\\sum k^3$ ;\n- $330$ : on a pris $2n$ au lieu de $2n + 1$ ($\\frac{10 \\times 11 \\times 18}{6}$).\n\n**À retenir :** $\\sum k = \\frac{n(n+1)}{2}$, $\\sum k^2 = \\frac{n(n+1)(2n+1)}{6}$, $\\sum k^3 = \\left(\\frac{n(n+1)}{2}\\right)^2$."
+  },
+  {
+    "question": "Que vaut $\\sum_{k=0}^{5} 3^k = 1 + 3 + 9 + \\dots + 3^5$ ?",
+    "choix": [
+      "$364$",
+      "$121$",
+      "$1093$",
+      "$243$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $\\sum_{k=0}^{n} x^k = \\frac{x^{n+1} - 1}{x - 1}$ pour $x \\neq 1$, avec $n + 1$ termes.\n\n**Pas à pas :** de $3^0$ à $3^5$ il y a $6$ termes : $\\frac{3^6 - 1}{3 - 1} = \\frac{729 - 1}{2} = \\frac{728}{2} = 364$. Contrôle : $1 + 3 + 9 + 27 + 81 + 243 = 364$ ✓.\n\n**Les autres réponses :**\n- $121 = \\frac{3^5 - 1}{2}$ : exposant $n$ au lieu de $n + 1$ (un terme oublié) ;\n- $1093 = \\frac{3^7 - 1}{2}$ : un terme de trop ;\n- $243 = 3^5$ : seulement le dernier terme.\n\n**À retenir :** l'exposant du haut est le **nombre de termes** de la somme."
+  },
+  {
+    "question": "Que vaut $\\sum_{n=1}^{+\\infty} \\left(\\frac{1}{3}\\right)^n$ ?",
+    "choix": [
+      "$\\frac{1}{2}$",
+      "$\\frac{3}{2}$",
+      "$\\frac{1}{3}$",
+      "La série diverge"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** pour $|q| < 1$, $\\sum_{n=0}^{+\\infty} q^n = \\frac{1}{1 - q}$ ; si la somme commence à $n = 1$, on obtient $\\frac{\\text{premier terme}}{1 - q} = \\frac{q}{1 - q}$.\n\n**Pas à pas :** $q = \\frac{1}{3}$, $|q| < 1$ donc la série converge. Le premier terme est $\\left(\\frac13\\right)^1 = \\frac13$ : somme $= \\frac{1/3}{1 - 1/3} = \\frac{1/3}{2/3} = \\frac{1}{2}$.\n\n**Les autres réponses :**\n- $\\frac{3}{2} = \\frac{1}{1 - 1/3}$ : c'est la somme à partir de $n = 0$ (elle contient en plus le terme $\\left(\\frac13\\right)^0 = 1$) ;\n- $\\frac{1}{3}$ : c'est seulement le premier terme ;\n- « diverge » : faux, $\\left|\\frac13\\right| < 1$.\n\n**À retenir :** somme d'une série géométrique = premier terme / (1 − raison), si $|q| < 1$. Regarde bien où commence l'indice."
+  },
+  {
+    "question": "Un joueur réussit chaque lancer franc avec une probabilité $0{,}2$, indépendamment des autres. Combien de lancers faut-il en moyenne pour réussir le premier ?",
+    "choix": [
+      "$5$",
+      "$0{,}2$",
+      "$4$",
+      "$25$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** si un événement a une probabilité $p$ à chaque essai, le nombre moyen d'essais jusqu'au premier succès est $E = \\frac{1}{p}$ (calcul : $E = p\\sum_{n \\geq 1} n(1-p)^{n-1} = p \\cdot \\frac{1}{p^2}$).\n\n**Pas à pas :** $p = 0{,}2 = \\frac{1}{5}$, donc $E = \\frac{1}{1/5} = 5$ lancers.\n\n**Les autres réponses :**\n- $0{,}2$ : c'est la probabilité, pas un nombre de lancers ;\n- $4$ : c'est le nombre moyen d'**échecs** avant le succès ($\\frac{1-p}{p}$) ;\n- $25 = \\frac{1}{p^2}$ : on a oublié le facteur $p$ devant la somme.\n\n**À retenir :** 1 chance sur $m$ à chaque essai → $m$ essais en moyenne."
+  },
+  {
+    "question": "On admet $\\sum_{n=1}^{+\\infty} n\\,q^{n-1} = \\frac{1}{(1-q)^2}$ pour $|q| < 1$. Que vaut $\\sum_{n=1}^{+\\infty} n\\left(\\frac{1}{2}\\right)^{n-1}$ ?",
+    "choix": [
+      "$4$",
+      "$2$",
+      "$\\frac{1}{4}$",
+      "$8$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** cette formule est la dérivée de $\\sum_{n \\geq 0} q^n = \\frac{1}{1-q}$ ; on l'applique avec $q = \\frac{1}{2}$, qui vérifie $|q| < 1$.\n\n**Pas à pas :** $1 - q = \\frac{1}{2}$, $(1 - q)^2 = \\frac{1}{4}$, donc la somme vaut $\\frac{1}{1/4} = 4$. Contrôle partiel : $1 + 2 \\times \\frac12 + 3 \\times \\frac14 + 4 \\times \\frac18 = 1 + 1 + 0{,}75 + 0{,}5 = 3{,}25$, et les termes suivants ajoutent encore un peu, vers $4$.\n\n**Les autres réponses :**\n- $2 = \\frac{1}{1 - q}$ : c'est la série géométrique simple, sans le facteur $n$ ;\n- $\\frac{1}{4} = (1-q)^2$ : on a oublié de passer à l'inverse ;\n- $8$ : erreur de calcul sur le carré.\n\n**À retenir :** $\\sum n\\,q^{n-1} = \\frac{1}{(1-q)^2}$, c'est la dérivée de $\\frac{1}{1-q}$."
+  },
+  {
+    "question": "$f$ est positive et décroissante sur $[1\\,;+\\infty[$, et $k \\geq 2$. Quel encadrement est juste ?",
+    "choix": [
+      "$f(k) \\leq \\int_{k-1}^{k} f(x)\\,dx \\leq f(k-1)$",
+      "$f(k-1) \\leq \\int_{k-1}^{k} f(x)\\,dx \\leq f(k)$",
+      "$\\int_{k-1}^{k} f(x)\\,dx = f(k)$",
+      "$\\int_{k-1}^{k} f(x)\\,dx \\leq f(k)$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** sur $[k-1\\,;k]$, une fonction décroissante est la plus grande à gauche ($f(k-1)$) et la plus petite à droite ($f(k)$) : $f(k) \\leq f(x) \\leq f(k-1)$. On intègre sur un intervalle de longueur $1$.\n\n**Pas à pas :** $\\int_{k-1}^{k} f(k)\\,dx \\leq \\int_{k-1}^{k} f(x)\\,dx \\leq \\int_{k-1}^{k} f(k-1)\\,dx$, soit $f(k) \\leq \\int_{k-1}^{k} f(x)\\,dx \\leq f(k-1)$. Image : l'aire sous la courbe est entre le rectangle « bas » (hauteur $f(k)$) et le rectangle « haut » (hauteur $f(k-1)$).\n\n**Les autres réponses :**\n- $f(k-1) \\leq \\dots \\leq f(k)$ : c'est l'encadrement d'une fonction **croissante** ;\n- l'égalité avec $f(k)$ : seulement si $f$ est constante ;\n- $\\int \\leq f(k)$ : sens inversé, $f(k)$ est le **minimum** sur l'intervalle.\n\n**À retenir :** fonction décroissante : $f(\\text{borne de droite}) \\leq \\int \\leq f(\\text{borne de gauche})$."
+  },
+  {
+    "question": "On sait seulement que $u_n \\to 0$ (avec $u_n > 0$). Que peut-on dire de la série $\\sum u_n$ ?",
+    "choix": [
+      "Rien en général : $\\sum \\frac{1}{n}$ diverge alors que $\\sum \\frac{1}{n^2}$ converge",
+      "Elle converge toujours",
+      "Elle diverge toujours",
+      "Elle converge, et sa somme vaut $0$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** « $u_n \\to 0$ » est une condition **nécessaire** de convergence (si $u_n \\not\\to 0$, la série diverge), mais **pas suffisante**.\n\n**Pas à pas (les deux contre-exemples du sujet) :**\n- $\\frac{1}{n} \\to 0$ et pourtant $\\sum \\frac{1}{n}$ diverge ($H_n \\geq \\ln(n+1) \\to +\\infty$) ;\n- $\\frac{1}{n^2} \\to 0$ et $\\sum \\frac{1}{n^2}$ converge (sommes partielles majorées par $2$).\n\nMême hypothèse, conclusions opposées : on ne peut rien dire sans autre information.\n\n**Les autres réponses :** « converge toujours » est réfuté par $\\sum \\frac1n$ ; « diverge toujours » par $\\sum \\frac{1}{n^2}$ ; « somme $0$ » est absurde, une somme de termes strictement positifs est strictement positive.\n\n**À retenir :** terme général → 0 ne prouve **rien** ; terme général ↛ 0 prouve la divergence."
+  },
+  {
+    "question": "On pose $S_n = \\sum_{k=1}^{n} \\frac{1}{k^3}$ et on a montré $S_n \\leq \\frac{3}{2}$ pour tout $n$. Quelle conclusion est correcte ?",
+    "choix": [
+      "$(S_n)$ est croissante et majorée, donc elle converge vers une limite $\\leq \\frac{3}{2}$",
+      "$(S_n)$ est croissante, donc elle tend vers $+\\infty$",
+      "$(S_n)$ est majorée par $\\frac{3}{2}$, donc elle converge vers $\\frac{3}{2}$",
+      "$(S_n)$ est décroissante, car $\\frac{1}{k^3}$ diminue"
+    ],
+    "reponse": 0,
+    "explication": "**Règle (limite monotone) :** une suite croissante et majorée converge, et sa limite est inférieure ou égale au majorant.\n\n**Pas à pas :**\n1. Croissante : $S_{n+1} - S_n = \\frac{1}{(n+1)^3} > 0$.\n2. Majorée par $\\frac{3}{2}$ (donné).\n3. Donc $(S_n)$ converge vers une limite $\\ell \\leq \\frac{3}{2}$ (en réalité $\\ell \\approx 1{,}202$).\n\n**Les autres réponses :**\n- « croissante donc tend vers $+\\infty$ » : une suite croissante peut rester bornée ;\n- « converge vers $\\frac{3}{2}$ » : un majorant n'est pas forcément la limite ;\n- « décroissante » : on **ajoute** des termes positifs, la somme augmente même si chaque terme ajouté est plus petit que le précédent.\n\n**À retenir :** croissante + majorée ⇒ convergente, limite $\\leq$ majorant (pas égale)."
+  }
+]

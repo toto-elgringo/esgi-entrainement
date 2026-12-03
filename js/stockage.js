@@ -8,7 +8,7 @@ const DELAI_ECRITURE = 300;
 export const MESSAGE_STOCKAGE_PLEIN = 'Sauvegarde impossible : le stockage du navigateur est plein. Exporte ta progression puis efface les anciens résultats.';
 
 function etatVide() {
-  return { exercices: {}, quiz: {}, saisies: {}, codes: {}, partiesQuiz: {}, affichages: {}, quizDuJour: {}, notesQuiz: {}, matiere: null, menuRange: false, theme: 'sombre' };
+  return { exercices: {}, quiz: {}, saisies: {}, codes: {}, partiesQuiz: {}, affichages: {}, quizDuJour: {}, notesQuiz: {}, chronos: {}, matiere: null, menuRange: false, theme: 'sombre' };
 }
 
 const estObjet = (valeur) => typeof valeur === 'object' && valeur !== null && !Array.isArray(valeur);
@@ -152,6 +152,15 @@ export function creerStockage({ memoire = globalThis.localStorage, delai = DELAI
         if (texte.trim() === '') delete e.notesQuiz[id];
         else e.notesQuiz[id] = texte;
       }, { touches: [{ partie: 'notesQuiz', cle: id }] });
+    },
+
+    chrono: (cle) => etat.chronos[cle] ?? null,
+
+    enregistrerChrono(cle, chrono) {
+      const copie = structuredClone(chrono);
+      modifier((e) => {
+        e.chronos[cle] = structuredClone(copie);
+      }, { immediat: true, touches: [{ partie: 'chronos', cle }] });
     },
 
     saisies: (cle) => ({ ...(etat.saisies[cle] ?? {}) }),
