@@ -1,11 +1,12 @@
 import { activerAnimations } from '../animations/index.js';
 import { chargerCours } from '../catalogue.js';
 import { activerExemples } from '../code/exemples.js';
-import { avecFormules, estDomaineCode, langageDe, LANGAGES, langueDe } from '../domaines.js';
+import { avecChrono, avecFormules, estDomaineCode, langageDe, LANGAGES, langueDe } from '../domaines.js';
 import { preparerFigures } from '../figures.js';
 import { etiquetteSource } from '../menu.js';
 import { colorerCode, echapper, rendreMarkdown } from '../outils.js';
 import { activerVideos, sectionVideos } from '../videos.js';
+import { panneauChrono } from './chrono.js';
 import { bandeauSupports } from './supports.js';
 
 function marquerLangue(article, langue) {
@@ -23,6 +24,7 @@ export async function afficherCours(ctx, chapitre) {
   const estCode = estDomaineCode(chapitre.domaine);
   ctx.conteneur.innerHTML = `
     <p class="fil">${echapper(chapitre.titre)} · Cours ${etiquetteSource(chapitre)}</p>
+    ${avecChrono(ctx.matiere) ? panneauChrono(chapitre, ctx.chrono(chapitre.cle), Date.now()) : ''}
     ${bandeauSupports(chapitre, ctx.matiere)}
     <article class="markdown">${rendreMarkdown(markdown, { formules: avecFormules(chapitre.domaine) })}</article>
     ${sectionVideos(chapitre)}

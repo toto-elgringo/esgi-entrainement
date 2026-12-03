@@ -7,6 +7,8 @@
 - [ ] Rust avancé : exercices avec tokio / rayon si les dépendances externes sont un jour acceptées
 - [x] Maths : séances 6 à 9 (sigmoïde, critères de convergence, PCA / SVD, synthèse, entraînement type examen, flashs CC1), faites le 30/11/2026
 - [ ] Maths : nouvelles séances du trimestre 2 quand les supports arrivent
+- [x] Examens blancs : matière avec chrono, feuille d’entraînement aux examens finaux (4 sujets, 21 exercices) le 03/12/2026
+- [ ] Examens blancs : ajouter les prochains sujets d’entraînement (et ceux des autres matières), vidéos complémentaires des sujets 17 à 20
 - [ ] Combinatoire : chapitre 3 (théorie des graphes) et trimestre 2 (programmation linéaire, simplexe, PLNE) quand les supports arrivent
 - [ ] Combinatoire : transformer en exercices Rust le code de la descente, du recuit et de l'algorithme génétique quand il sera distribué
 - [x] Combinatoire : petites animations (recuit, roulette, tournoi) comme dans les slides

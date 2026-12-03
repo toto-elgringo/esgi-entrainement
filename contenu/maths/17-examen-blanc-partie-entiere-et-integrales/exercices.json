@@ -1,0 +1,523 @@
+[
+  {
+    "id": "ex1-compter-partie-entiere",
+    "titre": "Exercice 1 – Compter avec la partie entière",
+    "difficulte": 2,
+    "enonce": "On rappelle que pour tout réel $x$, la partie entière $\\lfloor x \\rfloor$ est l'unique entier $n$ tel que $n \\le x < n + 1$.\n\na) Soient $n$ et $k$ deux entiers naturels non nuls. Justifier que le nombre de multiples de $k$ compris entre $1$ et $n$ est $\\lfloor n/k \\rfloor$. Combien y a-t-il de multiples de $7$ entre $1$ et $100$ ?\n\nb) Combien d'entiers compris entre $1$ et $1000$ sont divisibles par $3$ ou par $5$ ?\n\nc) Par combien de zéros se termine l'écriture décimale de $100!$ ?\n\n> [!info] Indication\n> Chaque zéro final correspond à un facteur $10 = 2 \\times 5$, et il y a davantage de facteurs $2$ que de facteurs $5$ dans $100!$. Attention : $25 = 5^2$ apporte deux facteurs $5$.",
+    "questions": [
+      {
+        "intitule": "a) Justifier que le nombre de multiples de $k$ compris entre $1$ et $n$ est $\\lfloor n/k \\rfloor$.",
+        "type": "auto",
+        "reponse": "Les multiples de $k$ compris entre $1$ et $n$ sont $k, 2k, 3k, \\dots, mk$, où $m$ est le **plus grand** entier tel que $mk \\le n$. Il y en a exactement $m$ (un pour chaque entier $1, 2, \\dots, m$).\n\n- Comme $mk \\le n$ et $k > 0$, on divise par $k$ sans changer le sens : $m \\le \\frac{n}{k}$.\n- Comme $m$ est le plus grand, le multiple suivant dépasse : $(m + 1)k > n$, donc $\\frac{n}{k} < m + 1$.\n\nOn a donc $m \\le \\frac{n}{k} < m + 1$ avec $m$ entier. C'est exactement la définition de la partie entière : $m = \\left\\lfloor \\frac{n}{k} \\right\\rfloor$.\n\nIl y a donc $\\lfloor n/k \\rfloor$ multiples de $k$ entre $1$ et $n$.",
+        "explication": "**Ce qu'on attend :** relier le dernier multiple $mk$ à la définition de la partie entière.\n\n**Les étapes à ne pas oublier :**\n1. Lister les multiples : $k, 2k, \\dots, mk$ ; il y en a $m$.\n2. Écrire les **deux** inégalités : $mk \\le n$ (le dernier est dans l'intervalle) et $(m+1)k > n$ (le suivant n'y est plus).\n3. Diviser par $k > 0$ : $m \\le \\frac{n}{k} < m + 1$.\n4. Conclure avec la définition : l'unique entier $m$ tel que $m \\le y < m + 1$ est $\\lfloor y \\rfloor$.\n\n**Erreur fréquente :** ne donner que $mk \\le n$. Cela montre seulement que $m$ est **un** entier sous $\\frac{n}{k}$ ; c'est l'inégalité stricte $\\frac{n}{k} < m + 1$ qui prouve que c'est **la** partie entière.\n\n**À retenir :** pour prouver que $\\lfloor y \\rfloor = m$, on montre $m \\le y < m + 1$ avec $m$ entier."
+      },
+      {
+        "intitule": "a) Combien y a-t-il de multiples de $7$ entre $1$ et $100$ ?",
+        "type": "nombre",
+        "reponse": 14,
+        "acceptes": [
+          "14"
+        ],
+        "refuses": [
+          "15",
+          "14.28",
+          "100/7"
+        ],
+        "explication": "**Règle :** le nombre de multiples de $k$ entre $1$ et $n$ est $\\lfloor n/k \\rfloor$.\n\n**Pas à pas :**\n1. $\\frac{100}{7} \\approx 14{,}28$.\n2. $\\lfloor 14{,}28 \\rfloor = 14$.\n3. Vérification : $14 \\times 7 = 98 \\le 100$ (dans l'intervalle) et $15 \\times 7 = 105 > 100$ (dehors). Les multiples sont $7, 14, \\dots, 98$ : il y en a $14$.\n\n**Erreurs fréquentes :**\n- répondre $14{,}28$ : on compte des nombres, la réponse est un **entier** ;\n- répondre $15$ en arrondissant au plus proche : la partie entière arrondit **toujours vers le bas** (avec $\\frac{100}{6} \\approx 16{,}67$, l'arrondi donne $17$ alors qu'il n'y a que $16$ multiples de $6$).\n\n**À retenir :** multiples de $k$ entre $1$ et $n$ $= \\lfloor n/k \\rfloor$, et on vérifie avec le dernier multiple."
+      },
+      {
+        "intitule": "b) Combien d'entiers compris entre $1$ et $1000$ sont divisibles par $3$ ou par $5$ ?",
+        "type": "nombre",
+        "reponse": 467,
+        "refuses": [
+          "533",
+          "401",
+          "466",
+          "400"
+        ],
+        "explication": "**Règle (inclusion-exclusion) :** $|A \\cup B| = |A| + |B| - |A \\cap B|$. On retire une fois ce qui a été compté deux fois.\n\n**Pas à pas :** on note $A$ les multiples de $3$ et $B$ les multiples de $5$ entre $1$ et $1000$.\n1. $|A| = \\lfloor 1000/3 \\rfloor = \\lfloor 333{,}33 \\rfloor = 333$ (le dernier est $999$).\n2. $|B| = \\lfloor 1000/5 \\rfloor = 200$.\n3. $A \\cap B$ : divisible par $3$ **et** par $5$, c'est divisible par $15$ ($3$ et $5$ n'ont pas de diviseur commun, leur PPCM est $15$). $|A \\cap B| = \\lfloor 1000/15 \\rfloor = \\lfloor 66{,}67 \\rfloor = 66$.\n4. $|A \\cup B| = 333 + 200 - 66 = 467$.\n\n**Erreurs fréquentes :**\n- $533 = 333 + 200$ : on a compté deux fois $15, 30, 45, \\dots$ ;\n- $401 = 533 - 2 \\times 66$ : on a retiré les multiples de $15$ deux fois, c'est le « ou exclusif » (par $3$ ou par $5$ mais pas les deux), pas le « ou » demandé ;\n- $466$ : $\\frac{1000}{15} \\approx 66{,}67$ arrondi à $67$ au lieu de prendre la partie entière $66$.\n\n**À retenir :** « par $a$ ou par $b$ » $= \\lfloor n/a \\rfloor + \\lfloor n/b \\rfloor - \\lfloor n/\\text{ppcm}(a,b) \\rfloor$."
+      },
+      {
+        "intitule": "c) Par combien de zéros se termine l'écriture décimale de $100!$ ?",
+        "type": "nombre",
+        "reponse": 24,
+        "refuses": [
+          "20",
+          "97",
+          "11",
+          "10",
+          "25"
+        ],
+        "explication": "**Règle :** chaque zéro final vient d'un facteur $10 = 2 \\times 5$. Il y a beaucoup plus de facteurs $2$ que de facteurs $5$, donc le nombre de zéros est le **nombre de facteurs $5$** dans $100! = 1 \\times 2 \\times \\dots \\times 100$.\n\n**Pas à pas (formule de Legendre) :**\n1. Multiples de $5$ : $\\lfloor 100/5 \\rfloor = 20$. Chacun apporte au moins un facteur $5$.\n2. Multiples de $25 = 5^2$ : $\\lfloor 100/25 \\rfloor = 4$ ($25, 50, 75, 100$). Chacun apporte un **deuxième** facteur $5$, pas encore compté.\n3. Multiples de $125 = 5^3$ : $\\lfloor 100/125 \\rfloor = 0$. On s'arrête.\n4. Total : $20 + 4 = 24$ facteurs $5$.\n5. Facteurs $2$ : $50 + 25 + 12 + 6 + 3 + 1 = 97 \\ge 24$. On peut donc former $24$ paires $2 \\times 5$ : $100!$ se termine par $24$ zéros.\n\n**Erreurs fréquentes :**\n- $20$ : oublier que $25, 50, 75, 100$ contiennent $5^2$ ;\n- $97$ : compter les facteurs $2$, alors que c'est le facteur le plus rare ($5$) qui limite ;\n- $10$ ou $11$ : compter seulement les multiples de $10$ ; or $5 \\times 4 = 20$ donne aussi un zéro.\n\n**À retenir :** zéros de $n!$ $= \\lfloor n/5 \\rfloor + \\lfloor n/25 \\rfloor + \\lfloor n/125 \\rfloor + \\dots$"
+      }
+    ],
+    "indices": [
+      "a) Les multiples de $k$ sont $k, 2k, \\dots, mk$ : cherche le plus grand entier $m$ tel que $mk \\le n$, puis traduis « le plus grand » par une deuxième inégalité.",
+      "b) Compte les multiples de $3$, puis ceux de $5$, puis retire ceux comptés deux fois : les multiples de $15$.",
+      "c) Chaque zéro final correspond à un facteur $10 = 2 \\times 5$ et il y a plus de facteurs $2$ que de facteurs $5$ : compte les facteurs $5$. Attention, $25 = 5^2$ en apporte deux."
+    ],
+    "correction": "**a)** Les multiples de $k$ entre $1$ et $n$ sont $k, 2k, \\dots, mk$, où $m$ est le plus grand entier tel que $mk \\le n$ ; il y en a $m$. On a $mk \\le n < (m+1)k$, donc (en divisant par $k > 0$) $m \\le \\frac{n}{k} < m + 1$ : par définition, $m = \\lfloor n/k \\rfloor$.\n\nEntre $1$ et $100$ : $\\lfloor 100/7 \\rfloor = \\lfloor 14{,}28\\dots \\rfloor = 14$ multiples de $7$ (de $7$ à $98$).\n\n**b)** Multiples de $3$ : $\\lfloor 1000/3 \\rfloor = 333$. Multiples de $5$ : $\\lfloor 1000/5 \\rfloor = 200$. Les multiples de $15$ sont comptés deux fois (comme multiples de $3$ et de $5$) : $\\lfloor 1000/15 \\rfloor = 66$. Par inclusion-exclusion :\n$$333 + 200 - 66 = 467.$$\n\n**c)** On compte les facteurs $5$ de $100!$ :\n- les $\\lfloor 100/5 \\rfloor = 20$ multiples de $5$ en apportent un chacun ;\n- les $\\lfloor 100/25 \\rfloor = 4$ multiples de $25$ en apportent un de plus ;\n- aucun multiple de $125$.\n\nTotal : $24$ facteurs $5$. Il y a plus de facteurs $2$ ($97$), donc $24$ paires $2 \\times 5 = 10$ : $100!$ se termine par **24 zéros**.\n\n> [!tip] À retenir\n> - Nombre de multiples de $k$ entre $1$ et $n$ : $\\lfloor n/k \\rfloor$.\n> - « Divisible par $a$ ou par $b$ » : on ajoute, puis on retire les multiples du PPCM (inclusion-exclusion).\n> - Zéros de $n!$ : $\\lfloor n/5 \\rfloor + \\lfloor n/25 \\rfloor + \\lfloor n/125 \\rfloor + \\dots$"
+  },
+  {
+    "id": "ex2-nombre-de-chiffres",
+    "titre": "Exercice 2 – Nombre de chiffres d'un entier",
+    "difficulte": 2,
+    "enonce": "On rappelle que pour tout réel $x$, la partie entière $\\lfloor x \\rfloor$ est l'unique entier $n$ tel que $n \\le x < n + 1$.\n\na) Soit $n \\ge 1$ un entier qui s'écrit avec $d$ chiffres en base $10$. Justifier que $10^{d-1} \\le n < 10^d$, puis que $d = \\lfloor \\log_{10} n \\rfloor + 1$.\n\nb) Sachant que $\\log_{10} 2 \\approx 0{,}30103$, combien de chiffres possède $2^{100}$ ?\n\nc) De même, justifier que l'écriture binaire de $n$ comporte $\\lfloor \\log_2 n \\rfloor + 1$ bits. Combien de bits faut-il pour écrire $1000$ ?",
+    "questions": [
+      {
+        "intitule": "a) Justifier que $10^{d-1} \\le n < 10^d$, puis que $d = \\lfloor \\log_{10} n \\rfloor + 1$.",
+        "type": "auto",
+        "reponse": "**Encadrement.** Le plus petit entier à $d$ chiffres est $10^{d-1}$ (un $1$ suivi de $d - 1$ zéros : $100$ pour $d = 3$). Le plus grand est $10^d - 1$ (que des $9$ : $999$ pour $d = 3$). Donc\n$$10^{d-1} \\le n \\le 10^d - 1 < 10^d.$$\n\n**Passage au logarithme.** La fonction $\\log_{10}$ est strictement croissante sur $]0;+\\infty[$ : elle garde l'ordre. Avec $\\log_{10}(10^p) = p$ :\n$$d - 1 \\le \\log_{10} n < d.$$\n\n**Conclusion.** $d - 1$ est un entier et $d - 1 \\le \\log_{10} n < (d - 1) + 1$ : par définition de la partie entière, $\\lfloor \\log_{10} n \\rfloor = d - 1$, donc $d = \\lfloor \\log_{10} n \\rfloor + 1$.",
+        "explication": "**Ce qu'on attend :** trois étapes.\n1. Donner le plus petit ($10^{d-1}$) et le plus grand ($10^d - 1$) nombre à $d$ chiffres, d'où l'encadrement.\n2. Appliquer $\\log_{10}$ en disant **pourquoi** l'ordre est gardé : la fonction est croissante.\n3. Reconnaître la définition de la partie entière avec l'entier $d - 1$.\n\n**Erreur fréquente :** écrire $10^{d-1} < n$ (strict) : c'est faux pour $n = 100$ avec $d = 3$, car $100 = 10^2$ a bien $3$ chiffres. À gauche l'inégalité est large, à droite stricte.\n\n**À retenir :** $d$ chiffres $\\iff 10^{d-1} \\le n < 10^d \\iff d - 1 \\le \\log_{10} n < d$."
+      },
+      {
+        "intitule": "b) Combien de chiffres possède $2^{100}$ ?",
+        "type": "nombre",
+        "reponse": 31,
+        "refuses": [
+          "30",
+          "100",
+          "101",
+          "30.103"
+        ],
+        "explication": "**Règle :** nombre de chiffres $= \\lfloor \\log_{10} n \\rfloor + 1$, et $\\log_{10}(a^p) = p \\log_{10} a$.\n\n**Pas à pas :**\n1. $\\log_{10}(2^{100}) = 100 \\times \\log_{10} 2 \\approx 100 \\times 0{,}30103 = 30{,}103$.\n2. $\\lfloor 30{,}103 \\rfloor = 30$.\n3. Nombre de chiffres : $30 + 1 = 31$.\n\nContrôle : $10^{30} \\le 2^{100} < 10^{31}$, et un nombre entre $10^{30}$ (31 chiffres) et $10^{31}$ (32 chiffres) a bien $31$ chiffres.\n\n**Erreurs fréquentes :**\n- $30$ : oublier le $+ 1$ ($10^{30}$ s'écrit avec un $1$ et trente $0$, soit $31$ chiffres) ;\n- $100$ ou $101$ : confondre avec le nombre de **bits** ($2^{100}$ s'écrit avec $101$ bits en binaire).\n\n**À retenir :** nombre de chiffres de $a^p$ $= \\lfloor p \\log_{10} a \\rfloor + 1$."
+      },
+      {
+        "intitule": "c) Justifier que l'écriture binaire de $n$ comporte $\\lfloor \\log_2 n \\rfloor + 1$ bits.",
+        "type": "auto",
+        "reponse": "Même raisonnement en base $2$. Si $n$ s'écrit avec $b$ bits (le premier bit vaut $1$), le plus petit nombre à $b$ bits est $2^{b-1}$ ($100\\dots0$ en binaire) et le plus grand est $2^b - 1$ ($11\\dots1$). Donc\n$$2^{b-1} \\le n < 2^b.$$\n\nLa fonction $\\log_2$ est strictement croissante, et $\\log_2(2^p) = p$ :\n$$b - 1 \\le \\log_2 n < b.$$\n\n$b - 1$ est un entier : $\\lfloor \\log_2 n \\rfloor = b - 1$, donc $b = \\lfloor \\log_2 n \\rfloor + 1$.",
+        "explication": "**Ce qu'on attend :** recopier la preuve de a) en remplaçant $10$ par $2$.\n1. Encadrement : $2^{b-1} \\le n < 2^b$ (plus petit nombre à $b$ bits : $1$ suivi de $b - 1$ zéros).\n2. $\\log_2$ croissante : $b - 1 \\le \\log_2 n < b$.\n3. Définition de la partie entière.\n\n**Piège :** $\\log_2 n = \\frac{\\ln n}{\\ln 2}$ ; si on doit le calculer, on peut aussi encadrer $n$ entre deux puissances de $2$ connues, c'est plus sûr.\n\n**À retenir :** en base $B$, le nombre de chiffres est $\\lfloor \\log_B n \\rfloor + 1$."
+      },
+      {
+        "intitule": "c) Combien de bits faut-il pour écrire $1000$ ?",
+        "type": "nombre",
+        "reponse": 10,
+        "refuses": [
+          "9",
+          "11",
+          "4",
+          "1000"
+        ],
+        "explication": "**Règle :** nombre de bits $= \\lfloor \\log_2 n \\rfloor + 1$ ; on trouve $\\lfloor \\log_2 n \\rfloor$ en encadrant $n$ entre deux puissances de $2$.\n\n**Pas à pas :**\n1. Puissances de $2$ : $2^9 = 512$, $2^{10} = 1024$.\n2. $512 \\le 1000 < 1024$, donc $9 \\le \\log_2 1000 < 10$ et $\\lfloor \\log_2 1000 \\rfloor = 9$.\n3. Nombre de bits : $9 + 1 = 10$.\n\nVérification : $1000 = 512 + 256 + 128 + 64 + 32 + 8$, soit $1111101000$ en binaire : $10$ bits.\n\n**Erreurs fréquentes :**\n- $9$ : oublier le $+ 1$ ;\n- $4$ : c'est le nombre de chiffres en base $10$.\n\n**À retenir :** $2^{b-1} \\le n < 2^b$ veut dire « $n$ s'écrit avec $b$ bits »."
+      }
+    ],
+    "indices": [
+      "Quel est le plus petit nombre à $d$ chiffres ? Le plus grand ? (Pense à $100$ et $999$ pour $d = 3$.)",
+      "Applique $\\log_{10}$, qui est croissante, à l'encadrement, puis utilise la définition de la partie entière avec l'entier $d - 1$.",
+      "b) $\\log_{10}(2^{100}) = 100 \\log_{10} 2$. c) Encadre $1000$ entre deux puissances de $2$ consécutives."
+    ],
+    "correction": "**a)** Le plus petit entier à $d$ chiffres est $10^{d-1}$, le plus grand $10^d - 1$, d'où $10^{d-1} \\le n < 10^d$. Comme $\\log_{10}$ est croissante : $d - 1 \\le \\log_{10} n < d$. L'entier $d - 1$ vérifie la définition de la partie entière, donc $\\lfloor \\log_{10} n \\rfloor = d - 1$, soit\n$$d = \\lfloor \\log_{10} n \\rfloor + 1.$$\n\n**b)** $\\log_{10}(2^{100}) = 100 \\log_{10} 2 \\approx 30{,}103$, donc $\\lfloor \\log_{10} 2^{100} \\rfloor = 30$ et $2^{100}$ a $30 + 1 = $ **31 chiffres**.\n\n**c)** Même raisonnement en base $2$ : un nombre à $b$ bits vérifie $2^{b-1} \\le n < 2^b$, donc $b - 1 \\le \\log_2 n < b$ et $b = \\lfloor \\log_2 n \\rfloor + 1$.\n\nComme $2^9 = 512 \\le 1000 < 1024 = 2^{10}$, $\\lfloor \\log_2 1000 \\rfloor = 9$ : il faut **10 bits** ($1000 = 1111101000_2$).\n\n> [!tip] À retenir\n> Un entier $n \\ge 1$ a $\\lfloor \\log_{10} n \\rfloor + 1$ chiffres en base $10$ et $\\lfloor \\log_2 n \\rfloor + 1$ bits en base $2$. Pour une puissance, $\\log_{10}(a^p) = p \\log_{10} a$."
+  },
+  {
+    "id": "ex3-identite-partie-entiere",
+    "titre": "Exercice 3 – Une identité sur la partie entière",
+    "difficulte": 2,
+    "enonce": "On rappelle que pour tout réel $x$, la partie entière $\\lfloor x \\rfloor$ est l'unique entier $n$ tel que $n \\le x < n + 1$.\n\na) Vérifier l'égalité $\\lfloor x \\rfloor + \\left\\lfloor x + \\frac12 \\right\\rfloor = \\lfloor 2x \\rfloor$ pour $x = 2{,}3$, $x = 2{,}7$ et $x = -1{,}2$.\n\nb) Soit $x$ réel. On écrit $x = n + t$ avec $n = \\lfloor x \\rfloor$ et $t \\in [0;1[$. Démontrer l'égalité dans le cas $t < \\frac12$, puis dans le cas $t \\ge \\frac12$.",
+    "questions": [
+      {
+        "intitule": "a) Pour $x = 2{,}3$ : les deux membres $\\lfloor x \\rfloor + \\left\\lfloor x + \\frac12 \\right\\rfloor$ et $\\lfloor 2x \\rfloor$ sont égaux. Quelle est leur valeur commune ?",
+        "type": "nombre",
+        "reponse": 4,
+        "refuses": [
+          "5",
+          "4.6",
+          "3"
+        ],
+        "explication": "**Règle :** $\\lfloor y \\rfloor$ est l'entier juste en dessous de $y$ (ou $y$ lui-même s'il est entier).\n\n**Pas à pas :**\n| Morceau | Calcul | Partie entière |\n|---|---|---|\n| $\\lfloor x \\rfloor$ | $2{,}3$ | $2$ |\n| $\\left\\lfloor x + \\frac12 \\right\\rfloor$ | $2{,}3 + 0{,}5 = 2{,}8$ | $2$ |\n| $\\lfloor 2x \\rfloor$ | $2 \\times 2{,}3 = 4{,}6$ | $4$ |\n\nGauche : $2 + 2 = 4$ ; droite : $4$. Égalité vérifiée.\n\n**Erreur fréquente :** arrondir $2{,}8$ à $3$ (on obtiendrait $5$) : la partie entière n'arrondit jamais vers le haut.\n\n**À retenir :** calcule d'abord le nombre à l'intérieur, puis prends sa partie entière."
+      },
+      {
+        "intitule": "a) Pour $x = 2{,}7$ : valeur commune des deux membres.",
+        "type": "nombre",
+        "reponse": 5,
+        "refuses": [
+          "4",
+          "6",
+          "5.4"
+        ],
+        "explication": "**Pas à pas :**\n| Morceau | Calcul | Partie entière |\n|---|---|---|\n| $\\lfloor x \\rfloor$ | $2{,}7$ | $2$ |\n| $\\left\\lfloor x + \\frac12 \\right\\rfloor$ | $2{,}7 + 0{,}5 = 3{,}2$ | $3$ |\n| $\\lfloor 2x \\rfloor$ | $2 \\times 2{,}7 = 5{,}4$ | $5$ |\n\nGauche : $2 + 3 = 5$ ; droite : $5$. Égalité vérifiée.\n\n**À noter :** ici la partie décimale $0{,}7$ est $\\ge 0{,}5$ : ajouter $\\frac12$ fait « passer » à l'entier suivant ($3$). C'est exactement le deuxième cas de la question b).\n\n**À retenir :** selon que la partie décimale est $< \\frac12$ ou $\\ge \\frac12$, $\\left\\lfloor x + \\frac12 \\right\\rfloor$ vaut $\\lfloor x \\rfloor$ ou $\\lfloor x \\rfloor + 1$."
+      },
+      {
+        "intitule": "a) Avant le dernier cas : que vaut $\\lfloor -1{,}2 \\rfloor$ ?",
+        "type": "nombre",
+        "reponse": -2,
+        "refuses": [
+          "-1",
+          "1",
+          "2"
+        ],
+        "explication": "**Règle :** $\\lfloor x \\rfloor$ est l'unique entier $n$ tel que $n \\le x < n + 1$.\n\n**Pas à pas :** on cherche l'entier $n$ avec $n \\le -1{,}2 < n + 1$.\n- $n = -1$ ? Il faudrait $-1 \\le -1{,}2$ : faux ($-1{,}2$ est plus à gauche que $-1$).\n- $n = -2$ : $-2 \\le -1{,}2 < -1$ ✓.\n\nDonc $\\lfloor -1{,}2 \\rfloor = -2$.\n\n**Erreur fréquente :** répondre $-1$ en « effaçant les décimales ». Ça marche pour les positifs, **pas** pour les négatifs : la partie entière descend toujours, donc vers $-\\infty$.\n\n**À retenir :** pour un négatif non entier, $\\lfloor x \\rfloor$ est l'entier **plus petit** : $\\lfloor -1{,}2 \\rfloor = -2$, $\\lfloor -0{,}7 \\rfloor = -1$."
+      },
+      {
+        "intitule": "a) Pour $x = -1{,}2$ : valeur commune des deux membres.",
+        "type": "nombre",
+        "reponse": -3,
+        "refuses": [
+          "-1",
+          "-2",
+          "-4"
+        ],
+        "explication": "**Pas à pas** (attention aux négatifs, la partie entière va vers $-\\infty$) :\n| Morceau | Calcul | Partie entière |\n|---|---|---|\n| $\\lfloor x \\rfloor$ | $-1{,}2$ | $-2$ |\n| $\\left\\lfloor x + \\frac12 \\right\\rfloor$ | $-1{,}2 + 0{,}5 = -0{,}7$ | $-1$ |\n| $\\lfloor 2x \\rfloor$ | $2 \\times (-1{,}2) = -2{,}4$ | $-3$ |\n\nGauche : $-2 + (-1) = -3$ ; droite : $-3$. Égalité vérifiée.\n\n**Erreurs fréquentes :**\n- $-1$ : avoir pris $\\lfloor -1{,}2 \\rfloor = -1$ et $\\lfloor -0{,}7 \\rfloor = 0$ (on a « coupé » les décimales) ; à droite on trouverait alors $-2$ et l'égalité semblerait fausse ;\n- $-2$ : n'avoir corrigé qu'un seul des deux morceaux.\n\n**À retenir :** $\\lfloor -0{,}7 \\rfloor = -1$ et non $0$ : vérifie toujours avec $n \\le x < n + 1$."
+      },
+      {
+        "intitule": "b) Cas $t < \\frac12$ : que valent $\\left\\lfloor x + \\frac12 \\right\\rfloor$ et $\\lfloor 2x \\rfloor$ ?",
+        "type": "choix",
+        "choix": [
+          "$\\left\\lfloor x + \\frac12 \\right\\rfloor = n$ et $\\lfloor 2x \\rfloor = 2n$",
+          "$\\left\\lfloor x + \\frac12 \\right\\rfloor = n + 1$ et $\\lfloor 2x \\rfloor = 2n + 1$",
+          "$\\left\\lfloor x + \\frac12 \\right\\rfloor = n$ et $\\lfloor 2x \\rfloor = 2n + 1$",
+          "$\\left\\lfloor x + \\frac12 \\right\\rfloor = n + 1$ et $\\lfloor 2x \\rfloor = 2n$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** si $y = m + s$ avec $m$ entier et $s \\in [0;1[$, alors $\\lfloor y \\rfloor = m$.\n\n**Pas à pas** avec $0 \\le t < \\frac12$ :\n- $x + \\frac12 = n + \\left(t + \\frac12\\right)$ et $\\frac12 \\le t + \\frac12 < 1$ : le morceau ajouté à $n$ est dans $[0;1[$, donc $\\left\\lfloor x + \\frac12 \\right\\rfloor = n$.\n- $2x = 2n + 2t$ et $0 \\le 2t < 1$ : donc $\\lfloor 2x \\rfloor = 2n$.\n\nLa bonne option est « $n$ et $2n$ », et l'égalité devient $n + n = 2n$ ✓.\n\n**Les autres options :** « $n + 1$ et $2n + 1$ » est le cas $t \\ge \\frac12$ ; les deux options mélangées ($n$ avec $2n + 1$, ou $n + 1$ avec $2n$) rendraient l'égalité fausse, ce qui contredit la vérification de a).\n\n**À retenir :** écris le nombre sous la forme « entier + morceau dans $[0;1[$ » : l'entier est la partie entière."
+      },
+      {
+        "intitule": "b) Démontrer l'égalité dans le cas $t < \\frac12$.",
+        "type": "auto",
+        "reponse": "On a $x = n + t$ avec $n = \\lfloor x \\rfloor$ entier et $0 \\le t < \\frac12$.\n\n- $x + \\frac12 = n + \\left(t + \\frac12\\right)$, avec $\\frac12 \\le t + \\frac12 < 1$, donc $t + \\frac12 \\in [0;1[$. Ainsi $n \\le x + \\frac12 < n + 1$ et $\\left\\lfloor x + \\frac12 \\right\\rfloor = n$.\n- $2x = 2n + 2t$, avec $0 \\le 2t < 1$. Ainsi $2n \\le 2x < 2n + 1$ et $\\lfloor 2x \\rfloor = 2n$ ($2n$ est entier).\n\nMembre de gauche : $\\lfloor x \\rfloor + \\left\\lfloor x + \\frac12 \\right\\rfloor = n + n = 2n$. Membre de droite : $\\lfloor 2x \\rfloor = 2n$. L'égalité est vraie quand $t < \\frac12$.",
+        "explication": "**Méthode (disjonction de cas) :** on remplace $x$ par $n + t$, puis pour chaque morceau on l'écrit « entier + nombre de $[0;1[$ ».\n\n**Ce qu'on attend dans la copie :**\n1. Encadrer le petit morceau : $t + \\frac12 \\in [\\frac12;1[ \\subset [0;1[$ et $2t \\in [0;1[$ (on multiplie $0 \\le t < \\frac12$ par $2$).\n2. En déduire chaque partie entière, en citant la définition.\n3. Comparer les deux membres.\n\n**Erreur fréquente :** écrire $\\left\\lfloor n + t + \\frac12 \\right\\rfloor = n + \\left\\lfloor t + \\frac12 \\right\\rfloor$ sans dire que $n$ est **entier** : on ne peut sortir de la partie entière qu'un entier.\n\n**À retenir :** $\\lfloor m + s \\rfloor = m + \\lfloor s \\rfloor$ seulement si $m$ est entier."
+      },
+      {
+        "intitule": "b) Cas $t \\ge \\frac12$ : que valent $\\left\\lfloor x + \\frac12 \\right\\rfloor$ et $\\lfloor 2x \\rfloor$ ?",
+        "type": "choix",
+        "choix": [
+          "$\\left\\lfloor x + \\frac12 \\right\\rfloor = n + 1$ et $\\lfloor 2x \\rfloor = 2n + 1$",
+          "$\\left\\lfloor x + \\frac12 \\right\\rfloor = n$ et $\\lfloor 2x \\rfloor = 2n$",
+          "$\\left\\lfloor x + \\frac12 \\right\\rfloor = n + 1$ et $\\lfloor 2x \\rfloor = 2n + 2$",
+          "$\\left\\lfloor x + \\frac12 \\right\\rfloor = n$ et $\\lfloor 2x \\rfloor = 2n + 1$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** on réécrit chaque nombre en « entier + morceau dans $[0;1[$ ».\n\n**Pas à pas** avec $\\frac12 \\le t < 1$ :\n- $x + \\frac12 = n + t + \\frac12$, mais $t + \\frac12 \\in [1; \\frac32[$ dépasse $1$. On fait passer $1$ dans la partie entière : $x + \\frac12 = (n + 1) + \\left(t - \\frac12\\right)$ avec $t - \\frac12 \\in [0;\\frac12[$. Donc $\\left\\lfloor x + \\frac12 \\right\\rfloor = n + 1$.\n- $2x = 2n + 2t$ avec $2t \\in [1;2[$ : on écrit $2x = (2n + 1) + (2t - 1)$ avec $2t - 1 \\in [0;1[$. Donc $\\lfloor 2x \\rfloor = 2n + 1$.\n\nLa bonne option est « $n + 1$ et $2n + 1$ » : $n + (n + 1) = 2n + 1$ ✓.\n\n**Les autres options :** « $n$ et $2n$ » est le cas $t < \\frac12$ ; « $2n + 2$ » supposerait $2t \\ge 2$, impossible car $t < 1$ ; « $n$ et $2n + 1$ » donnerait $2n \\ne 2n + 1$.\n\n**À retenir :** si le morceau dépasse $1$, on retire $1$ au morceau et on ajoute $1$ à l'entier."
+      },
+      {
+        "intitule": "b) Démontrer l'égalité dans le cas $t \\ge \\frac12$.",
+        "type": "auto",
+        "reponse": "On a $x = n + t$ avec $n = \\lfloor x \\rfloor$ entier et $\\frac12 \\le t < 1$.\n\n- $x + \\frac12 = (n + 1) + \\left(t - \\frac12\\right)$, avec $0 \\le t - \\frac12 < \\frac12$, donc $t - \\frac12 \\in [0;1[$. Ainsi $\\left\\lfloor x + \\frac12 \\right\\rfloor = n + 1$.\n- $2x = (2n + 1) + (2t - 1)$, avec $1 \\le 2t < 2$, donc $0 \\le 2t - 1 < 1$. Ainsi $\\lfloor 2x \\rfloor = 2n + 1$.\n\nMembre de gauche : $n + (n + 1) = 2n + 1$. Membre de droite : $2n + 1$. L'égalité est vraie quand $t \\ge \\frac12$.\n\nLes deux cas couvrent tous les $t \\in [0;1[$, donc l'égalité $\\lfloor x \\rfloor + \\left\\lfloor x + \\frac12 \\right\\rfloor = \\lfloor 2x \\rfloor$ est vraie pour tout réel $x$.",
+        "explication": "**Ce qu'on attend :** le même schéma que le premier cas, avec une astuce : faire passer $1$ du morceau vers l'entier.\n1. $t + \\frac12 \\ge 1$, donc on écrit $x + \\frac12 = (n + 1) + (t - \\frac12)$ et on vérifie $t - \\frac12 \\in [0;1[$.\n2. $2t \\ge 1$, donc $2x = (2n + 1) + (2t - 1)$ avec $2t - 1 \\in [0;1[$.\n3. Conclure, **puis** dire que les deux cas couvrent tout $[0;1[$ : c'est ce qui rend la preuve complète.\n\n**Erreur fréquente :** oublier la phrase finale « les deux cas couvrent toutes les valeurs de $t$ ». Sans elle, la disjonction de cas n'est pas conclue.\n\n**À retenir :** une disjonction de cas se termine toujours par « tous les cas sont couverts, donc… »."
+      }
+    ],
+    "indices": [
+      "a) Attention aux négatifs : $\\lfloor -1{,}2 \\rfloor = -2$ (l'entier juste **en dessous**).",
+      "b) Si $y = m + s$ avec $m$ entier et $s \\in [0;1[$, alors $\\lfloor y \\rfloor = m$. Écris $x + \\frac12$ et $2x$ sous cette forme.",
+      "b) Dans le cas $t \\ge \\frac12$ : $x + \\frac12 = (n + 1) + (t - \\frac12)$ et $2x = (2n + 1) + (2t - 1)$."
+    ],
+    "correction": "**a)**\n- $x = 2{,}3$ : $2 + \\lfloor 2{,}8 \\rfloor = 2 + 2 = 4$ et $\\lfloor 4{,}6 \\rfloor = 4$ ✓.\n- $x = 2{,}7$ : $2 + \\lfloor 3{,}2 \\rfloor = 2 + 3 = 5$ et $\\lfloor 5{,}4 \\rfloor = 5$ ✓.\n- $x = -1{,}2$ : $\\lfloor -1{,}2 \\rfloor + \\lfloor -0{,}7 \\rfloor = -2 + (-1) = -3$ et $\\lfloor -2{,}4 \\rfloor = -3$ ✓.\n\n**b)** On écrit $x = n + t$, $n = \\lfloor x \\rfloor$, $t \\in [0;1[$. On utilise : si $y = m + s$ avec $m$ entier et $s \\in [0;1[$, alors $\\lfloor y \\rfloor = m$.\n\n**Si $t < \\frac12$ :** $x + \\frac12 = n + \\left(t + \\frac12\\right)$ avec $t + \\frac12 \\in [\\frac12;1[$, donc $\\left\\lfloor x + \\frac12 \\right\\rfloor = n$ ; et $2x = 2n + 2t$ avec $2t \\in [0;1[$, donc $\\lfloor 2x \\rfloor = 2n$. On a bien $n + n = 2n$.\n\n**Si $t \\ge \\frac12$ :** $x + \\frac12 = (n + 1) + \\left(t - \\frac12\\right)$ avec $t - \\frac12 \\in [0;\\frac12[$, donc $\\left\\lfloor x + \\frac12 \\right\\rfloor = n + 1$ ; et $2x = (2n + 1) + (2t - 1)$ avec $2t - 1 \\in [0;1[$, donc $\\lfloor 2x \\rfloor = 2n + 1$. On a bien $n + (n + 1) = 2n + 1$.\n\nLes deux cas couvrent tout $t \\in [0;1[$ : l'égalité est vraie pour tout réel $x$.\n\n> [!tip] À retenir\n> Pour une identité avec des parties entières, on pose $x = \\lfloor x \\rfloor + t$ avec $t \\in [0;1[$, on découpe selon la valeur de $t$, et dans chaque cas on écrit chaque nombre comme « entier + morceau dans $[0;1[$ »."
+  },
+  {
+    "id": "ex4-valeur-moyenne-partie-entiere",
+    "titre": "Exercice 4 – Valeur moyenne de la partie entière",
+    "difficulte": 3,
+    "enonce": "On rappelle que pour tout réel $x$, la partie entière $\\lfloor x \\rfloor$ est l'unique entier $n$ tel que $n \\le x < n + 1$.\n\nPour $n \\ge 1$ entier, on note $\\mu_n = \\frac{1}{n} \\int_0^n \\lfloor x \\rfloor \\, dx$ la valeur moyenne de $x \\mapsto \\lfloor x \\rfloor$ sur $[0;n]$.\n\na) À l'aide de la relation de Chasles, montrer que $\\mu_n = \\frac{n - 1}{2}$.\n\nb) Comparer avec la valeur moyenne de $x \\mapsto x$ sur $[0;n]$. En déduire $\\int_0^n \\left(x - \\lfloor x \\rfloor\\right) dx$, et interpréter.",
+    "questions": [
+      {
+        "intitule": "a) Montrer, avec la relation de Chasles, que $\\mu_n = \\frac{n - 1}{2}$.",
+        "type": "auto",
+        "reponse": "**Découpage (Chasles).** On coupe $[0;n]$ en $n$ morceaux de longueur $1$ :\n$$\\int_0^n \\lfloor x \\rfloor \\, dx = \\int_0^1 \\lfloor x \\rfloor \\, dx + \\int_1^2 \\lfloor x \\rfloor \\, dx + \\dots + \\int_{n-1}^n \\lfloor x \\rfloor \\, dx = \\sum_{k=0}^{n-1} \\int_k^{k+1} \\lfloor x \\rfloor \\, dx.$$\n\n**Sur chaque morceau.** Pour $x \\in [k;k+1[$, $\\lfloor x \\rfloor = k$ (constante). Au point $x = k + 1$ la valeur est différente, mais changer la valeur d'une fonction en un seul point ne change pas l'intégrale. Donc\n$$\\int_k^{k+1} \\lfloor x \\rfloor \\, dx = \\int_k^{k+1} k \\, dx = k \\times (k + 1 - k) = k.$$\n\n**Somme.**\n$$\\int_0^n \\lfloor x \\rfloor \\, dx = \\sum_{k=0}^{n-1} k = 0 + 1 + \\dots + (n - 1) = \\frac{(n - 1)n}{2}.$$\n\n**Moyenne.**\n$$\\mu_n = \\frac{1}{n} \\times \\frac{n(n - 1)}{2} = \\frac{n - 1}{2}.$$",
+        "explication": "**Ce qu'on attend :**\n1. **Chasles** pour couper l'intégrale en morceaux $[k;k+1]$, de $k = 0$ à $k = n - 1$ ($n$ morceaux).\n2. Sur $[k;k+1[$, la fonction vaut la **constante** $k$ ; l'intégrale d'une constante $c$ sur un intervalle de longueur $1$ vaut $c$.\n3. Justifier le point $x = k + 1$ : une valeur en un point ne change pas l'intégrale.\n4. Somme des entiers $0 + 1 + \\dots + (n - 1) = \\frac{(n-1)n}{2}$, puis diviser par $n$.\n\n**Erreurs fréquentes :**\n- faire aller $k$ jusqu'à $n$ : on obtient $\\frac{n(n+1)}{2}$ et $\\mu_n = \\frac{n+1}{2}$, faux (le dernier morceau est $[n-1;n]$, où $\\lfloor x \\rfloor = n - 1$) ;\n- oublier de diviser par $n$ à la fin.\n\n**À retenir :** intégrale d'une fonction en escalier = somme de (hauteur × largeur) de chaque marche."
+      },
+      {
+        "intitule": "a) Valeur de $\\int_0^n \\lfloor x \\rfloor \\, dx$ en fonction de $n$.",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "n(n-1)/2",
+        "acceptes": [
+          "(n^2-n)/2",
+          "n^2/2-n/2",
+          "(n-1)*n/2"
+        ],
+        "refuses": [
+          "n(n+1)/2",
+          "n^2/2",
+          "(n-1)/2"
+        ],
+        "explication": "**Règle :** sur $[k;k+1[$, $\\lfloor x \\rfloor = k$, donc chaque « marche » de largeur $1$ a une aire égale à sa hauteur $k$.\n\n**Pas à pas :**\n| Marche | Hauteur $\\lfloor x \\rfloor$ | Aire |\n|---|---|---|\n| $[0;1]$ | $0$ | $0$ |\n| $[1;2]$ | $1$ | $1$ |\n| $\\dots$ | $\\dots$ | $\\dots$ |\n| $[n-1;n]$ | $n - 1$ | $n - 1$ |\n\nTotal : $0 + 1 + \\dots + (n - 1) = \\frac{(n-1)n}{2}$ (somme des entiers de $1$ à $m$ : $\\frac{m(m+1)}{2}$, ici $m = n - 1$).\n\nContrôle avec $n = 3$ : $0 + 1 + 2 = 3$ et $\\frac{3 \\times 2}{2} = 3$ ✓.\n\n**Erreur fréquente :** $\\frac{n(n+1)}{2}$ : c'est $1 + 2 + \\dots + n$, une marche de trop.\n\n**À retenir :** la dernière marche de $[0;n]$ a pour hauteur $n - 1$, pas $n$."
+      },
+      {
+        "intitule": "a) Valeur de $\\mu_n$ en fonction de $n$.",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "(n-1)/2",
+        "acceptes": [
+          "n/2-1/2",
+          "0.5(n-1)"
+        ],
+        "refuses": [
+          "n/2",
+          "(n+1)/2",
+          "n(n-1)/2"
+        ],
+        "explication": "**Règle :** valeur moyenne de $f$ sur $[a;b]$ $= \\frac{1}{b - a} \\int_a^b f(x)\\,dx$. Ici $b - a = n$.\n\n**Pas à pas :** $\\mu_n = \\frac{1}{n} \\times \\frac{n(n-1)}{2} = \\frac{n - 1}{2}$ (le $n$ se simplifie).\n\nContrôle avec $n = 3$ : sur $[0;3]$, $\\lfloor x \\rfloor$ vaut $0$, $1$, $2$ pendant des durées égales ; la moyenne est $\\frac{0 + 1 + 2}{3} = 1 = \\frac{3 - 1}{2}$ ✓.\n\n**Erreurs fréquentes :** $\\frac{n(n-1)}{2}$ (oublier de diviser par la longueur $n$) ; $\\frac{n+1}{2}$ (une marche de trop).\n\n**À retenir :** une moyenne, c'est l'intégrale **divisée par la longueur** de l'intervalle."
+      },
+      {
+        "intitule": "b) Valeur moyenne de $x \\mapsto x$ sur $[0;n]$, en fonction de $n$.",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "n/2",
+        "acceptes": [
+          "0.5n",
+          "(n^2/2)/n"
+        ],
+        "refuses": [
+          "n^2/2",
+          "n",
+          "(n-1)/2"
+        ],
+        "explication": "**Règle :** $\\frac{1}{b-a}\\int_a^b f(x)\\,dx$, et une primitive de $x$ est $\\frac{x^2}{2}$.\n\n**Pas à pas :**\n1. $\\int_0^n x \\, dx = \\left[\\frac{x^2}{2}\\right]_0^n = \\frac{n^2}{2} - 0 = \\frac{n^2}{2}$.\n2. Moyenne : $\\frac{1}{n} \\times \\frac{n^2}{2} = \\frac{n}{2}$.\n\nC'est logique : $x$ monte régulièrement de $0$ à $n$, sa moyenne est le milieu $\\frac{n}{2}$.\n\n**Comparaison :** $\\mu_n = \\frac{n-1}{2} = \\frac{n}{2} - \\frac12$. La partie entière est en moyenne **$\\frac12$ en dessous** de $x$.\n\n**Erreur fréquente :** $\\frac{n^2}{2}$ : c'est l'intégrale, pas la moyenne.\n\n**À retenir :** la moyenne d'une fonction affine sur un intervalle est sa valeur au milieu."
+      },
+      {
+        "intitule": "b) Valeur de $\\int_0^n \\left(x - \\lfloor x \\rfloor\\right) dx$ en fonction de $n$.",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "n/2",
+        "acceptes": [
+          "n^2/2-n(n-1)/2",
+          "0.5n"
+        ],
+        "refuses": [
+          "1/2",
+          "n^2/2",
+          "0"
+        ],
+        "explication": "**Règle (linéarité) :** $\\int (f - g) = \\int f - \\int g$.\n\n**Pas à pas :**\n1. $\\int_0^n x \\, dx = \\frac{n^2}{2}$.\n2. $\\int_0^n \\lfloor x \\rfloor \\, dx = \\frac{n(n-1)}{2} = \\frac{n^2}{2} - \\frac{n}{2}$.\n3. Différence : $\\frac{n^2}{2} - \\left(\\frac{n^2}{2} - \\frac{n}{2}\\right) = \\frac{n}{2}$.\n\nAutre façon de voir : sur chaque $[k;k+1]$, $x - \\lfloor x \\rfloor = x - k$ monte de $0$ à $1$ : c'est un triangle d'aire $\\frac12$. Avec $n$ triangles : $\\frac{n}{2}$.\n\n**Erreur fréquente :** répondre $\\frac12$ : c'est la **moyenne** de la partie décimale, pas l'intégrale (il faut multiplier par la longueur $n$).\n\n**À retenir :** intégrale = moyenne × longueur."
+      },
+      {
+        "intitule": "b) Comment interpréter ce résultat ?",
+        "type": "choix",
+        "choix": [
+          "La partie décimale $x - \\lfloor x \\rfloor$ vaut $\\frac12$ en moyenne, donc « $\\lfloor x \\rfloor \\approx x - \\frac12$ en moyenne »",
+          "La partie décimale vaut $0$ en moyenne, donc $\\lfloor x \\rfloor \\approx x$",
+          "La partie décimale vaut $\\frac{n}{2}$ en moyenne",
+          "La partie entière est en moyenne plus grande que $x$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** moyenne de la partie décimale sur $[0;n]$ $= \\frac{1}{n}\\int_0^n (x - \\lfloor x \\rfloor)\\,dx$.\n\n**Pas à pas :** $\\frac{1}{n} \\times \\frac{n}{2} = \\frac12$. La partie décimale vaut $\\frac12$ en moyenne : en remplaçant $x$ par $\\lfloor x \\rfloor$, on perd en moyenne $\\frac12$. D'où l'approximation « $\\lfloor x \\rfloor \\approx x - \\frac12$ en moyenne ».\n\n**Les autres options :**\n- « vaut $0$ en moyenne » : impossible, la partie décimale est toujours $\\ge 0$ et souvent $> 0$ ;\n- « vaut $\\frac{n}{2}$ en moyenne » : $\\frac{n}{2}$ est l'intégrale, il faut diviser par $n$ ; et une partie décimale est toujours $< 1$ ;\n- « plus grande que $x$ » : $\\lfloor x \\rfloor \\le x$ toujours.\n\n**À retenir :** la partie décimale est répartie régulièrement entre $0$ et $1$, sa moyenne est $\\frac12$."
+      }
+    ],
+    "indices": [
+      "Chasles : $\\int_0^n = \\int_0^1 + \\int_1^2 + \\dots + \\int_{n-1}^n$.",
+      "Sur $[k;k+1[$, $\\lfloor x \\rfloor = k$ est constante ; la valeur en un point ne change pas l'intégrale. Puis $0 + 1 + \\dots + (n-1) = \\frac{n(n-1)}{2}$.",
+      "b) Calcule $\\frac{1}{n}\\int_0^n x\\,dx$, puis utilise $\\int (x - \\lfloor x \\rfloor) = \\int x - \\int \\lfloor x \\rfloor$."
+    ],
+    "correction": "**a)** Par Chasles, on découpe $[0;n]$ en $[k;k+1]$ pour $k = 0, \\dots, n - 1$. Sur $[k;k+1[$, $\\lfloor x \\rfloor = k$ (la valeur en $k + 1$ ne change pas l'intégrale) :\n$$\\int_0^n \\lfloor x \\rfloor \\, dx = \\sum_{k=0}^{n-1} \\int_k^{k+1} k \\, dx = \\sum_{k=0}^{n-1} k = \\frac{n(n-1)}{2},$$\nd'où\n$$\\mu_n = \\frac{1}{n} \\cdot \\frac{n(n-1)}{2} = \\frac{n - 1}{2}.$$\n\n**b)** La valeur moyenne de $x$ sur $[0;n]$ est $\\frac{1}{n} \\cdot \\frac{n^2}{2} = \\frac{n}{2}$. Donc $\\mu_n = \\frac{n}{2} - \\frac12$ : la partie entière vaut en moyenne $\\frac12$ de moins que $x$. Par linéarité :\n$$\\int_0^n \\left(x - \\lfloor x \\rfloor\\right) dx = \\frac{n^2}{2} - \\frac{n(n-1)}{2} = \\frac{n}{2}.$$\n\n**Interprétation :** la moyenne de la partie décimale $x - \\lfloor x \\rfloor$ sur $[0;n]$ est $\\frac{1}{n} \\cdot \\frac{n}{2} = \\frac12$ (sur chaque $[k;k+1]$, c'est un triangle d'aire $\\frac12$). Cela justifie l'approximation « $\\lfloor x \\rfloor \\approx x - \\frac12$ en moyenne ».\n\n> [!tip] À retenir\n> Pour intégrer une fonction en escalier, on découpe avec Chasles là où elle change de valeur, et sur chaque marche on calcule hauteur × largeur. Valeur moyenne $= \\frac{1}{b - a}\\int_a^b f$."
+  },
+  {
+    "id": "ex5-verifier-une-primitive",
+    "titre": "Exercice 5 – Vérifier une primitive",
+    "difficulte": 2,
+    "enonce": "a) Montrer que $F(x) = x \\ln x - x$ est une primitive de $\\ln x$ sur $]0;+\\infty[$. En déduire $\\int_1^e \\ln x \\, dx$.\n\nb) Montrer que $G(x) = \\frac{x^2}{2} \\ln x - \\frac{x^2}{4}$ est une primitive de $x \\ln x$ sur $]0;+\\infty[$. En déduire $\\int_1^e x \\ln x \\, dx$.\n\nc) On cherche une primitive de $x^2 e^x$ sous la forme $H(x) = (ax^2 + bx + c)\\,e^x$. Calculer $H'(x)$, puis déterminer les réels $a$, $b$, $c$. En déduire $\\int_0^1 x^2 e^x \\, dx$.\n\n> [!info] Indication\n> En c), deux polynômes sont égaux si et seulement si leurs coefficients de même degré sont égaux.",
+    "questions": [
+      {
+        "intitule": "a) Montrer que $F(x) = x \\ln x - x$ est une primitive de $\\ln x$ sur $]0;+\\infty[$.",
+        "type": "auto",
+        "reponse": "$F$ est dérivable sur $]0;+\\infty[$ (produit et somme de fonctions dérivables). On dérive $x \\ln x$ comme un produit $uv$ avec $u = x$, $u' = 1$, $v = \\ln x$, $v' = \\frac1x$ :\n$$(x \\ln x)' = 1 \\cdot \\ln x + x \\cdot \\frac{1}{x} = \\ln x + 1.$$\nDonc\n$$F'(x) = \\ln x + 1 - 1 = \\ln x.$$\n$F' = \\ln$ sur $]0;+\\infty[$ : $F$ est une primitive de $\\ln x$.",
+        "explication": "**Méthode :** pour montrer que $F$ est une primitive de $f$, on **dérive $F$** et on retrouve $f$. On ne cherche pas la primitive, on la vérifie.\n\n**Les points à écrire :**\n1. Dérivée du produit $x \\ln x$ : $u'v + uv' = \\ln x + x \\times \\frac{1}{x}$.\n2. Simplifier $x \\times \\frac1x = 1$ (possible car $x > 0$).\n3. Ne pas oublier la dérivée de $-x$ : $-1$.\n\n**Erreur fréquente :** dériver $x \\ln x$ en $1 \\times \\frac1x$ (produit des dérivées) : la dérivée d'un produit n'est pas le produit des dérivées.\n\n**À retenir :** « montrer que $F$ est une primitive de $f$ » = calculer $F'$ et trouver $f$."
+      },
+      {
+        "intitule": "a) Valeur de $\\int_1^e \\ln x \\, dx$.",
+        "type": "nombre",
+        "reponse": 1,
+        "refuses": [
+          "-1",
+          "0",
+          "e",
+          "e-1"
+        ],
+        "explication": "**Règle :** $\\int_a^b f(x)\\,dx = F(b) - F(a)$ avec $F$ une primitive de $f$.\n\n**Pas à pas :**\n1. $F(e) = e \\ln e - e = e \\times 1 - e = 0$.\n2. $F(1) = 1 \\times \\ln 1 - 1 = 1 \\times 0 - 1 = -1$.\n3. $F(e) - F(1) = 0 - (-1) = 1$.\n\n**Erreurs fréquentes :**\n- $-1$ : faire $F(1) - F(e)$, à l'envers ;\n- $0$ : oublier le $- 1$ dans $F(1)$ (croire que $F(1) = 0$ parce que $\\ln 1 = 0$) ;\n- $e - 1$ : c'est $\\int_1^e 1 \\, dx$, comme si $\\ln x$ valait $1$ partout.\n\n**À retenir :** $\\ln 1 = 0$, $\\ln e = 1$ ; et toujours « haut moins bas »."
+      },
+      {
+        "intitule": "b) Montrer que $G(x) = \\frac{x^2}{2} \\ln x - \\frac{x^2}{4}$ est une primitive de $x \\ln x$ sur $]0;+\\infty[$.",
+        "type": "auto",
+        "reponse": "$G$ est dérivable sur $]0;+\\infty[$. On dérive $\\frac{x^2}{2} \\ln x$ comme un produit : $u = \\frac{x^2}{2}$, $u' = x$, $v = \\ln x$, $v' = \\frac1x$ :\n$$\\left(\\frac{x^2}{2} \\ln x\\right)' = x \\ln x + \\frac{x^2}{2} \\cdot \\frac{1}{x} = x \\ln x + \\frac{x}{2}.$$\nEt $\\left(\\frac{x^2}{4}\\right)' = \\frac{2x}{4} = \\frac{x}{2}$. Donc\n$$G'(x) = x \\ln x + \\frac{x}{2} - \\frac{x}{2} = x \\ln x.$$\n$G$ est une primitive de $x \\ln x$ sur $]0;+\\infty[$.",
+        "explication": "**Méthode :** même chose qu'en a) : on dérive $G$.\n\n**Les points à écrire :**\n1. $u = \\frac{x^2}{2}$ donne $u' = \\frac{2x}{2} = x$.\n2. $\\frac{x^2}{2} \\times \\frac1x = \\frac{x}{2}$.\n3. $\\left(\\frac{x^2}{4}\\right)' = \\frac{x}{2}$, qui s'annule avec le terme précédent.\n\n**Erreur fréquente :** oublier le terme $\\frac{x^2}{2} \\cdot \\frac1x$ du produit, puis ne pas comprendre d'où vient $-\\frac{x^2}{4}$ : il sert justement à l'annuler.\n\n**À retenir :** dans une primitive « produit $-$ correction », le terme de correction compense le morceau en trop de la dérivée du produit."
+      },
+      {
+        "intitule": "b) Valeur de $\\int_1^e x \\ln x \\, dx$.",
+        "type": "nombre",
+        "reponse": "(e^2+1)/4",
+        "acceptes": [
+          "e^2/4+1/4",
+          "0.25(e^2+1)",
+          "(1+e^2)/4"
+        ],
+        "refuses": [
+          "(e^2-1)/4",
+          "e^2/4",
+          "(e^2+1)/2",
+          "-1/4"
+        ],
+        "explication": "**Règle :** $\\int_1^e x \\ln x \\, dx = G(e) - G(1)$.\n\n**Pas à pas :**\n1. $G(e) = \\frac{e^2}{2} \\times \\ln e - \\frac{e^2}{4} = \\frac{e^2}{2} - \\frac{e^2}{4} = \\frac{e^2}{4}$.\n2. $G(1) = \\frac{1}{2} \\times \\ln 1 - \\frac14 = 0 - \\frac14 = -\\frac14$.\n3. $G(e) - G(1) = \\frac{e^2}{4} - \\left(-\\frac14\\right) = \\frac{e^2 + 1}{4} \\approx 2{,}097$.\n\n**Erreurs fréquentes :**\n- $\\frac{e^2 - 1}{4}$ : erreur de signe, $- \\left(-\\frac14\\right) = + \\frac14$ ;\n- $\\frac{e^2}{4}$ : avoir cru que $G(1) = 0$ parce que $\\ln 1 = 0$, en oubliant le $-\\frac{x^2}{4}$.\n\n**À retenir :** calcule $G(a)$ entièrement, chaque terme compte, et mets $G(a)$ entre parenthèses avant de soustraire."
+      },
+      {
+        "intitule": "c) Calculer $H'(x)$ et identifier $a$, $b$, $c$ pour que $H'(x) = x^2 e^x$ (rédaction).",
+        "type": "auto",
+        "reponse": "**Dérivée.** $H = uv$ avec $u = ax^2 + bx + c$, $u' = 2ax + b$, $v = e^x$, $v' = e^x$ :\n$$H'(x) = (2ax + b)e^x + (ax^2 + bx + c)e^x = \\left(ax^2 + (2a + b)x + (b + c)\\right)e^x.$$\n\n**Identification.** On veut $H'(x) = x^2 e^x$ pour tout $x$. Comme $e^x \\ne 0$, il faut $ax^2 + (2a + b)x + (b + c) = x^2 = 1 \\cdot x^2 + 0 \\cdot x + 0$. Deux polynômes sont égaux si et seulement si leurs coefficients de même degré sont égaux :\n- degré 2 : $a = 1$ ;\n- degré 1 : $2a + b = 0$, donc $b = -2$ ;\n- degré 0 : $b + c = 0$, donc $c = 2$.\n\nDonc $H(x) = (x^2 - 2x + 2)\\,e^x$ est une primitive de $x^2 e^x$.",
+        "explication": "**Méthode (identification des coefficients) :**\n1. Dériver la forme générale avec $a$, $b$, $c$ (ici un produit).\n2. Factoriser par $e^x$ et **regrouper par puissance de $x$** : $ax^2 + (2a+b)x + (b+c)$.\n3. Écrire la cible avec tous ses coefficients, même nuls : $x^2 = 1x^2 + 0x + 0$.\n4. Égaliser degré par degré, et résoudre en cascade (du plus haut degré au plus bas).\n\n**Erreurs fréquentes :**\n- oublier le terme $(2ax + b)e^x$ (ne dériver que $e^x$) ;\n- mal regrouper : le coefficient de $x$ est $2a + b$ (il vient des deux morceaux), pas $b$ seul.\n\n**À retenir :** forme connue → on dérive la forme générale, on regroupe par degré, on identifie."
+      },
+      {
+        "intitule": "c) Les réels $a$, $b$, $c$, au format (a, b, c)",
+        "type": "vecteur",
+        "reponse": [
+          1,
+          -2,
+          2
+        ],
+        "refuses": [
+          "(1, 2, 2)",
+          "(1, -2, -2)",
+          "(1, 0, 0)"
+        ],
+        "explication": "**Règle :** coefficients de même degré égaux.\n\n**Pas à pas :** $H'(x) = \\left(ax^2 + (2a + b)x + (b + c)\\right)e^x$ et on veut $1 \\cdot x^2 + 0 \\cdot x + 0$.\n| Degré | Équation | Résultat |\n|---|---|---|\n| $x^2$ | $a = 1$ | $a = 1$ |\n| $x$ | $2a + b = 0$ | $b = -2$ |\n| constante | $b + c = 0$ | $c = 2$ |\n\nVérification : $H(x) = (x^2 - 2x + 2)e^x$, $H'(x) = (2x - 2)e^x + (x^2 - 2x + 2)e^x = x^2 e^x$ ✓.\n\n**Erreurs fréquentes :** $(1, 2, 2)$ ou $(1, -2, -2)$ : erreurs de signe en résolvant ; $(1, 0, 0)$ : croire qu'une primitive de $x^2e^x$ est $x^2 e^x$.\n\n**À retenir :** on résout en cascade : $a$ d'abord, puis $b$ grâce à $a$, puis $c$ grâce à $b$."
+      },
+      {
+        "intitule": "c) Une primitive de $x^2 e^x$.",
+        "type": "expression",
+        "reponse": "(x^2-2x+2)e^x",
+        "aUneConstantePres": true,
+        "acceptes": [
+          "x^2 e^x - 2x e^x + 2e^x",
+          "e^x(x^2-2x+2)"
+        ],
+        "refuses": [
+          "(x^2+2x+2)e^x",
+          "x^3/3*e^x",
+          "x^2 e^x",
+          "(x^2-2x)e^x"
+        ],
+        "explication": "**Règle :** avec $a = 1$, $b = -2$, $c = 2$, $H(x) = (x^2 - 2x + 2)e^x$.\n\n**Vérification en dérivant :** $H'(x) = (2x - 2)e^x + (x^2 - 2x + 2)e^x = (x^2 + 0x + 0)e^x = x^2e^x$ ✓.\n\n**Erreurs fréquentes :**\n- $\\frac{x^3}{3}e^x$ : on n'intègre pas un produit facteur par facteur ; sa dérivée contient $x^2e^x + \\frac{x^3}{3}e^x$, ce n'est pas $x^2 e^x$ ;\n- $(x^2 - 2x)e^x$ : oubli de $c = 2$, la dérivée donne alors $(x^2 - 2)e^x$.\n\n**À retenir :** une primitive se vérifie toujours en la dérivant."
+      },
+      {
+        "intitule": "c) Valeur de $\\int_0^1 x^2 e^x \\, dx$.",
+        "type": "nombre",
+        "reponse": "e-2",
+        "acceptes": [
+          "-2+e",
+          "e - 2"
+        ],
+        "refuses": [
+          "e",
+          "e+2",
+          "2-e",
+          "e-1"
+        ],
+        "explication": "**Règle :** $\\int_0^1 x^2 e^x \\, dx = H(1) - H(0)$.\n\n**Pas à pas :**\n1. $H(1) = (1 - 2 + 2)e^1 = e$.\n2. $H(0) = (0 - 0 + 2)e^0 = 2 \\times 1 = 2$.\n3. $H(1) - H(0) = e - 2 \\approx 0{,}718$.\n\nContrôle : $x^2 e^x$ est positive sur $[0;1]$, l'intégrale doit être positive ✓ ($2 - e$ est négatif, donc forcément faux).\n\n**Erreurs fréquentes :**\n- $e$ : croire que $H(0) = 0$ ; or $e^0 = 1$, donc $H(0) = c = 2$ ;\n- $2 - e$ : soustraction à l'envers.\n\n**À retenir :** $e^0 = 1$, pas $0$."
+      }
+    ],
+    "indices": [
+      "Pour montrer que $F$ est une primitive de $f$, dérive $F$ (règle du produit $(uv)' = u'v + uv'$) et retrouve $f$.",
+      "Pour calculer l'intégrale : $F(b) - F(a)$, avec $\\ln 1 = 0$, $\\ln e = 1$, $e^0 = 1$.",
+      "c) $H'(x) = \\left(ax^2 + (2a + b)x + (b + c)\\right)e^x$ ; deux polynômes sont égaux si et seulement si leurs coefficients de même degré sont égaux."
+    ],
+    "correction": "**a)** $F'(x) = \\ln x + x \\cdot \\frac1x - 1 = \\ln x$. Donc\n$$\\int_1^e \\ln x \\, dx = F(e) - F(1) = (e - e) - (0 - 1) = 1.$$\n\n**b)** $G'(x) = x \\ln x + \\frac{x^2}{2} \\cdot \\frac1x - \\frac{x}{2} = x \\ln x$. Donc\n$$\\int_1^e x \\ln x \\, dx = G(e) - G(1) = \\left(\\frac{e^2}{2} - \\frac{e^2}{4}\\right) - \\left(0 - \\frac14\\right) = \\frac{e^2 + 1}{4}.$$\n\n**c)** $H'(x) = (2ax + b)e^x + (ax^2 + bx + c)e^x = \\left(ax^2 + (2a + b)x + (b + c)\\right)e^x$. On veut $H'(x) = x^2 e^x$ : par identification, $a = 1$, $2a + b = 0$ et $b + c = 0$, soit $a = 1$, $b = -2$, $c = 2$, et $H(x) = (x^2 - 2x + 2)e^x$. Donc\n$$\\int_0^1 x^2 e^x \\, dx = H(1) - H(0) = e - 2.$$\n\n> [!tip] À retenir\n> Pour vérifier qu'une fonction $F$ est une primitive de $f$, il suffit de dériver $F$ et de retrouver $f$. Quand on connaît la forme de la primitive, on dérive la forme générale et on identifie les coefficients."
+  },
+  {
+    "id": "ex6-somme-et-integrale",
+    "titre": "Exercice 6 – Comparer une somme et une intégrale",
+    "difficulte": 3,
+    "enonce": "Pour $n \\ge 1$, on pose $H_n = \\sum_{k=1}^{n} \\frac{1}{k}$.\n\na) Soit $k \\ge 1$. Justifier que pour tout $x \\in [k;k+1]$, $\\frac{1}{k+1} \\le \\frac{1}{x} \\le \\frac{1}{k}$, puis que\n$$\\frac{1}{k+1} \\le \\int_k^{k+1} \\frac{dx}{x} \\le \\frac{1}{k}.$$\n\nb) En sommant ces inégalités, montrer que $\\ln(n+1) \\le H_n \\le 1 + \\ln n$.\n\nc) En déduire $\\lim_{n \\to +\\infty} H_n$, puis $\\lim_{n \\to +\\infty} \\frac{H_n}{\\ln n}$.\n\nd) La série $\\sum \\frac{1}{n}$ converge-t-elle ? Pourtant $\\frac{1}{n} \\to 0$ : que peut-on en conclure sur le critère « le terme général tend vers 0 » ?",
+    "questions": [
+      {
+        "intitule": "a) Justifier l'encadrement de $\\frac1x$, puis celui de $\\int_k^{k+1} \\frac{dx}{x}$.",
+        "type": "auto",
+        "reponse": "**Encadrement de $\\frac1x$.** Pour $x \\in [k;k+1]$ : $0 < k \\le x \\le k + 1$. La fonction inverse $x \\mapsto \\frac1x$ est **décroissante** sur $]0;+\\infty[$ : elle renverse l'ordre. Donc\n$$\\frac{1}{k+1} \\le \\frac{1}{x} \\le \\frac{1}{k}.$$\n\n**Intégration.** On intègre ces inégalités sur $[k;k+1]$ (bornes dans le bon sens, $k \\le k + 1$) : c'est la croissance de l'intégrale. Les deux bords sont des constantes, et l'intervalle a pour longueur $1$ : $\\int_k^{k+1} \\frac{1}{k+1}\\,dx = \\frac{1}{k+1}$ et $\\int_k^{k+1} \\frac1k\\,dx = \\frac1k$. Donc\n$$\\frac{1}{k+1} \\le \\int_k^{k+1} \\frac{dx}{x} \\le \\frac{1}{k}.$$",
+        "explication": "**Ce qu'on attend :**\n1. Dire que $x \\mapsto \\frac1x$ est **décroissante** sur $]0;+\\infty[$ : c'est pour ça que les inégalités se retournent ($k \\le x$ donne $\\frac1x \\le \\frac1k$).\n2. Citer la **croissance de l'intégrale** : si $f \\le g$ sur $[a;b]$ avec $a \\le b$, alors $\\int_a^b f \\le \\int_a^b g$.\n3. Calculer l'intégrale d'une constante $c$ sur un intervalle de longueur $1$ : elle vaut $c$.\n\n**Erreur fréquente :** garder le sens des inégalités ($\\frac1k \\le \\frac1x$) : passer à l'inverse renverse l'ordre pour des nombres positifs.\n\n**À retenir :** une fonction décroissante sur $[k;k+1]$ est coincée entre $f(k+1)$ et $f(k)$, et son intégrale sur ce morceau aussi."
+      },
+      {
+        "intitule": "a) Valeur exacte de $\\int_k^{k+1} \\frac{dx}{x}$, en fonction de $k$.",
+        "type": "expression",
+        "variable": "k",
+        "reponse": "ln(k+1)-ln(k)",
+        "acceptes": [
+          "ln((k+1)/k)",
+          "ln(1+1/k)"
+        ],
+        "refuses": [
+          "1/k",
+          "ln(k+1)",
+          "1/(k+1)",
+          "ln(k)"
+        ],
+        "explication": "**Règle :** une primitive de $\\frac1x$ sur $]0;+\\infty[$ est $\\ln x$.\n\n**Pas à pas :** $\\int_k^{k+1} \\frac{dx}{x} = \\left[\\ln x\\right]_k^{k+1} = \\ln(k+1) - \\ln k = \\ln\\left(\\frac{k+1}{k}\\right)$.\n\nContrôle avec $k = 1$ : $\\ln 2 \\approx 0{,}693$, bien entre $\\frac12$ et $1$ ✓.\n\n**Erreurs fréquentes :** $\\frac1k$ ou $\\frac{1}{k+1}$ : ce sont les **bornes** de l'encadrement, pas la valeur exacte ; $\\ln(k+1)$ : oublier de retirer $\\ln k$.\n\n**À retenir :** $\\int_a^b \\frac{dx}{x} = \\ln b - \\ln a = \\ln \\frac{b}{a}$ pour $0 < a \\le b$."
+      },
+      {
+        "intitule": "b) Montrer, en sommant, que $\\ln(n+1) \\le H_n \\le 1 + \\ln n$.",
+        "type": "auto",
+        "reponse": "**Minoration.** On somme l'inégalité de droite $\\int_k^{k+1} \\frac{dx}{x} \\le \\frac1k$ pour $k = 1, \\dots, n$. Par Chasles, les intégrales se recollent :\n$$\\sum_{k=1}^{n} \\int_k^{k+1} \\frac{dx}{x} = \\int_1^{n+1} \\frac{dx}{x} = \\ln(n+1) - \\ln 1 = \\ln(n+1).$$\nDonc $\\ln(n+1) \\le \\sum_{k=1}^{n} \\frac1k = H_n$.\n\n**Majoration.** On somme l'inégalité de gauche $\\frac{1}{k+1} \\le \\int_k^{k+1} \\frac{dx}{x}$ pour $k = 1, \\dots, n - 1$ (si $n \\ge 2$) :\n$$\\sum_{k=1}^{n-1} \\frac{1}{k+1} = \\frac12 + \\frac13 + \\dots + \\frac1n = H_n - 1 \\le \\int_1^{n} \\frac{dx}{x} = \\ln n.$$\nDonc $H_n \\le 1 + \\ln n$. Pour $n = 1$ : $H_1 = 1 = 1 + \\ln 1$, l'inégalité est vraie aussi.\n\n**Conclusion :** $\\ln(n+1) \\le H_n \\le 1 + \\ln n$ pour tout $n \\ge 1$.",
+        "explication": "**Ce qu'on attend :**\n1. Utiliser la bonne inégalité pour chaque côté : celle de **droite** ($\\int \\le \\frac1k$) donne la **minoration** de $H_n$ ; celle de **gauche** ($\\frac{1}{k+1} \\le \\int$) donne la **majoration**.\n2. Recoller les intégrales avec **Chasles** : $\\int_1^2 + \\int_2^3 + \\dots + \\int_n^{n+1} = \\int_1^{n+1}$.\n3. Choisir les bons indices : $k$ de $1$ à $n$ pour la minoration, $k$ de $1$ à $n - 1$ pour la majoration (pour que $\\frac{1}{k+1}$ aille de $\\frac12$ à $\\frac1n$).\n4. Reconnaître $\\frac12 + \\dots + \\frac1n = H_n - 1$ (il manque le premier terme $\\frac11$).\n\n**Erreur fréquente :** sommer jusqu'à $n$ dans la majoration : on obtient $H_{n+1} - 1 \\le \\ln(n+1)$, juste mais pas ce qu'on demande.\n\n**À retenir :** somme d'intégrales sur des morceaux qui se suivent = une seule intégrale (Chasles)."
+      },
+      {
+        "intitule": "b) Pour contrôler l'encadrement sur un exemple : valeur exacte de $H_3$.",
+        "type": "nombre",
+        "reponse": "11/6",
+        "acceptes": [
+          "1+1/2+1/3"
+        ],
+        "refuses": [
+          "3/6",
+          "6/11",
+          "1.83",
+          "3"
+        ],
+        "explication": "**Règle :** $H_3 = \\frac11 + \\frac12 + \\frac13$.\n\n**Pas à pas :** au dénominateur commun $6$ : $\\frac66 + \\frac36 + \\frac26 = \\frac{11}{6} \\approx 1{,}833$.\n\n**Contrôle de b) :** $\\ln 4 \\approx 1{,}386 \\le 1{,}833 \\le 1 + \\ln 3 \\approx 2{,}099$ ✓.\n\n**Erreurs fréquentes :** $\\frac36$ (additionner les numérateurs $1 + 1 + 1$ et garder un dénominateur) ; $1{,}83$ (une valeur arrondie n'est pas la valeur exacte) ; $3$ (oublier les fractions).\n\n**À retenir :** pour ajouter des fractions, on les met au même dénominateur."
+      },
+      {
+        "intitule": "c) Limite de $H_n$ quand $n \\to +\\infty$",
+        "type": "choix",
+        "choix": [
+          "$+\\infty$",
+          "$1$",
+          "$0$",
+          "$\\ln 2$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle (comparaison) :** si $u_n \\ge v_n$ et $v_n \\to +\\infty$, alors $u_n \\to +\\infty$.\n\n**Pas à pas :** $H_n \\ge \\ln(n+1)$ et $\\ln(n+1) \\to +\\infty$ quand $n \\to +\\infty$. Donc $H_n \\to +\\infty$.\n\n**Les autres options :**\n- « $0$ » : $H_n \\ge 1$ pour tout $n$ (le premier terme vaut déjà $1$) ;\n- « $1$ » : $H_n$ augmente à chaque terme ajouté, $H_2 = 1{,}5$ dépasse déjà $1$ ;\n- « $\\ln 2$ » : c'est la limite de la série harmonique **alternée** $1 - \\frac12 + \\frac13 - \\dots$, pas de $H_n$.\n\n**À retenir :** une suite plus grande qu'une suite qui tend vers $+\\infty$ tend aussi vers $+\\infty$."
+      },
+      {
+        "intitule": "c) Limite de $\\frac{H_n}{\\ln n}$ quand $n \\to +\\infty$",
+        "type": "choix",
+        "choix": [
+          "$1$",
+          "$0$",
+          "$+\\infty$",
+          "$e$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle (gendarmes) :** si $v_n \\le u_n \\le w_n$ et $v_n$, $w_n$ ont la même limite $\\ell$, alors $u_n \\to \\ell$.\n\n**Pas à pas :** pour $n \\ge 2$, $\\ln n > 0$ ; on divise l'encadrement de b) par $\\ln n$ :\n$$\\frac{\\ln(n+1)}{\\ln n} \\le \\frac{H_n}{\\ln n} \\le \\frac{1}{\\ln n} + 1.$$\n- À droite : $\\frac{1}{\\ln n} \\to 0$, donc le majorant tend vers $1$.\n- À gauche : $\\ln(n+1) = \\ln n + \\ln\\left(1 + \\frac1n\\right)$, donc $\\frac{\\ln(n+1)}{\\ln n} = 1 + \\frac{\\ln(1 + 1/n)}{\\ln n} \\to 1 + \\frac{0}{+\\infty} = 1$.\n\nLes deux bords tendent vers $1$ : $\\frac{H_n}{\\ln n} \\to 1$. Autrement dit, $H_n$ grandit « comme » $\\ln n$.\n\n**Les autres options :** « $+\\infty$ » oublie que $\\ln n$ tend aussi vers $+\\infty$ (forme $\\frac{\\infty}{\\infty}$, il faut l'encadrement) ; « $0$ » et « $e$ » ne sont pas les limites des deux bords.\n\n**À retenir :** pour une forme $\\frac{\\infty}{\\infty}$, on encadre puis on applique les gendarmes."
+      },
+      {
+        "intitule": "c) Justifier les deux limites (rédaction).",
+        "type": "auto",
+        "reponse": "**Limite de $H_n$.** D'après b), $H_n \\ge \\ln(n+1)$. Or $\\ln(n+1) \\to +\\infty$. Par comparaison, $H_n \\to +\\infty$.\n\n**Limite de $\\frac{H_n}{\\ln n}$.** Pour $n \\ge 2$, $\\ln n > 0$, donc en divisant l'encadrement de b) :\n$$\\frac{\\ln(n+1)}{\\ln n} \\le \\frac{H_n}{\\ln n} \\le \\frac{1}{\\ln n} + 1.$$\n- $\\frac{1}{\\ln n} + 1 \\to 0 + 1 = 1$.\n- $\\frac{\\ln(n+1)}{\\ln n} = \\frac{\\ln n + \\ln(1 + 1/n)}{\\ln n} = 1 + \\frac{\\ln(1 + 1/n)}{\\ln n}$ ; le numérateur tend vers $\\ln 1 = 0$ et le dénominateur vers $+\\infty$, donc ce quotient tend vers $1$.\n\nPar encadrement (théorème des gendarmes), $\\frac{H_n}{\\ln n} \\to 1$.",
+        "explication": "**Ce qu'on attend :**\n1. Pour $H_n$ : un **minorant** qui tend vers $+\\infty$ suffit (théorème de comparaison).\n2. Pour le quotient : diviser par $\\ln n$ en précisant $\\ln n > 0$ (sinon l'inégalité pourrait se retourner) ; c'est pour ça qu'on prend $n \\ge 2$ ($\\ln 1 = 0$).\n3. Calculer les deux limites des bords et citer les **gendarmes**.\n\n**Erreur fréquente :** écrire « $\\frac{\\ln(n+1)}{\\ln n} \\to \\frac{+\\infty}{+\\infty} = 1$ » : $\\frac{\\infty}{\\infty}$ est une forme indéterminée, il faut la transformer ($\\ln(n+1) = \\ln n + \\ln(1 + \\frac1n)$).\n\n**À retenir :** $\\ln(n + 1) = \\ln n + \\ln\\left(1 + \\frac1n\\right)$ : c'est l'astuce pour comparer $\\ln(n+1)$ et $\\ln n$."
+      },
+      {
+        "intitule": "d) La série $\\sum \\frac{1}{n}$ converge-t-elle ?",
+        "type": "choix",
+        "choix": [
+          "Non, elle diverge : ses sommes partielles $H_n$ tendent vers $+\\infty$",
+          "Oui, car $\\frac1n \\to 0$",
+          "Oui, elle converge vers $\\ln 2$",
+          "On ne peut pas savoir avec cet exercice"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une série $\\sum u_n$ converge si la suite de ses **sommes partielles** $S_n = u_1 + \\dots + u_n$ a une limite **finie**.\n\n**Pas à pas :** ici les sommes partielles sont exactement $H_n$, et on a montré en c) que $H_n \\to +\\infty$. La limite n'est pas finie : la série harmonique $\\sum \\frac1n$ **diverge**.\n\n**Les autres options :**\n- « Oui, car $\\frac1n \\to 0$ » : c'est le piège de la question ; voir la question suivante ;\n- « vers $\\ln 2$ » : c'est la série alternée $\\sum \\frac{(-1)^{n+1}}{n}$ ;\n- « On ne peut pas savoir » : si, la minoration $H_n \\ge \\ln(n+1)$ suffit.\n\n**À retenir :** convergence d'une série = limite finie des sommes partielles."
+      },
+      {
+        "intitule": "d) Que conclure sur le critère « le terme général tend vers 0 » ?",
+        "type": "choix",
+        "choix": [
+          "C'est une condition nécessaire de convergence, mais pas suffisante",
+          "C'est une condition suffisante : si $u_n \\to 0$, la série converge",
+          "C'est une condition nécessaire et suffisante",
+          "Ce n'est même pas une condition nécessaire"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** si $\\sum u_n$ converge, alors $u_n \\to 0$. C'est vrai, donc la condition est **nécessaire**.\n\n**Pas à pas :** la série harmonique est un **contre-exemple** à la réciproque : $\\frac1n \\to 0$, et pourtant $\\sum \\frac1n$ diverge. Donc « $u_n \\to 0$ » ne **suffit pas** à faire converger.\n\n**Les autres options :**\n- « suffisante » et « nécessaire et suffisante » : contredites par $\\sum \\frac1n$ ;\n- « pas même nécessaire » : faux, une série dont le terme ne tend pas vers $0$ diverge toujours (c'est la divergence grossière, ex. $\\sum 1$).\n\n**À retenir :** $u_n \\not\\to 0 \\Rightarrow$ la série diverge ; mais $u_n \\to 0$ ne prouve rien tout seul."
+      }
+    ],
+    "indices": [
+      "a) La fonction inverse est décroissante sur $]0;+\\infty[$ ; puis intègre sur un intervalle de longueur $1$ (croissance de l'intégrale).",
+      "b) Somme l'inégalité de droite pour $k = 1, \\dots, n$ et celle de gauche pour $k = 1, \\dots, n - 1$ ; Chasles recolle les intégrales.",
+      "c) Comparaison pour $H_n$ ; pour $\\frac{H_n}{\\ln n}$, divise l'encadrement par $\\ln n > 0$ et utilise $\\ln(n+1) = \\ln n + \\ln(1 + \\frac1n)$."
+    ],
+    "correction": "**a)** Pour $x \\in [k;k+1]$, $k \\le x \\le k + 1$ et la fonction inverse est décroissante sur $]0;+\\infty[$ : $\\frac{1}{k+1} \\le \\frac1x \\le \\frac1k$. On intègre sur $[k;k+1]$, intervalle de longueur $1$ (croissance de l'intégrale) :\n$$\\frac{1}{k+1} \\le \\int_k^{k+1} \\frac{dx}{x} \\le \\frac1k.$$\n\n**b)** En sommant l'inégalité de droite pour $k = 1, \\dots, n$ (Chasles) :\n$$\\int_1^{n+1} \\frac{dx}{x} = \\ln(n+1) \\le H_n.$$\nEn sommant celle de gauche pour $k = 1, \\dots, n - 1$ :\n$$\\sum_{k=1}^{n-1} \\frac{1}{k+1} = H_n - 1 \\le \\int_1^n \\frac{dx}{x} = \\ln n.$$\nD'où $\\ln(n+1) \\le H_n \\le 1 + \\ln n$ (pour $n = 1$, $H_1 = 1 = 1 + \\ln 1$).\n\n**c)** $\\ln(n+1) \\to +\\infty$, donc $H_n \\to +\\infty$. Pour $n \\ge 2$ :\n$$\\frac{\\ln(n+1)}{\\ln n} \\le \\frac{H_n}{\\ln n} \\le \\frac{1}{\\ln n} + 1.$$\nOr $\\frac{\\ln(n+1)}{\\ln n} = 1 + \\frac{\\ln(1 + 1/n)}{\\ln n} \\to 1$ et $\\frac{1}{\\ln n} + 1 \\to 1$ : par encadrement, $\\frac{H_n}{\\ln n} \\to 1$.\n\n**d)** La série $\\sum \\frac1n$ **diverge** (ses sommes partielles $H_n$ tendent vers $+\\infty$), alors que $\\frac1n \\to 0$ : « terme général $\\to 0$ » est une condition **nécessaire** de convergence, pas suffisante.\n\n> [!tip] À retenir\n> Pour une fonction décroissante $f$, on encadre $f(k+1) \\le \\int_k^{k+1} f \\le f(k)$, puis on somme : la somme $\\sum f(k)$ et l'intégrale $\\int f$ ont le même comportement. La série harmonique diverge et $H_n \\sim \\ln n$."
+  }
+]

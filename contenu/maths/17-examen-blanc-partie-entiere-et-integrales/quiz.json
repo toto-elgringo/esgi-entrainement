@@ -1,0 +1,112 @@
+[
+  {
+    "question": "Que vaut $\\lfloor -3{,}4 \\rfloor$ ?",
+    "choix": [
+      "$-4$",
+      "$-3$",
+      "$3$",
+      "$-3{,}4$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $\\lfloor x \\rfloor$ est l'unique entier $n$ tel que $n \\le x < n + 1$.\n\n**Pas à pas :** on cherche $n$ avec $n \\le -3{,}4 < n + 1$. $n = -3$ ne marche pas ($-3 > -3{,}4$). $n = -4$ marche : $-4 \\le -3{,}4 < -3$ ✓.\n\n**Les autres options :** « $-3$ » vient de l'habitude d'effacer les décimales (vrai seulement pour les positifs) ; « $3$ » oublie le signe ; « $-3{,}4$ » n'est pas un entier.\n\n**À retenir :** la partie entière descend toujours, vers $-\\infty$."
+  },
+  {
+    "question": "Combien d'entiers entre $1$ et $60$ sont divisibles par $4$ ou par $6$ ?",
+    "choix": [
+      "$20$",
+      "$25$",
+      "$23$",
+      "$15$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle (inclusion-exclusion) :** $|A \\cup B| = |A| + |B| - |A \\cap B|$, et « divisible par $4$ et par $6$ » veut dire « divisible par $\\text{ppcm}(4, 6) = 12$ ».\n\n**Pas à pas :**\n1. Multiples de $4$ : $\\lfloor 60/4 \\rfloor = 15$.\n2. Multiples de $6$ : $\\lfloor 60/6 \\rfloor = 10$.\n3. Multiples de $12$ : $\\lfloor 60/12 \\rfloor = 5$.\n4. $15 + 10 - 5 = 20$.\n\n**Les autres options :** « $25$ » oublie de retirer les doublons ; « $23$ » retire les multiples de $4 \\times 6 = 24$ ($\\lfloor 60/24 \\rfloor = 2$) au lieu de ceux de $12$ : $12$, $36$ et $60$ sont oubliés ; « $15$ » ne compte que les multiples de $4$.\n\n**À retenir :** on retire les multiples du **PPCM**, pas du produit (sauf si les deux nombres n'ont aucun diviseur commun)."
+  },
+  {
+    "question": "Par combien de zéros se termine $50!$ ?",
+    "choix": [
+      "$12$",
+      "$10$",
+      "$5$",
+      "$47$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle (Legendre) :** chaque zéro final vient d'un $10 = 2 \\times 5$ ; les $5$ sont plus rares, donc on compte les facteurs $5$ : $\\lfloor n/5 \\rfloor + \\lfloor n/25 \\rfloor + \\lfloor n/125 \\rfloor + \\dots$\n\n**Pas à pas :** $\\lfloor 50/5 \\rfloor = 10$, $\\lfloor 50/25 \\rfloor = 2$ ($25$ et $50$ apportent un deuxième $5$), $\\lfloor 50/125 \\rfloor = 0$. Total : $12$.\n\n**Les autres options :** « $10$ » oublie que $25$ et $50$ contiennent $5^2$ ; « $5$ » compte seulement les multiples de $10$ ; « $47$ » est le nombre de facteurs $2$ ($25 + 12 + 6 + 3 + 1$), qui ne limite pas.\n\n**À retenir :** zéros de $n!$ = nombre de facteurs $5$, sans oublier les puissances $25$, $125$…"
+  },
+  {
+    "question": "Sachant que $\\log_{10} 3 \\approx 0{,}47712$, combien de chiffres possède $3^{50}$ ?",
+    "choix": [
+      "$24$",
+      "$23$",
+      "$50$",
+      "$25$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** un entier $n \\ge 1$ a $\\lfloor \\log_{10} n \\rfloor + 1$ chiffres, et $\\log_{10}(a^p) = p\\log_{10} a$.\n\n**Pas à pas :**\n1. $\\log_{10}(3^{50}) = 50 \\times 0{,}47712 = 23{,}856$.\n2. $\\lfloor 23{,}856 \\rfloor = 23$.\n3. Nombre de chiffres : $23 + 1 = 24$.\n\n**Les autres options :** « $23$ » oublie le $+1$ ; « $25$ » arrondit $23{,}856$ au-dessus puis ajoute $1$ ; « $50$ » confond l'exposant et le nombre de chiffres.\n\n**À retenir :** $10^{d-1} \\le n < 10^d$ $\\iff$ $n$ a $d$ chiffres."
+  },
+  {
+    "question": "Combien de bits faut-il pour écrire $200$ en binaire ?",
+    "choix": [
+      "$8$",
+      "$7$",
+      "$9$",
+      "$3$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $n$ s'écrit avec $\\lfloor \\log_2 n \\rfloor + 1$ bits ; on encadre $n$ entre deux puissances de $2$.\n\n**Pas à pas :** $2^7 = 128 \\le 200 < 256 = 2^8$, donc $\\lfloor \\log_2 200 \\rfloor = 7$ et il faut $7 + 1 = 8$ bits ($200 = 11001000_2$).\n\n**Les autres options :** « $7$ » oublie le $+1$ ; « $9$ » prend la puissance au-dessus ($2^8 = 256$) et ajoute encore $1$ ; « $3$ » est le nombre de chiffres en base $10$.\n\n**À retenir :** $2^{b-1} \\le n < 2^b$ $\\iff$ $n$ a $b$ bits."
+  },
+  {
+    "question": "Que vaut $\\int_0^{3} \\lfloor x \\rfloor \\, dx$ ?",
+    "choix": [
+      "$3$",
+      "$4{,}5$",
+      "$6$",
+      "$2$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** par Chasles, on coupe là où la fonction change de valeur ; sur $[k;k+1[$, $\\lfloor x \\rfloor = k$, et l'intégrale d'une constante $c$ sur un intervalle de longueur $1$ vaut $c$.\n\n**Pas à pas :**\n| Morceau | Valeur de $\\lfloor x \\rfloor$ | Aire |\n|---|---|---|\n| $[0;1]$ | $0$ | $0$ |\n| $[1;2]$ | $1$ | $1$ |\n| $[2;3]$ | $2$ | $2$ |\n\nTotal : $0 + 1 + 2 = 3$.\n\n**Les autres options :** « $4{,}5$ » est $\\int_0^3 x \\, dx = \\frac92$ (on a oublié la partie entière) ; « $6$ » compte une marche de hauteur $3$ en trop ($1 + 2 + 3$) ; « $2$ » oublie une marche.\n\n**À retenir :** intégrale d'une fonction en escalier = somme des hauteur × largeur."
+  },
+  {
+    "question": "Quelle est la valeur moyenne de $f(x) = x^2$ sur $[0;3]$ ?",
+    "choix": [
+      "$3$",
+      "$9$",
+      "$4{,}5$",
+      "$1{,}5$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** valeur moyenne de $f$ sur $[a;b]$ $= \\frac{1}{b - a}\\int_a^b f(x)\\,dx$.\n\n**Pas à pas :**\n1. $\\int_0^3 x^2 \\, dx = \\left[\\frac{x^3}{3}\\right]_0^3 = \\frac{27}{3} - 0 = 9$.\n2. On divise par la longueur $3 - 0 = 3$ : $\\frac{9}{3} = 3$.\n\n**Les autres options :** « $9$ » est l'intégrale, sans la division par la longueur ; « $4{,}5$ » est la moyenne de $f(0) = 0$ et $f(3) = 9$, qui ne marche que pour une fonction affine ; « $1{,}5$ » est le milieu de l'intervalle.\n\n**À retenir :** moyenne = intégrale ÷ longueur de l'intervalle."
+  },
+  {
+    "question": "Laquelle de ces fonctions est une primitive de $x e^x$ sur $\\mathbb{R}$ ?",
+    "choix": [
+      "$(x - 1)e^x$",
+      "$(x + 1)e^x$",
+      "$\\frac{x^2}{2}e^x$",
+      "$x e^x$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $F$ est une primitive de $f$ si $F' = f$ : on dérive chaque proposition.\n\n**Pas à pas** (produit $(uv)' = u'v + uv'$) :\n| Proposition | Dérivée |\n|---|---|\n| $(x - 1)e^x$ | $e^x + (x - 1)e^x = xe^x$ ✓ |\n| $(x + 1)e^x$ | $e^x + (x + 1)e^x = (x + 2)e^x$ |\n| $\\frac{x^2}{2}e^x$ | $xe^x + \\frac{x^2}{2}e^x$ |\n| $xe^x$ | $e^x + xe^x = (x + 1)e^x$ |\n\nSeule « $(x - 1)e^x$ » redonne $xe^x$. On l'aurait aussi trouvée par identification avec $H(x) = (ax + b)e^x$ : $H'(x) = (ax + a + b)e^x$, donc $a = 1$ et $a + b = 0$, soit $b = -1$.\n\n**À retenir :** pour vérifier une primitive, on dérive ; on n'intègre jamais un produit facteur par facteur."
+  },
+  {
+    "question": "On sait que $\\ln(n+1) \\le H_n \\le 1 + \\ln n$ avec $H_n = \\sum_{k=1}^{n} \\frac1k$. Que peut-on dire de $H_{100}$ ? (On donne $\\ln 101 \\approx 4{,}62$ et $\\ln 100 \\approx 4{,}61$.)",
+    "choix": [
+      "$4{,}62 \\le H_{100} \\le 5{,}61$ environ",
+      "$H_{100} \\le 1$",
+      "$H_{100} \\ge 100$",
+      "$H_{100} = \\ln 100$ exactement"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** on remplace $n$ par $100$ dans l'encadrement.\n\n**Pas à pas :** $\\ln 101 \\approx 4{,}62 \\le H_{100} \\le 1 + \\ln 100 \\approx 5{,}61$. (La vraie valeur est $H_{100} \\approx 5{,}19$.)\n\n**Les autres options :**\n- « $H_{100} \\le 1$ » : impossible, le premier terme vaut déjà $1$ et on ajoute des nombres positifs ;\n- « $H_{100} \\ge 100$ » : chaque terme sauf le premier est $< 1$, donc $H_{100} < 100$ ;\n- « $= \\ln 100$ exactement » : $H_n$ est une somme de fractions, elle est seulement **proche** de $\\ln n$ (à moins de $1$ près).\n\n**À retenir :** $H_n$ grandit comme $\\ln n$ : très lentement, mais sans limite."
+  },
+  {
+    "question": "Question d'évaluation : parmi ces affirmations sur les séries, laquelle est vraie ?",
+    "choix": [
+      "$\\sum \\frac1n$ diverge alors que $\\frac1n \\to 0$",
+      "$\\sum \\frac1n$ converge, car $\\frac1n \\to 0$",
+      "Si $u_n \\to 0$, alors $\\sum u_n$ converge toujours",
+      "Une série peut converger même si son terme général ne tend pas vers $0$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** si $\\sum u_n$ converge, alors $u_n \\to 0$ (condition **nécessaire**). La réciproque est fausse.\n\n**Pas à pas :** pour la série harmonique, les sommes partielles $H_n$ vérifient $H_n \\ge \\ln(n+1) \\to +\\infty$ : la série diverge, alors que $\\frac1n \\to 0$. C'est le contre-exemple classique.\n\n**Les autres options :**\n- « converge, car $\\frac1n \\to 0$ » et « si $u_n \\to 0$, converge toujours » : c'est prendre la condition nécessaire pour une condition suffisante ;\n- « peut converger si le terme ne tend pas vers $0$ » : faux, c'est la divergence grossière (ex. $\\sum 1$ diverge).\n\n**À retenir :** $u_n \\to 0$ est nécessaire mais pas suffisant ; $\\sum \\frac1n$ est le contre-exemple à citer."
+  }
+]

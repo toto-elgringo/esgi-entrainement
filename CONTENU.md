@@ -294,7 +294,7 @@ Les formules (`$…$`, KaTeX) sont actives pour `maths` et `combinatoire`, **dé
 
 | Domaine | Identifiant de la matière |
 |---|---|
-| `maths` | `informatique`, `big-data` |
+| `maths` | `informatique`, `big-data`, `examens-blancs` |
 | `combinatoire` | `combinatoire` |
 | `anglais` | `anglais` |
 | `electif` | `electif` |
@@ -336,7 +336,9 @@ Un nouveau chapitre doit être ajouté dans la liste `chapitres` de `programme.j
 }
 ```
 
-`source` est le nom de la séance ou du cours d'origine. `matieres` liste les matières concernées (un chapitre peut être dans les deux). `supports` : voir « Supports originaux » plus haut. `videos` : voir « Vidéos complémentaires » plus haut.
+`source` est le nom de la séance ou du cours d'origine. `matieres` liste les matières concernées (un chapitre peut être dans plusieurs). `duree` (facultatif, minutes entières) : durée conseillée d'un sujet d'examen blanc, affichée par le chrono.
+
+**Examens blancs** : un sujet d'entraînement aux examens est un chapitre avec la matière `examens-blancs` (en plus de sa matière d'origine si besoin) et une `duree`. Dans cette matière, la page du cours affiche le panneau du chrono (lancer, pause, terminer, historique des essais) et l'entête garde le chrono visible sur toutes les pages du sujet. Le `cours.md` explique les méthodes du sujet avec d'autres exemples que ceux des exercices, et chaque exercice du PDF devient un exercice (énoncé recopié, une ou plusieurs questions par sous-question, `auto` pour les démonstrations). `supports` : voir « Supports originaux » plus haut. `videos` : voir « Vidéos complémentaires » plus haut.
 
 ### Les formules (maths et combinatoire)
 
@@ -400,6 +402,7 @@ Une liste d'exercices. Chaque exercice a un énoncé commun et une ou plusieurs 
 - `correction` : la correction détaillée (Markdown + formules), visible en dernier recours.
 - `explication` (**obligatoire** dans chaque question) : pourquoi la bonne réponse est la bonne et où est le piège. Affichée sous la question dès qu'elle est vérifiée, juste ou fausse. Pour un `choix`, désigner les options par leur contenu (elles sont mélangées).
 - L'exercice est réussi quand **toutes** ses questions sont justes.
+- Les questions sont repérées a), b), c)… Si **chaque** `intitule` d'un exercice commence déjà par la lettre du sujet (`"a) …"`, cas des examens blancs), elles sont numérotées 1., 2., 3.… pour éviter « b) a) ».
 
 ### Les types de question
 

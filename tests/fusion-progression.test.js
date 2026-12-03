@@ -5,9 +5,9 @@ import { PARTIES, PARTIES_GARDEES_A_ZERO, progressionVide, changementValide, app
 const etatVide = () => ({ progression: progressionVide(), dates: {}, supprimes: {} });
 
 describe('fusion de la progression', () => {
-  it('liste les huit parties', () => {
-    assert.deepEqual(PARTIES, ['exercices', 'quiz', 'saisies', 'codes', 'partiesQuiz', 'affichages', 'quizDuJour', 'notesQuiz']);
-    assert.deepEqual(progressionVide(), { exercices: {}, quiz: {}, saisies: {}, codes: {}, partiesQuiz: {}, affichages: {}, quizDuJour: {}, notesQuiz: {} });
+  it('liste les neuf parties', () => {
+    assert.deepEqual(PARTIES, ['exercices', 'quiz', 'saisies', 'codes', 'partiesQuiz', 'affichages', 'quizDuJour', 'notesQuiz', 'chronos']);
+    assert.deepEqual(progressionVide(), { exercices: {}, quiz: {}, saisies: {}, codes: {}, partiesQuiz: {}, affichages: {}, quizDuJour: {}, notesQuiz: {}, chronos: {} });
     assert.deepEqual(PARTIES_GARDEES_A_ZERO, ['notesQuiz']);
   });
 
@@ -24,6 +24,22 @@ describe('fusion de la progression', () => {
   it('quizDuJour refuse un score invalide', () => {
     assert.equal(changementValide({ partie: 'quizDuJour', cle: 'a', valeur: { score: 7, total: 6 }, faitLe: 1 }), false);
     assert.equal(changementValide({ partie: 'quizDuJour', cle: 'a', valeur: { score: 6, total: 6 }, faitLe: 1 }), true);
+  });
+
+  it('chronos accepte un chrono valide et refuse le reste', () => {
+    const valide = { cumul: 1200, demarreLe: 5, essais: [{ finiLe: 9, duree: 3000, reussis: 2, total: 6 }] };
+    assert.equal(changementValide({ partie: 'chronos', cle: 'maths/17-a', valeur: valide, faitLe: 1 }), true);
+    assert.equal(changementValide({ partie: 'chronos', cle: 'maths/17-a', valeur: { ...valide, demarreLe: null }, faitLe: 1 }), true);
+    assert.equal(changementValide({ partie: 'chronos', cle: 'maths/17-a', valeur: { ...valide, cumul: -1 }, faitLe: 1 }), false);
+    assert.equal(changementValide({ partie: 'chronos', cle: 'maths/17-a', valeur: { ...valide, essais: 'x' }, faitLe: 1 }), false);
+    assert.equal(changementValide({ partie: 'chronos', cle: 'maths/17-a', valeur: { ...valide, essais: [{ finiLe: 1, duree: 1, reussis: 7, total: 6 }] }, faitLe: 1 }), false);
+  });
+
+  it('chronos garde le plus récent', () => {
+    const etat = etatVide();
+    appliquerChangement(etat, { partie: 'chronos', cle: 's', valeur: { cumul: 0, demarreLe: 10, essais: [] }, faitLe: 10 });
+    appliquerChangement(etat, { partie: 'chronos', cle: 's', valeur: { cumul: 0, demarreLe: null, essais: [] }, faitLe: 5 });
+    assert.equal(etat.progression.chronos.s.demarreLe, 10);
   });
 
   it('notesQuiz garde la plus récente', () => {

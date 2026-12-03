@@ -2942,3 +2942,174 @@ body[data-domaine="electif"] {
     }
   }
 }
+
+.chrono {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 3px 4px 3px 10px;
+  border: 1px solid var(--bordure);
+  border-radius: 999px;
+  background: var(--panneau);
+}
+
+.chrono-icone {
+  font-size: 15px;
+}
+
+.chrono-lien,
+.chrono-lien:hover {
+  color: inherit;
+  text-decoration: none;
+}
+
+.chrono-temps {
+  min-width: 48px;
+  font-family: var(--police-code);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--texte);
+}
+
+.chrono-temps.en-pause,
+.chrono-temps.arrete {
+  color: var(--texte-doux);
+}
+
+.chrono-temps.depasse {
+  color: var(--attention);
+}
+
+.chrono .bouton-chrono {
+  min-width: 30px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.panneau-chrono {
+  margin: 0 0 24px;
+  padding: 18px 20px;
+  border: 1px solid var(--bordure);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--rayon);
+  background: var(--panneau);
+}
+
+.panneau-chrono h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.panneau-chrono h3 {
+  margin: 18px 0 8px;
+  font-size: 15px;
+}
+
+.panneau-chrono p {
+  margin: 0;
+  color: var(--texte-doux);
+}
+
+.panneau-chrono-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.panneau-chrono-tete > div:first-child {
+  flex: 1 1 320px;
+}
+
+.panneau-chrono-compteur {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.panneau-chrono-compteur .chrono-temps {
+  font-size: 34px;
+  font-weight: 700;
+}
+
+.chrono-etat {
+  color: var(--texte-tres-doux);
+  font-size: 13px;
+}
+
+.panneau-chrono-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.panneau-chrono-pied {
+  margin-top: 14px !important;
+  font-size: 13px;
+}
+
+.tableau-essais {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.tableau-essais th,
+.tableau-essais td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--bordure);
+  text-align: left;
+}
+
+.tableau-essais th {
+  color: var(--texte-doux);
+  font-weight: 600;
+}
+
+.etiquette-meilleur {
+  margin-left: 6px;
+  background: var(--succes-doux);
+  color: var(--succes);
+}
+
+.resume-chrono {
+  margin: 0 0 10px;
+  color: var(--texte-doux);
+  font-size: 13px;
+}
+
+@media (max-width: 800px) {
+  .chrono {
+    padding-left: 8px;
+  }
+
+  .chrono-icone {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .chrono .bouton-chrono:not(.principal) {
+    display: none;
+  }
+
+  .chrono-temps {
+    min-width: 0;
+    font-size: 13px;
+  }
+
+  .panneau-chrono {
+    padding: 14px;
+  }
+
+  .panneau-chrono-compteur {
+    align-items: flex-start;
+  }
+}
