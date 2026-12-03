@@ -53,10 +53,20 @@ async function chargerDomaine(domaine) {
   }
 }
 
+export function fusionnerMatieres(matieres) {
+  const parId = new Map();
+  for (const matiere of matieres) {
+    const deja = parId.get(matiere.id);
+    if (!deja) parId.set(matiere.id, { ...matiere });
+    else if (deja.domaine !== matiere.domaine) deja.domaine = null;
+  }
+  return [...parId.values()];
+}
+
 export async function chargerCatalogue() {
   const domaines = await Promise.all([...Object.keys(DOMAINES_CODE), ...Object.keys(DOMAINES_REPONSES)].map(chargerDomaine));
   return {
-    matieres: trierMatieres(domaines.flatMap((domaine) => domaine.matieres)),
+    matieres: trierMatieres(fusionnerMatieres(domaines.flatMap((domaine) => domaine.matieres))),
     chapitres: domaines.flatMap((domaine) => domaine.chapitres),
   };
 }

@@ -1,10 +1,10 @@
 import { SERVEUR_ARRETE } from '../api.js';
 import { etatOutils } from '../code/compilateur.js';
-import { avecChrono, avecFormules, estDomaineCode, langageDe, presentationMatiere } from '../domaines.js';
+import { avecChrono, avecFormules, avecSections, estDomaineCode, langageDe, presentationMatiere } from '../domaines.js';
 import { barreProgression, etiquetteSource } from '../menu.js';
 import { notifier } from '../notification.js';
 import { echapper, rendreLatex } from '../outils.js';
-import { chapitresDeMatiere, compterProgression, lienExercice, prochainExercice } from '../parcours.js';
+import { chapitresDeMatiere, compterProgression, lienExercice, prochainExercice, sectionsDeChapitres } from '../parcours.js';
 import { supportsDeChapitre } from '../supports.js';
 import { brancherMyges, brancherSchooding } from './myges.js';
 import { resumeChrono } from './chrono.js';
@@ -56,6 +56,18 @@ function carteChapitre(chapitre, numero, progression, matiere) {
         </div>
       </div>
     </article>`;
+}
+
+function grilleChapitres(liste, chapitres, progression, matiere) {
+  return `<div class="grille-chapitres">${liste.map((chapitre) => carteChapitre(chapitre, chapitres.indexOf(chapitre) + 1, progression, matiere)).join('')}</div>`;
+}
+
+export function listeChapitres(chapitres, progression, matiere) {
+  if (!avecSections(matiere)) return `<h2>Chapitres</h2>${grilleChapitres(chapitres, chapitres, progression, matiere)}`;
+  const sections = sectionsDeChapitres(chapitres)
+    .map((section) => `<section class="section-sujets"><h3 class="titre-section">${echapper(section.titre)}</h3>${grilleChapitres(section.chapitres, chapitres, progression, matiere)}</section>`)
+    .join('');
+  return `<h2>Sujets</h2>${sections}`;
 }
 
 export function carteMatiere(matiere, chapitres, progression) {
@@ -175,11 +187,10 @@ export function afficherAccueil(ctx) {
       <div class="statistiques">
         <div class="statistique"><div class="valeur">${reussis} / ${total}</div><div class="libelle">exercices réussis</div></div>
         <div class="statistique"><div class="valeur">${quizFaits} / ${avecQuiz}</div><div class="libelle">quiz terminés</div></div>
-        <div class="statistique"><div class="valeur">${chapitres.length}</div><div class="libelle">chapitres</div></div>
+        <div class="statistique"><div class="valeur">${chapitres.length}</div><div class="libelle">${avecSections(matiere.id) ? 'sujets' : 'chapitres'}</div></div>
       </div>
       ${boutonSuivant}
-      <h2>Chapitres</h2>
-      <div class="grille-chapitres">${chapitres.map((chapitre, index) => carteChapitre(chapitre, index + 1, progression, matiere.id)).join('')}</div>
+      ${listeChapitres(chapitres, progression, matiere.id)}
       <h2>Comment ça marche</h2>
       <div class="etapes">${etapes}</div>
       ${avecFormules(matiere.domaine) ? blocAideMaths() : ''}

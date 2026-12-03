@@ -37,6 +37,27 @@ export function avecChrono(matiere) {
   return MATIERES_AVEC_CHRONO.includes(matiere);
 }
 
+export const MATIERES_PAR_SECTION = ['examens-blancs'];
+
+export function avecSections(matiere) {
+  return MATIERES_PAR_SECTION.includes(matiere);
+}
+
+export const SECTIONS = {
+  maths: 'Maths',
+  combinatoire: 'Combinatoire et complexité',
+  c: 'Algorithmique avancée',
+  python: 'Scripting Python',
+  rust: 'Rust',
+  'rust-avance': 'Rust avancé',
+  anglais: 'Anglais',
+  electif: 'Cours électif',
+};
+
+export function titreSection(domaine) {
+  return SECTIONS[domaine] ?? domaine;
+}
+
 export function estDomaineCode(domaine) {
   return Object.hasOwn(DOMAINES_CODE, domaine);
 }

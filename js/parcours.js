@@ -1,3 +1,26 @@
+import { SECTIONS, titreSection } from './domaines.js';
+
+const ORDRE_SECTIONS = Object.keys(SECTIONS);
+
+function rangSection(domaine) {
+  const rang = ORDRE_SECTIONS.indexOf(domaine);
+  return rang === -1 ? ORDRE_SECTIONS.length : rang;
+}
+
+export function trierParSection(chapitres) {
+  return [...chapitres].sort((a, b) => rangSection(a.domaine) - rangSection(b.domaine));
+}
+
+export function sectionsDeChapitres(chapitres) {
+  const sections = [];
+  for (const chapitre of chapitres) {
+    const derniere = sections.at(-1);
+    if (derniere?.domaine === chapitre.domaine) derniere.chapitres.push(chapitre);
+    else sections.push({ domaine: chapitre.domaine, titre: titreSection(chapitre.domaine), chapitres: [chapitre] });
+  }
+  return sections;
+}
+
 export function cleExercice(chapitreCle, exerciceId) {
   return `${chapitreCle}/${exerciceId}`;
 }
