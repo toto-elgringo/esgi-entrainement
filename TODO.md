@@ -18,6 +18,10 @@
 - [ ] Scripting Python : nouveaux diaporamas et séances Schooding au fil du cours
 - [ ] Scripting Python : chapitre « fondamentaux » sur les scripts système (`sys.argv`, `pathlib`, `re`, `subprocess`) ; `csv` et `json` sont dans le chapitre 06
 - [ ] Algorithmique avancée : listes doublement chaînées et circulaires
+- [x] Fiches de révision : une `fiche.md` par cours (toutes les matières, sauf entraînements et examens blancs), le 04/12/2026
+- [ ] Fiches de révision : en écrire une à chaque nouveau chapitre (ajouter la consigne au skill `/obsidian -esgi`)
+- [ ] Anglais 05 : le cours annonce l'industrie, la logistique et le droit sans les tableaux de vocabulaire, alors que les exercices utilisent *fleet*, *subcontractor*, *refurbish*, *liability*… : compléter `cours.md` puis `fiche.md`
+- [ ] Fiches de révision : bouton « Imprimer » (mise en page papier d'une fiche ou de toute une matière)
 - [x] Schooding : transcriptions YouTube des séances (Algo 04 à 09, vidéo Python « listes en compréhension ») relues et intégrées le 18/11/2026 (récupérées avec `py -m yt_dlp --skip-download --write-auto-subs --sub-langs fr`)
 - [ ] Anglais : séances 2 et 4 du semestre (absentes des sources), partie écoute du TOEIC et du mini test Sales (audios non fournis)
 - [x] Vidéos YouTube complémentaires en bas des cours MyGES (maths, combinatoire, électif : 110 vidéos, 30/11/2026) ; la synchro `/obsidian -esgi` en ajoute aux nouveaux chapitres

@@ -64,6 +64,16 @@ describe('contenu des exercices de code', () => {
     assert.equal(chapitres[1].nombreQuestions, 0);
   });
 
+  it('signale les chapitres qui ont une fiche de révision', async () => {
+    await fs.writeFile(path.join(dossierContenu, '01-bases', 'fiche.md'), '# Fiche');
+    const { chapitres } = await contenu.sommaireDomaineCode(dossierContenu, 'rust');
+    assert.equal(chapitres[0].fiche, true);
+    assert.equal('fiche' in chapitres[1], false);
+    const { chapitres: sansFiche } = await contenu.construireSommaire(dossierContenu, 'rust');
+    assert.equal('fiche' in sansFiche[0], false);
+    await fs.rm(path.join(dossierContenu, '01-bases', 'fiche.md'));
+  });
+
   it('refuse un domaine inconnu', async () => {
     await assert.rejects(contenu.sommaireDomaine(path.join(racine, 'contenu'), 'cobol'), contenu.ContenuIntrouvable);
     await assert.rejects(contenu.sommaireDomaine(path.join(racine, 'contenu'), '__proto__'), contenu.ContenuIntrouvable);
@@ -89,6 +99,14 @@ describe('sommaire d’un domaine à réponses', () => {
   });
 
   after(() => supprimerDossier(racine));
+
+  it('signale la fiche de révision d’un chapitre à réponses', async () => {
+    await fs.writeFile(path.join(dossier, '01-a', 'fiche.md'), '# Fiche');
+    const { chapitres } = await contenu.sommaireDomaineReponses(dossier);
+    assert.equal(chapitres.find((chapitre) => chapitre.id === '01-a').fiche, true);
+    assert.equal('fiche' in chapitres.find((chapitre) => chapitre.id === '03-sans-exercices'), false);
+    await fs.rm(path.join(dossier, '01-a', 'fiche.md'));
+  });
 
   it('suit l’ordre du programme et ignore les chapitres illisibles', async () => {
     const sommaire = await contenu.sommaireDomaineReponses(dossier);

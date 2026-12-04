@@ -841,7 +841,7 @@ print(json.loads('{"x": [true, null, 2.5]}'))
 ```
 
 - `indent=2` rend le fichier lisible (retours à la ligne et indentation) ;
-- `ensure_ascii=False` écrit `É` tel quel, au lieu de `É`.
+- `ensure_ascii=False` écrit `É` tel quel, au lieu de `\u00c9`.
 
 **Pas à pas :**
 

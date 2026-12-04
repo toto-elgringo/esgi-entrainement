@@ -1,4 +1,5 @@
 import { DOMAINES_CODE, DOMAINES_REPONSES, estDomaineCode, langageDe, LANGAGES, trierMatieres } from './domaines.js';
+import { MATIERE_FICHES } from './fiches.js';
 
 class ErreurChargement extends Error {
   constructor(chemin, statut) {
@@ -65,10 +66,10 @@ export function fusionnerMatieres(matieres) {
 
 export async function chargerCatalogue() {
   const domaines = await Promise.all([...Object.keys(DOMAINES_CODE), ...Object.keys(DOMAINES_REPONSES)].map(chargerDomaine));
-  return {
-    matieres: trierMatieres(fusionnerMatieres(domaines.flatMap((domaine) => domaine.matieres))),
-    chapitres: domaines.flatMap((domaine) => domaine.chapitres),
-  };
+  const chapitres = domaines.flatMap((domaine) => domaine.chapitres);
+  const matieres = fusionnerMatieres(domaines.flatMap((domaine) => domaine.matieres));
+  if (chapitres.some((chapitre) => chapitre.fiche)) matieres.push({ ...MATIERE_FICHES });
+  return { matieres: trierMatieres(matieres), chapitres };
 }
 
 const enCache = new Map();
@@ -90,6 +91,10 @@ function lireTexteEnCache(chemin) {
 
 export function chargerCours(chapitre) {
   return lireTexteEnCache(`contenu/${chapitre.domaine}/${chapitre.id}/cours.md`);
+}
+
+export function chargerFiche(chapitre) {
+  return lireTexteEnCache(`contenu/${chapitre.domaine}/${chapitre.id}/fiche.md`);
 }
 
 export function chargerQuiz(chapitre) {

@@ -1,6 +1,7 @@
 import { access } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { problemesFiche } from '../js/fiches.js';
 import { imagesDuCours } from '../js/figures.js';
 import { idVideoValide } from '../js/videos.js';
 import { avecFormules, DOMAINES_CODE, DOMAINES_REPONSES } from '../js/domaines.js';
@@ -64,6 +65,7 @@ async function verifierChapitreReponses(domaine, chapitreId, idsMatieres) {
     if (cours === null) problemes.push('cours.md manquant');
     else if (options.formules && !dollarsEquilibres(cours)) problemes.push('cours.md : un « $ » n\'est pas fermé');
     problemes.push(...(await imagesManquantes(dossier, cours)));
+    problemes.push(...problemesFiche(await contenuCode.lireTexte(path.join(dossier, 'fiche.md')), options));
     problemes.push(...validerQuiz((await contenuCode.lireJson(path.join(dossier, 'quiz.json'))) ?? [], options));
     const exercices = await contenuCode.lireJson(path.join(dossier, 'exercices.json'));
     if (exercices === null) problemes.push('exercices.json manquant');
@@ -131,6 +133,7 @@ async function problemesChapitreCode(dossier, chapitreId) {
     problemes.push(...validerQuizCode(await contenuCode.lireQuiz(dossier, chapitreId)));
     const cours = await contenuCode.lireCours(dossier, chapitreId).catch(() => problemes.push('cours.md manquant'));
     if (typeof cours === 'string') problemes.push(...(await imagesManquantes(path.join(dossier, chapitreId), cours)));
+    problemes.push(...problemesFiche(await contenuCode.lireTexte(path.join(dossier, chapitreId, 'fiche.md'))));
   } catch (erreur) {
     problemes.push(erreur.message);
   }

@@ -1,6 +1,7 @@
 import { SERVEUR_ARRETE } from '../api.js';
 import { etatOutils } from '../code/compilateur.js';
 import { avecChrono, avecFormules, avecSections, estDomaineCode, langageDe, presentationMatiere } from '../domaines.js';
+import { estMatiereFiches } from '../fiches.js';
 import { barreProgression, etiquetteSource } from '../menu.js';
 import { notifier } from '../notification.js';
 import { echapper, rendreLatex } from '../outils.js';
@@ -70,9 +71,18 @@ export function listeChapitres(chapitres, progression, matiere) {
   return `<h2>Sujets</h2>${sections}`;
 }
 
-export function carteMatiere(matiere, chapitres, progression) {
+export function carteMatiere(matiere, chapitres, progression, { detail } = {}) {
   const presentation = presentationMatiere(matiere.id);
   const { reussis, total } = compterProgression(chapitres, progression);
+  if (detail) {
+    return `
+    <button class="carte-matiere" data-matiere="${matiere.id}" style="--couleur-matiere: ${presentation.couleur}">
+      <span class="icone" aria-hidden="true">${presentation.icone}</span>
+      <h3>${echapper(matiere.titre)}</h3>
+      <p>${presentation.texte}</p>
+      <span class="detail">${echapper(detail)}</span>
+    </button>`;
+  }
   return `
     <button class="carte-matiere" data-matiere="${matiere.id}" style="--couleur-matiere: ${presentation.couleur}">
       <span class="icone" aria-hidden="true">${presentation.icone}</span>
@@ -85,7 +95,9 @@ export function carteMatiere(matiere, chapitres, progression) {
 
 function afficherChoix(ctx) {
   const cartes = ctx.matieres
-    .map((matiere) => carteMatiere(matiere, chapitresDeMatiere(ctx.tousLesChapitres, matiere.id), ctx.progression))
+    .map((matiere) => (estMatiereFiches(matiere.id)
+      ? carteMatiere(matiere, [], ctx.progression, { detail: `${ctx.nombreFiches} fiches · ${ctx.sectionsFiches.length} matières` })
+      : carteMatiere(matiere, chapitresDeMatiere(ctx.tousLesChapitres, matiere.id), ctx.progression)))
     .join('');
 
   ctx.conteneur.innerHTML = `

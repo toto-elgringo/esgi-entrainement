@@ -47,6 +47,16 @@ describe('stockage', () => {
     assert.equal(enregistre().menuRange, true);
   });
 
+  it('retient le panneau des fiches et ignore les valeurs abîmées', () => {
+    assert.deepEqual(stockage.fiches(), { ouvert: false, matiere: null, cle: null, largeur: null });
+    stockage.reglerFiches({ ouvert: true, matiere: 'big-data', cle: 'maths/06-matrices' });
+    stockage.reglerFiches({ largeur: 500 });
+    assert.deepEqual(enregistre().fiches, { ouvert: true, matiere: 'big-data', cle: 'maths/06-matrices', largeur: 500 });
+    stockage.reglerFiches({ largeur: 'grand', ouvert: 'oui' });
+    assert.deepEqual(stockage.fiches(), { ouvert: true, matiere: 'big-data', cle: 'maths/06-matrices', largeur: 500 });
+    stockage.reglerFiches({ ouvert: false, largeur: null });
+  });
+
   it('est en mode sombre par défaut et retient le mode clair', () => {
     assert.equal(stockage.theme(), 'sombre');
     stockage.choisirTheme('clair');

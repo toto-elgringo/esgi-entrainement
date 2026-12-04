@@ -29,6 +29,7 @@ export async function afficherCours(ctx, chapitre) {
     <article class="markdown">${rendreMarkdown(markdown, { formules: avecFormules(chapitre.domaine) })}</article>
     ${sectionVideos(chapitre)}
     <div class="pied-cours">
+      ${chapitre.fiche ? `<a class="bouton" href="#/fiche/${chapitre.cle}">Fiche de révision</a>` : ''}
       ${chapitre.nombreQuestions > 0 ? `<a class="bouton" href="#/quiz/${chapitre.cle}">Faire le quiz</a>` : ''}
       ${premier ? `<a class="bouton principal" href="#/exercice/${chapitre.cle}/${premier.id}">Commencer les exercices →</a>` : ''}
     </div>`;
