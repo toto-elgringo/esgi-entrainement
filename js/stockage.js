@@ -7,8 +7,22 @@ const DELAI_ECRITURE = 300;
 
 export const MESSAGE_STOCKAGE_PLEIN = 'Sauvegarde impossible : le stockage du navigateur est plein. Exporte ta progression puis efface les anciens résultats.';
 
+function fichesVides() {
+  return { ouvert: false, matiere: null, cle: null, largeur: null };
+}
+
+function nettoyerFiches(fiches, base = fichesVides()) {
+  const propre = { ...base };
+  if (typeof fiches !== 'object' || fiches === null) return propre;
+  if (typeof fiches.ouvert === 'boolean') propre.ouvert = fiches.ouvert;
+  if (typeof fiches.matiere === 'string') propre.matiere = fiches.matiere;
+  if (typeof fiches.cle === 'string') propre.cle = fiches.cle;
+  if (Number.isFinite(fiches.largeur)) propre.largeur = fiches.largeur;
+  return propre;
+}
+
 function etatVide() {
-  return { exercices: {}, quiz: {}, saisies: {}, codes: {}, partiesQuiz: {}, affichages: {}, quizDuJour: {}, notesQuiz: {}, chronos: {}, matiere: null, menuRange: false, theme: 'sombre' };
+  return { exercices: {}, quiz: {}, saisies: {}, codes: {}, partiesQuiz: {}, affichages: {}, quizDuJour: {}, notesQuiz: {}, chronos: {}, matiere: null, menuRange: false, theme: 'sombre', fiches: fichesVides() };
 }
 
 const estObjet = (valeur) => typeof valeur === 'object' && valeur !== null && !Array.isArray(valeur);
@@ -21,6 +35,7 @@ function nettoyer(progression) {
   if (typeof progression.matiere === 'string') propre.matiere = progression.matiere;
   if (typeof progression.menuRange === 'boolean') propre.menuRange = progression.menuRange;
   if (progression.theme === 'clair' || progression.theme === 'sombre') propre.theme = progression.theme;
+  propre.fiches = nettoyerFiches(progression.fiches);
   return propre;
 }
 
@@ -204,6 +219,16 @@ export function creerStockage({ memoire = globalThis.localStorage, delai = DELAI
       });
     },
 
+    fiches: () => nettoyerFiches(etat.fiches),
+
+    reglerFiches(changements) {
+      modifier((e) => {
+        const actuelles = nettoyerFiches(e.fiches);
+        e.fiches = nettoyerFiches(changements, actuelles);
+        for (const cle of ['matiere', 'cle', 'largeur']) if (changements[cle] === null) e.fiches[cle] = null;
+      });
+    },
+
     theme: () => etat.theme,
 
     choisirTheme(theme) {
@@ -265,7 +290,7 @@ export function creerStockage({ memoire = globalThis.localStorage, delai = DELAI
     reinitialiser() {
       ecrireMaintenant();
       modifier((e) => {
-        Object.assign(e, { ...etatVide(), notesQuiz: e.notesQuiz, matiere: e.matiere, menuRange: e.menuRange, theme: e.theme });
+        Object.assign(e, { ...etatVide(), notesQuiz: e.notesQuiz, matiere: e.matiere, menuRange: e.menuRange, theme: e.theme, fiches: e.fiches });
       }, {
         immediat: true,
         touches: (e) => PARTIES.filter((partie) => !PARTIES_GARDEES_A_ZERO.includes(partie)).flatMap((partie) => Object.keys(e[partie]).map((cle) => ({ partie, cle }))),

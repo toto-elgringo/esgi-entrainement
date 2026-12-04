@@ -219,6 +219,163 @@ kbd {
   color: var(--accent);
 }
 
+.bouton-fiches {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--panneau);
+  color: var(--texte-doux);
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.bouton-fiches[hidden] {
+  display: none;
+}
+
+.bouton-fiches span[aria-hidden] {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.bouton-fiches:hover,
+.bouton-fiches.actif {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.panneau-fiches {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--fond-menu);
+  border-left: 1px solid var(--bordure);
+}
+
+.poignee-fiches {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  width: 6px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.poignee-fiches:hover,
+body.redimension-fiches .poignee-fiches {
+  background: var(--accent-doux);
+}
+
+.panneau-fiches-entete {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 8px 18px;
+}
+
+.panneau-fiches-entete strong {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.panneau-fiches-lien {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.panneau-fiches-fermer {
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--texte-doux);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.panneau-fiches-fermer:hover {
+  background: var(--panneau);
+  color: var(--texte);
+}
+
+.panneau-fiches-choix {
+  display: grid;
+  gap: 8px;
+  padding: 0 14px 12px 18px;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.panneau-fiches-choix select {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--panneau);
+  color: var(--texte);
+  font: inherit;
+  font-size: 13.5px;
+}
+
+.panneau-fiches-choix .bouton {
+  justify-self: start;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+.panneau-fiches-corps {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px 18px 40px;
+  font-size: 14.5px;
+}
+
+.panneau-fiches-corps[aria-busy="true"] {
+  opacity: 0.5;
+}
+
+.panneau-fiches-corps.markdown h1 {
+  font-size: 20px;
+}
+
+.panneau-fiches-corps.markdown h2 {
+  margin-top: 24px;
+  font-size: 16.5px;
+}
+
+.panneau-fiches-corps.markdown h3 {
+  font-size: 15px;
+}
+
+.panneau-fiches-corps.markdown table {
+  display: block;
+  overflow-x: auto;
+}
+
+.fiche h2 {
+  color: var(--accent);
+}
+
+.carte-fiche h3 a {
+  color: inherit;
+}
+
+.fiche + .pied-cours + .navigation-exercices {
+  margin-top: 20px;
+}
+
 .progression-globale {
   margin-left: auto;
   display: flex;
@@ -252,7 +409,7 @@ kbd {
 
 .disposition {
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-columns: 300px minmax(0, 1fr) 0;
   grid-template-rows: minmax(0, 1fr);
   flex: 1 1 0;
   min-height: 0;
@@ -268,7 +425,29 @@ kbd {
 
 @media (min-width: 801px) {
   body.menu-range .disposition {
-    grid-template-columns: 0 minmax(0, 1fr);
+    grid-template-columns: 0 minmax(0, 1fr) 0;
+  }
+
+  body.fiches-ouvertes .disposition {
+    grid-template-columns: 300px minmax(0, 1fr) var(--largeur-fiches, 420px);
+  }
+
+  body.menu-range.fiches-ouvertes .disposition {
+    grid-template-columns: 0 minmax(0, 1fr) var(--largeur-fiches, 420px);
+  }
+
+  body:not(.fiches-ouvertes) .panneau-fiches {
+    visibility: hidden;
+    border-left: 0;
+  }
+
+  body.redimension-fiches .disposition {
+    transition: none;
+  }
+
+  body.redimension-fiches {
+    cursor: col-resize;
+    user-select: none;
   }
 
   body.menu-range .menu {
@@ -1961,24 +2140,12 @@ pre code.hljs {
   color: var(--code-mot-cle);
 }
 
-@media (max-width: 1279px) {
-  body:not(.menu-range) .exercice {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  body:not(.menu-range) .exercice-code {
-    position: static;
-  }
+.contenu-etroit .exercice {
+  grid-template-columns: minmax(0, 1fr);
 }
 
-@media (max-width: 979px) {
-  .exercice {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .exercice-code {
-    position: static;
-  }
+.contenu-etroit .exercice-code {
+  position: static;
 }
 
 body[data-domaine="rust"] {
@@ -2162,7 +2329,30 @@ body[data-domaine="electif"] {
     white-space: nowrap;
   }
 
-  body.menu-visible .disposition::after {
+  .panneau-fiches {
+    position: fixed;
+    top: var(--hauteur-entete);
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    width: min(440px, 92vw);
+    visibility: hidden;
+    transform: translateX(100%);
+    transition: transform 0.2s ease, visibility 0s linear 0.2s;
+  }
+
+  body.fiches-visibles .panneau-fiches {
+    visibility: visible;
+    transform: none;
+    transition: transform 0.2s ease;
+  }
+
+  .poignee-fiches {
+    display: none;
+  }
+
+  body.menu-visible .disposition::after,
+  body.fiches-visibles .disposition::after {
     content: "";
     position: fixed;
     inset: var(--hauteur-entete) 0 0 0;
@@ -2892,8 +3082,13 @@ body[data-domaine="electif"] {
 }
 
 @media (max-width: 480px) {
-  .mot-exercices {
+  .mot-exercices,
+  .mot-fiches {
     display: none;
+  }
+
+  .bouton-fiches {
+    padding: 0 10px;
   }
 
   .entete {

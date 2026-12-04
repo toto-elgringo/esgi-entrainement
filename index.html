@@ -26,6 +26,7 @@
     <select class="choix-matiere" id="choix-matiere" aria-label="Matière"></select>
     <div class="progression-globale" id="progression-globale"></div>
     <div class="chrono" id="chrono" role="timer" aria-live="off" hidden></div>
+    <button class="bouton-fiches" id="bouton-fiches" type="button" aria-controls="panneau-fiches" aria-expanded="false" title="Ouvrir ou fermer les fiches de révision (Ctrl+Maj+B)" hidden><span aria-hidden="true">≡</span><span class="mot-fiches">Fiches</span></button>
     <button class="bouton-theme" id="bouton-theme" type="button"></button>
   </header>
   <div class="disposition">
@@ -36,6 +37,20 @@
     <main class="contenu" id="contenu" aria-busy="true">
       <p class="chargement-initial">Chargement…</p>
     </main>
+    <aside class="panneau-fiches" id="panneau-fiches" aria-label="Fiches de révision" inert>
+      <div class="poignee-fiches" data-poignee-fiches title="Glisser pour changer la largeur (double-clic : largeur normale)"></div>
+      <div class="panneau-fiches-entete">
+        <strong>Fiche de révision</strong>
+        <a class="panneau-fiches-lien" data-fiche-page href="#/">Pleine page</a>
+        <button class="panneau-fiches-fermer" type="button" data-fermer-fiches aria-label="Fermer les fiches">✕</button>
+      </div>
+      <div class="panneau-fiches-choix">
+        <select data-fiches-matiere aria-label="Matière de la fiche"></select>
+        <select data-fiches-cours aria-label="Cours de la fiche"></select>
+        <button class="bouton discret" type="button" data-fiche-courante hidden>↺ Fiche du cours ouvert</button>
+      </div>
+      <div class="panneau-fiches-corps markdown fiche" data-fiche-corps></div>
+    </aside>
   </div>
 </body>
 </html>

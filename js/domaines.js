@@ -22,6 +22,7 @@ export const ORDRE_MATIERES = [
   'informatique',
   'big-data',
   'examens-blancs',
+  'fiches',
   'combinatoire',
   'algo-avancee',
   'python',
@@ -89,6 +90,11 @@ export const PRESENTATIONS_MATIERES = {
     icone: '⏱',
     couleur: '#e07b39',
     texte: 'Les sujets d’entraînement aux examens, à faire en conditions réelles avec un chrono : ton temps et tes exercices réussis sont gardés à chaque essai.',
+  },
+  fiches: {
+    icone: '≡',
+    couleur: '#3fa7c9',
+    texte: 'L’essentiel de chaque cours sur une fiche : formules, définitions et règles à retenir, rangées par matière. Ouvre-les aussi à droite pendant les exercices.',
   },
   combinatoire: {
     icone: 'n!',

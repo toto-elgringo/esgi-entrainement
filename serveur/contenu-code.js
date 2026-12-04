@@ -165,9 +165,25 @@ export async function construireSommaire(dossierContenu, langage) {
   return { chapitres: await chapitresCode(dossierContenu, langage) };
 }
 
+async function aUneFiche(dossier) {
+  try {
+    return (await fs.stat(path.join(dossier, 'fiche.md'))).isFile();
+  } catch {
+    return false;
+  }
+}
+
+const marqueFiche = (fiche) => (fiche ? { fiche: true } : {});
+
 export async function sommaireDomaineCode(dossierContenu, langage) {
   const chapitres = await chapitresCode(dossierContenu, langage);
-  return { chapitres: chapitres.map(({ quiz, ...chapitre }) => ({ ...chapitre, nombreQuestions: nombreQuestions(quiz) })) };
+  return {
+    chapitres: await Promise.all(chapitres.map(async ({ quiz, ...chapitre }) => ({
+      ...chapitre,
+      nombreQuestions: nombreQuestions(quiz),
+      ...marqueFiche(await aUneFiche(dossierChapitre(dossierContenu, chapitre.id))),
+    }))),
+  };
 }
 
 async function chapitreReponses(dossierDomaine, id) {
@@ -176,8 +192,8 @@ async function chapitreReponses(dossierDomaine, id) {
   try {
     const meta = await lireJson(path.join(dossier, 'chapitre.json'));
     if (!meta || typeof meta !== 'object') return null;
-    const [exercices, quiz] = await Promise.all([lireJson(path.join(dossier, 'exercices.json')), lireJson(path.join(dossier, 'quiz.json'))]);
-    return { ...meta, id, exercices: exercices ?? [], nombreQuestions: nombreQuestions(quiz) };
+    const [exercices, quiz, fiche] = await Promise.all([lireJson(path.join(dossier, 'exercices.json')), lireJson(path.join(dossier, 'quiz.json')), aUneFiche(dossier)]);
+    return { ...meta, id, exercices: exercices ?? [], nombreQuestions: nombreQuestions(quiz), ...marqueFiche(fiche) };
   } catch {
     return null;
   }

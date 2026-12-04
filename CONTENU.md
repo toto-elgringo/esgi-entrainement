@@ -85,6 +85,20 @@ Des vidéos YouTube choisies pour revoir les notions **après** le cours. Elles 
 - Outil `node scripts/videos.js` (il faut `yt-dlp`) : `chercher "<requête>" [nombre]`, `details <id>` (description, chapitres, durée, vues), `transcription <id>` (texte par tranches de 30 s), `playlist <id>`, `miniatures [domaine[/chapitre]]` (miniatures dans `images/videos/<id>.jpg`, signalées par `verifier-contenu` si absentes), `attendre`, `route hermes|local`.
 - YouTube bloque vite les transcriptions (erreur 429) : l'outil garde chaque transcription en cache (`<tmp>/esgi-entrainement-videos/`), espace les demandes (20 s, tous programmes confondus) et, après un refus, ne redemande plus rien pendant 20 min, puis 40, 80… (2 h au plus). Ne jamais écrire de boucle qui réessaie. Si ce PC est bloqué, `route hermes` fait passer les transcriptions par hermes (`~/.local/bin/yt-dlp`, installé avec `uv tool install yt-dlp`) ; `route local` revient au PC.
 
+## Fiches de révision (`fiche.md`, tous les domaines, facultatif)
+
+Un chapitre peut avoir un fichier `fiche.md` à côté de son `cours.md`. Le sommaire de l'API ajoute alors `fiche: true` au chapitre, et la fiche apparaît dans la matière « Fiches de révision » (une section par matière, sans les examens blancs) et dans le panneau de droite (bouton « Fiches », Ctrl+Maj+B).
+
+Une fiche est **l'essentiel du cours, sans les explications** : ce qu'on relit la veille de l'examen ou qu'on garde à côté d'un exercice.
+
+- Commence par `# <titre du chapitre>`, puis des sections `##`. Sections conseillées, selon le cours : `## Définitions`, `## Formules` (maths, combinatoire), `## Syntaxe` (code), `## Règles` (anglais), `## Méthodes`, `## Pièges`. Pas de section vide.
+- Très court : une ligne par notion (gras sur le mot défini, puis la définition), des tableaux pour comparer ou lister des formules, de petits blocs de code (3 à 8 lignes) pour la syntaxe. Pas d'exemple résolu, pas de « pourquoi », pas d'animation, pas d'image, pas de vidéo.
+- Tout ce qui sert dans les exercices et le quiz du chapitre doit y être (formule, règle, méthode), et rien qui ne soit pas dans le cours.
+- Formules en KaTeX (`$…$`, `$$…$$`) pour maths et combinatoire seulement ; ailleurs, code entre backticks (l'anglais contient des prix en `$`).
+- Code : blocs ```` ```rust ````, ```` ```python ````, ```` ```c ```` (colorés automatiquement).
+- Pas de fiche pour un chapitre qui n'apporte aucune notion nouvelle (entraînement type examen, examen blanc, révision générale).
+- Modèle : `contenu/maths/06-matrices/fiche.md`.
+
 ## Domaines de code (Rust, Python, C)
 
 Les trois langages ont **le même format**, seule l'extension des fichiers change : `.rs` (Rust), `.py` (Python), `.c` (C). Les exemples ci-dessous sont en Rust. **Après chaque ajout ou modification, lance `npm run sommaire`** : le site lit la liste des chapitres et des exercices dans `contenu/<langage>/sommaire.json`.

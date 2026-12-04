@@ -3,7 +3,9 @@ import { afficherExerciceCode } from './code/exercice.js';
 import { abandonner, demarrer, etatChrono, formaterDuree, mettreEnPause, tempsEcoule, terminer } from './chrono.js';
 import { avecChrono, avecFormules, avecSections, estDomaineCode } from './domaines.js';
 import { afficherExerciceMaths } from './maths/exercice.js';
+import { compterFiches, estMatiereFiches, MATIERE_FICHES, sectionDeFiche, sectionsFiches } from './fiches.js';
 import { dessinerMenu, dessinerProgressionGlobale } from './menu.js';
+import { creerPanneauFiches } from './panneau-fiches.js';
 import { notifier } from './notification.js';
 import { chargerFormules, echapper } from './outils.js';
 import { chapitresDeMatiere, cleExercice, compterProgression, trierParSection } from './parcours.js';
@@ -13,6 +15,7 @@ import { creerSynchroProgression } from './synchro-progression.js';
 import { afficherAccueil } from './vues/accueil.js';
 import { contenuPanneauChrono, mettreAJourTemps, widgetChrono } from './vues/chrono.js';
 import { afficherCours } from './vues/cours.js';
+import { afficherAccueilFiches, afficherFiche, cleSectionMenu, dessinerMenuFiches } from './vues/fiches.js';
 import { afficherQuiz } from './vues/quiz.js';
 import { afficherListeQuizDuJour, afficherQuizDuJour, dessinerLienQuizDuJour } from './vues/quiz-du-jour.js';
 import { afficherSupports } from './vues/supports.js';
@@ -28,6 +31,7 @@ const NOM_SITE = 'ESGI Entraînement';
 const etat = {
   matieres: [],
   chapitres: [],
+  sectionsFiches: [],
   ouverts: new Set(),
   navigation: 0,
   nettoyage: null,
@@ -61,6 +65,13 @@ function remplirChoixMatiere() {
 }
 
 function rafraichirMenu() {
+  if (estMatiereFiches(matiereCourante())) {
+    dessinerMenuFiches(menu, etat.sectionsFiches, etat.ouverts, location.hash);
+    dessinerProgressionGlobale(progressionGlobale, [], stockage.progression());
+    dessinerChrono();
+    rafraichirLienQuizDuJour();
+    return;
+  }
   dessinerMenu(menu, chapitresVisibles(), stockage.progression(), etat.ouverts, location.hash, matiereCourante(), { sections: avecSections(matiereCourante()) });
   dessinerProgressionGlobale(progressionGlobale, chapitresVisibles(), stockage.progression());
   dessinerChrono();
@@ -156,6 +167,12 @@ function creerContexte(numeroNavigation) {
     get tousLesChapitres() {
       return etat.chapitres;
     },
+    get sectionsFiches() {
+      return etat.sectionsFiches;
+    },
+    get nombreFiches() {
+      return compterFiches(etat.sectionsFiches);
+    },
     get progression() {
       return stockage.progression();
     },
@@ -220,7 +237,7 @@ function titrePage(route) {
     const matiere = etat.matieres.find((candidate) => candidate.id === matiereCourante());
     return matiere ? `${matiere.titre} · ${NOM_SITE}` : NOM_SITE;
   }
-  const pages = { cours: 'Cours', quiz: 'Quiz', supports: 'Supports originaux' };
+  const pages = { cours: 'Cours', quiz: 'Quiz', supports: 'Supports originaux', fiche: 'Fiche de révision' };
   const page = route.vue === 'exercice'
     ? chapitre.exercices.find((exercice) => exercice.id === route.exerciceId)?.titre ?? 'Exercice'
     : pages[route.vue] ?? 'Cours';
@@ -230,8 +247,12 @@ function titrePage(route) {
 function afficherVue(ctx, route) {
   if (route.vue === 'quiz-du-jour') return route.quizId ? afficherQuizDuJour(ctx, route.quizId) : afficherListeQuizDuJour(ctx);
   const chapitre = etat.chapitres.find((candidat) => candidat.cle === route.chapitreCle);
-  if (!route.vue || !route.chapitreCle) return afficherAccueil(ctx);
+  if (!route.vue || !route.chapitreCle) return estMatiereFiches(ctx.matiere) ? afficherAccueilFiches(ctx, etat.sectionsFiches) : afficherAccueil(ctx);
   if (!chapitre) throw new Error('Chapitre introuvable');
+  if (route.vue === 'fiche') {
+    if (!chapitre.fiche) throw new Error('Ce cours n’a pas encore de fiche de révision');
+    return afficherFiche(ctx, chapitre, etat.sectionsFiches);
+  }
   if (route.vue === 'cours') return afficherCours(ctx, chapitre);
   if (route.vue === 'quiz') return afficherQuiz(ctx, chapitre);
   if (route.vue === 'supports') return afficherSupports(ctx, chapitre, route.exerciceId);
@@ -254,14 +275,22 @@ async function afficherRoute() {
   }
 
   fermerMenuMobile();
+  panneauFiches.fermerSurTelephone();
   appliquerMenuRange();
   const route = lireRoute();
   const chapitre = etat.chapitres.find((candidat) => candidat.cle === route.chapitreCle);
-  if (chapitre && !chapitre.matieres.includes(matiereCourante())) stockage.choisirMatiere(chapitre.matieres[0]);
-  if (chapitre) etat.ouverts.add(chapitre.cle);
+  if (chapitre && route.vue === 'fiche') {
+    if (!estMatiereFiches(matiereCourante())) stockage.choisirMatiere(MATIERE_FICHES.id);
+    const section = sectionDeFiche(etat.sectionsFiches, chapitre.cle);
+    if (section) etat.ouverts.add(cleSectionMenu(section.matiere));
+  } else if (chapitre) {
+    if (!chapitre.matieres.includes(matiereCourante())) stockage.choisirMatiere(chapitre.matieres[0]);
+    etat.ouverts.add(chapitre.cle);
+  }
   if (!route.vue || (route.vue === 'quiz-du-jour' && !route.quizId)) oublierListeQuiz();
   remplirChoixMatiere();
   rafraichirMenu();
+  panneauFiches.rafraichir();
   document.title = titrePage(route);
   contenu.setAttribute('aria-busy', 'true');
 
@@ -302,6 +331,18 @@ menu.addEventListener('click', (evenement) => {
 const boutonMenu = document.getElementById('bouton-menu');
 const ecranEtroit = window.matchMedia('(max-width: 800px)');
 
+const panneauFiches = creerPanneauFiches({
+  panneau: document.getElementById('panneau-fiches'),
+  bouton: document.getElementById('bouton-fiches'),
+  stockage,
+  ecranEtroit,
+  sections: () => etat.sectionsFiches,
+  chapitreOuvert: () => trouverChapitre(lireRoute().chapitreCle),
+  matiereOuverte: () => matiereCourante(),
+});
+
+new ResizeObserver(([entree]) => contenu.classList.toggle('contenu-etroit', entree.contentRect.width < 860)).observe(contenu);
+
 function appliquerMenuRange() {
   const range = stockage.menuRange();
   document.body.classList.toggle('menu-range', range);
@@ -323,7 +364,9 @@ function basculerMenu() {
 
 boutonMenu.addEventListener('click', basculerMenu);
 document.querySelector('.disposition').addEventListener('click', (evenement) => {
-  if (ecranEtroit.matches && !evenement.target.closest('#menu-lateral')) fermerMenuMobile();
+  if (!ecranEtroit.matches) return;
+  if (!evenement.target.closest('#menu-lateral')) fermerMenuMobile();
+  if (!evenement.target.closest('#panneau-fiches')) panneauFiches.fermerSurTelephone();
 });
 
 document.addEventListener('keydown', (evenement) => {
@@ -331,10 +374,16 @@ document.addEventListener('keydown', (evenement) => {
     boutonMenu.focus();
     return;
   }
+  if (evenement.key === 'Escape' && ecranEtroit.matches && panneauFiches.fermerSurTelephone()) {
+    document.getElementById('bouton-fiches').focus();
+    return;
+  }
   const controle = evenement.ctrlKey || evenement.metaKey;
-  if (evenement.defaultPrevented || !controle || evenement.shiftKey || evenement.altKey || evenement.key.toLowerCase() !== 'b') return;
+  if (evenement.defaultPrevented || !controle || evenement.altKey || evenement.key.toLowerCase() !== 'b') return;
   evenement.preventDefault();
-  basculerMenu();
+  if (evenement.shiftKey) {
+    if (etat.sectionsFiches.length > 0) panneauFiches.basculer();
+  } else basculerMenu();
 });
 
 const boutonTheme = document.getElementById('bouton-theme');
@@ -395,6 +444,7 @@ creerSynchroProgression({
 stockage.surChangementExterne(() => {
   remplirChoixMatiere();
   rafraichirMenu();
+  panneauFiches.rafraichir();
   dessinerPanneauxChrono();
   appliquerTheme();
 });
@@ -404,6 +454,7 @@ try {
   const catalogue = await chargerCatalogue();
   etat.matieres = catalogue.matieres;
   etat.chapitres = catalogue.chapitres;
+  etat.sectionsFiches = sectionsFiches(catalogue.matieres, catalogue.chapitres);
   await afficherRoute();
 } catch (erreur) {
   contenu.removeAttribute('aria-busy');
