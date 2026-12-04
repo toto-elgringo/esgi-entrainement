@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { bornerLargeur, choixPanneau, compterFiches, estMatiereFiches, fichesVoisines, sectionDeFiche, sectionsFiches } from '../js/fiches.js';
+import { bornerLargeur, choixPanneau, compterFiches, estMatiereFiches, fichesVoisines, problemesFiche, sectionDeFiche, sectionsFiches } from '../js/fiches.js';
 
 const matieres = [
   { id: 'informatique', titre: 'Maths pour l’informatique' },
@@ -77,6 +77,20 @@ describe('fiches de révision', () => {
     assert.equal(bornerLargeur(512.4, 1600), 512);
     assert.equal(bornerLargeur(null, 500), 300);
     assert.equal(bornerLargeur(900, 400), 280);
+  });
+});
+
+describe('vérification d’une fiche', () => {
+  it('accepte une fiche correcte ou absente', () => {
+    assert.deepEqual(problemesFiche('# Matrices\n\n## Formules\n\n$A^T$', { formules: true }), []);
+    assert.deepEqual(problemesFiche(null), []);
+  });
+
+  it('signale une fiche vide, sans titre ou avec un « $ » ouvert', () => {
+    assert.deepEqual(problemesFiche('  \n'), ['fiche.md vide']);
+    assert.match(problemesFiche('## Formules')[0], /# Titre/);
+    assert.match(problemesFiche('# T\n\n$x^2', { formules: true })[0], /pas fermé/);
+    assert.deepEqual(problemesFiche('# T\n\nCoûte `$50`'), []);
   });
 });
 

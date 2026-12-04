@@ -1,3 +1,5 @@
+import { dollarsEquilibres } from './maths/validation.js';
+
 export const MATIERE_FICHES = { id: 'fiches', titre: 'Fiches de révision', domaine: null };
 
 const MATIERES_SANS_FICHES = ['examens-blancs', MATIERE_FICHES.id];
@@ -51,4 +53,13 @@ export function bornerLargeur(largeur, largeurFenetre) {
   const max = Math.max(LARGEUR_PANNEAU.min, Math.round(largeurFenetre * LARGEUR_PANNEAU.maxPart));
   if (!Number.isFinite(largeur)) return Math.min(LARGEUR_PANNEAU.defaut, max);
   return Math.min(Math.max(Math.round(largeur), LARGEUR_PANNEAU.min), max);
+}
+
+export function problemesFiche(texte, { formules = false } = {}) {
+  if (texte === null || texte === undefined) return [];
+  if (texte.trim() === '') return ['fiche.md vide'];
+  const problemes = [];
+  if (!/^# \S/.test(texte.trimStart())) problemes.push('fiche.md : doit commencer par « # Titre du chapitre »');
+  if (formules && !dollarsEquilibres(texte)) problemes.push('fiche.md : un « $ » n’est pas fermé');
+  return problemes;
 }
