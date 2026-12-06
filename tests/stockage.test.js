@@ -375,3 +375,41 @@ describe('signalement des changements', () => {
     assert.equal(JSON.parse(memoireLocale.getItem('esgi-entrainement')).codes.a, 'x');
   });
 });
+
+describe('matière propre à chaque onglet', () => {
+  it('deux onglets gardent chacun leur matière', () => {
+    const partagee = fausseMemoire();
+    const premier = creerStockage({ memoire: partagee, session: fausseMemoire(), delai: 0 });
+    const second = creerStockage({ memoire: partagee, session: fausseMemoire(), delai: 0 });
+    premier.choisirMatiere('rust');
+    premier.ecrireMaintenant();
+    second.recharger();
+    second.choisirMatiere('python');
+    second.ecrireMaintenant();
+    premier.recharger();
+    assert.equal(premier.matiere(), 'rust');
+    assert.equal(second.matiere(), 'python');
+  });
+
+  it('un nouvel onglet part de la dernière matière choisie', () => {
+    const partagee = fausseMemoire();
+    const premier = creerStockage({ memoire: partagee, session: fausseMemoire(), delai: 0 });
+    premier.choisirMatiere('rust');
+    premier.ecrireMaintenant();
+    assert.equal(creerStockage({ memoire: partagee, session: fausseMemoire() }).matiere(), 'rust');
+  });
+
+  it('un onglet rechargé retrouve sa matière, même sans matière choisie', () => {
+    const partagee = fausseMemoire();
+    const session = fausseMemoire();
+    const onglet = creerStockage({ memoire: partagee, session, delai: 0 });
+    onglet.choisirMatiere('rust');
+    onglet.ecrireMaintenant();
+    const autre = creerStockage({ memoire: partagee, session: fausseMemoire(), delai: 0 });
+    autre.choisirMatiere('python');
+    autre.ecrireMaintenant();
+    assert.equal(creerStockage({ memoire: partagee, session }).matiere(), 'rust');
+    onglet.choisirMatiere(null);
+    assert.equal(creerStockage({ memoire: partagee, session }).matiere(), null);
+  });
+});

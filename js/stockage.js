@@ -1,6 +1,7 @@
 import { PARTIES, PARTIES_GARDEES_A_ZERO } from './fusion-progression.js';
 
 const CLE = 'esgi-entrainement';
+const CLE_MATIERE_ONGLET = 'esgi-entrainement-matiere';
 const FORMAT = 'esgi-entrainement';
 const VERSION = 1;
 const DELAI_ECRITURE = 300;
@@ -48,8 +49,29 @@ function lireEtat(memoire) {
   }
 }
 
-export function creerStockage({ memoire = globalThis.localStorage, delai = DELAI_ECRITURE } = {}) {
+function lireMatiereOnglet(session) {
+  try {
+    const brut = session?.getItem(CLE_MATIERE_ONGLET);
+    if (brut === null || brut === undefined) return undefined;
+    const matiere = JSON.parse(brut);
+    return typeof matiere === 'string' ? matiere : null;
+  } catch {
+    return undefined;
+  }
+}
+
+function sessionDuNavigateur() {
+  try {
+    return globalThis.sessionStorage;
+  } catch {
+    return undefined;
+  }
+}
+
+export function creerStockage({ memoire = globalThis.localStorage, session = sessionDuNavigateur(), delai = DELAI_ECRITURE } = {}) {
   let etat = lireEtat(memoire);
+  const matiereSession = lireMatiereOnglet(session);
+  let matiereOnglet = matiereSession !== undefined ? matiereSession : (typeof etat.matiere === 'string' ? etat.matiere : null);
   let enAttente = [];
   let minuteur = null;
   let enErreur = false;
@@ -203,9 +225,13 @@ export function creerStockage({ memoire = globalThis.localStorage, delai = DELAI
       }, { touches: [{ partie: 'affichages', cle }] });
     },
 
-    matiere: () => etat.matiere,
+    matiere: () => matiereOnglet,
 
     choisirMatiere(matiere) {
+      matiereOnglet = matiere;
+      try {
+        session?.setItem(CLE_MATIERE_ONGLET, JSON.stringify(matiere));
+      } catch {}
       modifier((e) => {
         e.matiere = matiere;
       });
