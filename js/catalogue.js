@@ -114,7 +114,7 @@ export function chargerFichierCode(domaine, chapitreId, exerciceId, nom) {
 }
 
 export function prechargerExercice(exercice) {
-  if (!exercice?.chapitreCle) return Promise.resolve();
+  if (!exercice?.chapitreCle || Array.isArray(exercice.questions)) return Promise.resolve();
   const [domaine, chapitreId] = exercice.chapitreCle.split('/');
   if (!estDomaineCode(domaine)) return Promise.resolve();
   const { extension } = LANGAGES[langageDe(domaine)];

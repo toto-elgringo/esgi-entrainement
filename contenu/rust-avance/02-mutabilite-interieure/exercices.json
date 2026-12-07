@@ -1,0 +1,760 @@
+[
+  {
+    "id": "compteur-cell",
+    "titre": "Un compteur de vues avec Cell",
+    "difficulte": 1,
+    "enonce": "Une page compte ses vues, alors que sa méthode `afficher` ne prend que `&self`.\n\n```rust\nuse std::cell::Cell;\n\nstruct Page {\n    vues: Cell<u32>,\n}\n\nimpl Page {\n    fn afficher(&self) {\n        self.vues.set(self.vues.get() + 1);\n    }\n}\n\nfn main() {\n    let page = Page { vues: Cell::new(0) };\n    page.afficher();\n    page.afficher();\n    page.afficher();\n    println!(\"{}\", page.vues.get());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Quel nombre ce programme affiche-t-il ?",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Règle :** `get()` lit une **copie** de la valeur du `Cell`, `set(v)` la remplace. Il n'y a pas de `+=` sur un `Cell` : on lit, on calcule, on réécrit.\n\n**Pas à pas :**\n\n| Appel | `get()` lit | `set(...)` écrit | Contenu |\n|---|---|---|---|\n| `Cell::new(0)` | | | 0 |\n| 1er `afficher()` | 0 | 1 | 1 |\n| 2e `afficher()` | 1 | 2 | 2 |\n| 3e `afficher()` | 2 | 3 | 3 |\n\nLe programme affiche **3**.\n\n**Piège :** croire que la valeur ne peut pas changer parce que `page` n'est pas `mut` et que `afficher` prend `&self` : c'est justement ce que permet le `Cell`.\n\n**À retenir :** `case.set(case.get() + 1)` = ajouter 1 dans un `Cell`, même à travers un `&`."
+      },
+      {
+        "intitule": "Si le champ était un simple `vues: u32` et que `afficher` faisait `self.vues += 1;`, que se passerait-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : on ne peut pas modifier `self.vues` à travers une référence `&`",
+          "Ça compile et affiche aussi `3`",
+          "Ça compile, mais le programme panique au premier appel",
+          "Ça compile, mais chaque appel modifie une copie et le programme affiche `0`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `&self` est une référence **partagée** (lecture seule). Le compilateur refuse toute modification d'un champ normal à travers elle.\n\n**Pas à pas :**\n\n1. `afficher(&self)` reçoit `self` en lecture seule.\n2. `self.vues += 1` veut modifier un champ `u32` ordinaire.\n3. Le compilateur s'arrête : « cannot assign to `self.vues`, which is behind a `&` reference ».\n\n**Pièges :**\n\n- Ce n'est pas une panique : avec des références normales, les règles sont vérifiées **à la compilation**.\n- Rust ne modifie jamais une copie en cachette : il refuse.\n\n**À retenir :** un champ normal ne se modifie pas à travers `&self` ; un champ `Cell` ou `RefCell`, si."
+      },
+      {
+        "intitule": "Pourquoi ne pas simplement écrire `afficher(&mut self)` avec un champ `u32` ?",
+        "type": "choix",
+        "choix": [
+          "Ça marche ici, mais c'est parfois impossible : un trait impose `&self`, ou la page est partagée par des `Rc` qui ne donnent jamais de `&mut`",
+          "Parce que `&mut self` est interdit dans une méthode",
+          "Parce que `&mut self` ferait paniquer le programme",
+          "Parce que `&mut self` copierait toute la page à chaque appel"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** la mutabilité intérieure sert quand on **doit** modifier alors qu'on n'a qu'un `&`.\n\n**Pas à pas :**\n\n1. Ici, passer à `&mut self` (et `let mut page`) marcherait très bien.\n2. Mais si un trait impose la signature `fn afficher(&self)`, on ne peut pas la changer.\n3. Et si la page est partagée par plusieurs propriétaires (`Rc<Page>`), on n'obtient jamais de `&mut` : seulement des `&`.\n4. Dans ces cas-là, on range le champ dans une case (`Cell`, `RefCell`) qui accepte d'être modifiée à travers un `&`.\n\n**Pièges :** `&mut self` n'est ni interdit, ni dangereux, ni coûteux ; c'est même le premier choix quand il est possible.\n\n**À retenir :** commence par `&mut` ; prends la mutabilité intérieure seulement quand un `&` est imposé."
+      },
+      {
+        "intitule": "Pourquoi un `Cell` ne peut-il jamais faire paniquer le programme ?",
+        "type": "choix",
+        "choix": [
+          "Il ne donne jamais de référence vers son contenu : on copie la valeur dehors (`get`) ou on la remplace (`set`)",
+          "Parce que le compilateur vérifie chaque `set` à la compilation",
+          "Parce qu'il compte les emprunts pendant l'exécution, comme `RefCell`",
+          "Parce qu'un `Cell` ne peut contenir que des `bool`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un problème d'emprunt suppose qu'une **référence** vers le contenu existe pendant qu'on le modifie. `Cell` n'en donne jamais.\n\n**Pas à pas :**\n\n1. `get()` renvoie une **copie** : après la ligne, plus rien ne pointe dans la case.\n2. `set(v)` remplace d'un coup la valeur.\n3. Il n'y a donc jamais de lecture « en cours » au moment d'une écriture : rien à surveiller, aucun coût, aucune panique.\n\n**Pièges :**\n\n- C'est `RefCell` qui compte les emprunts pendant l'exécution (et qui peut paniquer).\n- `Cell` accepte d'autres types que `bool` (nombres, etc.), mais `get()` demande un type `Copy`.\n\n**À retenir :** `Cell` = copier dedans, copier dehors ; pas de référence, donc pas de panique."
+      }
+    ],
+    "indices": [
+      "Il n'y a pas de `+=` sur un `Cell` : `get()` lit, on ajoute, `set()` réécrit.",
+      "`&self` interdit de modifier un champ normal, mais pas un champ `Cell`."
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| Affichage | `3` (trois `set(get() + 1)`) |\n| Champ `u32` + `self.vues += 1` | erreur de compilation (modification à travers `&`) |\n| Pourquoi pas `&mut self` | parfois impossible : trait qui impose `&self`, ou valeur partagée par `Rc` |\n| Pas de panique avec `Cell` | il ne donne jamais de référence vers son contenu |"
+  },
+  {
+    "id": "replace-et-take",
+    "titre": "Récupérer l'ancienne valeur d'un Cell",
+    "difficulte": 1,
+    "enonce": "Un minuteur garde ses secondes et son état dans des `Cell`.\n\n```rust\nuse std::cell::Cell;\n\nstruct Minuteur {\n    secondes: Cell<u32>,\n    actif: Cell<bool>,\n}\n\nimpl Minuteur {\n    fn ajouter(&self, s: u32) {\n        self.secondes.set(self.secondes.get() + s);\n    }\n\n    fn arreter(&self) -> u32 {\n        self.actif.set(false);\n        self.secondes.take()\n    }\n}\n\nfn main() {\n    let m = Minuteur { secondes: Cell::new(0), actif: Cell::new(false) };\n    let avant = m.actif.replace(true);\n    m.ajouter(30);\n    m.ajouter(15);\n    let ancien = m.secondes.replace(60);\n    m.ajouter(5);\n    let total = m.arreter();\n    println!(\"{avant} {ancien} {total} {} {}\", m.secondes.get(), m.actif.get());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Que vaut `avant` ?",
+        "type": "choix",
+        "choix": [
+          "`false`",
+          "`true`",
+          "`()`",
+          "`None`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `replace(v)` met `v` dans la case **et renvoie l'ancienne valeur**.\n\n**Pas à pas :** `actif` vaut `false` au départ. `m.actif.replace(true)` écrit `true` et renvoie l'ancienne valeur : `avant` = **`false`**.\n\n**Pièges :**\n\n- `true` est la **nouvelle** valeur, pas celle qui est renvoyée.\n- `replace` renvoie la valeur elle-même, pas `()` ni un `Option`.\n\n**À retenir :** `replace(nouvelle)` = écrire + récupérer l'ancienne en une seule opération."
+      },
+      {
+        "intitule": "Que vaut `ancien` ?",
+        "type": "nombre",
+        "reponse": 45,
+        "explication": "**Règle :** même règle : `replace(60)` renvoie ce qu'il y avait avant.\n\n**Pas à pas :**\n\n| Ligne | Contenu de `secondes` |\n|---|---|\n| départ | 0 |\n| `ajouter(30)` | 30 |\n| `ajouter(15)` | 45 |\n| `replace(60)` → renvoie 45 | 60 |\n\n`ancien` = **45**.\n\n**Piège :** répondre 60 (la nouvelle valeur) ou 0 (la valeur de départ).\n\n**À retenir :** pour savoir ce que renvoie `replace`, regarde la case **juste avant** l'appel."
+      },
+      {
+        "intitule": "Que vaut `total` (renvoyé par `arreter`) ?",
+        "type": "nombre",
+        "reponse": 65,
+        "explication": "**Règle :** `take()` renvoie la valeur et laisse **la valeur par défaut** du type à la place (0 pour un `u32`).\n\n**Pas à pas :**\n\n1. Après `replace(60)`, la case vaut 60.\n2. `ajouter(5)` : 65.\n3. `arreter()` : `actif` passe à `false`, puis `take()` renvoie **65** et laisse 0.\n\n**Piège :** oublier le `ajouter(5)` placé après le `replace`, et répondre 60.\n\n**À retenir :** `take()` = `replace(valeur par défaut)` : on récupère tout et la case est remise à zéro."
+      },
+      {
+        "intitule": "Quelles sont les deux dernières valeurs affichées (`m.secondes.get()` et `m.actif.get()`) ?",
+        "type": "choix",
+        "choix": [
+          "`0` et `false`",
+          "`65` et `false`",
+          "`0` et `true`",
+          "`65` et `true`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** après `take()`, la case contient la valeur par défaut ; `set(false)` a fermé le minuteur.\n\n**Pas à pas :**\n\n| Case | Dernière opération | Valeur |\n|---|---|---|\n| `secondes` | `take()` dans `arreter` | 0 (défaut de `u32`) |\n| `actif` | `set(false)` dans `arreter` | `false` |\n\nLa ligne complète est `false 45 65 0 false`.\n\n**Pièges :**\n\n- `65` : `take` **vide** la case, il ne fait pas que lire.\n- `true` : le `replace(true)` du début a été écrasé par le `set(false)` de `arreter`.\n\n**À retenir :** `get` lit sans changer ; `take` lit et remet la valeur par défaut."
+      },
+      {
+        "intitule": "Pourquoi un `Cell<String>` ne permettrait-il pas d'écrire `nom.get()` ?",
+        "type": "choix",
+        "choix": [
+          "`get()` exige un type `Copy` ; une `String` n'est pas `Copy`, il faudrait un `RefCell`",
+          "Parce qu'un `Cell` ne peut contenir que des nombres",
+          "Ça compile, mais `get()` vide la chaîne",
+          "Ça compile, mais le programme panique si la chaîne est longue"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `get()` renvoie une **copie** de la valeur. Il n'est disponible que si le type est `Copy` (nombres, booléens...), c'est-à-dire copiable bit à bit sans risque.\n\n**Pas à pas :**\n\n1. Une `String` possède un texte sur le tas : la copier bit à bit donnerait deux propriétaires du même texte.\n2. Elle n'est donc pas `Copy`, et `Cell<String>` n'a pas de méthode `get` : erreur de compilation.\n3. `set`, `replace` et `take` restent possibles, mais pour **lire** une `String` partagée, on prend `RefCell<String>` et `borrow()`.\n\n**Pièges :**\n\n- Un `Cell` peut contenir une `String` ; c'est seulement `get()` qui manque.\n- Pas de panique ni de vidage : le code ne compile pas.\n\n**À retenir :** `Cell` pour les petites valeurs `Copy` ; pour `String` ou `Vec`, `RefCell`."
+      }
+    ],
+    "indices": [
+      "`replace` et `take` renvoient la valeur **d'avant**.",
+      "`take()` laisse 0 dans un `Cell<u32>`."
+    ],
+    "correction": "Le programme affiche `false 45 65 0 false`.\n\n| Valeur | Raison |\n|---|---|\n| `avant` = `false` | `replace(true)` renvoie l'ancien `false` |\n| `ancien` = 45 | 30 + 15, renvoyé par `replace(60)` |\n| `total` = 65 | 60 + 5, renvoyé par `take()` |\n| `secondes` = 0 | `take()` laisse la valeur par défaut |\n| `actif` = `false` | `set(false)` dans `arreter` |\n\n`get()` demande un type `Copy` : impossible sur un `Cell<String>`."
+  },
+  {
+    "id": "refcell-gardes",
+    "titre": "Les gardes de RefCell",
+    "difficulte": 1,
+    "enonce": "On lit et on modifie un vecteur rangé dans un `RefCell`.\n\n```rust\nuse std::cell::RefCell;\n\nfn main() {\n    let notes = RefCell::new(vec![10, 12]);\n    notes.borrow_mut().push(14);\n    let n = notes.borrow().len();\n    notes.borrow_mut().push(n as i32);\n    let lecture = notes.borrow();\n    let autre = notes.borrow();\n    println!(\"{:?} {}\", *lecture, autre.len());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche ce programme ?",
+        "type": "choix",
+        "choix": [
+          "`[10, 12, 14, 3] 4`",
+          "`[10, 12, 14, 2] 4`",
+          "`[10, 12, 14] 3`",
+          "Rien : il panique, car deux `borrow()` sont actifs en même temps"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `borrow_mut()` ouvre un accès en écriture, `borrow()` un accès en lecture. Plusieurs lectures en même temps sont permises.\n\n**Pas à pas :**\n\n| Ligne | Contenu |\n|---|---|\n| départ | `[10, 12]` |\n| `push(14)` | `[10, 12, 14]` |\n| `n = notes.borrow().len()` | n = 3 |\n| `push(n as i32)` | `[10, 12, 14, 3]` |\n| `lecture` et `autre` | deux lectures, longueur 4 |\n\nAffichage : `[10, 12, 14, 3] 4`.\n\n**Pièges :**\n\n- `n` est calculé **après** le `push(14)` : 3, pas 2.\n- Deux `borrow()` en même temps sont permis (plusieurs lecteurs) : pas de panique.\n\n**À retenir :** `RefCell` suit la même règle que `&` / `&mut` : plusieurs lectures **ou** une seule écriture."
+      },
+      {
+        "intitule": "Combien de lectures sont actives sur `notes` au moment du `println!` ?",
+        "type": "nombre",
+        "reponse": 2,
+        "explication": "**Règle :** un emprunt dure tant que son **garde** existe. Un garde rangé dans une variable vit jusqu'à la fin du bloc ; un garde temporaire meurt à la fin de sa ligne.\n\n**Pas à pas :**\n\n| Garde | Rangé dans une variable ? | Vivant au `println!` ? |\n|---|---|---|\n| `borrow_mut()` du `push(14)` | non | non |\n| `borrow()` du `.len()` | non | non |\n| `borrow_mut()` du `push(n)` | non | non |\n| `lecture` | oui | oui |\n| `autre` | oui | oui |\n\nIl y a **2** lectures actives.\n\n**Piège :** compter tous les `borrow()` du programme : ceux des lignes précédentes ont déjà été rendus.\n\n**À retenir :** pour savoir si un emprunt est actif, cherche si son garde existe encore."
+      },
+      {
+        "intitule": "Quel est le nom du type renvoyé par `borrow_mut()` (le garde d'écriture) ?",
+        "type": "texte",
+        "reponse": [
+          "RefMut",
+          "std::cell::RefMut",
+          "RefMut<Vec<i32>>"
+        ],
+        "explication": "**Règle :** `borrow()` renvoie un `Ref<T>` (se comporte comme un `&T`), `borrow_mut()` renvoie un `RefMut<T>` (se comporte comme un `&mut T`).\n\n**Pas à pas :** dans `notes.borrow_mut().push(14)`, `borrow_mut()` donne un `RefMut<Vec<i32>>` ; on appelle `push` à travers lui (il s'ouvre tout seul) ; à la fin de la ligne, il est détruit et l'écriture est rendue.\n\n**Piège :** répondre `Ref` (le garde de **lecture**) ou `&mut Vec<i32>` (ce n'est pas une simple référence : le garde prévient le `RefCell` quand il disparaît).\n\n**À retenir :** `Ref` = garde de lecture, `RefMut` = garde d'écriture ; l'emprunt dure tant que le garde vit."
+      },
+      {
+        "intitule": "On ajoute `notes.borrow_mut().push(0);` juste avant le `println!`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Ça compile, mais le programme panique à cette ligne (`RefCell already borrowed`)",
+          "Erreur de compilation : deux emprunts incompatibles",
+          "Ça marche : le `0` est ajouté au vecteur",
+          "Ça marche, mais le `0` n'apparaît que dans `autre`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `RefCell` vérifie les règles **pendant l'exécution**. Une écriture demandée pendant une lecture fait **paniquer**, le compilateur ne dit rien.\n\n**Pas à pas :**\n\n| Déjà actif | Demande | Résultat |\n|---|---|---|\n| `lecture` et `autre` (2 lectures) | `borrow_mut()` | panique |\n\nLe programme s'arrête avec le message `RefCell already borrowed`.\n\n**Pièges :**\n\n- Pas d'erreur de compilation : c'est tout le piège du `RefCell`, l'erreur n'arrive qu'en exécutant ce chemin.\n- L'écriture n'a jamais lieu : la panique arrive avant le `push`.\n\n**À retenir :** avec `RefCell`, une violation des règles d'emprunt = **panique**, pas erreur de compilation."
+      },
+      {
+        "intitule": "Pourquoi `notes.borrow_mut().push(n as i32)` ne panique-t-il pas, alors que `notes.borrow()` a été appelé juste avant ?",
+        "type": "choix",
+        "choix": [
+          "Le garde de `notes.borrow().len()` est un temporaire : il a disparu à la fin de sa ligne",
+          "Parce que `borrow()` et `borrow_mut()` ne se gênent jamais",
+          "Parce que `n` est une copie du vecteur",
+          "Parce que le compilateur a déplacé les lignes dans le bon ordre"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `let n = case.borrow().len();` ne garde que le **nombre** ; le garde n'est rangé nulle part et meurt à la fin de la ligne.\n\n**Pas à pas :**\n\n1. `notes.borrow()` crée un garde de lecture temporaire.\n2. `.len()` donne 3, copié dans `n`.\n3. Fin de la ligne : le garde disparaît, plus aucune lecture active.\n4. Ligne suivante : `borrow_mut()` trouve la case libre, OK.\n\n**Pièges :**\n\n- Une lecture et une écriture **en même temps** paniquent bien (question précédente).\n- `n` est un nombre, pas une copie du vecteur.\n- Le compilateur ne réordonne rien.\n\n**À retenir :** garde court = pas de conflit ; garde dans une variable = emprunt actif jusqu'à la fin du bloc."
+      }
+    ],
+    "indices": [
+      "Un garde non rangé dans une variable meurt à la fin de sa ligne.",
+      "Plusieurs lectures : OK ; une écriture pendant une lecture : panique."
+    ],
+    "correction": "- Affichage : `[10, 12, 14, 3] 4` (`n` vaut 3, calculé après le `push(14)`).\n- Au `println!`, 2 lectures actives : `lecture` et `autre`.\n- `borrow_mut()` renvoie un `RefMut`, `borrow()` un `Ref`.\n- Un `borrow_mut()` ajouté avant le `println!` compile mais panique : `RefCell already borrowed`.\n- Les gardes temporaires meurent à la fin de leur ligne : pas de conflit."
+  },
+  {
+    "id": "sortir-une-valeur",
+    "titre": "Faire sortir une valeur d'un RefCell",
+    "difficulte": 2,
+    "enonce": "Un historique garde des pages visitées et des scores.\n\n```rust\nuse std::cell::RefCell;\n\nstruct Historique {\n    pages: RefCell<Vec<String>>,\n    scores: RefCell<Vec<u32>>,\n}\n\nimpl Historique {\n    fn visiter(&self, page: &str, score: u32) {\n        self.pages.borrow_mut().push(page.to_string());\n        self.scores.borrow_mut().push(score);\n    }\n\n    fn derniere(&self) -> Option<String> {\n        self.pages.borrow().last().cloned()\n    }\n\n    fn meilleur(&self) -> Option<u32> {\n        self.scores.borrow().iter().max().copied()\n    }\n}\n\nfn main() {\n    let h = Historique { pages: RefCell::new(Vec::new()), scores: RefCell::new(Vec::new()) };\n    println!(\"{:?} {:?}\", h.derniere(), h.meilleur());\n    h.visiter(\"accueil\", 7);\n    h.visiter(\"profil\", 12);\n    h.visiter(\"aide\", 3);\n    println!(\"{:?} {:?}\", h.derniere(), h.meilleur());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche la première ligne ?",
+        "type": "choix",
+        "choix": [
+          "`None None`",
+          "`Some(\"\") Some(0)`",
+          "Rien : le programme panique sur un vecteur vide",
+          "`[] []`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** sur un vecteur vide, `last()` et `max()` renvoient `None` ; `.cloned()` et `.copied()` laissent un `None` tel quel.\n\n**Pas à pas :** au départ, les deux vecteurs sont vides. `last()` → `None` → `.cloned()` → `None`. `max()` → `None` → `.copied()` → `None`. Affichage : `None None`.\n\n**Pièges :** pas de valeur inventée (`\"\"`, `0`) et pas de panique : c'est le rôle de l'`Option`.\n\n**À retenir :** `first()`, `last()`, `max()` sur un vide = `None`, sans panique."
+      },
+      {
+        "intitule": "Qu'affiche la deuxième ligne ?",
+        "type": "choix",
+        "choix": [
+          "`Some(\"aide\") Some(12)`",
+          "`Some(\"accueil\") Some(12)`",
+          "`Some(\"aide\") Some(3)`",
+          "`Some(\"profil\") Some(12)`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `last()` donne le **dernier** élément ajouté ; `max()` le plus grand.\n\n**Pas à pas :**\n\n| Vecteur | Contenu | Résultat |\n|---|---|---|\n| `pages` | accueil, profil, aide | `last()` → `\"aide\"` |\n| `scores` | 7, 12, 3 | `max()` → 12 |\n\nAffichage : `Some(\"aide\") Some(12)`.\n\n**Pièges :** `\"accueil\"` est le premier, pas le dernier ; 3 est le dernier score, pas le meilleur ; `\"profil\"` correspond au meilleur score, mais `derniere` ne regarde pas les scores.\n\n**À retenir :** `last()` = dernier ajouté ; `max()` = plus grande valeur."
+      },
+      {
+        "intitule": "On change `derniere` en `fn derniere(&self) -> Option<&String> { self.pages.borrow().last() }`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : on renverrait une référence vers l'intérieur d'un garde qui disparaît à la fin de la fonction",
+          "Ça marche et c'est plus rapide, car on évite une copie",
+          "Ça compile, mais le programme panique au deuxième appel",
+          "Ça compile, mais renvoie toujours `None`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une référence obtenue à travers un `Ref` n'est valable que tant que ce garde existe. Un garde créé dans la fonction meurt à la fin de la fonction : la référence ne peut pas sortir.\n\n**Pas à pas :**\n\n1. `self.pages.borrow()` crée un garde temporaire.\n2. `.last()` donne un `Option<&String>` qui pointe **dans** le vecteur, à travers ce garde.\n3. À la sortie de la fonction, le garde est détruit : la référence pointerait vers un emprunt terminé.\n4. Le compilateur refuse : « cannot return value referencing temporary value ».\n\n**Pièges :**\n\n- Éviter la copie serait bien, mais c'est interdit ici.\n- Ce n'est pas une panique : c'est vérifié à la compilation.\n\n**À retenir :** pour faire sortir une valeur d'un `RefCell`, on renvoie une **copie** (`.cloned()`, `.copied()`), jamais une référence."
+      },
+      {
+        "intitule": "Pourquoi `meilleur` utilise `.copied()` alors que `derniere` utilise `.cloned()` ?",
+        "type": "choix",
+        "choix": [
+          "`u32` est `Copy` (copie simple) ; une `String` doit être clonée (un nouveau texte est fabriqué)",
+          "C'est une question de goût, les deux sont toujours interchangeables",
+          "`.copied()` est réservé aux vecteurs, `.cloned()` aux chaînes",
+          "`.cloned()` ne marche que dans un `RefCell`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `.copied()` transforme un `Option<&T>` en `Option<T>` pour un type `Copy` ; `.cloned()` fait pareil en appelant `clone()`, ce qui marche aussi pour les types non `Copy` comme `String`.\n\n**Pas à pas :**\n\n| Méthode | Type de l'élément | Outil |\n|---|---|---|\n| `meilleur` | `u32` (`Copy`) | `.copied()` |\n| `derniere` | `String` (pas `Copy`) | `.cloned()` (fabrique une `String` neuve) |\n\n`.copied()` sur un `Option<&String>` ne compile pas, car `String` n'est pas `Copy`.\n\n**Pièges :** ce n'est pas qu'une question de goût, et ces méthodes n'ont rien à voir avec `RefCell` : elles sont sur `Option`.\n\n**À retenir :** `.copied()` pour les nombres et booléens, `.cloned()` pour `String` et compagnie."
+      }
+    ],
+    "indices": [
+      "`last()` et `max()` donnent un `Option<&T>` : une référence **dans** le vecteur.",
+      "Le garde de `borrow()` meurt avant la sortie de la fonction : seule une copie peut sortir."
+    ],
+    "correction": "```text\nNone None\nSome(\"aide\") Some(12)\n```\n\n- Vecteurs vides : `None` partout, sans panique.\n- `last()` → `\"aide\"`, `max()` → 12.\n- Renvoyer `self.pages.borrow().last()` ne compile pas (référence vers un garde temporaire).\n- `.copied()` pour `u32` (`Copy`), `.cloned()` pour `String`."
+  },
+  {
+    "id": "duree-des-gardes",
+    "titre": "Combien de temps vit un garde ?",
+    "difficulte": 2,
+    "enonce": "On vérifie avec `try_borrow_mut()` et `try_borrow()` (qui répondent sans paniquer) si un emprunt serait possible à différents endroits.\n\n```rust\nuse std::cell::RefCell;\n\nfn main() {\n    let case = RefCell::new(vec![3, 6]);\n\n    if let Some(x) = case.borrow().first() {\n        println!(\"A : {x} {}\", case.try_borrow_mut().is_ok());\n    }\n\n    let premier = case.borrow().first().copied();\n    println!(\"B : {}\", case.try_borrow_mut().is_ok());\n\n    let garde = case.borrow_mut();\n    println!(\"C : {}\", case.try_borrow().is_ok());\n    drop(garde);\n\n    if let Some(v) = premier {\n        case.borrow_mut().push(v * 10);\n    }\n    println!(\"D : {:?}\", case.borrow());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche la ligne `A` ?",
+        "type": "choix",
+        "choix": [
+          "`A : 3 false`",
+          "`A : 3 true`",
+          "`A : 6 false`",
+          "Rien : le programme panique dans le `if let`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** dans `if let Some(x) = case.borrow().first() { ... }`, le garde de `borrow()` vit pendant **tout** le bloc du `if let` (`x` pointe dans le vecteur à travers lui).\n\n**Pas à pas :**\n\n1. `case.borrow()` ouvre une lecture ; `.first()` donne `Some(&3)`.\n2. Dans le bloc, la lecture est toujours active.\n3. `try_borrow_mut()` voit cette lecture : il renvoie `Err`, donc `is_ok()` = `false`.\n\nAffichage : `A : 3 false`.\n\n**Pièges :**\n\n- `true` : on croit que le garde est mort à la fin de la ligne du `if let` ; non, il dure tout le bloc.\n- Pas de panique : `try_borrow_mut` répond poliment au lieu de paniquer.\n- `first()` donne 3, pas 6.\n\n**À retenir :** méfie-toi des `if let` et `match` sur un `borrow()` : la lecture dure tout le bloc."
+      },
+      {
+        "intitule": "Qu'affiche la ligne `B` ?",
+        "type": "choix",
+        "choix": [
+          "`B : true`",
+          "`B : false`",
+          "`B : Some(3)`",
+          "Rien : le programme panique"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `let premier = case.borrow().first().copied();` garde une **copie** (`Some(3)`) ; le garde temporaire meurt à la fin de la ligne.\n\n**Pas à pas :**\n\n1. `borrow()` → `first()` → `Some(&3)` → `.copied()` → `Some(3)`, rangé dans `premier`.\n2. Fin de la ligne : plus aucune lecture active.\n3. `try_borrow_mut()` réussit → `is_ok()` = `true`.\n\n**Pièges :** `false` confondrait avec le cas du `if let` ; `Some(3)` est la valeur de `premier`, pas ce qu'affiche la ligne.\n\n**À retenir :** lis dans une variable (copie), le garde se relâche, et l'écriture devient possible."
+      },
+      {
+        "intitule": "Qu'affiche la ligne `C` ?",
+        "type": "choix",
+        "choix": [
+          "`C : false`",
+          "`C : true`",
+          "`C : Ok([3, 6])`",
+          "Rien : le programme panique"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** pendant une écriture active, **aucun** autre emprunt n'est permis, même une lecture.\n\n**Pas à pas :**\n\n| Déjà actif | Demande | Réponse |\n|---|---|---|\n| `garde` (écriture, rangée dans une variable) | `try_borrow()` | `Err` → `false` |\n\n**Pièges :**\n\n- `true` : une lecture est refusée pendant une écriture (seules les lectures se cumulent entre elles).\n- La ligne affiche le booléen de `is_ok()`, pas le vecteur.\n- Pas de panique grâce à `try_borrow` ; un simple `borrow()` ici, lui, paniquerait.\n\n**À retenir :** écriture active → `borrow()` et `borrow_mut()` sont tous les deux refusés."
+      },
+      {
+        "intitule": "Qu'affiche la ligne `D` ?",
+        "type": "choix",
+        "choix": [
+          "`D : [3, 6, 30]`",
+          "`D : [3, 6, 60]`",
+          "`D : [3, 6]`",
+          "Rien : le programme panique au `borrow_mut()`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** après `drop(garde)`, l'écriture est rendue ; `premier` est une copie qui ne bloque rien.\n\n**Pas à pas :**\n\n1. `drop(garde)` : plus aucun emprunt actif.\n2. `premier` vaut `Some(3)` → `v` = 3.\n3. `case.borrow_mut().push(30)` : la case est libre, OK.\n4. Le vecteur devient `[3, 6, 30]`.\n\n**Pièges :**\n\n- 60 viendrait du **dernier** élément ; `premier` a copié le premier (3).\n- Pas de panique : `drop(garde)` a libéré l'écriture avant.\n\n**À retenir :** `drop(garde)` relâche un emprunt avant la fin du bloc."
+      },
+      {
+        "intitule": "Dans le bloc du premier `if let`, on remplace `case.try_borrow_mut().is_ok()` par `case.borrow_mut().len()`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Ça compile, mais le programme panique à cette ligne (`RefCell already borrowed`)",
+          "Erreur de compilation : lecture et écriture en même temps",
+          "Ça marche et affiche `A : 3 2`",
+          "Ça marche, car `len()` ne modifie rien"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `RefCell` refuse une écriture pendant une lecture **à l'exécution** ; `borrow_mut()` panique au lieu de répondre `Err`.\n\n**Pas à pas :**\n\n1. Dans le bloc, la lecture du `if let` est toujours active (question A).\n2. `borrow_mut()` demande une écriture : refusée → **panique**.\n\n**Pièges :**\n\n- Le compilateur ne voit rien : avec `RefCell`, tout est vérifié pendant l'exécution.\n- Peu importe qu'on appelle ensuite `len()` (qui ne modifie rien) : c'est la **demande** d'écriture qui panique.\n\n**À retenir :** `try_borrow_mut()` répond `Err`, `borrow_mut()` panique ; le reste de la ligne ne change rien."
+      }
+    ],
+    "indices": [
+      "Un garde rangé dans une variable ou utilisé par un `if let` vit jusqu'à la fin du bloc.",
+      "Pendant une écriture, même la lecture est refusée."
+    ],
+    "correction": "```text\nA : 3 false\nB : true\nC : false\nD : [3, 6, 30]\n```\n\n| Écriture | Le garde vit... |\n|---|---|\n| `if let Some(x) = case.borrow().first() { ... }` | tout le bloc du `if let` |\n| `let premier = case.borrow().first().copied();` | la ligne seulement |\n| `let garde = case.borrow_mut();` | jusqu'à `drop(garde)` |\n\nUn `borrow_mut()` dans le bloc du `if let` compile mais panique."
+  },
+  {
+    "id": "try-borrow-sans-panique",
+    "titre": "Emprunter sans paniquer",
+    "difficulte": 2,
+    "enonce": "Deux fonctions préviennent au lieu de paniquer quand la liste est occupée.\n\n```rust\nuse std::cell::RefCell;\n\nfn ajouter_si_libre(liste: &RefCell<Vec<i32>>, valeur: i32) -> bool {\n    match liste.try_borrow_mut() {\n        Ok(mut l) => {\n            l.push(valeur);\n            true\n        }\n        Err(_) => false,\n    }\n}\n\nfn premier_si_lisible(liste: &RefCell<Vec<i32>>) -> Option<i32> {\n    let l = liste.try_borrow().ok()?;\n    l.first().copied()\n}\n\nfn main() {\n    let liste = RefCell::new(vec![7]);\n    println!(\"A : {} {:?}\", ajouter_si_libre(&liste, 8), premier_si_lisible(&liste));\n    let lecture = liste.borrow();\n    println!(\"B : {} {:?}\", ajouter_si_libre(&liste, 9), premier_si_lisible(&liste));\n    drop(lecture);\n    let ecriture = liste.borrow_mut();\n    println!(\"C : {} {:?}\", ajouter_si_libre(&liste, 10), premier_si_lisible(&liste));\n    drop(ecriture);\n    println!(\"D : {:?}\", liste.borrow());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Que renvoie `try_borrow_mut()` ?",
+        "type": "choix",
+        "choix": [
+          "Un `Result` : `Ok(garde)` si l'écriture est possible, `Err(...)` sinon",
+          "Un `Option` : `Some(garde)` ou `None`",
+          "Un `bool` : `true` si l'écriture est possible",
+          "Un garde, ou une panique si la case est occupée"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `try_borrow()` et `try_borrow_mut()` renvoient un `Result` : `Ok(garde)` quand l'emprunt est permis, `Err(...)` sinon. Ils ne paniquent jamais.\n\n**Pas à pas dans `ajouter_si_libre` :**\n\n1. `match liste.try_borrow_mut()` :\n2. `Ok(mut l)` : on a le garde d'écriture, on fait `push`, on répond `true` ;\n3. `Err(_)` : quelqu'un emprunte déjà, on répond `false` sans rien toucher.\n\n**Pièges :**\n\n- C'est un `Result`, pas un `Option` (on le transforme en `Option` avec `.ok()`, voir la question suivante).\n- Le `bool` est fabriqué par **notre** fonction, pas par `try_borrow_mut`.\n- C'est `borrow_mut()` (sans `try_`) qui panique.\n\n**À retenir :** `try_borrow*` = `Ok(garde)` ou `Err`, jamais de panique."
+      },
+      {
+        "intitule": "Que fait `liste.try_borrow().ok()?` dans `premier_si_lisible` ?",
+        "type": "choix",
+        "choix": [
+          "`.ok()` change le `Result` en `Option` ; le `?` renvoie `None` tout de suite si la lecture est refusée",
+          "`.ok()` vérifie que la liste n'est pas vide ; le `?` panique sinon",
+          "`.ok()` copie la liste ; le `?` affiche une erreur",
+          "`.ok()` attend que la liste soit libre"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `Result::ok()` transforme `Ok(x)` en `Some(x)` et `Err(_)` en `None`. Dans une fonction qui renvoie un `Option`, `?` sur `None` fait sortir de la fonction en renvoyant `None`.\n\n**Pas à pas :**\n\n| `try_borrow()` | `.ok()` | `?` |\n|---|---|---|\n| `Ok(garde)` | `Some(garde)` | donne `garde`, on continue |\n| `Err(...)` | `None` | `return None` tout de suite |\n\n**Pièges :** rien n'est vérifié sur le contenu, rien n'est copié, rien n'est attendu : un `RefCell` ne bloque jamais, il répond tout de suite.\n\n**À retenir :** `case.try_borrow().ok()?` = « `None` si c'est occupé »."
+      },
+      {
+        "intitule": "Qu'affiche la ligne `B` (une lecture est active) ?",
+        "type": "choix",
+        "choix": [
+          "`B : false Some(7)`",
+          "`B : true Some(7)`",
+          "`B : false None`",
+          "Rien : le programme panique"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** pendant une lecture, une autre lecture est permise, mais pas une écriture.\n\n**Pas à pas :**\n\n1. `lecture` garde une lecture active.\n2. `ajouter_si_libre(&liste, 9)` : `try_borrow_mut()` → `Err` → `false` (le 9 n'est pas ajouté).\n3. `premier_si_lisible` : `try_borrow()` → `Ok` (lectures multiples permises) → premier élément 7 → `Some(7)`.\n\n**Pièges :**\n\n- `true` : écrire pendant une lecture est refusé.\n- `None` : lire pendant une lecture est permis.\n\n**À retenir :** une lecture active bloque l'écriture, pas les autres lectures."
+      },
+      {
+        "intitule": "Qu'affiche la ligne `C` (une écriture est active) ?",
+        "type": "choix",
+        "choix": [
+          "`C : false None`",
+          "`C : false Some(7)`",
+          "`C : true None`",
+          "Rien : le programme panique"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** pendant une écriture, tout autre emprunt est refusé.\n\n**Pas à pas :**\n\n1. `ecriture` garde une écriture active.\n2. `ajouter_si_libre` : `try_borrow_mut()` → `Err` → `false`.\n3. `premier_si_lisible` : `try_borrow()` → `Err` → `.ok()` donne `None` → le `?` renvoie `None`.\n\n| Situation | écrire | lire |\n|---|---|---|\n| rien d'actif (A) | `true` | `Some(7)` |\n| une lecture (B) | `false` | `Some(7)` |\n| une écriture (C) | `false` | `None` |\n\n**Pièges :** `Some(7)` oublie que la lecture est refusée pendant une écriture ; pas de panique grâce aux `try_`.\n\n**À retenir :** une écriture active bloque tout le monde."
+      },
+      {
+        "intitule": "Qu'affiche la ligne `D` ?",
+        "type": "choix",
+        "choix": [
+          "`D : [7, 8]`",
+          "`D : [7, 8, 9, 10]`",
+          "`D : [7]`",
+          "`D : [7, 8, 9]`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `ajouter_si_libre` n'ajoute que si l'écriture est possible.\n\n**Pas à pas :**\n\n| Appel | Situation | Ajouté ? |\n|---|---|---|\n| `ajouter_si_libre(8)` (ligne A) | libre | oui |\n| `ajouter_si_libre(9)` (ligne B) | lecture active | non |\n| `ajouter_si_libre(10)` (ligne C) | écriture active | non |\n\nRésultat : `[7, 8]`.\n\n**Piège :** croire que les ajouts refusés sont « mis en attente » : ils sont simplement abandonnés.\n\n**À retenir :** quand `try_borrow_mut` échoue, rien n'est fait ; c'est à ton code de réessayer plus tard s'il le veut."
+      }
+    ],
+    "indices": [
+      "Lecture active : lire OK, écrire refusé. Écriture active : tout refusé.",
+      "`.ok()` transforme `Err` en `None`, et le `?` renvoie ce `None` tout de suite."
+    ],
+    "correction": "```text\nA : true Some(7)\nB : false Some(7)\nC : false None\nD : [7, 8]\n```\n\n- `try_borrow_mut()` / `try_borrow()` renvoient `Ok(garde)` ou `Err`, sans panique.\n- `.ok()?` : `None` immédiat si l'emprunt est refusé.\n- Seul l'ajout de 8 a réussi (case libre)."
+  },
+  {
+    "id": "cache-et-self",
+    "titre": "Un cache caché derrière &self",
+    "difficulte": 2,
+    "enonce": "Un calculateur de carrés retient les résultats déjà trouvés et compte ses vrais calculs.\n\n```rust\nuse std::cell::{Cell, RefCell};\nuse std::collections::HashMap;\n\nstruct Carres {\n    cache: RefCell<HashMap<u64, u64>>,\n    calculs: Cell<u32>,\n}\n\nimpl Carres {\n    fn carre(&self, n: u64) -> u64 {\n        let deja = self.cache.borrow().get(&n).copied();\n        if let Some(r) = deja {\n            return r;\n        }\n        self.calculs.set(self.calculs.get() + 1);\n        let r = n * n;\n        self.cache.borrow_mut().insert(n, r);\n        r\n    }\n}\n\nfn main() {\n    let c = Carres { cache: RefCell::new(HashMap::new()), calculs: Cell::new(0) };\n    let mut total = 0;\n    for n in [3, 4, 3, 5, 4, 3] {\n        total += c.carre(n);\n    }\n    println!(\"{total} {} {}\", c.calculs.get(), c.cache.borrow().len());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Combien de vrais calculs sont faits (valeur de `c.calculs.get()`) ?",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Règle :** la méthode suit toujours le même plan : chercher dans le cache ; si trouvé, renvoyer ; sinon, calculer, compter, ranger.\n\n**Pas à pas :**\n\n| Appel | Dans le cache ? | Action | `calculs` |\n|---|---|---|---|\n| `carre(3)` | non | calcule 9, range | 1 |\n| `carre(4)` | non | calcule 16, range | 2 |\n| `carre(3)` | oui | renvoie 9 | 2 |\n| `carre(5)` | non | calcule 25, range | 3 |\n| `carre(4)` | oui | renvoie 16 | 3 |\n| `carre(3)` | oui | renvoie 9 | 3 |\n\n**Piège :** répondre 6 (un calcul par appel) : le `return r;` sort avant de compter quand le résultat est déjà connu.\n\n**À retenir :** un cache = nombre de vrais calculs égal au nombre de valeurs **différentes** demandées."
+      },
+      {
+        "intitule": "Quelle valeur de `total` est affichée ?",
+        "type": "nombre",
+        "reponse": 84,
+        "explication": "**Règle :** le cache ne change pas le résultat, seulement le travail fait pour l'obtenir.\n\n**Pas à pas :** 9 + 16 + 9 + 25 + 16 + 9.\n\n| Étape | `total` |\n|---|---|\n| + 9 | 9 |\n| + 16 | 25 |\n| + 9 | 34 |\n| + 25 | 59 |\n| + 16 | 75 |\n| + 9 | 84 |\n\nLe programme affiche `84 3 3` : 84, 3 calculs, 3 entrées dans le cache (3, 4 et 5).\n\n**Piège :** n'additionner que les carrés calculés (9 + 16 + 25 = 50) : les réponses venues du cache comptent aussi.\n\n**À retenir :** un cache renvoie la même réponse qu'un vrai calcul, juste plus vite."
+      },
+      {
+        "intitule": "Pourquoi copier le résultat dans `deja` (avec `.copied()`) avant le `borrow_mut()` ?",
+        "type": "choix",
+        "choix": [
+          "Pour que le garde de lecture disparaisse à la fin de la ligne : le `borrow_mut()` plus bas ne trouve aucune lecture active",
+          "Parce que `HashMap::get` ne marche que sur une copie",
+          "Pour que le cache garde une copie de sauvegarde",
+          "Pour que `calculs` soit mis à jour"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une lecture encore active au moment d'un `borrow_mut()` fait paniquer. Il faut donc **lire, relâcher, puis écrire**.\n\n**Pas à pas :**\n\n1. `self.cache.borrow().get(&n)` donne un `Option<&u64>` : une référence **dans** la table, à travers le garde.\n2. `.copied()` en fait un `Option<u64>` : une simple copie, rangée dans `deja`.\n3. Fin de la ligne : le garde temporaire est détruit.\n4. Plus bas, `borrow_mut()` trouve la case libre : pas de panique.\n\n**Pièges :** `get` marche très bien sans copie ; la copie sert seulement à ne pas garder l'emprunt. Elle ne crée aucune sauvegarde et ne touche pas `calculs`.\n\n**À retenir :** chercher dans une variable (copie), relâcher, puis écrire : le plan sûr avec `RefCell`."
+      },
+      {
+        "intitule": "Pourquoi `calculs` est un `Cell<u32>` alors que `cache` est un `RefCell<HashMap<u64, u64>>` ?",
+        "type": "choix",
+        "choix": [
+          "Un `u32` est `Copy` : `get`/`set` suffisent ; une `HashMap` n'est pas `Copy` et doit être modifiée sur place, ce qui demande `RefCell`",
+          "`Cell` est réservé aux champs privés, `RefCell` aux champs publics",
+          "Une `HashMap` serait trop grosse pour la pile, alors que `RefCell` la met sur le tas",
+          "C'est indifférent : on pourrait échanger les deux sans rien changer"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `Cell` = copier dehors / remplacer, pour les petites valeurs `Copy`. `RefCell` = vraies références (`borrow`, `borrow_mut`) pour les valeurs qu'on modifie sur place (`String`, `Vec`, `HashMap`).\n\n**Pas à pas :**\n\n| Champ | Ce qu'on fait | Outil |\n|---|---|---|\n| `calculs` | lire un nombre, le réécrire + 1 | `Cell<u32>` |\n| `cache` | chercher, puis `insert` sur place | `RefCell<HashMap<...>>` |\n\nAvec un `Cell<HashMap<...>>`, impossible de faire `get()` (pas `Copy`) ni d'appeler `insert` sur place.\n\n**Pièges :** rien à voir avec la visibilité des champs ; `RefCell` ne déplace rien sur le tas ; les deux outils ne sont pas interchangeables.\n\n**À retenir :** `Copy` → `Cell` ; le reste → `RefCell`."
+      },
+      {
+        "intitule": "Explique avec tes mots comment `carre` peut modifier le cache alors qu'elle ne prend que `&self`.",
+        "type": "auto",
+        "reponse": "Le cache est rangé dans un `RefCell` et le compteur dans un `Cell` : c'est la **mutabilité intérieure**. Ces cases acceptent d'être modifiées à travers une référence partagée (`&`). Pour le `RefCell`, les règles d'emprunt (plusieurs lectures **ou** une seule écriture) sont vérifiées **pendant l'exécution** au lieu de la compilation : `borrow()` ouvre une lecture, `borrow_mut()` une écriture.\n\nVu de l'extérieur, `carre` a l'air de seulement répondre (`&self`, `c` n'est même pas `mut`) ; à l'intérieur, elle met à jour son cache et son compteur.",
+        "explication": "**Règle :** mutabilité intérieure = modifier à travers un `&` ; les règles restent les mêmes, mais elles sont vérifiées pendant l'exécution.\n\n**Pas à pas :**\n\n1. `c` n'est pas `mut`, `carre` prend `&self` : un champ normal serait refusé.\n2. `self.calculs.set(...)` : le `Cell` permet de remplacer le nombre.\n3. `self.cache.borrow_mut().insert(...)` : le `RefCell` donne un accès en écriture, vérifié à l'exécution.\n\n**Piège :** croire que `&self` est « trompé » en cachette : c'est un mécanisme prévu, et `RefCell` paniquerait si on violait la règle (d'où la copie dans `deja`).\n\n**À retenir :** un champ `Cell` ou `RefCell` permet à une méthode `&self` de tenir un compteur, un journal ou un cache."
+      }
+    ],
+    "indices": [
+      "Le `return r;` sort de la fonction **avant** de compter un calcul.",
+      "Lire dans une variable, relâcher, puis écrire."
+    ],
+    "correction": "- Le programme affiche `84 3 3`.\n- 3 vrais calculs (pour 3, 4 et 5) ; les autres réponses viennent du cache.\n- Total : 9 + 16 + 9 + 25 + 16 + 9 = 84.\n- `deja` est une copie : le garde de lecture meurt à la fin de la ligne, et le `borrow_mut()` plus bas est sans danger.\n- `Cell<u32>` pour un nombre `Copy`, `RefCell<HashMap>` pour une table modifiée sur place."
+  },
+  {
+    "id": "reserve-partagee",
+    "titre": "Une réserve partagée par plusieurs propriétaires",
+    "difficulte": 2,
+    "enonce": "Des stocks partagés (`Rc<RefCell<u32>>`) servent à faire des crêpes.\n\n```rust\nuse std::cell::RefCell;\nuse std::rc::Rc;\n\nfn retirer(stock: &Rc<RefCell<u32>>, quantite: u32) -> Result<(), String> {\n    let dispo = *stock.borrow();\n    if dispo < quantite {\n        return Err(format!(\"il manque {}\", quantite - dispo));\n    }\n    *stock.borrow_mut() -= quantite;\n    Ok(())\n}\n\nfn crepes(oeufs: &Rc<RefCell<u32>>, lait: &Rc<RefCell<u32>>) -> Result<(), String> {\n    retirer(oeufs, 2)?;\n    retirer(lait, 50)?;\n    Ok(())\n}\n\nfn main() {\n    let oeufs = Rc::new(RefCell::new(6));\n    let lait = Rc::new(RefCell::new(120));\n    let frigo = Rc::clone(&oeufs);\n    for _ in 0..3 {\n        println!(\"{:?}\", crepes(&frigo, &lait));\n    }\n    println!(\"{} {} {}\", oeufs.borrow(), lait.borrow(), Rc::strong_count(&oeufs));\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche le troisième tour de boucle ?",
+        "type": "choix",
+        "choix": [
+          "`Err(\"il manque 30\")`",
+          "`Ok(())`",
+          "`Err(\"il manque 2\")`",
+          "Rien : le programme panique"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `?` après `retirer(...)` veut dire : si c'est une `Err`, on arrête et on renvoie cette erreur ; sinon, on continue.\n\n**Pas à pas :**\n\n| Tour | Œufs | Lait | Résultat |\n|---|---|---|---|\n| départ | 6 | 120 | |\n| 1 | 6 ≥ 2 → 4 | 120 ≥ 50 → 70 | `Ok(())` |\n| 2 | 4 ≥ 2 → 2 | 70 ≥ 50 → 20 | `Ok(())` |\n| 3 | 2 ≥ 2 → 0 | 20 < 50 → erreur, il manque 50 − 20 = 30 | `Err(\"il manque 30\")` |\n\n**Pièges :**\n\n- Les œufs suffisent encore au 3e tour (2 ≥ 2) : c'est le lait qui manque.\n- Pas de panique : l'erreur est une valeur `Err` renvoyée, et les emprunts ne se chevauchent jamais.\n\n**À retenir :** une chaîne d'étapes avec `?` s'arrête à la première `Err`."
+      },
+      {
+        "intitule": "Combien d'œufs affiche la dernière ligne ?",
+        "type": "nombre",
+        "reponse": 0,
+        "explication": "**Règle :** `frigo` et `oeufs` sont deux propriétaires du **même** stock : ce qu'on retire via `frigo` se voit dans `oeufs`. Et l'ordre des étapes compte.\n\n**Pas à pas :** au 3e tour, `retirer(oeufs, 2)` réussit (2 → **0**) **avant** que `retirer(lait, 50)` échoue. Le `?` arrête la fonction, mais les œufs déjà retirés ne reviennent pas. La dernière ligne affiche `0 20 2`.\n\n**Pièges :**\n\n- 2 : on croit qu'une erreur annule tout ; non, rien n'est remis en place.\n- 6 : on croit que `frigo` est une copie ; non, `Rc::clone` partage la même case.\n\n**À retenir :** si une opération doit être « tout ou rien », fais d'abord l'étape qui peut échouer, ou vérifie tout avant de modifier."
+      },
+      {
+        "intitule": "Que vaut `Rc::strong_count(&oeufs)` à la fin ?",
+        "type": "nombre",
+        "reponse": 2,
+        "explication": "**Règle :** `strong_count` compte les `Rc` vivants vers la même valeur.\n\n**Pas à pas :**\n\n| Propriétaire | Vivant à la fin ? |\n|---|---|\n| `oeufs` | oui |\n| `frigo` (`Rc::clone(&oeufs)`) | oui |\n| `&frigo` passé à `crepes` | ce n'est qu'une référence, pas un `Rc` |\n\nTotal : **2**.\n\n**Piège :** compter les passages `&frigo` : une référence vers un `Rc` n'ajoute pas de propriétaire.\n\n**À retenir :** seul `Rc::clone` (ou `.clone()` sur un `Rc`) ajoute un propriétaire."
+      },
+      {
+        "intitule": "Pourquoi `retirer` commence-t-il par `let dispo = *stock.borrow();` ?",
+        "type": "choix",
+        "choix": [
+          "Pour copier la quantité dans une variable : le garde de lecture disparaît aussitôt, et le `borrow_mut()` plus bas ne panique pas",
+          "Pour faire une copie de sauvegarde du stock en cas d'erreur",
+          "Parce qu'on ne peut pas comparer un `RefCell` à un nombre",
+          "Pour bloquer le stock pendant toute la fonction"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** lis dans une variable avant de décider, puis écris. Le `*` copie le `u32` hors du garde.\n\n**Pas à pas :**\n\n1. `stock.borrow()` : un garde de lecture temporaire.\n2. `*` copie le nombre dans `dispo` ; fin de la ligne : le garde disparaît.\n3. `if dispo < quantite` : on décide sur la copie.\n4. `*stock.borrow_mut() -= quantite` : aucune lecture active, l'écriture passe.\n\n**Pièges :**\n\n- `dispo` n'est pas une sauvegarde : rien n'est restauré en cas d'erreur.\n- Le but est justement de **ne pas** garder le stock emprunté.\n\n**À retenir :** `let valeur = *case.borrow();` puis `*case.borrow_mut() = ...` : lecture courte, écriture ensuite."
+      },
+      {
+        "intitule": "Pourquoi `frigo` et `oeufs` voient-ils le même nombre d'œufs ?",
+        "type": "choix",
+        "choix": [
+          "`Rc::clone(&oeufs)` ne copie pas le stock : les deux `Rc` pointent vers le même `RefCell`",
+          "Parce que Rust synchronise les deux copies à chaque modification",
+          "Parce que `frigo` est une référence `&oeufs`",
+          "Ils ne voient pas le même nombre : `oeufs` reste à 6"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `Rc<RefCell<T>>` = une donnée **partagée et modifiable**. `Rc::clone` ajoute un propriétaire de la même case, `RefCell` permet de la modifier.\n\n**Pas à pas :**\n\n1. `Rc::new(RefCell::new(6))` : une seule case sur le tas.\n2. `frigo = Rc::clone(&oeufs)` : deuxième propriétaire de **cette** case.\n3. `crepes(&frigo, ...)` modifie la case ; `oeufs.borrow()` lit la même case : 0.\n\n**Pièges :** il n'existe pas deux copies à synchroniser ; `frigo` est un vrai `Rc` (propriétaire), pas une référence ; `oeufs` voit bien les retraits.\n\n**À retenir :** `Rc::clone` pour partager, `borrow_mut()` pour modifier : tous les propriétaires voient le changement."
+      }
+    ],
+    "indices": [
+      "Suis les deux stocks tour par tour ; le `?` s'arrête à la première erreur, sans annuler ce qui a déjà été fait.",
+      "`frigo` et `oeufs` sont deux `Rc` vers la même case."
+    ],
+    "correction": "```text\nOk(())\nOk(())\nErr(\"il manque 30\")\n0 20 2\n```\n\n- Au 3e tour, les œufs sont retirés (2 → 0), puis le lait manque (20 < 50) : `Err(\"il manque 30\")`. L'ordre compte : rien n'est remis en place.\n- `strong_count` = 2 (`oeufs` et `frigo`).\n- `let dispo = *stock.borrow();` copie la valeur : le garde disparaît avant le `borrow_mut()`."
+  },
+  {
+    "id": "ecouteurs-partages",
+    "titre": "Prévenir des écouteurs partagés",
+    "difficulte": 2,
+    "enonce": "Des écouteurs de types différents sont partagés avec `Rc<dyn Ecouteur>`. Attention : le compteur est mis deux fois dans la liste.\n\n```rust\nuse std::cell::{Cell, RefCell};\nuse std::rc::Rc;\n\ntrait Ecouteur {\n    fn entendre(&self, message: &str);\n}\n\nstruct Carnet {\n    notes: RefCell<Vec<String>>,\n}\n\nstruct Compteur {\n    fois: Cell<u32>,\n}\n\nimpl Ecouteur for Carnet {\n    fn entendre(&self, message: &str) {\n        self.notes.borrow_mut().push(message.to_uppercase());\n    }\n}\n\nimpl Ecouteur for Compteur {\n    fn entendre(&self, _message: &str) {\n        self.fois.set(self.fois.get() + 1);\n    }\n}\n\nfn sonner(ecouteurs: &[Rc<dyn Ecouteur>], message: &str) {\n    for e in ecouteurs {\n        e.entendre(message);\n    }\n}\n\nfn main() {\n    let carnet = Rc::new(Carnet { notes: RefCell::new(Vec::new()) });\n    let compteur = Rc::new(Compteur { fois: Cell::new(0) });\n    let ecouteurs: Vec<Rc<dyn Ecouteur>> = vec![carnet.clone(), compteur.clone(), compteur.clone()];\n    sonner(&ecouteurs, \"go\");\n    sonner(&ecouteurs[..1], \"stop\");\n    println!(\"{:?} {} {}\", carnet.notes.borrow(), compteur.fois.get(), Rc::strong_count(&compteur));\n}\n```",
+    "questions": [
+      {
+        "intitule": "Que contient `carnet.notes` à la fin ?",
+        "type": "choix",
+        "choix": [
+          "`[\"GO\", \"STOP\"]`",
+          "`[\"GO\"]`",
+          "`[\"go\", \"stop\"]`",
+          "`[\"GO\", \"GO\", \"STOP\"]`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `sonner` appelle `entendre` sur chaque écouteur de la tranche reçue, dans l'ordre. Le carnet range le message en majuscules.\n\n**Pas à pas :**\n\n1. `sonner(&ecouteurs, \"go\")` : la liste est [carnet, compteur, compteur] → le carnet note `\"GO\"`.\n2. `sonner(&ecouteurs[..1], \"stop\")` : `[..1]` ne garde que le premier élément, le carnet → il note `\"STOP\"`.\n\n**Pièges :**\n\n- `[\"GO\"]` oublie le deuxième appel, sur la tranche réduite au carnet.\n- `to_uppercase()` met en majuscules.\n- Le carnet n'est qu'une fois dans la liste : un seul `\"GO\"`.\n\n**À retenir :** `Vec<Rc<dyn Trait>>` + une boucle = prévenir chaque objet, dans l'ordre."
+      },
+      {
+        "intitule": "Que vaut `compteur.fois.get()` à la fin ?",
+        "type": "nombre",
+        "reponse": 2,
+        "explication": "**Règle :** le même compteur est rangé **deux fois** dans la liste (deux `Rc` vers la même valeur) : il est prévenu deux fois.\n\n**Pas à pas :**\n\n| Appel | Éléments parcourus | `fois` |\n|---|---|---|\n| `sonner(&ecouteurs, \"go\")` | carnet, compteur, compteur | 0 → 1 → 2 |\n| `sonner(&ecouteurs[..1], \"stop\")` | carnet seulement | 2 |\n\n**Pièges :** 1 si on croit que deux `Rc` vers le même compteur ne comptent qu'une fois ; 3 si on croit que le compteur reçoit aussi `\"stop\"`.\n\n**À retenir :** deux `Rc` vers la même valeur = deux accès au **même** état."
+      },
+      {
+        "intitule": "Que vaut `Rc::strong_count(&compteur)` à la fin ?",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Règle :** `compteur.clone()` sur un `Rc` fait la même chose que `Rc::clone(&compteur)` : un propriétaire de plus.\n\n**Pas à pas :**\n\n| Propriétaire | |\n|---|---|\n| la variable `compteur` | 1 |\n| 1er `compteur.clone()` dans le vecteur | 2 |\n| 2e `compteur.clone()` dans le vecteur | 3 |\n\nLe vecteur est toujours vivant à la fin : **3**. Le `println!` complet affiche `[\"GO\", \"STOP\"] 2 3`.\n\n**Piège :** croire que `clone()` copie le `Compteur` : il ne fait qu'ajouter un propriétaire.\n\n**À retenir :** sur un `Rc`, `.clone()` = +1 au compteur fort, même valeur."
+      },
+      {
+        "intitule": "Pourquoi `Carnet` et `Compteur` gardent-ils leur état dans un `RefCell` et un `Cell` ?",
+        "type": "choix",
+        "choix": [
+          "La méthode du trait ne prend que `&self`, et les objets sont partagés par des `Rc`, qui ne donnent jamais de `&mut`",
+          "Parce qu'un trait ne peut pas avoir de champs normaux",
+          "Parce que `Rc<dyn Ecouteur>` exige que tous les champs soient des `Cell`",
+          "Pour que les deux types aient la même taille"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** si un trait n'a que des méthodes `&self`, chaque type garde son état dans un `Cell` ou un `RefCell` pour pouvoir le changer.\n\n**Pas à pas :**\n\n1. `entendre(&self, ...)` : lecture seule, un champ normal ne pourrait pas changer.\n2. De plus, les objets sont dans des `Rc` : on n'obtient que des `&`.\n3. `Compteur` : un nombre `Copy` → `Cell<u32>` ; `Carnet` : un `Vec<String>` → `RefCell`.\n\n**Pièges :** un trait ne contient pas de champs (ce sont les types qui en ont) ; `Rc<dyn ...>` n'impose rien sur les champs ; et la taille n'a rien à voir : la boîte `Rc` règle déjà ça.\n\n**À retenir :** méthode `&self` + objet partagé = état dans `Cell` / `RefCell`."
+      },
+      {
+        "intitule": "Que se passe-t-il pour `carnet.clone()` dans le `vec![...]` ?",
+        "type": "choix",
+        "choix": [
+          "Un nouveau `Rc<Carnet>` vers le même carnet est créé, puis converti tout seul en `Rc<dyn Ecouteur>`",
+          "Le carnet est copié, et la copie est rangée dans le vecteur",
+          "Le carnet est déplacé dans le vecteur : `carnet` n'est plus utilisable ensuite",
+          "Erreur de compilation : un `Rc<Carnet>` n'est pas un `Rc<dyn Ecouteur>`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un `Rc<MonType>` se convertit tout seul en `Rc<dyn Trait>` si `MonType` implémente le trait et que le type attendu est connu (ici, `Vec<Rc<dyn Ecouteur>>`).\n\n**Pas à pas :**\n\n1. `carnet.clone()` : +1 propriétaire du **même** carnet.\n2. Le vecteur attend des `Rc<dyn Ecouteur>` : le `Rc<Carnet>` est converti.\n3. `main` garde sa variable `carnet` pour regarder le résultat à la fin (`carnet.notes.borrow()`).\n\n**Pièges :** rien n'est copié ; `carnet` n'est pas déplacé (c'est le clone qui part dans le vecteur) ; la conversion est acceptée parce que `Carnet` implémente `Ecouteur`.\n\n**À retenir :** garder un `Rc` dans `main` et donner un clone à la liste = on peut agir via la liste et regarder via `main`."
+      }
+    ],
+    "indices": [
+      "Le compteur est deux fois dans la liste ; `&ecouteurs[..1]` ne garde que le premier élément.",
+      "`.clone()` sur un `Rc` ajoute un propriétaire, sans copier."
+    ],
+    "correction": "Le programme affiche `[\"GO\", \"STOP\"] 2 3`.\n\n- Carnet : `\"GO\"` (1er appel), `\"STOP\"` (2e appel, tranche réduite au carnet).\n- Compteur : prévenu deux fois au 1er appel (il est deux fois dans la liste), pas au 2e : 2.\n- Propriétaires du compteur : la variable + 2 clones dans le vecteur = 3.\n- État dans `Cell` / `RefCell` car `entendre` prend `&self` et les objets sont partagés."
+  },
+  {
+    "id": "compteurs-fort-faible",
+    "titre": "Les deux compteurs d'un Rc",
+    "difficulte": 2,
+    "enonce": "On suit le compteur fort et le compteur faible d'une valeur partagée.\n\n```rust\nuse std::rc::Rc;\n\nfn comptes(rc: &Rc<String>) -> (usize, usize) {\n    (Rc::strong_count(rc), Rc::weak_count(rc))\n}\n\nfn main() {\n    let x = Rc::new(String::from(\"valeur\"));\n    let y = Rc::clone(&x);\n    let f1 = Rc::downgrade(&x);\n    let f2 = Rc::downgrade(&y);\n    println!(\"A : {:?}\", comptes(&x));\n    drop(y);\n    drop(f1);\n    println!(\"B : {:?}\", comptes(&x));\n    println!(\"C : {:?}\", f2.upgrade());\n    drop(x);\n    println!(\"D : {:?}\", f2.upgrade());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche la ligne `A` ?",
+        "type": "choix",
+        "choix": [
+          "`A : (2, 2)`",
+          "`A : (2, 1)`",
+          "`A : (4, 0)`",
+          "`A : (1, 1)`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `Rc::clone` → +1 fort ; `Rc::downgrade` → +1 faible. `x` et `y` pointent vers la **même** valeur : il n'y a qu'une paire de compteurs.\n\n**Pas à pas :**\n\n| Action | Forts | Faibles |\n|---|---|---|\n| `Rc::new` | 1 | 0 |\n| `Rc::clone(&x)` | 2 | 0 |\n| `Rc::downgrade(&x)` | 2 | 1 |\n| `Rc::downgrade(&y)` | 2 | 2 |\n\n**Pièges :**\n\n- `(2, 1)` : croire que `downgrade(&y)` compte pour une autre valeur que celle de `x`.\n- `(4, 0)` : un `downgrade` ne touche jamais le compteur fort.\n\n**À retenir :** un `downgrade` ne change jamais les forts, un `clone` ne change jamais les faibles."
+      },
+      {
+        "intitule": "Qu'affiche la ligne `B` ?",
+        "type": "choix",
+        "choix": [
+          "`B : (1, 1)`",
+          "`B : (2, 2)`",
+          "`B : (1, 2)`",
+          "`B : (0, 1)`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** chaque `drop` enlève 1 au bon compteur : `drop` d'un `Rc` → −1 fort ; `drop` d'un `Weak` → −1 faible.\n\n**Pas à pas :**\n\n| Action | Forts | Faibles |\n|---|---|---|\n| ligne A | 2 | 2 |\n| `drop(y)` | 1 | 2 |\n| `drop(f1)` | 1 | 1 |\n\n**Pièges :** `(0, 1)` : `x` est toujours vivant ; `(1, 2)` : on oublie que `drop(f1)` retire un faible.\n\n**À retenir :** suis les deux compteurs dans un tableau : chaque ligne change un seul des deux."
+      },
+      {
+        "intitule": "Qu'affiche la ligne `D`, après `drop(x)` ?",
+        "type": "choix",
+        "choix": [
+          "`D : None`",
+          "`D : Some(\"valeur\")`",
+          "Rien : le programme panique, car `f2` pointe vers une valeur libérée",
+          "Rien : erreur de compilation, `f2` a été créé à partir de `y` qui n'existe plus"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** la valeur est libérée quand les **forts** tombent à 0, même s'il reste des liens faibles. `upgrade()` renvoie alors `None`.\n\n**Pas à pas :**\n\n1. Ligne C : forts = 1 (`x`), `f2.upgrade()` donne `Some(\"valeur\")`.\n2. `drop(x)` : forts = 0 → la chaîne est libérée. `f2` existe encore, mais ne garde rien en vie.\n3. Ligne D : `f2.upgrade()` → `None`.\n\n**Pièges :**\n\n- Le `Weak` ne garde pas la valeur en vie : pas de `Some`.\n- Pas de panique : `upgrade()` est fait pour répondre `None`.\n- `f2` ne dépend pas de la variable `y` : il pointe vers la valeur, qui a vécu tant qu'il restait un fort (`x`).\n\n**À retenir :** la valeur meurt quand les forts tombent à 0 ; les `Weak` restants donnent alors `None`."
+      },
+      {
+        "intitule": "Quelle méthode d'un `Weak` essaie de retrouver un `Rc` vers la valeur ?",
+        "type": "texte",
+        "reponse": [
+          "upgrade",
+          "upgrade()",
+          ".upgrade()"
+        ],
+        "explication": "**Règle :** `weak.upgrade()` renvoie `Option<Rc<T>>` : `Some(rc)` si la valeur existe encore (avec un fort de plus tant que ce `Rc` vit), `None` sinon.\n\n**Pas à pas :** ligne C, `f2.upgrade()` → `Some(\"valeur\")` (la valeur vit, `x` la garde) ; ligne D → `None` (la valeur a été libérée).\n\n**Piège :** confondre avec `Rc::downgrade` (qui fait l'inverse : il crée un `Weak` à partir d'un `Rc`).\n\n**À retenir :** `Rc::downgrade` : `Rc` → `Weak` ; `weak.upgrade()` : `Weak` → `Option<Rc>`."
+      }
+    ],
+    "indices": [
+      "`x` et `y` partagent les mêmes compteurs : `downgrade(&y)` compte aussi pour `x`.",
+      "Seuls les forts gardent la valeur en vie."
+    ],
+    "correction": "```text\nA : (2, 2)\nB : (1, 1)\nC : Some(\"valeur\")\nD : None\n```\n\n| Action | Forts | Faibles |\n|---|---|---|\n| `new`, `clone` | 2 | 0 |\n| deux `downgrade` | 2 | 2 |\n| `drop(y)`, `drop(f1)` | 1 | 1 |\n| `drop(x)` | 0 → valeur libérée | |\n\n`upgrade()` donne `Some` tant qu'il reste un fort, `None` ensuite."
+  },
+  {
+    "id": "arbre-descendre-remonter",
+    "titre": "Descendre et remonter dans un arbre",
+    "difficulte": 3,
+    "enonce": "Un arbre de fichiers : le parent possède ses enfants (`Rc`), l'enfant connaît son parent (`Weak`). Une partie de l'arbre est créée dans un bloc.\n\n```rust\nuse std::cell::RefCell;\nuse std::rc::{Rc, Weak};\n\nstruct Noeud {\n    nom: String,\n    parent: RefCell<Weak<Noeud>>,\n    enfants: RefCell<Vec<Rc<Noeud>>>,\n}\n\nfn creer(nom: &str) -> Rc<Noeud> {\n    Rc::new(Noeud {\n        nom: nom.to_string(),\n        parent: RefCell::new(Weak::new()),\n        enfants: RefCell::new(Vec::new()),\n    })\n}\n\nfn relier(parent: &Rc<Noeud>, enfant: &Rc<Noeud>) {\n    parent.enfants.borrow_mut().push(Rc::clone(enfant));\n    *enfant.parent.borrow_mut() = Rc::downgrade(parent);\n}\n\nfn feuilles(noeud: &Rc<Noeud>) -> usize {\n    let enfants = noeud.enfants.borrow();\n    if enfants.is_empty() {\n        return 1;\n    }\n    enfants.iter().map(feuilles).sum()\n}\n\nfn ancetres(noeud: &Rc<Noeud>) -> Vec<String> {\n    let mut noms = Vec::new();\n    let mut courant = noeud.parent.borrow().upgrade();\n    while let Some(parent) = courant {\n        noms.push(parent.nom.clone());\n        courant = parent.parent.borrow().upgrade();\n    }\n    noms\n}\n\nfn main() {\n    let src = creer(\"src\");\n    let main_rs = creer(\"main.rs\");\n    {\n        let projet = creer(\"projet\");\n        let docs = creer(\"docs\");\n        let lib = creer(\"lib.rs\");\n        relier(&projet, &src);\n        relier(&projet, &docs);\n        relier(&src, &main_rs);\n        relier(&src, &lib);\n        println!(\"A : {}\", feuilles(&projet));\n        println!(\"B : {:?}\", ancetres(&main_rs));\n    }\n    println!(\"C : {:?}\", ancetres(&main_rs));\n    println!(\"D : {}\", feuilles(&src));\n}\n```",
+    "questions": [
+      {
+        "intitule": "Quel nombre affiche la ligne `A` ?",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Règle :** une feuille est un nœud sans enfant. `feuilles` descend récursivement : 1 pour un nœud sans enfant, sinon la somme des feuilles de ses enfants.\n\n```text\nprojet\n├── src\n│   ├── main.rs\n│   └── lib.rs\n└── docs\n```\n\n**Pas à pas :**\n\n| Appel | Enfants | Résultat |\n|---|---|---|\n| `feuilles(main.rs)`, `feuilles(lib.rs)` | aucun | 1 chacun |\n| `feuilles(src)` | main.rs, lib.rs | 2 |\n| `feuilles(docs)` | aucun | 1 |\n| `feuilles(projet)` | src, docs | 2 + 1 = **3** |\n\n**Pièges :** 5 compte tous les nœuds sauf la racine (ou 6 avec elle) : un nœud qui a des enfants n'est pas une feuille.\n\n**À retenir :** descendre = récursion sur `enfants.borrow()`, avec 1 pour un nœud sans enfant."
+      },
+      {
+        "intitule": "Qu'affiche la ligne `B` ?",
+        "type": "choix",
+        "choix": [
+          "`B : [\"src\", \"projet\"]`",
+          "`B : [\"projet\", \"src\"]`",
+          "`B : [\"main.rs\", \"src\", \"projet\"]`",
+          "`B : [\"src\"]`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** remonter = `while let Some(p) = ...upgrade()` : on note le parent, on passe à son parent, jusqu'à `None` (la racine).\n\n**Pas à pas :**\n\n| Tour | Nœud courant | On note |\n|---|---|---|\n| départ | parent de `main.rs` = `src` | |\n| 1 | `src` | `\"src\"`, puis parent de `src` = `projet` |\n| 2 | `projet` | `\"projet\"`, puis parent de `projet` = `None` |\n| fin | `None` | la boucle s'arrête |\n\nRésultat : `[\"src\", \"projet\"]`, du plus proche au plus loin.\n\n**Pièges :** l'ordre « depuis la racine » demanderait un `reverse()` ; le nœud de départ (`main.rs`) n'est pas noté, seulement ses ancêtres.\n\n**À retenir :** `ancetres` renvoie les noms du parent direct jusqu'à la racine."
+      },
+      {
+        "intitule": "Qu'affiche la ligne `C`, après la fin du bloc ?",
+        "type": "choix",
+        "choix": [
+          "`C : [\"src\"]`",
+          "`C : [\"src\", \"projet\"]`",
+          "`C : []`",
+          "Rien : le programme panique, car `projet` a été libéré"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une valeur meurt quand ses forts tombent à 0. Les liens vers un parent sont des `Weak` : ils ne le gardent pas en vie.\n\n**Pas à pas à la fin du bloc :**\n\n1. La variable `projet` disparaît. Ses seuls autres liens sont les `Weak` de `src` et `docs` → forts à 0 → `projet` est libéré.\n2. `src` est encore tenu par la variable `src` : il survit. Son lien vers `projet` donne maintenant `None`.\n3. `ancetres(main.rs)` : parent = `src` (vivant, noté) → parent de `src` = `None` → fin.\n\nRésultat : `[\"src\"]`.\n\n**Pièges :**\n\n- `[\"src\", \"projet\"]` : le `Weak` ne garde pas `projet` en vie.\n- `[]` : `src` vit toujours, et le lien de `main.rs` vers lui fonctionne.\n- Pas de panique : `upgrade()` répond `None`.\n\n**À retenir :** quand un parent disparaît, la remontée s'arrête simplement plus tôt."
+      },
+      {
+        "intitule": "Quel nombre affiche la ligne `D` ?",
+        "type": "nombre",
+        "reponse": 2,
+        "explication": "**Règle :** le parent **possède** ses enfants : tant que `src` vit, sa liste d'enfants (des `Rc`) garde `main.rs` et `lib.rs` en vie.\n\n**Pas à pas :**\n\n1. La variable `lib` a disparu à la fin du bloc, mais `lib.rs` est encore dans `src.enfants` : forts = 1, il vit.\n2. `main.rs` : la variable `main_rs` + la liste de `src` → vivant.\n3. `feuilles(src)` = 1 + 1 = **2**.\n\n**Pièges :** 1, en croyant que `lib.rs` est mort avec sa variable : la liste de `src` en est aussi propriétaire. 3 compterait encore `docs`, qui n'a jamais été sous `src`.\n\n**À retenir :** un enfant vit tant que son parent (ou quelqu'un d'autre) garde un `Rc` vers lui."
+      },
+      {
+        "intitule": "Dans `relier`, on oublie la deuxième ligne (`*enfant.parent.borrow_mut() = ...`). Que devient la ligne `B` ?",
+        "type": "choix",
+        "choix": [
+          "`B : []` : les enfants sont bien rangés, mais aucun ne connaît son parent",
+          "La ligne `B` ne change pas",
+          "Erreur de compilation : le champ `parent` n'est jamais rempli",
+          "Le programme panique dans `ancetres`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** lier un enfant à son parent demande **deux** écritures : l'enfant dans la liste du parent, **et** le parent dans l'enfant. En oublier une donne un arbre à moitié relié.\n\n**Pas à pas :**\n\n1. Sans la deuxième ligne, chaque `parent` reste `Weak::new()` (vide).\n2. `feuilles` marche toujours (la descente utilise seulement les listes d'enfants) : A vaut encore 3.\n3. `ancetres(main.rs)` : `upgrade()` sur un `Weak::new()` → `None` dès le départ → `[]`.\n\n**Pièges :** le compilateur ne voit pas l'oubli (le champ a déjà une valeur, le `Weak` vide) ; et `upgrade()` sur un lien vide répond `None`, sans panique.\n\n**À retenir :** `relier` = `push` dans les enfants **et** `Rc::downgrade` dans le parent de l'enfant."
+      }
+    ],
+    "indices": [
+      "Dessine l'arbre ; une feuille est un nœud sans enfant.",
+      "À la fin du bloc, demande-toi pour chaque nœud qui le possède encore (`Rc`)."
+    ],
+    "correction": "```text\nA : 3\nB : [\"src\", \"projet\"]\nC : [\"src\"]\nD : 2\n```\n\n- Feuilles de `projet` : `main.rs`, `lib.rs`, `docs` = 3.\n- Ancêtres de `main.rs` : `src`, puis `projet` (du plus proche au plus loin).\n- Fin du bloc : `projet` n'a plus de propriétaire fort, il est libéré ; `src` survit (sa variable), `lib.rs` aussi (liste de `src`).\n- Sans la deuxième ligne de `relier`, `ancetres` renverrait `[]`."
+  },
+  {
+    "id": "oncecell-et-choix",
+    "titre": "OnceCell, et quel outil choisir",
+    "difficulte": 3,
+    "enonce": "Une configuration est calculée une seule fois, à la première demande. Un `Cell` compte les appels de la fermeture.\n\n```rust\nuse std::cell::{Cell, OnceCell};\n\nfn main() {\n    let appels = Cell::new(0);\n    let config: OnceCell<String> = OnceCell::new();\n    println!(\"A : {:?}\", config.get());\n    let v1 = config.get_or_init(|| {\n        appels.set(appels.get() + 1);\n        String::from(\"dossier musique\")\n    });\n    println!(\"B : {v1}\");\n    let v2 = config.get_or_init(|| {\n        appels.set(appels.get() + 1);\n        String::from(\"autre\")\n    });\n    println!(\"C : {v2} {}\", appels.get());\n    println!(\"D : {:?}\", config.set(String::from(\"encore\")));\n}\n```\n\nLes deux dernières questions portent sur le choix d'un outil pour d'autres programmes.",
+    "questions": [
+      {
+        "intitule": "Qu'affiche la ligne `A` ?",
+        "type": "choix",
+        "choix": [
+          "`A : None`",
+          "`A : Some(\"\")`",
+          "`A : \"\"`",
+          "Rien : le programme panique, la case est vide"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `OnceCell<T>` est une case remplie **une seule fois**. Tant qu'elle est vide, `get()` renvoie `None`.\n\n**Pas à pas :** `OnceCell::new()` crée une case vide ; `config.get()` → `None`.\n\n**Pièges :** la case vide ne contient pas une chaîne vide : elle ne contient **rien** ; et `get()` ne panique pas, il renvoie un `Option`.\n\n**À retenir :** `OnceCell::get()` = `None` tant que la case n'est pas remplie."
+      },
+      {
+        "intitule": "Qu'affiche la ligne `C` ?",
+        "type": "choix",
+        "choix": [
+          "`C : dossier musique 1`",
+          "`C : autre 2`",
+          "`C : dossier musique 2`",
+          "`C : autre 1`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `get_or_init(f)` appelle la fermeture `f` **seulement si la case est vide**, range le résultat, et renvoie une référence vers la valeur. Si la case est pleine, il renvoie directement la valeur rangée, sans appeler `f`.\n\n**Pas à pas :**\n\n| Ligne | Case | Fermeture appelée ? | `appels` |\n|---|---|---|---|\n| 1er `get_or_init` | vide → `\"dossier musique\"` | oui | 1 |\n| 2e `get_or_init` | déjà pleine | **non** | 1 |\n\n`v2` vaut donc `\"dossier musique\"`, et la ligne affiche `C : dossier musique 1`.\n\n**Pièges :** `autre` n'est jamais rangé : la deuxième fermeture ne s'exécute pas, donc `appels` reste à 1.\n\n**À retenir :** `get_or_init` calcule une seule fois, ensuite il relit."
+      },
+      {
+        "intitule": "Qu'affiche la ligne `D` ?",
+        "type": "choix",
+        "choix": [
+          "`D : Err(\"encore\")`",
+          "`D : Ok(())`",
+          "`D : Err(\"dossier musique\")`",
+          "Rien : le programme panique, la case est déjà pleine"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `set(v)` sur un `OnceCell` déjà plein ne change rien et renvoie `Err(v)` : on récupère la valeur **refusée**.\n\n**Pas à pas :**\n\n1. La case contient `\"dossier musique\"`.\n2. `config.set(String::from(\"encore\"))` : refusé, la case garde son contenu.\n3. On récupère `Err(\"encore\")`.\n\n**Pièges :**\n\n- `Ok(())` ne serait renvoyé que sur une case vide.\n- L'erreur rend la valeur qu'on voulait mettre (`\"encore\"`), pas celle qui est déjà là.\n- Pas de panique : c'est un `Result`.\n\n**À retenir :** `OnceCell` = remplie une fois ; un `set` de trop rend `Err(valeur)`."
+      },
+      {
+        "intitule": "Un lecteur de musique garde la liste des derniers titres joués (`Vec<String>`), modifiée par `jouer(&self)` ; il n'y a qu'un seul propriétaire. Quel type pour ce champ ?",
+        "type": "choix",
+        "choix": [
+          "`RefCell<Vec<String>>`",
+          "`Cell<Vec<String>>`",
+          "`Rc<RefCell<Vec<String>>>`",
+          "`OnceCell<Vec<String>>`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `Copy` → `Cell` ; le reste → `RefCell` ; partagé → `Rc<RefCell>` ; une seule fois → `OnceCell`.\n\n**Pas à pas :**\n\n1. On modifie à travers `&self` → mutabilité intérieure.\n2. Un `Vec<String>` n'est pas `Copy` et on veut faire `push` sur place → `RefCell`.\n3. Un seul propriétaire → pas besoin de `Rc`.\n\n**Pièges :**\n\n- `Cell` ne permet pas de lire (`get`) un `Vec` ni de faire `push` sur place.\n- `Rc<RefCell<...>>` sert quand **plusieurs** propriétaires modifient.\n- `OnceCell` ne se remplit qu'une fois : impossible d'ajouter un titre à chaque écoute.\n\n**À retenir :** valeur non `Copy` modifiée via `&self`, un seul propriétaire = `RefCell<T>`."
+      },
+      {
+        "intitule": "Plusieurs **threads** partagent et modifient un même compteur. Quel outil choisir ?",
+        "type": "choix",
+        "choix": [
+          "`Arc<Mutex<u32>>`",
+          "`Rc<RefCell<u32>>`",
+          "`Rc<Cell<u32>>`",
+          "`RefCell<u32>`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `Rc`, `Cell` et `RefCell` ne marchent **que dans un seul thread**. Pour plusieurs threads, on utilise `Arc<Mutex<T>>` (vu dans le chapitre sur la concurrence).\n\n**Pas à pas :**\n\n1. Plusieurs propriétaires dans plusieurs threads → `Arc` (compteur protégé pour les threads).\n2. Modification partagée entre threads → `Mutex`, l'équivalent de `RefCell` pour les threads.\n\n**Pièges :** `Rc<RefCell<u32>>` et `Rc<Cell<u32>>` sont refusés par le compilateur dès qu'on essaie de les envoyer dans un autre thread ; un `RefCell` seul n'a même qu'un propriétaire.\n\n**À retenir :** threads = `Arc<Mutex<T>>` ; un seul thread = `Rc<RefCell<T>>`."
+      }
+    ],
+    "indices": [
+      "`get_or_init` n'appelle la fermeture que si la case est vide.",
+      "Pour choisir : `Copy` ou pas ? un ou plusieurs propriétaires ? un ou plusieurs threads ? une seule fois ?"
+    ],
+    "correction": "```text\nA : None\nB : dossier musique\nC : dossier musique 1\nD : Err(\"encore\")\n```\n\n| Besoin | Outil |\n|---|---|\n| petite valeur `Copy` modifiée via `&self` | `Cell<T>` |\n| `String`, `Vec` modifiés via `&self` | `RefCell<T>` |\n| plusieurs propriétaires qui modifient | `Rc<RefCell<T>>` |\n| valeur initialisée une seule fois | `OnceCell<T>` |\n| plusieurs threads | `Arc<Mutex<T>>` |"
+  }
+]

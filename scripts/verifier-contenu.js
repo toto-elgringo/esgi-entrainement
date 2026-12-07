@@ -166,6 +166,17 @@ async function verifierDomaineCode(domaine) {
     for (const probleme of problemesChapitre) console.log(`  ✗ ${probleme}`);
     if (problemesChapitre.length > 0) enErreur++;
 
+    const exercicesAReponses = await contenuCode.lireExercicesAReponses(dossier, chapitreId).catch((erreur) => erreur);
+    if (exercicesAReponses !== null) {
+      const problemes = exercicesAReponses instanceof Error ? [exercicesAReponses.message] : validerExercices(exercicesAReponses, { formules: false });
+      const nombre = Array.isArray(exercicesAReponses) ? exercicesAReponses.length : 0;
+      total += nombre;
+      console.log(`  ${problemes.length === 0 ? '✓' : '✗'} exercices.json (${nombre} exercices à réponses)`);
+      for (const probleme of problemes) console.log(`      - ${probleme}`);
+      if (problemes.length > 0) enErreur++;
+      continue;
+    }
+
     const idsExercices = (await contenuCode.listerIdsExercices(dossier, chapitreId)).filter((id) => id.startsWith(prefixeExercice));
     const resultats = await enParallele(
       idsExercices.map((exerciceId) => () => verifierExerciceCode(langage, dossier, chapitreId, exerciceId)),

@@ -5,7 +5,7 @@ Le site a deux sortes de domaines :
 | Domaine | Dossier | Matière | Exercices |
 |---|---|---|---|
 | `rust` | `contenu/rust/` | Rust | code Rust compilé par cargo |
-| `rust-avance` | `contenu/rust-avance/` | Rust avancé | code Rust compilé par cargo (même format que `rust`) |
+| `rust-avance` | `contenu/rust-avance/` | Rust avancé | questions de cours sur du code Rust (`exercices.json`, voir « Questions de cours dans un domaine de code ») |
 | `python` | `contenu/python/` | Scripting Python | code Python lancé par Python 3 |
 | `c` | `contenu/c/` | Algorithmique avancée | code C compilé par gcc |
 | `maths` | `contenu/maths/` | Maths pour l'informatique, Maths pour le big data | réponses (nombres, expressions…) |
@@ -284,6 +284,15 @@ int main(void) {
     return BILAN();
 }
 ```
+
+### Questions de cours dans un domaine de code (`exercices.json`)
+
+Un chapitre de code peut remplacer ses exercices de programmation par des **questions de cours** : lire un bout de code et expliquer ce qui se passe derrière. Il suffit d'un fichier `exercices.json` dans le dossier du chapitre (à côté de `cours.md`) : il a **exactement le format des domaines à réponses** (voir plus bas) et le dossier `exercices/` est alors ignoré. C'est le cas de tout `rust-avance` (pas de code à écrire à l'examen).
+
+- Le code à lire va dans l'`enonce` (bloc ```` ```rust ````), coloré comme le cours ; `intitule` et `choix` restent en Markdown en ligne.
+- Types conseillés : `choix` (sortie d'un programme, compile ou pas, quel outil choisir), `nombre` (valeur d'un compteur), `texte` (nom d'un trait ou d'une méthode), `auto` (« explique avec tes mots »).
+- Les boutons « Essayer » du cours et l'état des outils restent ceux du langage.
+- `npm run sommaire` puis `npm run verifier-contenu -- rust-avance` contrôlent le format et que chaque réponse de référence est acceptée.
 
 ### `sortie.txt`
 

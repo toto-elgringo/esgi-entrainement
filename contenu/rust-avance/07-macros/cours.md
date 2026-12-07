@@ -549,7 +549,7 @@ Le premier bras est le **cas de base** (un seul élément). Le deuxième prend l
 
 En remontant : `2 * (3 * 4) = 2 * 12 = 24`. Pour `produit!(5)`, on tombe tout de suite dans le cas de base : `5`.
 
-Pourquoi le bras 2 utilise `+` et pas `*` : il faut **au moins une** valeur dans le reste. Avec `*`, l'appel `produit!(5)` correspondrait aussi au bras 2 (avec un reste vide), et `produit!()` serait rappelé sans aucun bras pour l'accepter.
+Pourquoi le bras 2 utilise `+` et pas `*` : `+` veut dire « **au moins une** valeur dans le reste », ce qui décrit exactement ce bras. Avec `*`, les appels normaux marcheraient encore (`produit!(5)` n'a pas de virgule, il ne peut entrer que dans le bras 1), mais un appel comme `produit!(5,)` entrerait dans le bras 2 avec un reste vide et rappellerait `produit!()`, qu'aucun bras n'accepte : l'erreur arriverait plus loin et serait moins claire.
 
 L'ordre des bras compte : le cas de base est placé en premier pour qu'un seul élément s'arrête là.
 

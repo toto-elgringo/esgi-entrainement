@@ -1,0 +1,636 @@
+[
+  {
+    "id": "cinq-pouvoirs",
+    "titre": "Repérer les 5 pouvoirs d'unsafe",
+    "difficulte": 1,
+    "enonce": "Les lignes marquées `// A` à `// F` font chacune une opération différente.\n\n```rust\nstatic mut VISITES: u32 = 0;\n\nunion Valeur {\n    entier: u32,\n    flottant: f32,\n}\n\nfn main() {\n    let n = 42;\n    let p = &n as *const i32; // A\n    let nul = p.is_null(); // B\n    let v = Valeur { flottant: 0.5 }; // C\n    let lu = unsafe { *p }; // D\n    unsafe { VISITES += 1 }; // E\n    let bits = unsafe { v.entier }; // F\n    let total = unsafe { VISITES };\n    println!(\"{nul} {lu} {total} {bits:#x}\");\n}\n```",
+    "questions": [
+      {
+        "intitule": "Parmi les six lignes `A` à `F`, combien utilisent un des 5 pouvoirs d'`unsafe` (et ont donc besoin d'un bloc `unsafe`) ?",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Règle :** `unsafe` débloque seulement 5 opérations : (1) déréférencer un pointeur brut, (2) appeler une fonction `unsafe`, (3) lire ou modifier un `static mut`, (4) implémenter un trait `unsafe`, (5) **lire** un champ d'`union`.\n\n**Pas à pas :**\n\n| Ligne | Opération | Pouvoir ? |\n|---|---|---|\n| A | créer un pointeur brut | non, on ne lit rien |\n| B | tester si l'adresse est nulle | non, on ne lit pas la valeur pointée |\n| C | **écrire** un champ d'union | non, seule la lecture compte |\n| D | lire à travers `p` | oui, n°1 |\n| E | modifier `VISITES`, un `static mut` | oui, n°3 |\n| F | **lire** le champ `entier` d'une union | oui, n°5 |\n\nTotal : 3 lignes (D, E, F).\n\n**Pièges :** compter A (créer un pointeur est sûr) ou C (écrire dans une union est sûr).\n\n**À retenir :** avant d'écrire `unsafe`, demande-toi lequel des 5 pouvoirs tu utilises ; si aucun, `unsafe` est inutile."
+      },
+      {
+        "intitule": "Quel pouvoir utilise la ligne `E` ?",
+        "type": "choix",
+        "choix": [
+          "Lire ou modifier un `static mut`",
+          "Déréférencer un pointeur brut",
+          "Appeler une fonction `unsafe`",
+          "Lire un champ d'union"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une variable globale modifiable (`static mut`) est dangereuse : deux threads pourraient la modifier en même temps (course de données). La lire ou la modifier est donc le pouvoir n°3.\n\n**Pas à pas :** `VISITES` est déclarée `static mut VISITES: u32 = 0;`. La ligne E fait `VISITES += 1` : elle la lit et la modifie. Même la simple lecture `let total = unsafe { VISITES };` plus bas demande `unsafe`.\n\n**Pièges :** il n'y a aucun pointeur ni aucun appel de fonction sur cette ligne, et `VISITES` n'est pas un champ d'union.\n\n**À retenir :** `static mut` = pouvoir n°3, en lecture comme en écriture."
+      },
+      {
+        "intitule": "Pourquoi la ligne `C` (`Valeur { flottant: 0.5 }`) ne demande-t-elle pas `unsafe`, alors que la ligne `F` (`v.entier`) en demande ?",
+        "type": "choix",
+        "choix": [
+          "Écrire un champ d'union est sûr ; c'est la lecture qui réinterprète les octets avec un autre type",
+          "Parce que `f32` est un type sûr et `u32` non",
+          "Parce que la ligne `C` est dans `main` et pas dans un bloc",
+          "Les deux demandent `unsafe`, mais le compilateur oublie la ligne `C`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une union range tous ses champs **au même endroit** de la mémoire. Écrire un champ remplit simplement ces octets. Lire un champ revient à **réinterpréter** les octets avec le type de ce champ : c'est le pouvoir n°5, donc `unsafe`.\n\n**Pas à pas :**\n\n1. Ligne C : on range `0.5` (un `f32`) dans les 4 octets de l'union. Rien n'est lu, aucun risque.\n2. Ligne F : on lit les **mêmes** 4 octets comme un `u32`. Le compilateur ne sait pas si ces octets ont un sens pour ce type : c'est à nous de le garantir.\n3. Ici, ça marche : on obtient les bits de `0.5`, `0x3f000000`.\n\n**Pièges :** `f32` et `u32` sont tous les deux des types ordinaires. Le compilateur n'oublie rien : la règle porte uniquement sur la **lecture**.\n\n**À retenir :** union : écrire = sûr, lire = `unsafe`."
+      },
+      {
+        "intitule": "On écrit `let nombre: i32 = String::from(\"a\");` à l'intérieur d'un bloc `unsafe`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation `mismatched types` : `unsafe` ne désactive pas la vérification des types",
+          "Ça compile, car `unsafe` désactive les vérifications",
+          "Ça compile, mais le programme plante à l'exécution",
+          "Ça compile avec un simple avertissement"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `unsafe` **ajoute** 5 permissions, il n'enlève **aucune** vérification : types, propriété et emprunts restent vérifiés comme partout.\n\n**Pas à pas :**\n\n1. On essaie de mettre une `String` dans une variable de type `i32`.\n2. Le bloc est `unsafe`, mais ce n'est aucun des 5 pouvoirs.\n3. Le compilateur refuse donc normalement : `mismatched types`.\n\nDe même, utiliser une valeur déplacée ou prendre deux `&mut` en même temps reste refusé dans un bloc `unsafe`.\n\n**Pièges :** croire que `unsafe` « éteint » le compilateur. C'est l'idée fausse la plus fréquente sur ce mot-clé.\n\n**À retenir :** `unsafe` = 5 pouvoirs en plus, zéro vérification en moins."
+      }
+    ],
+    "indices": [
+      "Les 5 pouvoirs : déréférencer un pointeur brut, appeler une fonction `unsafe`, lire/modifier un `static mut`, implémenter un trait `unsafe`, lire un champ d'union.",
+      "Créer un pointeur et tester s'il est nul ne lisent rien ; écrire dans une union non plus."
+    ],
+    "correction": "Le programme affiche `false 42 1 0x3f000000`.\n\n| Ligne | `unsafe` ? | Raison |\n|---|---|---|\n| A `&n as *const i32` | non | créer un pointeur est sûr |\n| B `p.is_null()` | non | on teste l'adresse, pas la valeur |\n| C `Valeur { flottant: 0.5 }` | non | écrire un champ d'union est sûr |\n| D `*p` | **oui** | pouvoir n°1 |\n| E `VISITES += 1` | **oui** | pouvoir n°3 (`static mut`) |\n| F `v.entier` | **oui** | pouvoir n°5 (lire une union) |\n\n3 lignes demandent `unsafe`. Et dans un bloc `unsafe`, les types restent vérifiés : `let nombre: i32 = String::from(\"a\");` donne `mismatched types`."
+  },
+  {
+    "id": "pointeurs-bruts",
+    "titre": "Créer et utiliser des pointeurs bruts",
+    "difficulte": 1,
+    "enonce": "On modifie `x` à travers des pointeurs bruts.\n\n```rust\nfn ajouter(n: &mut i32, combien: i32) {\n    let p = n as *mut i32;\n    // SAFETY: p vient d'une référence &mut valide, utilisée seule ici\n    unsafe {\n        *p += combien;\n    }\n}\n\nfn main() {\n    let mut x = 3;\n    let p = &mut x as *mut i32;\n    println!(\"{}\", p.is_null());\n    // SAFETY: p vient de x, qui est en vie et n'est pas emprunté ailleurs\n    unsafe {\n        *p *= 2;\n        *p += 1;\n    }\n    ajouter(&mut x, 4);\n    println!(\"{x}\");\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche ce programme ?",
+        "type": "choix",
+        "choix": [
+          "`false` puis `11`",
+          "`false` puis `7`",
+          "`true` puis `11`",
+          "`false` puis `3`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** écrire à travers un pointeur brut (`*p = ...`) modifie vraiment la variable pointée.\n\n**Pas à pas :**\n\n| Étape | Code | `x` |\n|---|---|---|\n| départ | `let mut x = 3` | 3 |\n| test | `p.is_null()` : `p` vient de `&mut x`, il n'est pas nul | affiche `false` |\n| 1 | `*p *= 2` | 6 |\n| 2 | `*p += 1` | 7 |\n| 3 | `ajouter(&mut x, 4)` : `*p += 4` dans la fonction | 11 |\n\nAffichage : `false` puis `11`.\n\n**Pièges :** oublier l'appel à `ajouter` (on trouverait 7), ou croire que modifier `*p` ne touche pas `x` (on garderait 3). Un pointeur obtenu à partir d'une vraie variable n'est jamais nul.\n\n**À retenir :** `*p` à travers un pointeur brut lit ou écrit la vraie donnée, exactement comme une référence."
+      },
+      {
+        "intitule": "On enlève le bloc `unsafe { ... }` dans `main` (on garde `*p *= 2;` et `*p += 1;`). Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : déréférencer un pointeur brut demande un bloc `unsafe`",
+          "Ça compile : le pointeur a été créé dans `main`, donc il est sûr",
+          "Ça compile, mais `x` n'est pas modifié",
+          "Erreur de compilation sur la ligne `let p = &mut x as *mut i32;`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** **créer** un pointeur brut est sûr ; le **lire ou l'écrire** (le déréférencer) est le pouvoir n°1, qui demande `unsafe`.\n\n**Pas à pas :**\n\n1. `let p = &mut x as *mut i32;` : on convertit une référence en pointeur. Rien n'est lu : aucune erreur ici.\n2. `*p *= 2;` lit et écrit à travers le pointeur. Sans bloc `unsafe`, le compilateur refuse : `dereference of raw pointer is unsafe and requires unsafe block`.\n\n**Pièges :** le compilateur ne suit pas d'où vient un pointeur brut : il ne peut pas savoir qu'il est valide, même si c'est évident pour nous. La ligne de création, elle, compile très bien.\n\n**À retenir :** `as *mut T` pour créer (sûr), `*p` pour lire ou écrire (dans `unsafe`)."
+      },
+      {
+        "intitule": "Dans `ajouter`, on écrit `let p = &mut n as *mut i32;` au lieu de `n as *mut i32`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : `&mut n` est une référence vers la référence (`&mut &mut i32`), qu'on ne peut pas convertir en `*mut i32`",
+          "Ça marche pareil, le `&mut` en plus est ignoré",
+          "Ça compile, mais `x` n'est plus modifié",
+          "Ça compile, mais le pointeur est nul"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** quand on a **déjà** une référence (le paramètre `n: &mut i32`), on la convertit directement avec `n as *mut i32`, sans remettre de `&`.\n\n**Pas à pas :**\n\n1. `n` est de type `&mut i32`.\n2. `&mut n` prend une référence vers **la variable `n`**, qui est elle-même une référence : type `&mut &mut i32`.\n3. On ne peut pas convertir ça en `*mut i32` : le compilateur refuse avec `casting &mut &mut i32 as *mut i32 is invalid`.\n\n**Pièges :** le `&mut` en trop n'est jamais ignoré : il change le type. Et rien ne compile, donc rien ne s'exécute.\n\n**À retenir :** référence déjà en main → `n as *mut i32` ; variable → `&mut x as *mut i32`."
+      },
+      {
+        "intitule": "Laquelle de ces phrases est vraie pour un pointeur brut `*const T`, comparé à une référence `&T` ?",
+        "type": "choix",
+        "choix": [
+          "Il peut être nul, et rien ne garantit qu'il désigne une donnée valide",
+          "Il suit les mêmes règles d'emprunt qu'une référence",
+          "On peut le lire librement, sans `unsafe`",
+          "Il est toujours non nul et valide, comme une référence"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :**\n\n| | Référence `&T` | Pointeur brut `*const T` |\n|---|---|---|\n| Peut être nul | non | oui |\n| Garanti valide | oui | non |\n| Règles d'emprunt | oui | non |\n| Déréférencement | libre | `unsafe` |\n\n**Pas à pas :** un pointeur brut est une simple **adresse**, sans aucune garantie. Il peut être nul, pointer vers une donnée déjà libérée (pointeur **périmé**), et deux `*mut` peuvent viser la même donnée sans que le compilateur ne dise rien.\n\n**Pièges :** les trois autres phrases décrivent une **référence**, pas un pointeur brut.\n\n**À retenir :** référence = garanties vérifiées par le compilateur ; pointeur brut = aucune garantie, c'est toi qui vérifies."
+      },
+      {
+        "intitule": "`main` appelle `ajouter(&mut x, 4)` sans bloc `unsafe`. Pourquoi est-ce permis ?",
+        "type": "choix",
+        "choix": [
+          "`ajouter` est une fonction normale (pas `unsafe fn`) : son `unsafe` est caché dedans, et il est correct car la référence reçue est forcément valide",
+          "Parce que `x` est déclarée `mut`",
+          "Parce que l'appel est après le bloc `unsafe` de `main`",
+          "Ce n'est pas permis : il faudrait écrire `unsafe { ajouter(&mut x, 4) }`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** on peut cacher de l'`unsafe` **à l'intérieur** d'une fonction normale. Si la fonction garantit elle-même que son bloc `unsafe` est correct, ceux qui l'appellent n'ont rien à vérifier.\n\n**Pas à pas :**\n\n1. `ajouter` reçoit `n: &mut i32`, une **référence** : le compilateur garantit déjà qu'elle est valide et unique.\n2. Le pointeur `p` vient de cette référence et n'est utilisé que dans la fonction.\n3. Le bloc `unsafe` est donc toujours correct, quel que soit l'appelant : la fonction n'a pas besoin d'être `unsafe fn`.\n4. Appeler une fonction normale n'est pas un des 5 pouvoirs : pas de bloc `unsafe` dans `main`.\n\n**Pièges :** `mut` n'a rien à voir avec `unsafe`. Il ne faut un bloc `unsafe` à l'appel que pour une `unsafe fn`.\n\n**À retenir :** une fonction normale qui contient un `unsafe` correct est une **API sûre** : on l'appelle sans `unsafe`."
+      }
+    ],
+    "indices": [
+      "Suis la valeur de `x` ligne par ligne : chaque `*p` modifie la vraie variable.",
+      "Créer un pointeur = sûr ; le déréférencer = `unsafe`. Un `&mut` de trop change le type."
+    ],
+    "correction": "Le programme affiche `false` puis `11` (3 → 6 → 7 → 11).\n\n- Sans bloc `unsafe`, `*p *= 2` est refusé : `dereference of raw pointer is unsafe and requires unsafe block`.\n- `&mut n as *mut i32` avec `n: &mut i32` est refusé : `casting &mut &mut i32 as *mut i32 is invalid`. Il faut `n as *mut i32`.\n- Un pointeur brut peut être nul, n'est pas garanti valide et échappe aux règles d'emprunt.\n- `ajouter` est une API sûre : son `unsafe` est correct grâce à la référence reçue, donc on l'appelle sans `unsafe`."
+  },
+  {
+    "id": "fonction-unsafe-read-write",
+    "titre": "Une unsafe fn avec ptr::read et ptr::write",
+    "difficulte": 2,
+    "enonce": "`echanger` échange deux valeurs à travers des pointeurs bruts.\n\n```rust\nuse std::ptr;\n\nunsafe fn echanger(a: *mut i32, b: *mut i32) {\n    // SAFETY: l'appelant garantit que a et b sont valides et distincts\n    unsafe {\n        let ancien = ptr::read(a);\n        ptr::write(a, ptr::read(b));\n        ptr::write(b, ancien);\n    }\n}\n\nfn main() {\n    let mut x = 8;\n    let mut y = 5;\n    // SAFETY: x et y sont deux variables vivantes et distinctes\n    unsafe {\n        echanger(&mut x, &mut y);\n    }\n    println!(\"{x} {y}\");\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche ce programme ?",
+        "type": "choix",
+        "choix": [
+          "`5 8`",
+          "`8 5`",
+          "`5 5`",
+          "`8 8`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `ptr::read(p)` lit la valeur pointée et en renvoie une copie ; `ptr::write(p, v)` écrit `v` à l'adresse `p` en écrasant l'ancienne valeur.\n\n**Pas à pas :**\n\n| Étape | Code | `x` | `y` | `ancien` |\n|---|---|---|---|---|\n| départ | | 8 | 5 | |\n| 1 | `ancien = read(a)` | 8 | 5 | 8 |\n| 2 | `write(a, read(b))` | 5 | 5 | 8 |\n| 3 | `write(b, ancien)` | 5 | 8 | 8 |\n\nAffichage : `5 8`.\n\n**Pièges :** `8 5` voudrait dire que rien n'a changé ; or `&mut x` devient tout seul un `*mut i32` qui vise vraiment `x`. `5 5` est le résultat **sans** la variable `ancien` (question suivante).\n\n**À retenir :** pour échanger, on sauve d'abord une valeur dans une variable temporaire."
+      },
+      {
+        "intitule": "On supprime `ancien` et on remplace la dernière ligne par `ptr::write(b, ptr::read(a));`. Qu'affiche alors le programme ?",
+        "type": "choix",
+        "choix": [
+          "`5 5`",
+          "`5 8`",
+          "`8 8`",
+          "`8 5`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `ptr::write` **écrase** l'ancienne valeur : une fois `a` réécrit, sa valeur de départ est perdue.\n\n**Pas à pas :**\n\n| Étape | Code | `x` | `y` |\n|---|---|---|---|\n| départ | | 8 | 5 |\n| 1 | `write(a, read(b))` | 5 | 5 |\n| 2 | `write(b, read(a))` : `read(a)` vaut maintenant 5 | 5 | 5 |\n\nAffichage : `5 5`. Le 8 de départ a disparu à l'étape 1.\n\n**Piège :** penser que `read(a)` redonne l'ancienne valeur 8. Il lit ce qu'il y a **maintenant** à l'adresse.\n\n**À retenir :** sans variable temporaire, la première écriture détruit une des deux valeurs."
+      },
+      {
+        "intitule": "Pourquoi `echanger` est-elle déclarée `unsafe fn` ?",
+        "type": "choix",
+        "choix": [
+          "Elle reçoit des pointeurs bruts et ne peut pas vérifier qu'ils sont valides : c'est à l'appelant de le garantir",
+          "Parce qu'elle contient un bloc `unsafe`",
+          "Parce que `ptr::read` et `ptr::write` sont lentes",
+          "Pour que le compilateur vérifie lui-même les pointeurs à chaque appel"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `unsafe fn` veut dire « **l'appelant** doit respecter des conditions que le compilateur ne voit pas ». On rend une fonction `unsafe` si un seul appel avec de mauvais arguments peut provoquer un comportement indéfini.\n\n**Pas à pas :**\n\n1. `echanger` reçoit deux `*mut i32` : elle ne peut pas savoir s'ils sont nuls, périmés ou s'ils visent la même case.\n2. Un appel avec un mauvais pointeur ferait lire ou écrire n'importe où : comportement indéfini.\n3. Elle ne peut pas le vérifier elle-même, donc elle le **demande** à l'appelant : `unsafe fn`.\n\n**Pièges :** contenir un bloc `unsafe` ne suffit pas à rendre une fonction `unsafe` (une API sûre en contient aussi). Le compilateur ne vérifie **rien** de plus : c'est l'inverse, la responsabilité passe à l'appelant.\n\n**À retenir :** `unsafe fn` = « appelle-moi seulement si tu garantis les conditions »."
+      },
+      {
+        "intitule": "Dans `main`, on enlève le bloc `unsafe` autour de `echanger(&mut x, &mut y);`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : appeler une fonction `unsafe` demande un bloc `unsafe`",
+          "Ça compile : `&mut x` et `&mut y` sont des références valides",
+          "Ça compile avec un avertissement",
+          "Le programme panique à l'exécution"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** appeler une fonction ou une méthode `unsafe` est le pouvoir n°2 : l'appel doit être dans un bloc `unsafe`.\n\n**Pas à pas :**\n\n1. `echanger` est une `unsafe fn`.\n2. Sans bloc, le compilateur refuse : `call to unsafe function echanger is unsafe and requires unsafe block`.\n3. Le bloc `unsafe` dans `main`, avec son `// SAFETY:`, est l'endroit où l'appelant **prend la responsabilité** : ici, `x` et `y` sont vivantes et distinctes.\n\n**Pièges :** le compilateur ne regarde pas si les arguments sont de bonnes références : la règle porte sur la fonction appelée. Et c'est une vraie erreur, pas un avertissement.\n\n**À retenir :** une `unsafe fn` s'appelle toujours dans un bloc `unsafe`."
+      },
+      {
+        "intitule": "En édition 2024, on enlève le bloc `unsafe { ... }` **à l'intérieur** de `echanger` (en gardant `unsafe fn`). Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Ça compile, mais avec un avertissement : dans une `unsafe fn`, les opérations dangereuses doivent quand même être dans un bloc `unsafe`",
+          "Rien : une `unsafe fn` est entièrement `unsafe`, aucun bloc n'est attendu",
+          "Erreur de compilation : `ptr::read` n'existe pas hors d'un bloc",
+          "La fonction devient sûre à appeler"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** depuis l'édition 2024, le corps d'une `unsafe fn` n'est **plus** un grand bloc `unsafe`. Chaque opération dangereuse doit être entourée d'un bloc `unsafe { ... }`, sinon le compilateur avertit (`unsafe_op_in_unsafe_fn`).\n\n**Pas à pas :**\n\n1. Sans le bloc intérieur, les appels à `ptr::read` et `ptr::write` (fonctions `unsafe`) sont faits « à nu ».\n2. Le compilateur affiche un avertissement par appel : `call to unsafe function std::ptr::read is unsafe and requires unsafe block`.\n3. Le programme compile quand même et affiche toujours `5 8`.\n\nCette règle garde chaque opération risquée **bien visible**, même dans une `unsafe fn`.\n\n**Pièges :** l'ancienne règle (« tout le corps est `unsafe` ») n'est plus celle de l'édition 2024. Et enlever le bloc ne change rien au fait que la fonction reste `unsafe` à appeler.\n\n**À retenir :** `unsafe fn` = l'appelant garantit ; dans son corps, chaque opération dangereuse a quand même son bloc `unsafe`."
+      }
+    ],
+    "indices": [
+      "Fais un tableau `x` / `y` / `ancien` après chaque ligne de `echanger`.",
+      "`ptr::write` écrase la valeur ; une `unsafe fn` s'appelle dans un bloc `unsafe`, et son corps a ses propres blocs `unsafe` en édition 2024."
+    ],
+    "correction": "Le programme affiche `5 8`.\n\n| Étape | `x` | `y` | `ancien` |\n|---|---|---|---|\n| départ | 8 | 5 | |\n| `ancien = read(a)` | 8 | 5 | 8 |\n| `write(a, read(b))` | 5 | 5 | 8 |\n| `write(b, ancien)` | 5 | 8 | 8 |\n\n- Sans `ancien`, on obtient `5 5` : la valeur 8 est écrasée.\n- `echanger` est `unsafe fn` car elle ne peut pas vérifier ses pointeurs.\n- L'appel sans bloc `unsafe` est refusé (`call to unsafe function echanger is unsafe and requires unsafe block`).\n- Sans bloc `unsafe` dans son corps : compile, mais avertissements (`unsafe_op_in_unsafe_fn`, édition 2024)."
+  },
+  {
+    "id": "avancer-un-pointeur",
+    "titre": "p.add(n) et la liste du // SAFETY:",
+    "difficulte": 2,
+    "enonce": "On lit les cases d'un `Vec<u64>` à travers un pointeur.\n\n```rust\nfn main() {\n    let notes: Vec<u64> = vec![12, 15, 9, 18];\n    let p = notes.as_ptr();\n    // SAFETY: notes a 4 éléments, donc l'indice 1 est valide, et notes vit jusqu'à la fin\n    let deuxieme = unsafe { *p.add(1) };\n    // SAFETY: notes.len() - 1 vaut 3, le dernier indice valide\n    let dernier = unsafe { *p.add(notes.len() - 1) };\n    println!(\"{deuxieme} {dernier}\");\n    // SAFETY: p.add(1) reste dans notes\n    let ecart = unsafe { p.add(1) } as usize - p as usize;\n    println!(\"{ecart}\");\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche la première ligne ?",
+        "type": "choix",
+        "choix": [
+          "`15 18`",
+          "`12 9`",
+          "`15 9`",
+          "`12 18`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `notes.as_ptr()` pointe sur la **première** case (indice 0). `p.add(n)` avance de `n` cases.\n\n**Pas à pas :**\n\n| Expression | Indice visé | Valeur |\n|---|---|---|\n| `*p` | 0 | 12 |\n| `*p.add(1)` | 1 | 15 |\n| `*p.add(notes.len() - 1)` = `*p.add(3)` | 3 | 18 |\n\nAffichage : `15 18`.\n\n**Pièges :** croire que `add(1)` donne la 1re case (12) : on part de l'indice 0, donc `add(1)` est la **deuxième** case. Et `notes.len() - 1` vaut 3, pas 2.\n\n**À retenir :** `p.add(i)` désigne la case d'indice `i`, comme `v[i]`."
+      },
+      {
+        "intitule": "Qu'affiche la dernière ligne (l'écart en octets entre `p.add(1)` et `p`) ?",
+        "type": "nombre",
+        "reponse": 8,
+        "explication": "**Règle :** `p.add(n)` avance de `n` **cases**, pas de `n` octets. La taille d'une case est celle du type pointé.\n\n**Pas à pas :**\n\n1. `p` est un `*const u64`. Un `u64` occupe 64 bits, soit 8 octets.\n2. `p.add(1)` avance d'une case, donc de 8 octets.\n3. `as usize` transforme chaque adresse en nombre ; la différence vaut 8.\n\n**Pièges :** répondre 1 (on avance d'une **case**, pas d'un octet) ou 4 (c'est la taille d'un `i32`, l'exemple du cours).\n\n**À retenir :** `add(1)` saute `size_of::<T>()` octets : 4 pour un `i32`, 8 pour un `u64`."
+      },
+      {
+        "intitule": "On ajoute `drop(notes);` juste après `let p = notes.as_ptr();`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Ça compile, mais lire `*p.add(1)` est un comportement indéfini : le pointeur est périmé",
+          "Erreur de compilation : `notes` est encore emprunté par `p`",
+          "Le programme panique proprement avec un message d'erreur",
+          "Ça marche : `p` garde une copie des valeurs"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un pointeur brut n'est soumis à **aucune** règle d'emprunt. Le compilateur ne relie pas `p` à `notes` : il laisse détruire `notes` alors que `p` pointe encore dessus. Lire ensuite à travers `p`, c'est lire de la mémoire libérée : **comportement indéfini** (UB).\n\n**Pas à pas :**\n\n1. `notes.as_ptr()` donne une simple adresse : `notes` n'est pas « emprunté » au sens du compilateur.\n2. `drop(notes)` libère le tableau sur le tas.\n3. `*p.add(1)` lit à une adresse qui ne nous appartient plus. Le `// SAFETY:` devient faux (« notes vit jusqu'à la fin »).\n4. Tout peut arriver : plantage, valeur fausse, ou programme qui « marche » par hasard (il peut même afficher 15 !).\n\n**Pièges :** avec une **référence** (`&notes[1]`), le compilateur refuserait le `drop`. Avec un pointeur brut, non. Il n'y a pas de panique propre : rien ne vérifie l'adresse. Et `p` ne copie rien, c'est seulement une adresse.\n\n**À retenir :** un pointeur brut peut devenir **périmé** sans que le compilateur le voie ; c'est à toi de garder la donnée en vie."
+      },
+      {
+        "intitule": "Que se passerait-il avec `unsafe { *p.add(4) }` ?",
+        "type": "choix",
+        "choix": [
+          "Comportement indéfini : l'indice 4 n'existe pas (`notes` a les indices 0 à 3)",
+          "Panique `index out of bounds`, comme avec `notes[4]`",
+          "On obtient `12` : le pointeur revient au début",
+          "Erreur de compilation : le compilateur voit que 4 est trop grand"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un pointeur brut ne vérifie **aucune** borne. Sortir du tableau, c'est lire n'importe quelle mémoire : comportement indéfini.\n\n**Pas à pas :**\n\n1. `notes` a 4 cases : indices 0, 1, 2, 3.\n2. `p.add(4)` vise la case juste après la fin du tableau.\n3. Lire `*p.add(4)` lit des octets qui n'appartiennent pas à `notes` : le résultat est imprévisible.\n\n**Pièges :** `notes[4]` paniquerait proprement (l'indexation d'un `Vec` vérifie la borne), mais `*p.add(4)` ne vérifie rien. Il n'y a pas de « retour au début ». Le compilateur ne connaît pas la longueur du `Vec` au moment de compiler.\n\n**À retenir :** avec un pointeur, la vérification « dans les bornes » est **ton** travail : c'est une des lignes du `// SAFETY:`."
+      },
+      {
+        "intitule": "Écris un bon commentaire `// SAFETY:` pour `*p.add(1)` en répondant aux quatre questions de la liste du cours.",
+        "type": "auto",
+        "reponse": "| Question | Réponse |\n|---|---|\n| Le pointeur est-il non nul ? | oui, `as_ptr()` d'un `Vec` n'est jamais nul |\n| La case visée existe-t-elle ? | oui, indice 1 et `notes` a 4 éléments (indices 0 à 3) |\n| La donnée est-elle encore en vie ? | oui, `notes` existe jusqu'à la fin de `main` |\n| Quelqu'un d'autre la modifie-t-il ? | non, personne n'écrit dans `notes` pendant la lecture |\n\nEn une ligne : `// SAFETY: p vient de notes (non nul), l'indice 1 < 4, notes vit jusqu'à la fin et n'est pas modifié pendant la lecture`.",
+        "explication": "**Règle :** un `// SAFETY:` explique **pourquoi** le bloc `unsafe` est correct. Pour un pointeur, on vérifie toujours la même liste : non nul, dans les bornes, encore en vie, pas modifié ailleurs.\n\n**Pas à pas :** on reprend chaque question sur l'énoncé, puis on résume les réponses en une ligne au-dessus du bloc. Si une seule réponse est « non » (par exemple après un `drop(notes)`), le bloc n'est pas correct.\n\n**Bonnes habitudes liées :** blocs `unsafe` les plus petits possible, un `// SAFETY:` par bloc, jamais d'`unsafe` « pour faire taire le compilateur ».\n\n**À retenir :** `// SAFETY:` = non nul, dans les bornes, encore en vie, pas modifié ailleurs."
+      }
+    ],
+    "indices": [
+      "`as_ptr()` vise l'indice 0, et `add(n)` avance de `n` cases de la taille du type.",
+      "Un pointeur brut ne vérifie ni les bornes ni la durée de vie : c'est le rôle du `// SAFETY:`."
+    ],
+    "correction": "Le programme affiche `15 18` puis `8`.\n\n- `*p.add(1)` est l'indice 1 (15), `*p.add(3)` l'indice 3 (18).\n- `add(1)` avance d'une case de `u64`, soit 8 octets.\n- `drop(notes)` avant la lecture compile (aucune règle d'emprunt sur les pointeurs bruts), mais la lecture devient un comportement indéfini : pointeur périmé.\n- `*p.add(4)` sort du tableau : comportement indéfini, pas de panique.\n- Le `// SAFETY:` répond à : non nul, dans les bornes, encore en vie, pas modifié ailleurs."
+  },
+  {
+    "id": "static-mut-et-atomique",
+    "titre": "Compteur static mut contre compteur atomique",
+    "difficulte": 2,
+    "enonce": "Deux compteurs globaux : l'un `static mut`, l'autre atomique.\n\n```rust\nuse std::sync::atomic::{AtomicU32, Ordering};\n\nstatic mut APPELS: u32 = 0;\nstatic TICKETS: AtomicU32 = AtomicU32::new(10);\n\nfn compter() -> u32 {\n    // SAFETY: un seul thread utilise APPELS dans ce programme\n    unsafe {\n        APPELS += 1;\n        APPELS\n    }\n}\n\nfn ticket() -> u32 {\n    TICKETS.fetch_add(1, Ordering::SeqCst)\n}\n\nfn main() {\n    compter();\n    compter();\n    let n = compter();\n    let t1 = ticket();\n    let t2 = ticket();\n    println!(\"{n} {t1} {t2}\");\n}\n```",
+    "questions": [
+      {
+        "intitule": "Quelle valeur a `n` ?",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Règle :** une variable `static` existe pendant **tout** le programme : elle n'est pas remise à 0 entre deux appels.\n\n**Pas à pas :**\n\n| Appel | `APPELS` après | Valeur renvoyée |\n|---|---|---|\n| 1er `compter()` | 1 | 1 (ignorée) |\n| 2e `compter()` | 2 | 2 (ignorée) |\n| 3e `compter()` | 3 | 3, rangée dans `n` |\n\nLa dernière ligne du bloc, `APPELS` sans `;`, est la valeur renvoyée ; elle est **copiée** (un `u32` se copie).\n\n**Piège :** répondre 1 en pensant que le compteur repart de 0 à chaque appel, comme une variable locale.\n\n**À retenir :** un `static` garde sa valeur d'un appel à l'autre."
+      },
+      {
+        "intitule": "Quelles valeurs ont `t1` et `t2` ?",
+        "type": "choix",
+        "choix": [
+          "`10` et `11`",
+          "`11` et `12`",
+          "`1` et `2`",
+          "`10` et `10`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `fetch_add(1, ...)` ajoute 1 **et renvoie l'ancienne valeur** (celle d'avant l'ajout).\n\n**Pas à pas :**\n\n| Appel | `TICKETS` avant | Renvoyé | `TICKETS` après |\n|---|---|---|---|\n| `t1 = ticket()` | 10 | 10 | 11 |\n| `t2 = ticket()` | 11 | 11 | 12 |\n\n**Pièges :** `11` et `12` serait la **nouvelle** valeur (le cours ajoute `+ 1` justement pour l'obtenir). `1` et `2` oublie que le compteur démarre à 10. `10` et `10` oublie que l'ajout est bien fait.\n\n**À retenir :** `fetch_add` renvoie l'ancienne valeur ; ajoute `+ 1` si tu veux la nouvelle."
+      },
+      {
+        "intitule": "Dans le bloc `unsafe` de `compter`, on remplace la dernière ligne par `println!(\"{}\", APPELS);`. Que se passe-t-il en édition 2024 ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : `println!` prend une référence vers son argument, et les références vers un `static mut` sont interdites",
+          "Ça compile : on est déjà dans un bloc `unsafe`",
+          "Ça compile, mais affiche toujours 0",
+          "Avertissement seulement, le programme affiche 1, 2, 3"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** en édition 2024, créer une **référence** vers un `static mut` est refusé (`static_mut_refs`), même dans un bloc `unsafe`. On lit un `static mut` seulement **par copie**.\n\n**Pas à pas :**\n\n1. `println!(\"{}\", APPELS)` ne copie pas `APPELS` : la macro prend une référence `&APPELS` pour l'afficher.\n2. Une référence vers un `static mut` pourrait voir la valeur changer sous ses pieds (un autre thread qui écrit) : c'est interdit.\n3. Le compilateur refuse : `creating a shared reference to mutable static`.\n4. La bonne façon : `let valeur = unsafe { APPELS };` (une copie), puis `println!(\"{valeur}\")`.\n\n**Pièges :** le bloc `unsafe` ne débloque que les 5 pouvoirs ; il ne rend pas les références vers un `static mut` permises. Et c'est une vraie erreur, pas un avertissement.\n\n**À retenir :** `static mut` : lire par copie (`let v = unsafe { X };`), jamais par référence."
+      },
+      {
+        "intitule": "Pourquoi `ticket()` n'a-t-elle besoin d'aucun `unsafe` ?",
+        "type": "choix",
+        "choix": [
+          "`TICKETS` n'est pas `static mut` : c'est un atomique, dont la modification se fait d'un seul coup et sans course de données",
+          "Parce que `fetch_add` est une macro",
+          "Parce que `TICKETS` démarre à 10 et pas à 0",
+          "Elle en a besoin, mais le compilateur ne le vérifie pas pour les atomiques"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le danger d'une globale modifiable est la **course de données** : deux threads qui modifient la valeur en même temps. Un `AtomicU32` fait chaque modification en une seule opération indivisible : aucune course possible. Il est donc déclaré `static` (pas `static mut`) et s'utilise sans `unsafe`.\n\n**Pas à pas :**\n\n1. `static TICKETS: AtomicU32` : pas de `mut`, donc lire `TICKETS` n'est pas le pouvoir n°3.\n2. `fetch_add` modifie la valeur à travers une méthode sûre de l'atomique.\n3. Aucun des 5 pouvoirs n'est utilisé : pas de `unsafe`.\n\n**Pièges :** `fetch_add` est une méthode, pas une macro. La valeur de départ n'a aucun rôle. Et le compilateur vérifie bien les atomiques : ils sont sûrs par construction.\n\n**À retenir :** pour un compteur global, préfère `AtomicU32` (ou `Mutex`, `OnceLock`) à `static mut`, qui reste un dernier recours."
+      }
+    ],
+    "indices": [
+      "Une variable `static` n'est jamais remise à zéro ; `fetch_add` renvoie la valeur d'avant.",
+      "`println!` emprunte son argument : est-ce permis pour un `static mut` en édition 2024 ?"
+    ],
+    "correction": "Le programme affiche `3 10 11`.\n\n- `APPELS` passe à 1, 2, 3 : `n = 3`.\n- `fetch_add` renvoie l'ancienne valeur : `t1 = 10`, `t2 = 11` (et `TICKETS` vaut 12 à la fin).\n- `println!(\"{}\", APPELS)` est refusé en édition 2024 : `creating a shared reference to mutable static`. On copie d'abord : `let valeur = unsafe { APPELS };`.\n- L'atomique se modifie sans course de données : ni `static mut` ni `unsafe`."
+  },
+  {
+    "id": "unions-et-traits-unsafe",
+    "titre": "Lire une union et implémenter un trait unsafe",
+    "difficulte": 2,
+    "enonce": "Une union pour lire les bits d'un `f32`, et un trait `unsafe`.\n\n```rust\nunion Bits {\n    entier: u32,\n    flottant: f32,\n}\n\n#[allow(clippy::missing_safety_doc)]\nunsafe trait EnOctet {\n    fn octet(&self) -> u8;\n}\n\nunsafe impl EnOctet for bool {\n    fn octet(&self) -> u8 {\n        u8::from(*self)\n    }\n}\n\nfn afficher<T: EnOctet>(v: T) {\n    println!(\"{}\", v.octet());\n}\n\nfn main() {\n    let b = Bits { flottant: 1.0 };\n    // SAFETY: les deux champs font 4 octets et tout motif de bits est un u32 valide\n    let lu = unsafe { b.entier };\n    println!(\"{lu:#x}\");\n    println!(\"{}\", std::mem::size_of::<Bits>());\n    afficher(true);\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche la ligne `println!(\"{lu:#x}\")` ?",
+        "type": "choix",
+        "choix": [
+          "`0x3f800000`",
+          "`0x1`",
+          "`0x40000000`",
+          "`1`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une union range ses champs **au même endroit**. Lire `entier` après avoir écrit `flottant` relit les **mêmes octets** comme un `u32` : on obtient le codage du nombre à virgule (norme IEEE 754), pas sa valeur arrondie.\n\n**Pas à pas :**\n\n1. `Bits { flottant: 1.0 }` range le codage de `1.0` dans les 4 octets : `0x3f800000`.\n2. `b.entier` lit ces 4 octets comme un `u32` : `0x3f800000` (soit 1065353216 en décimal).\n3. `{:#x}` affiche en hexadécimal avec le préfixe `0x`.\n\n**Pièges :** `0x1` ou `1` supposerait une conversion de valeur (comme `1.0 as u32`) : une union ne convertit rien, elle réinterprète. `0x40000000` est le codage de `2.0`, l'exemple du cours. La méthode sûre pour obtenir ces bits est `1.0f32.to_bits()`.\n\n**À retenir :** lire un autre champ d'union = relire les mêmes octets avec un autre type."
+      },
+      {
+        "intitule": "Que vaut `std::mem::size_of::<Bits>()` ?",
+        "type": "nombre",
+        "reponse": 4,
+        "explication": "**Règle :** une union n'a qu'**une** zone mémoire, partagée par tous ses champs. Elle fait la taille de son **plus grand** champ, pas la somme.\n\n**Pas à pas :**\n\n1. `entier: u32` : 4 octets.\n2. `flottant: f32` : 4 octets.\n3. Les deux sont au même endroit : la zone fait max(4, 4) = 4 octets.\n\n**Piège :** répondre 8 en additionnant, comme pour une structure. Une `struct` range ses champs **les uns après les autres** ; une `union`, **les uns sur les autres**.\n\n**À retenir :** taille d'une union = taille de son plus grand champ."
+      },
+      {
+        "intitule": "On écrit `impl EnOctet for bool` (sans `unsafe`). Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : le trait `EnOctet` demande une déclaration `unsafe impl`",
+          "Ça compile : le corps de `octet` ne contient rien de dangereux",
+          "Ça compile avec un avertissement",
+          "Erreur de compilation dans `afficher`, qui devient `unsafe`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un **trait `unsafe`** est un trait dont l'implémentation doit respecter une règle que le compilateur ne peut pas vérifier. L'implémenter est le pouvoir n°4 : on doit écrire `unsafe impl` pour dire « je promets de respecter la règle ».\n\n**Pas à pas :**\n\n1. `EnOctet` est déclaré `unsafe trait`.\n2. `impl EnOctet for bool` sans `unsafe` ne fait pas cette promesse.\n3. Le compilateur refuse : `the trait EnOctet requires an unsafe impl declaration`.\n\n**Pièges :** peu importe que le corps soit simple : c'est le trait qui exige la promesse. `afficher` n'est pas concernée. Les exemples connus de traits `unsafe` sont `Send` et `Sync`.\n\n**À retenir :** trait `unsafe` → `unsafe impl`, sinon erreur."
+      },
+      {
+        "intitule": "`afficher(true)` utilise le trait `EnOctet` sans bloc `unsafe`. Est-ce correct ?",
+        "type": "choix",
+        "choix": [
+          "Oui : seule l'implémentation est une promesse, utiliser le trait est du code normal ; le programme affiche `1`",
+          "Non : tout appel d'une méthode d'un trait `unsafe` demande un bloc `unsafe`",
+          "Oui, mais seulement parce que `true` est une constante",
+          "Non : `afficher` doit être déclarée `unsafe fn`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** pour un trait `unsafe`, le mot `unsafe` porte sur l'**implémentation** (`unsafe impl`). Appeler ses méthodes n'est aucun des 5 pouvoirs : c'est du code normal.\n\n**Pas à pas :**\n\n1. `afficher<T: EnOctet>(v: T)` accepte tout type qui implémente `EnOctet` ; `bool` en fait partie.\n2. `v.octet()` appelle `u8::from(true)`, qui vaut 1.\n3. Affichage : `1`. Aucun bloc `unsafe` n'est nécessaire.\n\n**Pièges :** les méthodes ne sont pas `unsafe fn` (elles sont déclarées `fn octet`). Le fait que `true` soit une constante ne change rien.\n\n**À retenir :** trait `unsafe` : `unsafe impl` pour l'implémenter, utilisation normale ensuite."
+      }
+    ],
+    "indices": [
+      "Une union ne convertit pas : elle relit les mêmes octets. Sa taille est celle du plus grand champ.",
+      "Le mot `unsafe` d'un trait porte sur l'implémentation, pas sur l'utilisation."
+    ],
+    "correction": "Le programme affiche :\n\n```text\n0x3f800000\n4\n1\n```\n\n- `b.entier` relit les 4 octets du `f32` `1.0` : `0x3f800000` (comme `1.0f32.to_bits()`, la méthode sûre).\n- L'union fait 4 octets : la taille de son plus grand champ.\n- Écrire `Bits { flottant: 1.0 }` est sûr ; lire `b.entier` demande `unsafe` (pouvoir n°5).\n- `impl EnOctet for bool` sans `unsafe` : `the trait EnOctet requires an unsafe impl declaration`.\n- `afficher(true)` est du code normal : `u8::from(true)` vaut 1."
+  },
+  {
+    "id": "api-sure",
+    "titre": "Une fonction sûre construite sur unsafe",
+    "difficulte": 3,
+    "enonce": "`couper` fait comme `split_at_mut` : elle coupe une tranche en deux morceaux modifiables.\n\n```rust\nuse std::slice;\n\nfn couper(t: &mut [i32], milieu: usize) -> (&mut [i32], &mut [i32]) {\n    let longueur = t.len();\n    assert!(milieu <= longueur, \"milieu trop grand\");\n    let p = t.as_mut_ptr();\n    // SAFETY: 0..milieu et milieu..longueur sont dans t et ne se chevauchent pas\n    unsafe {\n        (\n            slice::from_raw_parts_mut(p, milieu),\n            slice::from_raw_parts_mut(p.add(milieu), longueur - milieu),\n        )\n    }\n}\n\nfn main() {\n    let mut t = [1, 2, 3, 4, 5];\n    let (gauche, droite) = couper(&mut t, 2);\n    gauche[0] = 10;\n    droite[0] = 30;\n    println!(\"{}\", droite.len());\n    println!(\"{:?}\", t);\n}\n```",
+    "questions": [
+      {
+        "intitule": "Quelle valeur affiche `droite.len()` ?",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Règle :** `slice::from_raw_parts_mut(pointeur, longueur)` fabrique un `&mut [T]` à partir d'une adresse de départ et d'un **nombre d'éléments**.\n\n**Pas à pas :**\n\n1. `longueur = 5`, `milieu = 2`.\n2. `gauche` : départ `p` (indice 0), 2 éléments : indices 0 et 1, soit `[1, 2]`.\n3. `droite` : départ `p.add(2)` (indice 2), `5 - 2 = 3` éléments : indices 2, 3, 4, soit `[3, 4, 5]`.\n4. `droite.len()` vaut 3.\n\n**Piège :** répondre 2 en confondant avec `milieu`, qui est la taille de `gauche`.\n\n**À retenir :** une tranche = un départ + un nombre d'éléments ; elle est valide si `depart + n <= longueur`."
+      },
+      {
+        "intitule": "Qu'affiche `println!(\"{:?}\", t)` ?",
+        "type": "choix",
+        "choix": [
+          "`[10, 2, 30, 4, 5]`",
+          "`[1, 2, 3, 4, 5]`",
+          "`[10, 30, 3, 4, 5]`",
+          "`[10, 2, 3, 4, 30]`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** les deux tranches renvoyées ne sont pas des copies : elles **empruntent** des morceaux de `t`. Les modifier modifie `t`.\n\n**Pas à pas :**\n\n| Tranche | Cases de `t` | Modification | Case touchée |\n|---|---|---|---|\n| `gauche` | indices 0, 1 | `gauche[0] = 10` | indice 0 |\n| `droite` | indices 2, 3, 4 | `droite[0] = 30` | indice **2** |\n\n`t` devient `[10, 2, 30, 4, 5]`.\n\n**Pièges :** `droite[0]` est la première case **de la tranche**, donc l'indice 2 de `t`, pas l'indice 1 ni le dernier. Et `t` est bien modifié : ce ne sont pas des copies.\n\n**À retenir :** l'indice 0 d'une tranche correspond à sa case de départ dans le tableau d'origine."
+      },
+      {
+        "intitule": "Pourquoi ne pas écrire simplement `(&mut t[..milieu], &mut t[milieu..])` ?",
+        "type": "choix",
+        "choix": [
+          "Le compilateur refuse deux emprunts `&mut` de `t` en même temps (`cannot borrow *t as mutable more than once`), sans regarder si les morceaux se touchent",
+          "Parce que la syntaxe `t[..milieu]` n'existe pas en Rust",
+          "Ça compile, mais c'est plus lent qu'avec des pointeurs",
+          "Parce que les deux morceaux se chevauchent sur la case `milieu`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le vérificateur d'emprunts interdit deux `&mut` sur la même donnée en même temps. Il ne regarde **pas** les indices : il voit seulement deux emprunts modifiables de `t`.\n\n**Pas à pas :**\n\n1. `&mut t[..milieu]` emprunte `t` en modification.\n2. `&mut t[milieu..]` essaie d'emprunter **encore** `t` en modification, pendant que le premier emprunt vit.\n3. Erreur : `cannot borrow *t as mutable more than once at a time`.\n4. Pourtant, les morceaux `0..milieu` et `milieu..longueur` sont disjoints : c'est **nous** qui le savons. On le garantit avec des pointeurs bruts dans un petit bloc `unsafe`.\n\n**Pièges :** `t[..milieu]` existe bien (c'est un découpage). Les morceaux ne se chevauchent pas : `..milieu` s'arrête **avant** `milieu`. Et il ne s'agit pas de vitesse : ça ne compile pas.\n\n**À retenir :** quand le compilateur ne peut pas prouver qu'on a raison, `unsafe` permet de le garantir soi-même, dans une fonction qui vérifie tout."
+      },
+      {
+        "intitule": "Que se passe-t-il avec `couper(&mut t, 6)` sur ce tableau de 5 cases ?",
+        "type": "choix",
+        "choix": [
+          "Le programme panique avec `milieu trop grand`, avant d'entrer dans le bloc `unsafe`",
+          "Comportement indéfini : `from_raw_parts_mut` lit hors du tableau",
+          "Erreur de compilation : 6 est plus grand que 5",
+          "On obtient `gauche` de 5 cases et `droite` vide"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une fonction sûre qui contient de l'`unsafe` doit **vérifier elle-même** (test, `assert!`) tout ce que le bloc `unsafe` suppose. Si la vérification échoue, on panique proprement au lieu de lire n'importe où.\n\n**Pas à pas :**\n\n1. `longueur = 5`, `milieu = 6`.\n2. `assert!(milieu <= longueur, ...)` : `6 <= 5` est faux.\n3. Le programme panique avec le message `milieu trop grand`. Le bloc `unsafe` n'est jamais atteint.\n\nSans cet `assert!`, `longueur - milieu` déborderait et les tranches sortiraient du tableau : comportement indéfini.\n\n**Pièges :** le compilateur ne connaît pas la valeur de `milieu` à l'avance. L'`assert!` empêche justement le comportement indéfini. Et la fonction ne « corrige » pas la valeur.\n\n**À retenir :** l'`assert!` placé **avant** le bloc `unsafe` transforme un comportement indéfini en panique propre."
+      },
+      {
+        "intitule": "Pourquoi `couper` peut-elle être une fonction normale et pas une `unsafe fn` ?",
+        "type": "choix",
+        "choix": [
+          "Elle vérifie elle-même tout ce que son bloc `unsafe` suppose : aucun appel, même avec de mauvais arguments, ne peut causer de comportement indéfini",
+          "Parce que `slice::from_raw_parts_mut` n'est pas une fonction `unsafe`",
+          "Parce que `main` ne contient pas de bloc `unsafe`",
+          "Parce qu'elle renvoie des références et pas des pointeurs"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une fonction est une **API sûre** si **aucun** appel ne peut provoquer de comportement indéfini. C'est le cas quand elle vérifie elle-même les conditions de son bloc `unsafe`.\n\n**Pas à pas :**\n\n1. `t` est une référence `&mut [i32]` : valide et unique, garanti par le compilateur.\n2. `assert!(milieu <= longueur)` garantit que les deux tranches restent dans `t`.\n3. Les tranches `0..milieu` et `milieu..longueur` ne se chevauchent pas : jamais deux `&mut` sur la même case.\n4. Les références renvoyées ont la durée de vie de `t` : le compilateur empêche ensuite de toucher à `t` tant qu'on les utilise.\n\nL'appelant n'a donc rien à garantir : pas besoin de `unsafe fn`.\n\n**Pièges :** `from_raw_parts_mut` **est** `unsafe` (c'est pour ça qu'il y a un bloc). Ce n'est pas le contenu de `main` qui décide. Renvoyer des références ne suffit pas : sans l'`assert!`, la fonction ne serait pas sûre.\n\n**À retenir :** petit bloc `unsafe` + vérifications avant + `// SAFETY:` = une fonction que tout le monde peut appeler sans `unsafe`."
+      }
+    ],
+    "indices": [
+      "`gauche` part de l'indice 0 avec `milieu` éléments, `droite` part de l'indice `milieu` avec le reste.",
+      "Le vérificateur d'emprunts ne regarde pas les indices ; l'`assert!` est exécuté avant le bloc `unsafe`."
+    ],
+    "correction": "Le programme affiche `3` puis `[10, 2, 30, 4, 5]`.\n\n- `gauche` = indices 0 et 1, `droite` = indices 2, 3, 4 (3 éléments).\n- `droite[0] = 30` modifie l'indice 2 de `t`.\n- `(&mut t[..milieu], &mut t[milieu..])` est refusé : `cannot borrow *t as mutable more than once at a time`.\n- `couper(&mut t, 6)` panique (`milieu trop grand`) avant le bloc `unsafe`.\n- `couper` vérifie tout elle-même : c'est une API sûre, pas une `unsafe fn`."
+  },
+  {
+    "id": "declarer-du-c",
+    "titre": "Déclarer et appeler des fonctions C",
+    "difficulte": 3,
+    "enonce": "On appelle deux fonctions de la bibliothèque C du système. Le programme est lancé **sur Windows**.\n\n```rust\nuse std::ffi::{c_int, c_long};\n\nunsafe extern \"C\" {\n    safe fn abs(x: c_int) -> c_int;\n    fn labs(x: c_long) -> c_long;\n}\n\nfn main() {\n    println!(\"{}\", abs(-12));\n    // SAFETY: labs accepte n'importe quel entier\n    let l = unsafe { labs(-30) };\n    println!(\"{l}\");\n    println!(\"{}\", std::mem::size_of::<c_long>());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Pourquoi `abs(-12)` s'appelle sans `unsafe`, alors que `labs(-30)` en demande ?",
+        "type": "choix",
+        "choix": [
+          "`abs` est déclarée `safe fn` (promesse qu'aucun argument ne cause de comportement indéfini) ; `labs` ne l'est pas",
+          "Parce que `abs` est écrite en Rust et `labs` en C",
+          "Parce que `c_int` est un type sûr et `c_long` non",
+          "Parce que `-12` est plus petit que `-30`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** dans un bloc `unsafe extern \"C\"`, chaque fonction déclarée est `unsafe` à appeler (pouvoir n°2), **sauf** si on la marque `safe fn` : on promet alors qu'aucun argument ne peut causer de comportement indéfini.\n\n**Pas à pas :**\n\n1. `safe fn abs(...)` : la valeur absolue d'un entier ne peut pas corrompre la mémoire. On l'appelle comme une fonction normale : `abs(-12)` affiche `12`.\n2. `fn labs(...)` sans `safe` : l'appel doit être dans un bloc `unsafe`, avec son `// SAFETY:`. `labs(-30)` vaut `30`.\n\n**Pièges :** les deux fonctions viennent de la bibliothèque C. `c_int` et `c_long` sont tous deux de simples entiers. La valeur des arguments ne joue aucun rôle.\n\n**À retenir :** fonction C sans `safe` → appel dans `unsafe` ; `safe fn` → appel normal."
+      },
+      {
+        "intitule": "En édition 2024, on écrit `extern \"C\" { ... }` sans le mot `unsafe` devant. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : `extern blocks must be unsafe`",
+          "Ça compile : `unsafe` devant `extern` est facultatif",
+          "Ça compile, et toutes les fonctions deviennent `safe`",
+          "Ça compile avec un avertissement"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** depuis l'édition 2024, un bloc de déclarations C s'écrit **obligatoirement** `unsafe extern \"C\" { ... }`. Le mot `unsafe` rappelle que Rust ne peut pas vérifier que la déclaration correspond vraiment à la fonction C (bon nombre et bons types d'arguments).\n\n**Pas à pas :**\n\n1. `extern \"C\" { fn abs(...); }` était l'ancienne écriture.\n2. En édition 2024, le compilateur la refuse : `extern blocks must be unsafe`.\n3. On corrige en ajoutant `unsafe` devant `extern`.\n\n**Pièges :** ce n'est pas facultatif ni un avertissement : c'est une erreur. Et retirer `unsafe` ne rend pas les fonctions `safe`.\n\n**À retenir :** édition 2024 = `unsafe extern \"C\" { ... }`."
+      },
+      {
+        "intitule": "Que vaut la dernière ligne, `size_of::<c_long>()`, sur Windows ?",
+        "type": "nombre",
+        "reponse": 4,
+        "explication": "**Règle :** les types `c_int`, `c_long`... sont les types C `int`, `long`, dont la taille **dépend de la machine**. Le `long` du C fait 4 octets sur Windows et 8 sur Linux.\n\n**Pas à pas :**\n\n1. Le programme est lancé sur Windows.\n2. `c_long` correspond au `long` du C de Windows : 4 octets.\n3. Affichage : `4`.\n\nC'est pour ça qu'on écrit `c_long` dans la déclaration au lieu de choisir `i32` ou `i64` au hasard : Rust prend automatiquement la bonne taille pour la machine.\n\n**Piège :** répondre 8 (la taille sur Linux).\n\n**À retenir :** dans une déclaration C, utilise `c_int`, `c_long`, `c_char` : ils ont toujours la taille du C de la machine."
+      },
+      {
+        "intitule": "Serait-il correct d'ajouter `safe fn strlen(s: *const c_char) -> usize;` dans ce bloc ?",
+        "type": "choix",
+        "choix": [
+          "Non : `strlen` reçoit un pointeur, et un mauvais pointeur la ferait lire n'importe où ; la marquer `safe` serait une promesse fausse que Rust ne peut pas vérifier",
+          "Oui : `strlen` ne modifie rien, elle ne fait que compter",
+          "Oui : le compilateur refuserait de toute façon un mauvais pointeur",
+          "Non : `strlen` n'existe pas dans la bibliothèque C"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `safe fn` est une **promesse** : « aucun argument ne peut causer de comportement indéfini ». Une fonction qui reçoit un **pointeur** ne doit jamais être `safe`.\n\n**Pas à pas :**\n\n1. `strlen` parcourt la mémoire octet par octet à partir de `s`, jusqu'à trouver un `0`.\n2. Si `s` est nul, périmé, ou vise un texte sans `0` final, elle lit n'importe où : comportement indéfini.\n3. La déclarer `safe` permettrait d'écrire `strlen(n_importe_quoi)` sans `unsafe` et sans `// SAFETY:`.\n4. Rust ne peut pas vérifier cette promesse : ce serait à nous de ne pas mentir.\n\n**Pièges :** « elle ne modifie rien » ne suffit pas : **lire** une mauvaise adresse est déjà un comportement indéfini. Et `strlen` existe bien (le cours l'utilise).\n\n**À retenir :** pointeur en argument = jamais `safe fn`."
+      },
+      {
+        "intitule": "Que rappelle le mot `unsafe` dans `unsafe extern \"C\" { ... }` ?",
+        "type": "choix",
+        "choix": [
+          "Que Rust ne peut pas vérifier que les déclarations correspondent vraiment aux fonctions C",
+          "Que les fonctions C sont toujours plus lentes",
+          "Que tout le code de `main` devient `unsafe`",
+          "Que les fonctions déclarées sont écrites en Rust non vérifié"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** les fonctions C sont trouvées à l'**édition des liens** (ici dans la bibliothèque C du système). Rust lit seulement ta déclaration : il ne voit pas le code C et ne peut pas vérifier qu'elle est juste.\n\n**Pas à pas :**\n\n1. Si tu déclares `fn abs(x: c_long) -> c_long;` alors que la vraie fonction prend un `int`, Rust te croit.\n2. L'appel passerait alors des arguments de la mauvaise taille : comportement indéfini.\n3. `unsafe extern` signale cette responsabilité : la déclaration elle-même est une promesse.\n\n**Pièges :** cela n'a rien à voir avec la vitesse. `main` reste du code normal (seuls les appels non `safe` demandent un bloc). Et les fonctions déclarées sont écrites en C, pas en Rust.\n\n**À retenir :** `unsafe extern \"C\"` = « je promets que ces signatures sont exactes »."
+      }
+    ],
+    "indices": [
+      "Regarde quelles fonctions sont marquées `safe` dans le bloc.",
+      "Le `long` du C n'a pas la même taille partout ; une fonction qui reçoit un pointeur ne peut pas être `safe`."
+    ],
+    "correction": "Sur Windows, le programme affiche `12`, `30` puis `4`.\n\n- `abs` est `safe fn` : appel normal. `labs` ne l'est pas : appel dans `unsafe`.\n- `extern \"C\" { ... }` sans `unsafe` : erreur `extern blocks must be unsafe` en édition 2024.\n- `c_long` fait 4 octets sur Windows (8 sur Linux) : on utilise les types `c_...` pour avoir la taille du C de la machine.\n- `strlen` reçoit un pointeur : la marquer `safe` serait une promesse fausse.\n- `unsafe extern` rappelle que Rust ne vérifie pas les déclarations."
+  },
+  {
+    "id": "textes-entre-rust-et-c",
+    "titre": "Passer des textes entre Rust et C",
+    "difficulte": 3,
+    "enonce": "Un texte part vers C (`strlen`), puis revient en Rust (`CStr::from_ptr`).\n\n```rust\nuse std::ffi::{CStr, CString, c_char};\n\nunsafe extern \"C\" {\n    fn strlen(s: *const c_char) -> usize;\n}\n\nunsafe fn copier_texte(p: *const c_char) -> String {\n    // SAFETY: l'appelant garantit que p pointe sur un texte terminé par zéro\n    let emprunte = unsafe { CStr::from_ptr(p) };\n    emprunte.to_string_lossy().into_owned()\n}\n\nfn main() {\n    let mot = CString::new(\"café\").expect(\"pas de zéro dedans\");\n    // SAFETY: mot est terminé par un zéro et reste en vie pendant l'appel\n    let n = unsafe { strlen(mot.as_ptr()) };\n    println!(\"{n} {}\", mot.as_bytes_with_nul().len());\n    // SAFETY: mot est vivant pendant tout l'appel\n    let copie = unsafe { copier_texte(mot.as_ptr()) };\n    drop(mot);\n    println!(\"{copie}\");\n    println!(\"{:?}\", CString::new(\"fin\\0cachée\").ok());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Quelle valeur renvoie `strlen` pour `\"café\"` ?",
+        "type": "nombre",
+        "reponse": 5,
+        "explication": "**Règle :** `strlen` compte des **octets** jusqu'au `0` final (sans le compter), pas des lettres. En UTF-8, une lettre accentuée prend 2 octets.\n\n**Pas à pas :**\n\n| Lettre | Octets |\n|---|---|\n| `c` | 1 |\n| `a` | 1 |\n| `f` | 1 |\n| `é` | 2 |\n\nTotal : `1 + 1 + 1 + 2 = 5`.\n\n**Piège :** répondre 4 en comptant les lettres (`\"café\".chars().count()`). `strlen` ne connaît pas les lettres, seulement les octets.\n\n**À retenir :** `strlen` = nombre d'octets, comme `str::len()` en Rust."
+      },
+      {
+        "intitule": "Que vaut `mot.as_bytes_with_nul().len()` ?",
+        "type": "nombre",
+        "reponse": 6,
+        "explication": "**Règle :** C attend une suite d'octets **finie par un `0`**. `CString::new` copie les octets du texte et **ajoute** cet octet `0` à la fin. `as_bytes_with_nul()` donne tous les octets, zéro final compris.\n\n**Pas à pas :**\n\n1. `\"café\"` fait 5 octets (question précédente).\n2. `CString::new` ajoute un octet `0` : 6 octets en mémoire.\n3. `as_bytes_with_nul().len()` vaut 6.\n\n**Pièges :** répondre 5 (on oublie le zéro final) ou 4 (on compte les lettres).\n\n**À retenir :** un `CString` occupe la longueur en octets + 1 (le `0` final)."
+      },
+      {
+        "intitule": "Qu'affiche la dernière ligne, `CString::new(\"fin\\0cachée\").ok()` ?",
+        "type": "choix",
+        "choix": [
+          "`None`",
+          "`Some(\"fin\")`",
+          "`Some(\"fin\\0cachée\")`",
+          "Le programme panique"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `CString::new` renvoie un `Result` : il **échoue** si le texte contient déjà un `0` au milieu, car C croirait que le texte s'arrête là. `.ok()` transforme le `Result` en `Option` : `Ok(v)` devient `Some(v)`, `Err(e)` devient `None`.\n\n**Pas à pas :**\n\n1. Le texte `\"fin\\0cachée\"` contient un octet `0` après `fin`.\n2. `CString::new` refuse : il renvoie `Err(...)`.\n3. `.ok()` donne `None`, affiché par `{:?}`.\n\n**Pièges :** `CString::new` ne coupe pas le texte au zéro (`Some(\"fin\")`) et ne l'accepte pas tel quel. Il n'y a pas de panique : l'erreur est rendue dans le `Result`, et `.ok()` la transforme sans paniquer (c'est `.expect(...)` qui paniquerait).\n\n**À retenir :** zéro au milieu → `CString::new` renvoie `Err` ; `.ok()` → `None`."
+      },
+      {
+        "intitule": "Pourquoi peut-on faire `drop(mot)` puis afficher `copie` sans danger ?",
+        "type": "choix",
+        "choix": [
+          "`into_owned()` a fabriqué une `String` possédée, une copie indépendante de la mémoire de `mot`",
+          "Parce que `drop` ne libère pas vraiment la mémoire d'un `CString`",
+          "Parce que `copie` est un `&CStr` qui garde `mot` en vie",
+          "Ce n'est pas sans danger : c'est un comportement indéfini"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `CStr::from_ptr(p)` donne un `&CStr` : un texte **emprunté**, qui dépend encore de la mémoire pointée. `to_string_lossy()` le transforme en texte Rust (un `Cow<str>`, qui remplace les octets non UTF-8 par `�`), et `into_owned()` en fait une `String` **possédée**.\n\n**Pas à pas :**\n\n1. `CStr::from_ptr(p)` parcourt les octets de `mot` jusqu'au `0` : emprunt de la mémoire de `mot`.\n2. `.to_string_lossy().into_owned()` copie ces octets dans une nouvelle `String`, qui a sa propre mémoire.\n3. `copie` ne dépend donc plus de `mot`.\n4. `drop(mot)` libère `mot` ; `copie` reste valide : affiche `café`.\n\n**Pièges :** `drop` libère bien la mémoire. `copie` est une `String`, pas un `&CStr`. Si on avait gardé le `&CStr` emprunté après `drop(mot)`, là, ce serait un pointeur périmé.\n\n**À retenir :** C vers Rust = `CStr::from_ptr(p)` puis `.to_string_lossy().into_owned()` pour obtenir une copie indépendante."
+      },
+      {
+        "intitule": "On écrit `let p = CString::new(\"salut\").expect(\"pas de zéro dedans\").as_ptr();` puis, plus loin, `unsafe { strlen(p) }`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Ça compile (avec un avertissement), mais c'est un comportement indéfini : le `CString` temporaire est détruit à la fin de la ligne, `p` est périmé",
+          "Erreur de compilation : `p` emprunte un temporaire",
+          "Ça marche : `as_ptr()` copie le texte",
+          "`strlen` renvoie 0 car le texte a été vidé"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un pointeur brut ne garde **pas** la donnée en vie. Un `CString` qui n'est rangé dans aucune variable est un **temporaire**, détruit à la fin de l'instruction.\n\n**Pas à pas :**\n\n1. `CString::new(\"salut\").expect(...)` crée un `CString` temporaire.\n2. `.as_ptr()` donne un pointeur vers ses octets.\n3. À la fin de la ligne (`;`), le temporaire est détruit : ses octets sont libérés.\n4. `p` pointe vers de la mémoire libérée. `strlen(p)` lit n'importe quoi : comportement indéfini (il peut même afficher une valeur qui a l'air juste, par hasard).\n\nLe compilateur avertit (`this creates a dangling pointer because temporary CString is dropped at end of statement`), mais ne refuse pas : les pointeurs bruts échappent aux règles d'emprunt.\n\n**Pièges :** `as_ptr()` ne copie rien. Rien ne « vide » proprement le texte : la mémoire est rendue, et son contenu devient imprévisible.\n\n**À retenir :** garde toujours le `CString` dans une variable tant que son pointeur est utilisé."
+      }
+    ],
+    "indices": [
+      "`strlen` compte des octets, `é` en prend 2 ; `CString` ajoute un octet `0`.",
+      "Un `&CStr` emprunte, `into_owned()` copie ; un pointeur brut ne garde rien en vie."
+    ],
+    "correction": "Le programme affiche :\n\n```text\n5 6\ncafé\nNone\n```\n\n- `\"café\"` fait 5 octets (`é` en prend 2) ; avec le `0` final, le `CString` en fait 6.\n- `CStr::from_ptr` emprunte, `.to_string_lossy().into_owned()` fabrique une `String` indépendante : `drop(mot)` ne la touche pas.\n- `CString::new(\"fin\\0cachée\")` échoue (zéro au milieu) : `.ok()` donne `None`.\n- `CString::new(...).expect(...).as_ptr()` sur une ligne : le temporaire est détruit tout de suite, `p` est périmé (avertissement du compilateur, comportement indéfini)."
+  },
+  {
+    "id": "exposer-du-rust",
+    "titre": "Exposer du Rust à C (et à Python)",
+    "difficulte": 3,
+    "enonce": "Ce code prépare une fonction et une structure utilisables depuis C.\n\n```rust\n#[repr(C)]\npub struct Point {\n    pub x: i32,\n    pub y: i32,\n}\n\n#[unsafe(no_mangle)]\npub extern \"C\" fn distance_carree(p: Point) -> i32 {\n    p.x * p.x + p.y * p.y\n}\n\nfn main() {\n    println!(\"{}\", distance_carree(Point { x: 3, y: 4 }));\n    println!(\"{}\", std::mem::size_of::<Point>());\n}\n```",
+    "questions": [
+      {
+        "intitule": "À quoi sert `#[unsafe(no_mangle)]` ?",
+        "type": "choix",
+        "choix": [
+          "À garder le nom exact `distance_carree` dans le binaire, pour qu'un programme C la trouve",
+          "À rendre la fonction `unsafe` à appeler depuis Rust",
+          "À ranger les arguments dans l'ordre du C",
+          "À empêcher le compilateur d'optimiser la fonction"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** sans consigne, le compilateur Rust **renomme** chaque fonction dans le binaire en un nom long et unique (par exemple `_ZN...distance_carree17h...E`) : c'est le **mangling**, qui permet d'avoir deux fonctions de même nom dans deux modules. `#[unsafe(no_mangle)]` garde le nom tel quel.\n\n**Pas à pas :**\n\n1. Un programme C déclare `int distance_carree(Point p);` et cherche le symbole `distance_carree`.\n2. Avec le mangling, il ne le trouverait pas.\n3. Avec `#[unsafe(no_mangle)]`, le nom dans le binaire est exactement `distance_carree`.\n4. L'attribut est marqué `unsafe` car deux fonctions du même nom dans le programme feraient un conflit.\n\n**Pièges :** la fonction reste **sûre** à appeler depuis Rust (`main` l'appelle sans `unsafe`). La façon de passer les arguments, c'est le rôle de `extern \"C\"`. Et il ne s'agit pas d'optimisation.\n\n**À retenir :** `no_mangle` = garder le nom ; `extern \"C\"` = règles d'appel du C."
+      },
+      {
+        "intitule": "En édition 2024, on écrit `#[no_mangle]` (l'ancienne forme). Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : c'est un attribut `unsafe`, il faut écrire `#[unsafe(no_mangle)]`",
+          "Ça compile pareil, les deux formes sont équivalentes",
+          "Ça compile, mais le nom est quand même transformé",
+          "Ça compile avec un avertissement seulement"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** en édition 2024, certains attributs sont marqués **`unsafe`** parce qu'ils peuvent casser le programme sans que le compilateur puisse le voir. `no_mangle` en fait partie : il s'écrit `#[unsafe(no_mangle)]`.\n\n**Pas à pas :**\n\n1. `#[no_mangle]` seul ne montre pas le risque (conflit de noms dans le binaire).\n2. Le compilateur refuse : `unsafe attribute used without unsafe`.\n3. On corrige en écrivant `#[unsafe(no_mangle)]`.\n\n**Pièges :** les anciennes éditions acceptaient `#[no_mangle]`, mais pas l'édition 2024 : c'est une erreur, pas un avertissement.\n\n**À retenir :** édition 2024 = `#[unsafe(no_mangle)]`."
+      },
+      {
+        "intitule": "Que vaut `std::mem::size_of::<Point>()` ?",
+        "type": "nombre",
+        "reponse": 8,
+        "explication": "**Règle :** avec `#[repr(C)]`, les champs sont rangés **dans l'ordre écrit**, comme une `struct` du C.\n\n**Pas à pas :**\n\n| Champ | Type | Octets occupés |\n|---|---|---|\n| `x` | `i32` | 0 à 3 |\n| `y` | `i32` | 4 à 7 |\n\nTotal : 2 champs de 4 octets, soit 8.\n\nLa première ligne affiche `distance_carree(Point { x: 3, y: 4 })` = `3 * 3 + 4 * 4 = 9 + 16 = 25`.\n\n**Pièges :** répondre 2 (le nombre de champs) ou 4 (la taille d'**un** `i32`). Contrairement à une union, une structure range ses champs les uns **après** les autres.\n\n**À retenir :** `#[repr(C)]` = même disposition qu'en C : `struct Point { int x; int y; };` fait 8 octets."
+      },
+      {
+        "intitule": "Pourquoi mettre `#[repr(C)]` sur `Point` ?",
+        "type": "choix",
+        "choix": [
+          "Sans lui, Rust a le droit de réordonner les champs, et C ne les retrouverait pas à la bonne place",
+          "Sans lui, la structure ne peut pas être `pub`",
+          "Pour que `Point` soit copiable",
+          "Pour que la structure soit rangée sur le tas"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** pour ses propres structures, Rust choisit librement l'ordre des champs en mémoire (pour gagner de la place). C, lui, attend les champs **dans l'ordre écrit**. `#[repr(C)]` impose la disposition mémoire de C.\n\n**Pas à pas :**\n\n1. Le programme C lit `x` aux octets 0 à 3 et `y` aux octets 4 à 7.\n2. Sans `#[repr(C)]`, rien ne garantit cet ordre : C pourrait lire `y` à la place de `x`.\n3. Avec `#[repr(C)]`, l'ordre est celui écrit dans le code : les deux langages sont d'accord.\n\n**Pièges :** `pub` est indépendant de `repr`. `Copy` se demande avec `#[derive(Clone, Copy)]`. Et `repr` ne décide pas où est rangée la valeur (pile ou tas).\n\n**À retenir :** échanger une structure avec C = `#[repr(C)]` dessus."
+      },
+      {
+        "intitule": "Avec PyO3, quand Python exécute `metriques.somme([1.0, 2.5])`, qui transforme la liste Python en `Vec<f64>` ?",
+        "type": "choix",
+        "choix": [
+          "PyO3, dans le code qu'il génère autour de la fonction marquée `#[pyfunction]`",
+          "maturin, au moment de l'appel",
+          "La fonction Rust elle-même, avec un bloc `unsafe` écrit à la main",
+          "Python, qui envoie directement un `Vec<f64>`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** **PyO3** est une crate qui permet d'écrire des modules Python en Rust. Il **génère** l'étage du milieu (`extern \"C\"`, conversions, erreurs) entre l'API C de CPython et ta fonction. **maturin** compile le projet et l'installe dans Python (`maturin develop`).\n\n**Pas à pas (le trajet de l'appel) :**\n\n1. Python appelle `somme` avec une liste.\n2. PyO3 convertit la liste Python en `Vec<f64>` : `vec![1.0, 2.5]`.\n3. Ta fonction Rust calcule `1.0 + 2.5 = 3.5`.\n4. PyO3 convertit le `f64` en nombre Python : affiche `3.5`.\n\n**Pièges :** maturin n'intervient pas pendant l'appel : il sert à **compiler et installer**. Tu n'écris pas d'`unsafe` : c'est PyO3 qui écrit le pont par l'ABI C. Et Python ne connaît pas les `Vec`.\n\n**À retenir :** PyO3 fait les conversions Python ↔ Rust, maturin compile et installe le module ; la conversion de la liste coûte souvent plus cher que le calcul."
+      }
+    ],
+    "indices": [
+      "Sépare les rôles : nom dans le binaire (`no_mangle`), règles d'appel (`extern \"C\"`), disposition mémoire (`repr(C)`).",
+      "Les champs d'une structure `repr(C)` sont rangés les uns après les autres, dans l'ordre écrit."
+    ],
+    "correction": "Le programme affiche `25` puis `8`.\n\n- `#[unsafe(no_mangle)]` garde le nom `distance_carree` dans le binaire (pas de mangling) ; `#[no_mangle]` seul est refusé en édition 2024 (`unsafe attribute used without unsafe`).\n- `pub extern \"C\" fn` : fonction visible, avec les règles d'appel du C.\n- `#[repr(C)]` range `x` puis `y` dans l'ordre écrit : 8 octets, comme en C. Sans lui, Rust peut réordonner les champs.\n- Pour une bibliothèque utilisable par C, on met `crate-type = [\"cdylib\"]` dans `Cargo.toml`.\n- PyO3 convertit la liste Python en `Vec<f64>` et le résultat en nombre Python ; maturin compile et installe le module."
+  }
+]

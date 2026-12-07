@@ -1,0 +1,560 @@
+[
+  {
+    "id": "futur-paresseux",
+    "titre": "Les futurs sont paresseux",
+    "difficulte": 1,
+    "enonce": "`block_on` est le mini exécuteur du cours (partie 5) : il fait tourner un futur jusqu'au bout et rend son résultat.\n\n```rust\nuse std::future::Future;\nuse std::pin::pin;\nuse std::task::{Context, Poll, Waker};\n\nfn block_on<F: Future>(futur: F) -> F::Output {\n    let mut futur = pin!(futur);\n    let mut contexte = Context::from_waker(Waker::noop());\n    loop {\n        if let Poll::Ready(valeur) = futur.as_mut().poll(&mut contexte) {\n            return valeur;\n        }\n    }\n}\n\nasync fn saluer(nom: &str) -> String {\n    println!(\"préparation de {nom}\");\n    format!(\"Bonjour {nom}\")\n}\n\nfn main() {\n    let a = saluer(\"Ada\");\n    let b = saluer(\"Bob\");\n    println!(\"deux futurs créés\");\n    println!(\"{}\", block_on(b));\n    println!(\"{}\", block_on(a));\n}\n```",
+    "questions": [
+      {
+        "intitule": "Quelle est la première ligne affichée ?",
+        "type": "choix",
+        "choix": [
+          "`deux futurs créés`",
+          "`préparation de Ada`",
+          "`préparation de Bob`",
+          "`Bonjour Ada`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** appeler une `async fn` **n'exécute pas** son code : on obtient seulement un futur. Le code ne tourne que quand quelqu'un fait avancer ce futur (`.await` ou un exécuteur comme `block_on`).\n\n**Pas à pas :**\n\n1. `let a = saluer(\"Ada\");` : un futur est créé, rien ne s'affiche.\n2. `let b = saluer(\"Bob\");` : pareil.\n3. `println!(\"deux futurs créés\")` : c'est le **premier** affichage.\n\n**Piège :** croire que `saluer(\"Ada\")` affiche `préparation de Ada` tout de suite, comme une fonction normale.\n\n**À retenir :** créer un futur ne lance rien."
+      },
+      {
+        "intitule": "Dans quel ordre s'affichent les quatre lignes suivantes ?",
+        "type": "choix",
+        "choix": [
+          "`préparation de Bob` → `Bonjour Bob` → `préparation de Ada` → `Bonjour Ada`",
+          "`préparation de Ada` → `préparation de Bob` → `Bonjour Bob` → `Bonjour Ada`",
+          "`préparation de Ada` → `Bonjour Ada` → `préparation de Bob` → `Bonjour Bob`",
+          "`Bonjour Bob` → `Bonjour Ada` → `préparation de Bob` → `préparation de Ada`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le code d'un futur tourne **au moment où on l'exécute**, pas au moment où on le crée.\n\n**Pas à pas :**\n\n| Ligne exécutée | Affichage |\n|---|---|\n| `block_on(b)` | `préparation de Bob`, puis `block_on` rend `\"Bonjour Bob\"`, affiché par le `println!` |\n| `block_on(a)` | `préparation de Ada`, puis `Bonjour Ada` |\n\nBob passe avant Ada car `b` est exécuté avant `a`, même si `a` a été créé en premier.\n\n**Pourquoi les autres réponses sont fausses :** elles supposent que les préparations ont lieu à la création (ordre Ada puis Bob) ; or rien ne tourne avant `block_on`.\n\n**À retenir :** l'ordre d'exécution des futurs = l'ordre des `block_on` / `.await`, pas l'ordre de création."
+      },
+      {
+        "intitule": "Que renvoie l'appel `saluer(\"Ada\")` ?",
+        "type": "choix",
+        "choix": [
+          "Un futur : une valeur dont le type implémente `Future<Output = String>`",
+          "La `String` `\"Bonjour Ada\"`",
+          "Un thread qui prépare le message en arrière-plan",
+          "`Poll::Pending`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une `async fn ... -> String` renvoie un **futur** (« un résultat à venir ») dont le résultat final, `Output`, est une `String`.\n\n**Pas à pas :** `saluer(\"Ada\")` fabrique ce futur, sans exécuter `println!` ni `format!`. Pour obtenir la `String`, il faut l'attendre : `saluer(\"Ada\").await` dans du code async, ou `block_on(...)` depuis `main`.\n\n**Pourquoi les autres réponses sont fausses :** la `String` n'existe qu'après exécution ; l'async ne crée aucun thread ; `Poll::Pending` est une réponse de `poll`, pas ce que rend l'appel.\n\n**À retenir :** `async fn f() -> T` renvoie un futur de `Output = T`, pas un `T`."
+      },
+      {
+        "intitule": "On écrit seulement `saluer(\"Ada\");` dans `main`, sans `block_on` ni `.await`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Ça compile avec un avertissement (*futures do nothing unless you `.await` or poll them*), et rien ne s'affiche",
+          "Ça affiche `préparation de Ada`",
+          "Erreur de compilation : un futur doit être attendu",
+          "Le programme reste bloqué"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un futur jamais exécuté ne fait **rien**. Le compilateur le sait et **avertit** (*unused implementer of `Future` that must be used*, avec la note *futures do nothing unless you `.await` or poll them*).\n\n**Pas à pas :** le futur est créé puis jeté à la fin de l'instruction ; son code ne démarre jamais : `préparation de Ada` ne s'affiche pas.\n\n**Pourquoi les autres réponses sont fausses :** c'est un avertissement, pas une erreur ; aucun affichage ; et rien n'attend, donc rien ne bloque.\n\n**À retenir :** oublier `.await` = le code de la fonction ne tourne jamais (piège numéro 1)."
+      }
+    ],
+    "indices": [
+      "Une `async fn` ne s'exécute pas quand on l'appelle.",
+      "Le code tourne au moment du `block_on`, dans l'ordre des `block_on`."
+    ],
+    "correction": "- Première ligne : **`deux futurs créés`** (créer un futur n'exécute rien).\n- Puis : `préparation de Bob`, `Bonjour Bob`, `préparation de Ada`, `Bonjour Ada` (ordre des `block_on`).\n- `saluer(\"Ada\")` renvoie un **futur** (`Future<Output = String>`).\n- Sans `.await` ni exécuteur : avertissement, et le code ne tourne jamais."
+  },
+  {
+    "id": "await-en-sequence",
+    "titre": ".await dans un calcul et dans une boucle",
+    "difficulte": 1,
+    "enonce": "Toujours avec le `block_on` du cours :\n\n```rust\nuse std::future::Future;\nuse std::pin::pin;\nuse std::task::{Context, Poll, Waker};\n\nfn block_on<F: Future>(futur: F) -> F::Output {\n    let mut futur = pin!(futur);\n    let mut contexte = Context::from_waker(Waker::noop());\n    loop {\n        if let Poll::Ready(valeur) = futur.as_mut().poll(&mut contexte) {\n            return valeur;\n        }\n    }\n}\n\nasync fn addition(a: u32, b: u32) -> u32 {\n    a + b\n}\n\nasync fn prix(article: &str) -> u32 {\n    match article {\n        \"pain\" => 2,\n        \"lait\" => 1,\n        \"fromage\" => 5,\n        _ => 0,\n    }\n}\n\nasync fn calcul() -> u32 {\n    let x = addition(4, 1).await;\n    let y = addition(x, 2).await * 3;\n    y + 1\n}\n\nasync fn gratuits(articles: &[&str]) -> u32 {\n    let mut n = 0;\n    for article in articles {\n        if prix(article).await == 0 {\n            n += 1;\n        }\n    }\n    n\n}\n\nfn main() {\n    println!(\"{}\", block_on(calcul()));\n    println!(\"{}\", block_on(gratuits(&[\"pain\", \"eau\", \"lait\", \"sel\"])));\n}\n```",
+    "questions": [
+      {
+        "intitule": "Quel nombre la première ligne affiche-t-elle ?",
+        "type": "nombre",
+        "reponse": 22,
+        "explication": "**Règle :** `f().await` se comporte comme la valeur renvoyée par `f`. Et `.await` passe **avant** les opérateurs : `addition(x, 2).await * 3` vaut `(x + 2) * 3`.\n\n**Pas à pas :**\n\n| Ligne | Calcul | Valeur |\n|---|---|---|\n| `let x = addition(4, 1).await;` | 4 + 1 | `x = 5` |\n| `let y = addition(x, 2).await * 3;` | (5 + 2) × 3 | `y = 21` |\n| `y + 1` | 21 + 1 | **22** |\n\n**Piège :** 11 en lisant `addition(x, 2 * 3)`, soit 5 + 6 = 11 : le `* 3` s'applique au **résultat** de l'`.await`.\n\n**À retenir :** `f(a).await * 3` = (résultat de `f(a)`) × 3."
+      },
+      {
+        "intitule": "Quel nombre la deuxième ligne affiche-t-elle ?",
+        "type": "nombre",
+        "reponse": 2,
+        "explication": "**Règle :** on peut écrire `.await` dans une boucle : chaque prix est attendu, puis on met à jour la variable `n`.\n\n**Pas à pas :**\n\n| Tour | `article` | `prix(article).await` | `== 0` ? | `n` après |\n|---|---|---|---|---|\n| départ | | | | 0 |\n| 1 | `\"pain\"` | 2 | non | 0 |\n| 2 | `\"eau\"` | 0 (cas `_`) | oui | 1 |\n| 3 | `\"lait\"` | 1 | non | 1 |\n| 4 | `\"sel\"` | 0 (cas `_`) | oui | 2 |\n\n**Piège :** oublier que `_ => 0` attrape tout article inconnu (`\"eau\"`, `\"sel\"`).\n\n**À retenir :** une boucle avec `.await` se déroule comme une boucle normale, un article après l'autre."
+      },
+      {
+        "intitule": "Dans `gratuits`, comment les quatre prix sont-ils attendus ?",
+        "type": "choix",
+        "choix": [
+          "L'un après l'autre : chaque `.await` finit avant qu'on passe à l'article suivant",
+          "Tous en même temps, car ils sont dans une boucle `async`",
+          "Chacun dans son propre thread",
+          "Dans un ordre au hasard"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `a().await; b().await;` lance `b` **après** la fin de `a` : c'est une **séquence**. Pour faire avancer plusieurs futurs ensemble, il faut un `join`.\n\n**Pas à pas :** au tour 1, `prix(\"pain\").await` doit finir avant que la boucle ne passe à `\"eau\"`, et ainsi de suite.\n\n**Pourquoi les autres réponses sont fausses :** `async` ne rend rien simultané tout seul ; l'async ne crée pas de thread ; et l'ordre est celui du tableau.\n\n**À retenir :** séquence n'est pas concurrence : `.await` dans une boucle = une attente après l'autre."
+      },
+      {
+        "intitule": "On écrit `fn total() -> u32 { addition(1, 2).await }` (sans `async`). Que dit le compilateur ?",
+        "type": "choix",
+        "choix": [
+          "Erreur : `await` n'est permis que dans une fonction ou un bloc `async`",
+          "Ça compile et renvoie 3",
+          "Un simple avertissement",
+          "Ça compile, mais renvoie un futur"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `.await` met la fonction en pause ; seule une fonction (ou un bloc) `async`, transformée en futur, sait se mettre en pause. D'où l'erreur E0728 : *`await` is only allowed inside `async` functions and blocks*.\n\n**Pas à pas :** `total` est une fonction normale qui doit rendre un `u32` tout de suite ; elle ne peut pas attendre. Solutions : `async fn total()` (et l'attendre à son tour), ou `block_on(addition(1, 2))` depuis du code normal.\n\n**Pourquoi les autres réponses sont fausses :** c'est une vraie erreur de compilation ; une fonction sans `async` ne renvoie pas de futur.\n\n**À retenir :** `.await` seulement dans du code `async` ; depuis `main`, on passe par un exécuteur."
+      }
+    ],
+    "indices": [
+      "`.await` passe avant `*` : calcule d'abord la valeur attendue.",
+      "Le cas `_ => 0` attrape tous les articles inconnus."
+    ],
+    "correction": "- `calcul()` : `x = 5`, `y = (5 + 2) × 3 = 21`, résultat **22**.\n- `gratuits` : `\"eau\"` et `\"sel\"` coûtent 0 → **2**.\n- Les prix sont attendus **l'un après l'autre** (séquence).\n- `.await` hors `async` : erreur E0728."
+  },
+  {
+    "id": "poll-a-la-main",
+    "titre": "Un futur écrit à la main",
+    "difficulte": 1,
+    "enonce": "Ce futur fait patienter comme un feu rouge, puis passe au vert (`'V'`).\n\n```rust\nuse std::future::Future;\nuse std::pin::Pin;\nuse std::task::{Context, Poll, Waker};\n\nstruct Feu {\n    tours: u32,\n}\n\nimpl Future for Feu {\n    type Output = char;\n\n    fn poll(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<char> {\n        if self.tours == 0 {\n            Poll::Ready('V')\n        } else {\n            self.tours -= 1;\n            cx.waker().wake_by_ref();\n            Poll::Pending\n        }\n    }\n}\n\nfn main() {\n    let mut futur = Box::pin(Feu { tours: 2 });\n    let mut contexte = Context::from_waker(Waker::noop());\n    for i in 1..=3 {\n        println!(\"poll {i} : {:?}\", futur.as_mut().poll(&mut contexte));\n    }\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche ce programme ?",
+        "type": "choix",
+        "choix": [
+          "`poll 1 : Pending`, `poll 2 : Pending`, `poll 3 : Ready('V')`",
+          "`poll 1 : Pending`, `poll 2 : Ready('V')`, `poll 3 : Ready('V')`",
+          "`poll 1 : Ready('V')` trois fois",
+          "`poll 1 : Pending`, `poll 2 : Pending`, `poll 3 : Pending`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** chaque appel à `poll` fait avancer le futur **d'un pas** et répond `Pending` (pas fini, rappelle-moi) ou `Ready(valeur)` (fini).\n\n**Pas à pas :**\n\n| Appel | `tours` avant | `tours == 0` ? | `tours` après | Réponse |\n|---|---|---|---|---|\n| poll 1 | 2 | non | 1 | `Pending` |\n| poll 2 | 1 | non | 0 | `Pending` |\n| poll 3 | 0 | oui | 0 | `Ready('V')` |\n\n**Piège :** croire que `tours: 2` donne `Ready` au 2e poll. Le test `tours == 0` se fait **avant** de diminuer : il faut 2 `Pending`, puis `Ready` au 3e.\n\n**À retenir :** un futur qui part de `tours = n` répond `n` fois `Pending`, puis `Ready`."
+      },
+      {
+        "intitule": "Quel est le type du résultat final (`Output`) de ce futur ?",
+        "type": "texte",
+        "reponse": [
+          "char"
+        ],
+        "explication": "**Règle :** dans `impl Future`, la ligne `type Output = ...;` donne le type du résultat final, celui qu'on trouve dans `Poll::Ready(...)` et que donnerait `.await`.\n\n**Pas à pas :** `type Output = char;`, et `poll` renvoie `Poll<char>` : le résultat est le caractère `'V'`. Dans une `async fn`, `Feu { tours: 2 }.await` vaudrait donc `'V'`.\n\n**Piège :** répondre `Poll<char>` : c'est le type de la réponse de **chaque** `poll`, pas le résultat final.\n\n**À retenir :** `Output` = ce que contient le `Ready`."
+      },
+      {
+        "intitule": "On enlève `mut` devant `self` dans la signature de `poll`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : `self.tours -= 1` modifie `self`, qui n'est plus déclaré mutable",
+          "Ça compile pareil",
+          "Ça compile, mais `tours` ne diminue plus",
+          "Erreur : `poll` doit toujours prendre `&self`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `mut self: Pin<&mut Self>` déclare la **variable** `self` comme mutable, ce qui est nécessaire pour écrire dans ses champs à travers le `Pin`.\n\n**Pas à pas :** sans `mut`, la ligne `self.tours -= 1;` est refusée (E0596, *cannot borrow `self` as mutable, as it is not declared as mutable*). Le compilateur propose d'ajouter `mut`. C'est permis ici parce que `Feu` ne contient qu'un nombre : il est `Unpin`, le `Pin` laisse modifier ses champs.\n\n**Pourquoi les autres réponses sont fausses :** le code ne compile pas, donc il ne peut pas tourner « sans diminuer » ; la signature de `poll` impose `Pin<&mut Self>`, pas `&self`.\n\n**À retenir :** pour changer un champ du futur dans `poll`, écris `mut self: Pin<&mut Self>`."
+      },
+      {
+        "intitule": "À quoi sert `cx.waker().wake_by_ref()` avant chaque `Pending` ?",
+        "type": "choix",
+        "choix": [
+          "À dire à l'exécuteur « rappelle-moi, je peux avancer » : sans ça, un vrai exécuteur ne repollerait jamais ce futur",
+          "À mettre le thread en pause pendant un tour",
+          "À rendre le résultat `'V'`",
+          "À rien : c'est obligatoire pour compiler"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le `Context` porte un **waker**, une sorte de sonnette. Un futur qui répond `Pending` doit faire en sorte que quelqu'un sonne plus tard ; un vrai exécuteur **dort** jusqu'à ce que la sonnette retentisse.\n\n**Pas à pas :** ici, le futur sonne lui-même tout de suite (« je peux encore avancer »). Avec `Waker::noop()`, la sonnette ne fait rien, et ça marche quand même parce que notre `main` appelle `poll` trois fois de lui-même. Avec un vrai exécuteur, oublier `wake_by_ref` laisserait le futur en attente pour toujours.\n\n**Pourquoi les autres réponses sont fausses :** `wake_by_ref` ne met rien en pause et ne rend aucune valeur ; et le code compilerait sans lui (c'est une habitude à prendre, pas une règle du compilateur).\n\n**À retenir :** avant chaque `Pending`, prévoir le réveil (`wake_by_ref`)."
+      },
+      {
+        "intitule": "Faudrait-il faire un 4e `poll` après le `Ready('V')` ?",
+        "type": "choix",
+        "choix": [
+          "Non : un futur terminé ne doit plus être interrogé (certains paniquent), l'exécuteur doit s'arrêter dès `Ready`",
+          "Oui, pour vérifier qu'il répond encore `Ready`",
+          "Oui, sinon le résultat est perdu",
+          "Peu importe : tous les futurs répondent `Ready` à l'infini"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une fois `Ready` reçu, le futur est **terminé** : l'interroger de nouveau est interdit par le contrat de `Future`, et un futur peut paniquer si on le fait.\n\n**Pas à pas :** ce `Feu` précis répondrait encore `Ready('V')` (`tours` reste à 0), mais c'est un hasard de son code : un futur créé par `async` ou un `Minuteur` qui vérifie son état paniquerait. Le résultat a déjà été rendu au 3e poll, rien n'est perdu.\n\n**Pourquoi les autres réponses sont fausses :** il ne faut jamais compter sur la réponse d'un poll en trop ; et tous les futurs ne supportent pas d'être repollés.\n\n**À retenir :** `Ready` = fin ; on ne repolle plus jamais."
+      }
+    ],
+    "indices": [
+      "Fais un tableau : `tours` avant, test, `tours` après, réponse.",
+      "`type Output` donne le résultat final ; le waker sert à demander un nouveau `poll`."
+    ],
+    "correction": "- Affichage : `poll 1 : Pending`, `poll 2 : Pending`, `poll 3 : Ready('V')`.\n- `Output` = **`char`**.\n- Sans `mut self` : erreur E0596, on ne peut plus modifier `self.tours`.\n- `wake_by_ref` demande à l'exécuteur de rappeler le futur.\n- Après `Ready`, on ne repolle **jamais**."
+  },
+  {
+    "id": "pin-et-as-mut",
+    "titre": "Pin, pin! et as_mut()",
+    "difficulte": 2,
+    "enonce": "Voici le mini exécuteur du cours. La ligne `// A` est celle qui interroge le futur.\n\n```rust\nuse std::future::Future;\nuse std::pin::pin;\nuse std::task::{Context, Poll, Waker};\n\nfn block_on<F: Future>(futur: F) -> F::Output {\n    let mut futur = pin!(futur);\n    let mut contexte = Context::from_waker(Waker::noop());\n    loop {\n        if let Poll::Ready(valeur) = futur.as_mut().poll(&mut contexte) { // A\n            return valeur;\n        }\n    }\n}\n\nfn main() {\n    println!(\"{}\", block_on(async { 7 }));\n}\n```",
+    "questions": [
+      {
+        "intitule": "Sur la ligne A, on écrit `futur.poll(&mut contexte)` au lieu de `futur.as_mut().poll(&mut contexte)`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : `poll` consomme le `Pin<&mut F>`, il ne peut donc servir qu'une fois, et la boucle veut le réutiliser (*use of moved value*)",
+          "Ça compile pareil : `as_mut()` ne sert à rien",
+          "Ça compile, mais le futur est copié à chaque tour",
+          "Ça compile, mais le futur ne bouge plus jamais"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `poll` prend son `Pin<&mut Self>` **par valeur** : il le consomme. `futur.as_mut()` fabrique à chaque tour un **nouveau** `Pin<&mut F>` vers le même futur.\n\n**Pas à pas sans `as_mut()` :**\n\n1. Tour 1 : `futur.poll(...)` déplace `futur` (le `Pin`) dans l'appel.\n2. Tour 2 : `futur` a été déplacé, on ne peut plus s'en servir.\n3. Le compilateur refuse : E0382, *use of moved value: `futur`*, et propose de « réemprunter le `Pin` » (c'est exactement `as_mut()`).\n\n**Pourquoi les autres réponses sont fausses :** `as_mut()` est indispensable dans une boucle ; il ne copie pas le futur (seulement une référence épinglée vers lui) ; et le problème est détecté à la compilation.\n\n**À retenir :** pour poller plusieurs fois, `futur.as_mut().poll(cx)`."
+      },
+      {
+        "intitule": "Pourquoi `poll` exige-t-il un `Pin` plutôt qu'un simple `&mut Self` ?",
+        "type": "choix",
+        "choix": [
+          "Un futur écrit par le compilateur peut contenir des références vers lui-même ; le déplacer en mémoire les rendrait fausses, et `Pin` promet qu'il ne bougera plus",
+          "Pour que le futur soit rangé sur le tas",
+          "Pour empêcher deux threads de le poller en même temps",
+          "Pour que le futur ne puisse plus être modifié"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `Pin<&mut Self>` est une référence mutable qui **promet que le futur ne sera pas déplacé** en mémoire.\n\n**Pas à pas (l'exemple du cours) :** un futur contient un tableau et une référence vers une case de ce tableau. On le déplace : le tableau part à la nouvelle adresse, mais la référence pointe encore vers **l'ancienne** adresse. Elle désigne n'importe quoi. Une `async fn` qui garde une référence vers une de ses variables à travers un `.await` est exactement dans ce cas : `Pin` interdit le déplacement.\n\n**Pourquoi les autres réponses sont fausses :** `pin!` épingle sur la **pile**, pas sur le tas ; `Pin` ne gère pas les threads ; et on peut bien modifier un futur épinglé (c'est le but de `&mut`).\n\n**À retenir :** `Pin` = « ce futur ne bougera plus en mémoire »."
+      },
+      {
+        "intitule": "Lequel de ces types est `Unpin` (le `Pin` le laisse faire comme un `&mut` ordinaire) ?",
+        "type": "choix",
+        "choix": [
+          "`String`",
+          "Un futur créé par `async` qui garde une référence vers une de ses propres variables",
+          "Un type qui contient une référence vers une partie de lui-même",
+          "Aucun : un type épinglé ne peut jamais être modifié"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un type sans référence vers lui-même peut être déplacé sans danger : il est **`Unpin`**. C'est le cas des nombres, de `String`, `Box`, `Rc`… Pour eux, `Pin` ne gêne pas.\n\n**Pas à pas :** une `String` contient une adresse vers ses caractères sur le tas et une longueur ; si on déplace la `String`, l'adresse pointe toujours vers les mêmes caractères : rien ne casse. Un type qui se désigne lui-même casserait, lui : il n'est pas `Unpin`.\n\n**Pourquoi les autres réponses sont fausses :** les deux types « auto-référents » sont précisément ceux que `Pin` protège ; et un futur `Unpin` épinglé se modifie très bien (comme `self.tours -= 1` dans un futur qui ne contient qu'un nombre).\n\n**À retenir :** pas de référence vers soi-même → `Unpin` → `Pin` laisse tout faire."
+      },
+      {
+        "intitule": "Quelle est la différence entre `pin!(futur)` et `Box::pin(futur)` ?",
+        "type": "choix",
+        "choix": [
+          "`pin!` épingle le futur sur place, sur la pile ; `Box::pin` le range sur le tas et l'épingle",
+          "`pin!` exécute le futur, `Box::pin` le crée seulement",
+          "`Box::pin` copie le futur, `pin!` le partage",
+          "Aucune : ce sont deux noms pour la même chose"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** les deux donnent un futur épinglé qu'on peut poller. `pin!(futur)` le fixe **sur place** (sur la pile de la fonction) ; `Box::pin(...)` le met **sur le tas** dans une `Box`, ce qui donne un `Pin<Box<F>>` qu'on peut ranger dans un `Vec` ou un champ.\n\n**Pas à pas :** `block_on` n'a besoin du futur que pendant son appel : `pin!` suffit. L'exécuteur à plusieurs tâches du cours range des futurs de types différents dans un `Vec<Pin<Box<dyn Future<...>>>>` : il faut `Box::pin`.\n\n**Pourquoi les autres réponses sont fausses :** ni l'un ni l'autre n'exécute le futur (il faut `poll`) ; aucun ne copie le futur.\n\n**À retenir :** `pin!` = épinglé sur la pile, pour un usage local ; `Box::pin` = épinglé sur le tas, pour le ranger."
+      }
+    ],
+    "indices": [
+      "Regarde ce que `poll` fait de son argument `self` : il le prend par valeur.",
+      "`Pin` protège les futurs qui contiennent des références vers eux-mêmes."
+    ],
+    "correction": "- Sans `as_mut()` : erreur E0382 (*use of moved value: `futur`*), car `poll` consomme le `Pin`.\n- `Pin` garantit que le futur **ne bougera plus**, car il peut contenir des références vers lui-même.\n- `String` est `Unpin` (comme les nombres, `Box`, `Rc`).\n- `pin!` épingle sur la pile, `Box::pin` sur le tas."
+  },
+  {
+    "id": "block-on-tours",
+    "titre": "Compter les tours d'un block_on",
+    "difficulte": 2,
+    "enonce": "Ce `block_on` est celui du cours, avec en plus un compteur qui affiche le nombre de tours de boucle (donc de `poll`). `Feu` est le futur de l'exercice « Un futur écrit à la main » : il répond `Pending` tant que `tours` n'est pas à 0, en diminuant `tours` à chaque fois.\n\n```rust\nuse std::future::Future;\nuse std::pin::{Pin, pin};\nuse std::task::{Context, Poll, Waker};\n\nstruct Feu {\n    tours: u32,\n}\n\nimpl Future for Feu {\n    type Output = char;\n\n    fn poll(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<char> {\n        if self.tours == 0 {\n            Poll::Ready('V')\n        } else {\n            self.tours -= 1;\n            cx.waker().wake_by_ref();\n            Poll::Pending\n        }\n    }\n}\n\nfn block_on<F: Future>(futur: F) -> F::Output {\n    let mut futur = pin!(futur);\n    let mut contexte = Context::from_waker(Waker::noop());\n    let mut tours = 0;\n    loop {\n        tours += 1;\n        if let Poll::Ready(valeur) = futur.as_mut().poll(&mut contexte) {\n            println!(\"{tours} tour(s)\");\n            return valeur;\n        }\n    }\n}\n\nfn main() {\n    block_on(async { 7 });                               // 1\n    block_on(Feu { tours: 4 });                          // 2\n    block_on(async {\n        let c = Feu { tours: 1 }.await;\n        let d = Feu { tours: 2 }.await;\n        format!(\"{c}{d}\")\n    });                                                  // 3\n}\n```",
+    "questions": [
+      {
+        "intitule": "Combien de tours affiche l'appel `// 1` ?",
+        "type": "nombre",
+        "reponse": 1,
+        "explication": "**Règle :** `block_on` appelle `poll` en boucle et s'arrête au premier `Ready`.\n\n**Pas à pas :** le bloc `async { 7 }` n'a aucun `.await` : il n'a jamais de raison de se mettre en pause. Son premier `poll` exécute tout le bloc et répond `Ready(7)`. Un seul tour.\n\n**Piège :** croire qu'un futur répond toujours au moins une fois `Pending`. Un futur prêt tout de suite (comme `std::future::ready(7)`) ne prend qu'un tour.\n\n**À retenir :** pas de `.await` qui attend = `Ready` dès le 1er `poll`."
+      },
+      {
+        "intitule": "Combien de tours affiche l'appel `// 2` ?",
+        "type": "nombre",
+        "reponse": 5,
+        "explication": "**Règle :** `Feu { tours: n }` répond `n` fois `Pending`, puis `Ready` : il faut donc `n + 1` polls.\n\n**Pas à pas :**\n\n| Tour | `tours` avant | Réponse |\n|---|---|---|\n| 1 | 4 | `Pending` |\n| 2 | 3 | `Pending` |\n| 3 | 2 | `Pending` |\n| 4 | 1 | `Pending` |\n| 5 | 0 | `Ready('V')` |\n\n**Piège :** répondre 4 en oubliant le tour qui rend `Ready`.\n\n**À retenir :** `n` fois `Pending` = `n + 1` tours de `block_on`."
+      },
+      {
+        "intitule": "Combien de tours affiche l'appel `// 3` ?",
+        "type": "nombre",
+        "reponse": 4,
+        "explication": "**Règle :** un bloc `async` qui fait `.await` sur un futur `Pending` se met en pause et répond `Pending` à son tour. Au `poll` suivant, il reprend **là où il s'était arrêté**.\n\n**Pas à pas :**\n\n| Tour du `block_on` | Ce qui se passe dans le bloc | Réponse du bloc |\n|---|---|---|\n| 1 | 1er `Feu` (1 restant) → `Pending` | `Pending` |\n| 2 | 1er `Feu` → `Ready('V')`, `c = 'V'` ; 2e `Feu` (2 restants) → `Pending` | `Pending` |\n| 3 | 2e `Feu` → `Pending` | `Pending` |\n| 4 | 2e `Feu` → `Ready('V')`, `d = 'V'` ; `format!` | `Ready(\"VV\")` |\n\nAu tour 2, le bloc enchaîne la fin du premier futur et le début du second **dans le même** `poll`.\n\n**Piège :** additionner 2 + 3 = 5 tours, comme si chaque futur avait ses polls à part : le tour où le premier finit est aussi celui où le second commence.\n\n**À retenir :** un `poll` avance jusqu'au prochain `.await` qui répond `Pending`."
+      },
+      {
+        "intitule": "Pourquoi n'écrit-on pas simplement `async fn main()` à la place de ce `block_on` ?",
+        "type": "choix",
+        "choix": [
+          "La bibliothèque standard ne fournit pas d'exécuteur : personne n'appellerait `poll` sur le futur de `main`, donc Rust refuse `async fn main` (sans `#[tokio::main]`)",
+          "Parce que `main` doit renvoyer un nombre",
+          "C'est permis, mais plus lent",
+          "Parce que `async fn main` créerait un thread de trop"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un futur n'avance que si quelqu'un appelle `poll`. Rust standard n'a **pas d'exécuteur** intégré.\n\n**Pas à pas :** si `main` était `async`, il renverrait un futur au démarrage du programme. Qui le pollerait ? Personne : le programme ne ferait rien. D'où l'erreur E0752 : *`main` function is not allowed to be `async`*. Avec tokio, `#[tokio::main]` crée un exécuteur et lui donne le futur de `main`.\n\n**Pourquoi les autres réponses sont fausses :** `main` peut renvoyer `()` ; ce n'est pas une question de vitesse, c'est refusé ; et l'async ne crée pas de thread par lui-même.\n\n**À retenir :** pas d'exécuteur, pas d'exécution ; en std seule, on écrit son `block_on`."
+      },
+      {
+        "intitule": "Ce `block_on` utilise `Waker::noop()`, une sonnette qui ne fait rien. Pourquoi est-ce suffisant ici ?",
+        "type": "choix",
+        "choix": [
+          "Il repolle en boucle sans jamais s'endormir, donc il n'a pas besoin d'être réveillé ; un vrai exécuteur, lui, dort jusqu'au `wake`",
+          "Parce que `Feu` n'appelle jamais le waker",
+          "Parce que `Waker::noop()` met le thread en pause entre deux tours",
+          "Ce n'est pas suffisant : le programme reste bloqué"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le waker sert à dire « rappelle-moi ». Un exécuteur qui **dort** en attendant en a besoin ; un exécuteur « occupé » qui repolle sans arrêt n'en a pas besoin.\n\n**Pas à pas :** la `loop` refait un `poll` immédiatement après chaque `Pending`. Que `Feu` sonne ou pas, le tour suivant arrive de toute façon. Inconvénient : tant que le futur est `Pending`, le processeur tourne à fond. Parfait pour apprendre, pas pour un vrai programme.\n\n**Pourquoi les autres réponses sont fausses :** `Feu` appelle bien `wake_by_ref` (la sonnette ne fait juste rien) ; `Waker::noop()` ne met rien en pause ; et les trois appels se terminent bien.\n\n**À retenir :** `block_on` d'apprentissage = boucle occupée + `Waker::noop()` ; un vrai exécuteur dort jusqu'au réveil."
+      }
+    ],
+    "indices": [
+      "Un futur répond `Ready` au tour qui suit son dernier `Pending`.",
+      "Dans un bloc `async`, quand un futur finit, le suivant commence dans le même `poll`."
+    ],
+    "correction": "- `// 1` : **1** tour (`async { 7 }` est prêt tout de suite).\n- `// 2` : **5** tours (4 `Pending` puis `Ready`).\n- `// 3` : **4** tours (le 1er `Feu` finit au tour 2, où le 2e commence).\n- `async fn main` est refusé (E0752) : la std n'a pas d'exécuteur.\n- `Waker::noop()` suffit car la boucle repolle sans jamais dormir."
+  },
+  {
+    "id": "casier-partage",
+    "titre": "Un futur qui attend une valeur partagée",
+    "difficulte": 2,
+    "enonce": "Le futur `Colis` attend qu'un autre morceau de code dépose un poids dans un casier partagé.\n\n```rust\nuse std::cell::RefCell;\nuse std::future::Future;\nuse std::pin::Pin;\nuse std::rc::Rc;\nuse std::task::{Context, Poll, Waker};\n\ntype Casier = Rc<RefCell<Option<u32>>>;\n\nstruct Colis {\n    casier: Casier,\n}\n\nimpl Future for Colis {\n    type Output = u32;\n\n    fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<u32> {\n        match self.casier.borrow_mut().take() {\n            Some(poids) => Poll::Ready(poids),\n            None => {\n                cx.waker().wake_by_ref();\n                Poll::Pending\n            }\n        }\n    }\n}\n\nfn main() {\n    let casier: Casier = Rc::new(RefCell::new(None));\n    let mut futur = Box::pin(Colis { casier: Rc::clone(&casier) });\n    let mut contexte = Context::from_waker(Waker::noop());\n\n    println!(\"A : {:?}\", futur.as_mut().poll(&mut contexte));\n    println!(\"B : {:?}\", futur.as_mut().poll(&mut contexte));\n    *casier.borrow_mut() = Some(12);\n    println!(\"C : {:?}\", casier.borrow());\n    println!(\"D : {:?}\", futur.as_mut().poll(&mut contexte));\n    println!(\"E : {:?}\", casier.borrow());\n    println!(\"F : {}\", Rc::strong_count(&casier));\n}\n```",
+    "questions": [
+      {
+        "intitule": "Que valent les lignes `A` et `B` ?",
+        "type": "choix",
+        "choix": [
+          "`A : Pending` et `B : Pending`",
+          "`A : Pending` et `B : Ready(12)`",
+          "`A : Ready(0)` et `B : Ready(0)`",
+          "`A : Pending`, puis le programme reste bloqué"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `take()` sur un `Option` rend l'ancien contenu et laisse `None` à sa place. Le futur répond `Ready` seulement si le casier contient `Some(poids)`.\n\n**Pas à pas :**\n\n| Ligne | Casier avant | `take()` rend | Réponse |\n|---|---|---|---|\n| A | `None` | `None` | `Pending` (après `wake_by_ref`) |\n| B | `None` | `None` | `Pending` |\n\nRien n'a encore été déposé : le futur peut être pollé autant qu'on veut, il répond `Pending`.\n\n**Pourquoi les autres réponses sont fausses :** 12 n'est déposé qu'après B ; il n'y a pas de valeur par défaut 0 ; et `poll` ne bloque jamais : il répond tout de suite.\n\n**À retenir :** `poll` ne bloque pas, il répond « pas encore » (`Pending`)."
+      },
+      {
+        "intitule": "Que valent les lignes `C`, `D` et `E` ?",
+        "type": "choix",
+        "choix": [
+          "`C : Some(12)`, `D : Ready(12)`, `E : None`",
+          "`C : Some(12)`, `D : Ready(12)`, `E : Some(12)`",
+          "`C : None`, `D : Pending`, `E : None`",
+          "`C : Some(12)`, `D : Pending`, `E : Some(12)`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le futur et `main` partagent le **même** casier (grâce au `Rc`). `take()` **vide** le casier en prenant la valeur.\n\n**Pas à pas :**\n\n| Étape | Casier | Réponse |\n|---|---|---|\n| `main` dépose 12 | `Some(12)` | |\n| ligne C | `Some(12)` | affiche `Some(12)` |\n| ligne D : `take()` rend `Some(12)`, laisse `None` | `None` | `Ready(12)` |\n| ligne E | `None` | affiche `None` |\n\n**Piège :** croire que le casier garde 12 après la lecture : `take()` le retire.\n\n**À retenir :** `borrow_mut().take()` = prendre la valeur **et** vider la boîte."
+      },
+      {
+        "intitule": "Quel nombre affiche la ligne `F` ?",
+        "type": "nombre",
+        "reponse": 2,
+        "explication": "**Règle :** `Rc::clone` ajoute un propriétaire ; `Rc::strong_count` donne leur nombre.\n\n**Pas à pas :**\n\n| Propriétaire | Où ? |\n|---|---|\n| `casier` | dans `main` |\n| `Rc::clone(&casier)` | champ `casier` du `Colis`, encore vivant dans `futur` |\n\nLe futur a fini (`Ready`) mais il n'est pas détruit : la variable `futur` existe jusqu'à la fin de `main`. Donc **2** propriétaires.\n\n**Piège :** répondre 1 en pensant que le futur disparaît quand il est fini : finir n'est pas être détruit.\n\n**À retenir :** un `Rc` cloné dans une structure compte tant que la structure existe."
+      },
+      {
+        "intitule": "Pourquoi `poll` peut-il prendre `self` sans `mut`, alors qu'il change le contenu du casier ?",
+        "type": "choix",
+        "choix": [
+          "Il ne modifie aucun champ du `Colis` : il passe par le `RefCell` partagé, dont `borrow_mut()` permet de modifier à travers une référence partagée",
+          "Parce que `Option` est toujours modifiable",
+          "Parce que `Pin` rend tout mutable",
+          "Parce que `take()` ne modifie rien"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `mut self` est nécessaire pour changer un **champ** du futur (comme `self.tours -= 1`). Ici, le champ `casier` (le `Rc`) ne change pas ; c'est le **contenu** du `RefCell` qui change, et `RefCell` donne de la mutabilité intérieure.\n\n**Pas à pas :** `self.casier` donne accès au `Rc` en lecture ; `.borrow_mut()` demande au `RefCell` un accès en écriture (vérifié à l'exécution) ; `.take()` vide l'`Option`.\n\n**Pourquoi les autres réponses sont fausses :** un `Option` dans un champ ne serait pas modifiable sans `mut` ; `Pin` n'ajoute aucun droit ; et `take()` modifie bien (il laisse `None`).\n\n**À retenir :** `Rc` pour plusieurs propriétaires, `RefCell` pour modifier malgré le partage, `Option` pour « rien / la valeur »."
+      }
+    ],
+    "indices": [
+      "`take()` rend le contenu et laisse `None`.",
+      "Le futur fini existe toujours : son clone du `Rc` compte encore."
+    ],
+    "correction": "- `A : Pending`, `B : Pending` (casier vide).\n- `C : Some(12)`, `D : Ready(12)`, `E : None` (`take()` vide le casier).\n- `F : 2` : `main` et le `Colis` possèdent chacun un `Rc`.\n- Pas besoin de `mut self` : la modification passe par le `RefCell`."
+  },
+  {
+    "id": "machine-a-etats",
+    "titre": "Ce que le compilateur fait d'une async fn",
+    "difficulte": 3,
+    "enonce": "Le futur `UneFois` répond une fois `Pending`, puis `Ready(valeur)`. On compte combien de `poll` il faut au futur de `etapes()`.\n\n```rust\nuse std::future::Future;\nuse std::pin::{Pin, pin};\nuse std::task::{Context, Poll, Waker};\n\nstruct UneFois {\n    valeur: u32,\n    deja: bool,\n}\n\nimpl Future for UneFois {\n    type Output = u32;\n\n    fn poll(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<u32> {\n        if self.deja {\n            Poll::Ready(self.valeur)\n        } else {\n            self.deja = true;\n            cx.waker().wake_by_ref();\n            Poll::Pending\n        }\n    }\n}\n\nfn lent(valeur: u32) -> UneFois {\n    UneFois { valeur, deja: false }\n}\n\nasync fn etapes() -> u32 {\n    let a = lent(2).await;\n    let b = lent(a + 3).await;\n    let c = lent(b * 2).await;\n    c + 1\n}\n\nfn main() {\n    let mut futur = pin!(etapes());\n    let mut contexte = Context::from_waker(Waker::noop());\n    let mut n = 0;\n    loop {\n        n += 1;\n        if let Poll::Ready(v) = futur.as_mut().poll(&mut contexte) {\n            println!(\"{v} en {n} polls\");\n            break;\n        }\n    }\n}\n```",
+    "questions": [
+      {
+        "intitule": "Quelle valeur `v` est affichée ?",
+        "type": "nombre",
+        "reponse": 11,
+        "explication": "**Règle :** `lent(x).await` finit par rendre `x` : le `Pending` retarde le résultat, il ne le change pas.\n\n**Pas à pas :**\n\n| Ligne | Calcul | Valeur |\n|---|---|---|\n| `let a = lent(2).await;` | | `a = 2` |\n| `let b = lent(a + 3).await;` | 2 + 3 | `b = 5` |\n| `let c = lent(b * 2).await;` | 5 × 2 | `c = 10` |\n| `c + 1` | 10 + 1 | **11** |\n\n**À retenir :** pour la valeur, on lit une `async fn` comme du code normal ; les pauses ne changent que le moment."
+      },
+      {
+        "intitule": "Combien de `poll` faut-il (valeur de `n` affichée) ?",
+        "type": "nombre",
+        "reponse": 4,
+        "explication": "**Règle :** le compilateur transforme une `async fn` en **machine à états** : chaque `poll` avance jusqu'au prochain `.await` qui répond `Pending`, puis rend la main.\n\n**Pas à pas :**\n\n| `poll` | État avant | Ce qui se passe | Réponse |\n|---|---|---|---|\n| 1 | début | crée `lent(2)`, le polle → `Pending` | `Pending` |\n| 2 | attend `a` | `lent(2)` → `Ready(2)` ; crée `lent(5)` → `Pending` | `Pending` |\n| 3 | attend `b` | `lent(5)` → `Ready(5)` ; crée `lent(10)` → `Pending` | `Pending` |\n| 4 | attend `c` | `lent(10)` → `Ready(10)` ; calcule 11 | `Ready(11)` |\n\nLe programme affiche `11 en 4 polls`.\n\n**Piège :** répondre 6 (2 polls par `lent`, additionnés) : le `poll` qui termine un `.await` continue tout de suite jusqu'au suivant.\n\n**À retenir :** `k` points de pause effectifs = `k + 1` polls."
+      },
+      {
+        "intitule": "En suivant le modèle simplifié du cours (un état de départ, un état par `.await`, un état final), combien d'états a l'`enum` caché de `etapes` ?",
+        "type": "nombre",
+        "reponse": 5,
+        "explication": "**Règle :** le cours montre `calcul()` (2 `.await`) devenir `enum EtatCalcul { Debut, AttendPremier, AttendSecond, Fini }` : un état de départ, **un état par `.await`**, un état final.\n\n**Pas à pas pour `etapes` (3 `.await`) :**\n\n```text\nenum EtatEtapes {\n    Debut,\n    AttendA { futur: UneFois },\n    AttendB { futur: UneFois, ... },\n    AttendC { futur: UneFois, ... },\n    Fini,\n}\n```\n\n1 + 3 + 1 = **5** états. Chaque état « attend » garde le futur en cours et les variables encore utiles.\n\n**À retenir :** une `async fn` = un `enum` d'états qui implémente `Future`, un état par point de pause."
+      },
+      {
+        "intitule": "Pourquoi une tâche async coûte-t-elle si peu par rapport à un thread ?",
+        "type": "choix",
+        "choix": [
+          "C'est juste un petit objet (l'`enum` d'états) qui garde ce qu'il faut entre deux pauses, et pas un fil du système avec sa propre pile",
+          "Parce qu'elle tourne toujours sur un cœur à elle",
+          "Parce que le compilateur supprime les `.await`",
+          "Parce que le système la met en pause gratuitement"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un thread a une **pile mémoire dédiée** et c'est le système qui le gère. Une tâche async est un **objet** : la machine à états créée par le compilateur, avec juste les variables à garder.\n\n**Pas à pas :** pendant une pause de `etapes`, il suffit de garder l'état actuel (par exemple « attend `b` », avec `a = 2` et le futur `lent(5)`). C'est quelques octets. 10 000 tâches tiennent facilement ; 10 000 threads coûteraient très cher.\n\n**Pourquoi les autres réponses sont fausses :** l'async ne réserve aucun cœur ; les `.await` deviennent des états, ils ne disparaissent pas ; et c'est le **programme** (l'exécuteur), pas le système, qui change de tâche à chaque `.await`.\n\n**À retenir :** async = petites machines à états ; threads = piles gérées par le système."
+      },
+      {
+        "intitule": "Si `UneFois` répondait `Ready` dès son premier `poll`, combien de `poll` faudrait-il à `etapes()` ?",
+        "type": "nombre",
+        "reponse": 1,
+        "explication": "**Règle :** un `.await` ne met en pause que si le futur attendu répond `Pending`. Sinon, l'exécution continue dans le même `poll`.\n\n**Pas à pas :** au 1er `poll` d'`etapes`, `lent(2)` est prêt tout de suite (`a = 2`), puis `lent(5)` (`b = 5`), puis `lent(10)` (`c = 10`), puis `c + 1` : tout se fait en **un seul** `poll`, qui répond `Ready(11)`. C'est le cas de `calcul()` dans le cours, où `addition` est prête dès son premier `poll`.\n\n**À retenir :** un `.await` n'est qu'un point de pause **possible**."
+      }
+    ],
+    "indices": [
+      "Un `poll` avance jusqu'au prochain `.await` qui répond `Pending`.",
+      "Le modèle du cours : `Debut`, un état par `.await`, `Fini`."
+    ],
+    "correction": "- `a = 2`, `b = 5`, `c = 10` : `v = 11`.\n- **4** polls : 3 pauses (une par `lent`) + le poll final.\n- Machine à états : `Debut`, `AttendA`, `AttendB`, `AttendC`, `Fini` = **5** états.\n- Une tâche async est un petit objet, pas un thread avec sa pile.\n- Futurs prêts tout de suite : **1** seul poll."
+  },
+  {
+    "id": "course-et-join",
+    "titre": "Combiner deux futurs : course et join",
+    "difficulte": 3,
+    "enonce": "Le combinateur `Course` (l'idée de `select!`) rend le résultat du **premier** futur qui finit. Ici, les deux concurrents ont autant d'avance.\n\n```rust\nuse std::future::Future;\nuse std::pin::Pin;\nuse std::task::{Context, Poll, Waker};\n\ntype FuturBoite = Pin<Box<dyn Future<Output = &'static str>>>;\n\nstruct Lent {\n    nom: &'static str,\n    restant: u32,\n}\n\nimpl Future for Lent {\n    type Output = &'static str;\n\n    fn poll(mut self: Pin<&mut Self>, _cx: &mut Context<'_>) -> Poll<&'static str> {\n        if self.restant == 0 {\n            Poll::Ready(self.nom)\n        } else {\n            self.restant -= 1;\n            Poll::Pending\n        }\n    }\n}\n\nstruct Course {\n    a: FuturBoite,\n    b: FuturBoite,\n}\n\nimpl Future for Course {\n    type Output = &'static str;\n\n    fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<&'static str> {\n        let this = self.get_mut();\n        if let Poll::Ready(v) = this.a.as_mut().poll(cx) {\n            return Poll::Ready(v);\n        }\n        if let Poll::Ready(v) = this.b.as_mut().poll(cx) {\n            return Poll::Ready(v);\n        }\n        Poll::Pending\n    }\n}\n\nfn main() {\n    let mut course = Box::pin(Course {\n        a: Box::pin(Lent { nom: \"escargot\", restant: 2 }),\n        b: Box::pin(Lent { nom: \"guépard\", restant: 2 }),\n    });\n    let mut contexte = Context::from_waker(Waker::noop());\n    let mut tour = 1;\n    loop {\n        let reponse = course.as_mut().poll(&mut contexte);\n        println!(\"tour {tour} : {reponse:?}\");\n        if reponse.is_ready() {\n            break;\n        }\n        tour += 1;\n    }\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche ce programme ?",
+        "type": "choix",
+        "choix": [
+          "`tour 1 : Pending`, `tour 2 : Pending`, `tour 3 : Ready(\"escargot\")`",
+          "`tour 1 : Pending`, `tour 2 : Pending`, `tour 3 : Ready(\"guépard\")`",
+          "`tour 1 : Pending`, `tour 2 : Ready(\"escargot\")`",
+          "`tour 1 : Pending`, `tour 2 : Pending`, `tour 3 : Ready((\"escargot\", \"guépard\"))`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** à chaque `poll`, `Course` interroge **d'abord** `a`, puis `b` ; dès qu'un des deux répond `Ready`, elle rend ce résultat.\n\n**Pas à pas :**\n\n| Tour | `a` (escargot) | `b` (guépard) | Réponse |\n|---|---|---|---|\n| 1 | 2 → 1, `Pending` | 2 → 1, `Pending` | `Pending` |\n| 2 | 1 → 0, `Pending` | 1 → 0, `Pending` | `Pending` |\n| 3 | 0 : `Ready(\"escargot\")` | **pas interrogé** | `Ready(\"escargot\")` |\n\n**Pourquoi les autres réponses sont fausses :** les deux sont prêts au même tour, mais `a` est interrogé en premier et le `return` arrête tout ; `Lent { restant: 2 }` répond 2 fois `Pending`, donc rien n'est prêt au tour 2 ; et une course rend **un** résultat, pas un couple (ça, c'est un `join`).\n\n**À retenir :** une course rend le premier `Ready` trouvé ; à égalité, l'ordre d'interrogation décide."
+      },
+      {
+        "intitule": "Pourquoi a-t-on le droit d'écrire `self.get_mut()` dans `Course::poll` ?",
+        "type": "choix",
+        "choix": [
+          "`Course` ne contient que des `Pin<Box<...>>`, qui sont `Unpin` : déplacer la `Box` ne déplace pas le futur qu'elle contient",
+          "Parce que `get_mut` marche sur n'importe quel `Pin`",
+          "Parce que `Course` n'a pas de `mut self`",
+          "Parce que les futurs boxés ne peuvent plus jamais bouger, même `Course`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `Pin::get_mut` transforme un `Pin<&mut T>` en simple `&mut T`, mais **seulement** si `T` est `Unpin` (sinon on pourrait déplacer un futur qui ne doit pas bouger).\n\n**Pas à pas :** les champs de `Course` sont des `Pin<Box<dyn Future>>`. Une `Box` n'est qu'une adresse : si on déplace la `Box`, le futur reste à sa place sur le tas. `Course` est donc `Unpin`, et `get_mut()` est permis. Ensuite `this.a.as_mut().poll(cx)` interroge le futur rangé dans la `Box`.\n\n**Pourquoi les autres réponses sont fausses :** `get_mut` est refusé pour un type non `Unpin` ; le `mut` n'a rien à voir ; et c'est justement parce que `Course` **peut** bouger sans danger que c'est permis.\n\n**À retenir :** combinateur à la main = `self.get_mut()` (si `Unpin`), puis `champ.as_mut().poll(cx)`."
+      },
+      {
+        "intitule": "On remplace `Course` par un `join` (comme dans le cours) sur deux futurs : X répond `Pending` 1 fois puis `Ready`, Y répond `Pending` 3 fois puis `Ready`. Combien de `poll` du `join` faut-il pour obtenir `Ready((x, y))` ?",
+        "type": "nombre",
+        "reponse": 4,
+        "explication": "**Règle :** un `join` garde deux résultats en `Option` (`None` tant que pas reçu). À chaque `poll`, il interroge chaque futur **pas encore fini**, range les `Ready`, et répond `Ready((a, b))` quand les deux sont `Some`.\n\n**Pas à pas :**\n\n| `poll` du join | X interrogé ? | Y interrogé ? | Résultats | Réponse |\n|---|---|---|---|---|\n| 1 | oui → `Pending` | oui → `Pending` | `(None, None)` | `Pending` |\n| 2 | oui → `Ready(x)` | oui → `Pending` | `(Some(x), None)` | `Pending` |\n| 3 | **non** (fini) | oui → `Pending` | `(Some(x), None)` | `Pending` |\n| 4 | non | oui → `Ready(y)` | `(Some(x), Some(y))` | `Ready((x, y))` |\n\nLe `join` dure autant que le plus lent : **4** polls. Les `Option` servent à se souvenir que X a fini, pour ne plus le poller (ce serait interdit).\n\n**À retenir :** durée d'un `join` = celle du futur le plus lent."
+      },
+      {
+        "intitule": "Imaginons que chaque `Pending` de X et de Y corresponde à une vraie attente d'une seconde (X attend 1 s, Y attend 3 s). En séquence (`x.await` puis `y.await`), combien de secondes faut-il environ ?",
+        "type": "nombre",
+        "reponse": 4,
+        "explication": "**Règle :** en séquence, `y.await` ne commence qu'**après** la fin de `x.await` : les attentes s'**additionnent**. Avec un `join`, les deux attentes se font **en même temps** : on attend seulement la plus longue.\n\n**Pas à pas :**\n\n| Méthode | Déroulement | Durée |\n|---|---|---|\n| séquence | X attend 1 s, **puis** Y attend 3 s | 1 + 3 = **4 s** |\n| `join` | X et Y attendent ensemble, Y finit en dernier | environ 3 s |\n\nC'est le même calcul que l'exemple tokio du cours : deux téléchargements de 100 ms prennent environ 200 ms l'un après l'autre, et environ 100 ms avec `tokio::join!`.\n\n**Piège :** répondre 3 : c'est la durée du `join`, pas de la séquence.\n\n**À retenir :** séquence = les attentes s'additionnent ; `join` = on attend seulement la plus longue."
+      }
+    ],
+    "indices": [
+      "`Course` interroge `a` avant `b` et s'arrête au premier `Ready`.",
+      "Un `join` ne repolle pas un futur fini et attend le plus lent."
+    ],
+    "correction": "- Affichage : `tour 1 : Pending`, `tour 2 : Pending`, `tour 3 : Ready(\"escargot\")` (à égalité, `a` est interrogé en premier).\n- `get_mut()` est permis car `Course` ne contient que des `Pin<Box<...>>`, qui sont `Unpin`.\n- `join` : **4** polls (comme le plus lent), grâce aux `Option` qui retiennent qui a fini.\n- En séquence, les attentes s'additionnent : 1 + 3 = **4 s** (contre environ 3 s avec `join`)."
+  },
+  {
+    "id": "executeur-tour-a-tour",
+    "titre": "Un exécuteur qui fait avancer plusieurs tâches",
+    "difficulte": 3,
+    "enonce": "Un mini exécuteur interroge trois tâches à tour de rôle, dans un seul fil. Chaque tour de `while` est annoncé par une ligne `-- tour N`.\n\n```rust\nuse std::future::Future;\nuse std::pin::Pin;\nuse std::task::{Context, Poll, Waker};\n\nstruct Tache {\n    nom: &'static str,\n    restant: u32,\n}\n\nimpl Future for Tache {\n    type Output = ();\n\n    fn poll(mut self: Pin<&mut Self>, _cx: &mut Context<'_>) -> Poll<()> {\n        if self.restant == 0 {\n            println!(\"{} terminée\", self.nom);\n            return Poll::Ready(());\n        }\n        self.restant -= 1;\n        println!(\"{} avance\", self.nom);\n        Poll::Pending\n    }\n}\n\nfn main() {\n    let mut taches: Vec<Pin<Box<dyn Future<Output = ()>>>> = vec![\n        Box::pin(Tache { nom: \"A\", restant: 1 }),\n        Box::pin(Tache { nom: \"B\", restant: 3 }),\n        Box::pin(Tache { nom: \"C\", restant: 0 }),\n    ];\n    let mut contexte = Context::from_waker(Waker::noop());\n    let mut tour = 0;\n    while !taches.is_empty() {\n        tour += 1;\n        println!(\"-- tour {tour}\");\n        taches.retain_mut(|t| t.as_mut().poll(&mut contexte).is_pending());\n    }\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche le tour 1 (après `-- tour 1`) ?",
+        "type": "choix",
+        "choix": [
+          "`A avance`, `B avance`, `C terminée`",
+          "`A avance`, `B avance`, `C avance`",
+          "`A terminée`, `B avance`, `C terminée`",
+          "`A avance` seulement"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `retain_mut` parcourt le `Vec` **dans l'ordre** et fait un `poll` sur chaque tâche. Une tâche avec `restant == 0` répond `Ready` (et affiche `terminée`) ; sinon elle diminue `restant`, affiche `avance` et répond `Pending`.\n\n**Pas à pas (tour 1) :**\n\n| Tâche | `restant` avant | Affichage | Réponse | Gardée ? |\n|---|---|---|---|---|\n| A | 1 | `A avance` | `Pending` | oui |\n| B | 3 | `B avance` | `Pending` | oui |\n| C | 0 | `C terminée` | `Ready` | non |\n\n**Pourquoi les autres réponses sont fausses :** C part de 0, elle a fini dès son premier `poll` ; A part de 1, elle doit d'abord avancer une fois ; et `retain_mut` interroge toutes les tâches à chaque tour, pas une seule.\n\n**À retenir :** un tour = un `poll` sur chaque tâche restante, dans l'ordre du `Vec`."
+      },
+      {
+        "intitule": "Combien de lignes `-- tour …` sont affichées en tout ?",
+        "type": "nombre",
+        "reponse": 4,
+        "explication": "**Règle :** `while !taches.is_empty()` recommence un tour tant qu'il reste des tâches ; une tâche est retirée dès qu'elle répond `Ready`.\n\n**Pas à pas :**\n\n| Tour | A | B | Affichage | Tâches restantes |\n|---|---|---|---|---|\n| 1 | 1 → 0 | 3 → 2 | `A avance`, `B avance`, `C terminée` | A, B |\n| 2 | fini | 2 → 1 | `A terminée`, `B avance` | B |\n| 3 | | 1 → 0 | `B avance` | B |\n| 4 | | fini | `B terminée` | aucune |\n\nIl faut **4** tours : la tâche la plus longue (B, 3 avancées + 1 fin) décide.\n\n**À retenir :** nombre de tours = (plus grand `restant`) + 1."
+      },
+      {
+        "intitule": "Combien de lignes `avance` ou `terminée` sont affichées en tout ?",
+        "type": "nombre",
+        "reponse": 7,
+        "explication": "**Règle :** chaque `poll` affiche exactement une ligne : `avance` (si `Pending`) ou `terminée` (si `Ready`). Une tâche partant de `restant = n` reçoit `n + 1` polls.\n\n**Pas à pas :**\n\n| Tâche | `restant` | Polls (lignes) |\n|---|---|---|\n| A | 1 | 2 |\n| B | 3 | 4 |\n| C | 0 | 1 |\n| total | | **7** |\n\n**Piège :** compter aussi une ligne pour une tâche déjà retirée : `retain_mut` l'a enlevée du `Vec`, elle n'est plus jamais interrogée.\n\n**À retenir :** chaque tâche est pollée jusqu'à son `Ready`, et pas une fois de plus."
+      },
+      {
+        "intitule": "Pourquoi la closure de `retain_mut` renvoie-t-elle `.is_pending()` ?",
+        "type": "choix",
+        "choix": [
+          "`retain_mut` garde les éléments pour lesquels la closure renvoie `true` : on garde les tâches `Pending` et on retire celles qui sont `Ready`, pour ne jamais les repoller",
+          "Pour mettre en pause les tâches qui sont `Pending`",
+          "Pour trier les tâches par durée",
+          "Parce que `poll` renvoie un `bool`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `retain_mut(|t| ...)` garde un élément si la closure renvoie `true`, le retire sinon ; il donne un `&mut` sur chaque élément, ce qui permet d'appeler `poll`. `.is_pending()` vaut `true` pour `Pending`, `false` pour `Ready`.\n\n**Pas à pas :** au tour 1, C répond `Ready` → `is_pending()` = `false` → C est retirée. A et B répondent `Pending` → `true` → gardées. Ainsi, une tâche finie n'est jamais repollée (ce qui serait interdit).\n\n**Pourquoi les autres réponses sont fausses :** `is_pending()` ne fait que lire la réponse, il ne met rien en pause ; rien n'est trié ; et `poll` renvoie un `Poll<()>`, pas un `bool`.\n\n**À retenir :** exécuteur tour à tour = `while` + `retain_mut(|t| t.as_mut().poll(cx).is_pending())`."
+      },
+      {
+        "intitule": "Les tâches A et B avancent-elles en parallèle ?",
+        "type": "choix",
+        "choix": [
+          "Non : elles avancent chacune leur tour dans un seul fil ; c'est de la concurrence, pas du parallélisme",
+          "Oui : chaque tâche a son thread",
+          "Oui, si l'ordinateur a plusieurs cœurs",
+          "Non : B attend que A soit complètement terminée"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** **concurrence** = plusieurs tâches avancent à tour de rôle ; **parallélisme** = elles avancent vraiment en même temps, sur plusieurs cœurs. L'async donne surtout de la concurrence.\n\n**Pas à pas :** tout se passe dans le thread de `main` : il polle A, **puis** B, **puis** C, puis recommence. Jamais deux `poll` en même temps. Mais B n'attend pas la fin de A : au tour 1, B avance alors que A n'est pas finie.\n\n**Pourquoi les autres réponses sont fausses :** aucun thread n'est créé ; le nombre de cœurs ne change rien à un seul fil ; et les tâches sont bien entrelacées, pas faites l'une après l'autre.\n\n**À retenir :** async sans plusieurs fils = tâches entrelacées dans un seul fil, jamais simultanées."
+      }
+    ],
+    "indices": [
+      "Fais un tableau par tour : `restant` de chaque tâche, affichage, tâches gardées.",
+      "Une tâche qui part de `restant = n` reçoit `n + 1` polls."
+    ],
+    "correction": "- Tour 1 : `A avance`, `B avance`, `C terminée`.\n- Tour 2 : `A terminée`, `B avance` ; tour 3 : `B avance` ; tour 4 : `B terminée`. Donc **4** tours.\n- **7** lignes `avance` / `terminée` (2 pour A, 4 pour B, 1 pour C).\n- `is_pending()` garde les tâches pas finies et retire les autres.\n- C'est de la **concurrence** dans un seul fil, pas du parallélisme."
+  },
+  {
+    "id": "tokio-en-pratique",
+    "titre": "tokio : durées, workers et tâches",
+    "difficulte": 3,
+    "enonce": "Ce code utilise tokio, une bibliothèque hors de la std : il est **à lire seulement** (non exécutable ici), comme dans la partie 10 du cours.\n\n```rust\n#[tokio::main]\nasync fn main() {\n    let (a, b, c) = tokio::join!(\n        telecharger(\"a\", 100),\n        telecharger(\"b\", 200),\n        telecharger(\"c\", 300),\n    );\n    println!(\"{a} {b} {c}\");\n\n    let taches: Vec<_> = (0..10_000)\n        .map(|i| tokio::spawn(async move { i * 2 }))\n        .collect();\n    let mut total = 0;\n    for t in taches {\n        total += t.await.unwrap();\n    }\n    println!(\"{total}\");\n}\n\nasync fn telecharger(nom: &str, ms: u64) -> String {\n    tokio::time::sleep(std::time::Duration::from_millis(ms)).await;\n    format!(\"{nom} reçu\")\n}\n```",
+    "questions": [
+      {
+        "intitule": "Combien de millisecondes environ prend le `tokio::join!` ?",
+        "type": "nombre",
+        "reponse": 300,
+        "explication": "**Règle :** `tokio::join!` fait avancer plusieurs futurs **ensemble** ; `tokio::time::sleep(...).await` attend **sans bloquer** le fil (la tâche répond `Pending` et le minuteur la réveille).\n\n**Pas à pas :** les trois `telecharger` démarrent leur attente presque en même temps :\n\n| Futur | Attente | Fini vers |\n|---|---|---|\n| `a` | 100 ms | 100 ms |\n| `b` | 200 ms | 200 ms |\n| `c` | 300 ms | 300 ms |\n\nLe `join!` rend `(\"a reçu\", \"b reçu\", \"c reçu\")` quand le plus lent a fini : environ **300 ms**.\n\n**Piège :** additionner (600 ms) : ce serait vrai en séquence, pas avec `join!`.\n\n**À retenir :** `join!` dure autant que le futur le plus lent."
+      },
+      {
+        "intitule": "Combien de millisecondes environ faudrait-il en écrivant `telecharger(\"a\", 100).await`, puis `b`, puis `c`, l'un après l'autre ?",
+        "type": "nombre",
+        "reponse": 600,
+        "explication": "**Règle :** `a().await; b().await;` lance `b` **après** la fin de `a` : les attentes s'additionnent.\n\n**Pas à pas :** 100 ms pour `a`, **puis** 200 ms pour `b`, **puis** 300 ms pour `c` : 100 + 200 + 300 = **600 ms**. C'est le même raisonnement que l'exemple du cours (environ 100 ms avec `join!`, 200 ms en séquence pour deux attentes de 100 ms).\n\n**À retenir :** séquence = somme des attentes ; `join!` = la plus longue."
+      },
+      {
+        "intitule": "Que vaut `total` à la fin ?",
+        "type": "nombre",
+        "reponse": 99990000,
+        "explication": "**Règle :** `tokio::spawn` ajoute une **tâche** (pas un thread) ; son `JoinHandle` s'attend avec `.await` et donne un `Result`, d'où `.unwrap()`.\n\n**Pas à pas :** chaque tâche rend `i * 2` pour `i` de 0 à 9 999. On additionne :\n\n- 0 + 1 + … + 9 999 = 9 999 × 10 000 / 2 = 49 995 000 ;\n- × 2 : `total` = **99 990 000**.\n\nLes tâches peuvent finir dans n'importe quel ordre, mais on les attend dans l'ordre du `Vec`, et une somme ne dépend pas de l'ordre.\n\n**Piège :** compter jusqu'à 10 000 inclus : `0..10_000` s'arrête à 9 999.\n\n**À retenir :** `t.await.unwrap()` sur un `JoinHandle` tokio rend la valeur de la tâche."
+      },
+      {
+        "intitule": "Un serveur tokio a 8 workers. 8 requêtes appellent chacune `std::thread::sleep` de 2 secondes en même temps. Combien de workers restent libres pendant ces 2 secondes ?",
+        "type": "nombre",
+        "reponse": 0,
+        "explication": "**Règle :** `std::thread::sleep` **bloque le fil** qui l'exécute. Dans une tâche async, il fige donc le worker qui la fait tourner, et toutes les tâches de ce worker prennent du retard.\n\n**Pas à pas :** chaque requête bloque son worker pendant 2 s. 8 requêtes, 8 workers bloqués : **0** worker libre. Le serveur ne répond plus à personne pendant 2 s (le mème du cours). Avec `tokio::time::sleep(...).await`, chaque tâche répondrait `Pending` et les 8 workers resteraient libres.\n\n**À retenir :** dans du code async, jamais `std::thread::sleep` : `tokio::time::sleep(...).await`, et le calcul lourd dans `spawn_blocking`."
+      },
+      {
+        "intitule": "Dans le runtime tokio, que fait un worker qui n'a plus aucune tâche dans sa file ?",
+        "type": "choix",
+        "choix": [
+          "Il vole des tâches dans la file d'un autre worker (work stealing)",
+          "Il crée un nouveau thread pour chaque tâche en attente",
+          "Il s'arrête définitivement",
+          "Il exécute les calculs du pool bloquant"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `#[tokio::main]` démarre quelques workers (un par cœur), chacun avec sa file de tâches. Un worker sans travail **vole** des tâches à ses voisins : c'est le *work stealing*.\n\n**Pas à pas :** si un worker a vidé sa file pendant qu'un autre en a encore 500, il en prend une partie : le travail se répartit tout seul sur les cœurs.\n\n**Pourquoi les autres réponses sont fausses :** tokio ne crée pas un thread par tâche (10 000 tâches tiennent sur quelques threads) ; un worker libre reste prêt ; et le pool bloquant est un groupe de threads **à part**, réservé à `spawn_blocking`.\n\n**À retenir :** workers = un par cœur, files de tâches, vol de tâches ; travaux bloquants = pool à part."
+      }
+    ],
+    "indices": [
+      "`join!` : la plus longue attente ; séquence : la somme des attentes.",
+      "`std::thread::sleep` bloque tout le worker ; `0..10_000` s'arrête à 9 999."
+    ],
+    "correction": "- `tokio::join!` : environ **300 ms** (le plus lent) ; en séquence : 100 + 200 + 300 = **600 ms**.\n- `total` = 2 × (0 + … + 9 999) = **99 990 000**.\n- 8 `std::thread::sleep` sur 8 workers : **0** worker libre.\n- Un worker sans travail **vole** des tâches aux autres (work stealing)."
+  }
+]

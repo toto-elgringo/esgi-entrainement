@@ -1,6 +1,6 @@
 import { SERVEUR_ARRETE } from '../api.js';
 import { etatOutils } from '../code/compilateur.js';
-import { avecChrono, avecFormules, avecSections, estDomaineCode, langageDe, presentationMatiere } from '../domaines.js';
+import { aDesExercicesDeCode, avecChrono, avecFormules, avecSections, estDomaineCode, langageDe, presentationMatiere } from '../domaines.js';
 import { estMatiereFiches } from '../fiches.js';
 import { barreProgression, etiquetteSource } from '../menu.js';
 import { notifier } from '../notification.js';
@@ -189,7 +189,7 @@ export function afficherAccueil(ctx) {
       ? '<p class="badge-reussi">Tous les exercices sont réussis, bravo !</p>'
       : '';
   const estCode = estDomaineCode(matiere.domaine);
-  const etapes = ETAPES[estCode ? 'code' : 'reponses'].map(([titre, texte]) => `<div class="etape"><strong>${titre}</strong>${texte}</div>`).join('');
+  const etapes = ETAPES[chapitres.some(aDesExercicesDeCode) ? 'code' : 'reponses'].map(([titre, texte]) => `<div class="etape"><strong>${titre}</strong>${texte}</div>`).join('');
 
   ctx.conteneur.innerHTML = `
     <section class="accueil">

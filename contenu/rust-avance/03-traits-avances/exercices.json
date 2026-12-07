@@ -1,0 +1,739 @@
+[
+  {
+    "id": "iterateur-decompte",
+    "titre": "Un itérateur qui compte à rebours",
+    "difficulte": 1,
+    "enonce": "On écrit un itérateur maison : il suffit d'implémenter `next` du trait `Iterator`.\n\n```rust\nstruct Decompte {\n    reste: u32,\n}\n\nimpl Iterator for Decompte {\n    type Item = u32;\n\n    fn next(&mut self) -> Option<u32> {\n        if self.reste == 0 {\n            None\n        } else {\n            let valeur = self.reste;\n            self.reste -= 1;\n            Some(valeur)\n        }\n    }\n}\n\nfn main() {\n    let v: Vec<u32> = Decompte { reste: 3 }.collect();\n    println!(\"{:?}\", v);\n    let somme: u32 = Decompte { reste: 5 }.filter(|n| n % 2 == 0).sum();\n    println!(\"{}\", somme);\n    println!(\"{}\", Decompte { reste: 0 }.count());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche la première ligne (`v`) ?",
+        "type": "choix",
+        "choix": [
+          "`[3, 2, 1]`",
+          "`[3, 2, 1, 0]`",
+          "`[2, 1, 0]`",
+          "`[1, 2, 3]`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `collect` appelle `next` encore et encore, range chaque valeur reçue dans `Some(...)`, et s'arrête au **premier** `None`.\n\n**Pas à pas** avec `reste = 3` :\n\n| Appel | `reste` avant | `reste == 0` ? | Renvoie | `reste` après |\n|---|---|---|---|---|\n| 1 | 3 | non | `Some(3)` | 2 |\n| 2 | 2 | non | `Some(2)` | 1 |\n| 3 | 1 | non | `Some(1)` | 0 |\n| 4 | 0 | oui | `None` | 0 |\n\nOn a rangé 3, 2, 1 : affiché `[3, 2, 1]`.\n\n**Pièges :**\n- `[3, 2, 1, 0]` : quand `reste` vaut 0, `next` renvoie `None`, pas `Some(0)`. Le 0 n'est jamais produit.\n- `[2, 1, 0]` : ce serait le cas si on diminuait `reste` **avant** de le garder (voir la question sur l'ordre).\n- `[1, 2, 3]` : rien ne trie les valeurs, elles sortent dans l'ordre des appels.\n\n**À retenir :** suis les appels à `next` dans un tableau ; `collect` garde tous les `Some` et s'arrête au premier `None`."
+      },
+      {
+        "intitule": "Combien de fois `next` est-il appelé pendant `Decompte { reste: 3 }.collect()` ?",
+        "type": "nombre",
+        "reponse": 4,
+        "explication": "**Règle :** un itérateur fini dit « c'est fini » en renvoyant `None`. Pour savoir que c'est fini, `collect` doit donc faire **un appel de plus** que le nombre d'éléments.\n\n**Pas à pas :** le tableau de la question précédente montre 3 appels qui renvoient `Some(3)`, `Some(2)`, `Some(1)`, puis un **4e** appel qui renvoie `None`. Total : **4** appels.\n\n**Piège :** répondre 3 en comptant seulement les éléments. Sans le 4e appel, `collect` ne saurait pas qu'il doit s'arrêter.\n\n**À retenir :** pour un itérateur qui finit tout seul, `n` éléments = `n + 1` appels à `next` (le dernier renvoie `None`)."
+      },
+      {
+        "intitule": "Que vaut `somme` (deuxième ligne affichée) ?",
+        "type": "nombre",
+        "reponse": 6,
+        "explication": "**Règle :** `filter` ne garde que les éléments pour lesquels la condition est vraie, puis `sum` additionne ce qui reste.\n\n**Pas à pas :**\n1. `Decompte { reste: 5 }` produit `5, 4, 3, 2, 1`.\n2. `filter(|n| n % 2 == 0)` garde les pairs (reste de la division par 2 égal à 0) : `4` et `2`.\n3. `sum` : `4 + 2 = 6`.\n\n**Pièges :** compter le 0 (il n'est jamais produit, voir plus haut) ne change rien ici, mais oublier que le décompte part de **5** donne une mauvaise somme ; `15` serait la somme de tous les éléments, sans le filtre.\n\n**À retenir :** une chaîne d'itérateurs se lit de gauche à droite : on produit, on filtre, puis on additionne."
+      },
+      {
+        "intitule": "On remplace le `else` par `self.reste -= 1; Some(self.reste)` (on avance **avant** de garder la valeur). Qu'affiche alors la première ligne ?",
+        "type": "choix",
+        "choix": [
+          "`[2, 1, 0]`",
+          "`[3, 2, 1]`",
+          "`[3, 2, 1, 0]`",
+          "`[2, 1]`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** dans `next`, l'ordre compte. La bonne recette : **garder** la valeur actuelle, **puis** avancer l'état, **puis** renvoyer la valeur gardée.\n\n**Pas à pas** avec la version modifiée :\n\n| Appel | `reste` avant | Calcul | Renvoie |\n|---|---|---|---|\n| 1 | 3 | `reste` devient 2 | `Some(2)` |\n| 2 | 2 | `reste` devient 1 | `Some(1)` |\n| 3 | 1 | `reste` devient 0 | `Some(0)` |\n| 4 | 0 | test `reste == 0` vrai | `None` |\n\nAffiché : `[2, 1, 0]`. Le premier élément (3) est **perdu** et un 0 apparaît.\n\n**Pièges :** `[3, 2, 1]` est le résultat de la version d'origine ; `[2, 1]` oublie le troisième appel, où `reste` vaut encore 1 avant d'être diminué.\n\n**À retenir :** garde la valeur dans une variable **avant** de modifier l'état, sinon le premier élément est perdu."
+      },
+      {
+        "intitule": "Le programme utilise `filter`, `sum` et `count` sans les avoir écrits. D'où viennent-ils ?",
+        "type": "choix",
+        "choix": [
+          "Ce sont des méthodes par défaut du trait `Iterator`, écrites une fois pour toutes à partir de `next`",
+          "Le compilateur les ajoute grâce à un `#[derive(Iterator)]` caché",
+          "Ils viennent de `Vec` : le programme range d'abord tout dans un `Vec`",
+          "Ils n'existent que parce que `Item` vaut `u32` (un type numérique)"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un trait peut contenir des méthodes **par défaut**, déjà écrites dans le trait. `Iterator` en a des dizaines (`map`, `filter`, `sum`, `count`, `take`, `collect`...), toutes construites en appelant `next`.\n\n**Pas à pas :** notre `impl Iterator for Decompte` n'écrit que `next` (la seule méthode obligatoire) et `type Item`. Dès que c'est fait, `Decompte` reçoit **gratuitement** toutes les méthodes par défaut. `count()` par exemple appelle `next` jusqu'à `None` en comptant les `Some` : pour `reste: 0`, le premier appel renvoie déjà `None`, donc `0`.\n\n**Pièges :**\n- Il n'existe pas de `#[derive(Iterator)]` dans la bibliothèque standard.\n- `filter(...).sum()` travaille directement sur l'itérateur, aucun `Vec` n'est créé.\n- `count` et `filter` marchent quel que soit `Item` ; seul `sum` demande un type qu'on sait additionner.\n\n**À retenir :** implémenter `Iterator`, c'est écrire `type Item` et `next` ; tout le reste est offert par les méthodes par défaut."
+      }
+    ],
+    "indices": [
+      "Fais un tableau : pour chaque appel, note `reste` avant, ce que renvoie `next`, et `reste` après.",
+      "`collect` et `count` s'arrêtent au premier `None` ; il faut un appel à `next` de plus que le nombre d'éléments."
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| Première ligne | `[3, 2, 1]` |\n| Appels à `next` | 4 (trois `Some`, puis un `None`) |\n| `somme` | `4 + 2 = 6` |\n| Avancer avant de garder | `[2, 1, 0]` (le 3 est perdu) |\n| `filter`, `sum`, `count` | méthodes par défaut du trait `Iterator` |\n\nLe programme complet affiche :\n\n```text\n[3, 2, 1]\n6\n0\n```\n\nLa dernière ligne vient de `Decompte { reste: 0 }.count()` : le premier `next` renvoie `None`, donc 0 élément."
+  },
+  {
+    "id": "iterateur-infini",
+    "titre": "Fibonacci, un itérateur sans fin",
+    "difficulte": 2,
+    "enonce": "Cet itérateur ne renvoie **jamais** `None`. L'état contient deux nombres qui dépendent l'un de l'autre.\n\n```rust\nstruct Fibonacci {\n    a: u64,\n    b: u64,\n}\n\nimpl Iterator for Fibonacci {\n    type Item = u64;\n\n    fn next(&mut self) -> Option<u64> {\n        let valeur = self.a;\n        self.a = self.b;\n        self.b = valeur + self.b; // B\n        Some(valeur)\n    }\n}\n\nfn main() {\n    let debut: Vec<u64> = Fibonacci { a: 0, b: 1 }.take(6).collect();\n    println!(\"{:?}\", debut);\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche ce programme ?",
+        "type": "choix",
+        "choix": [
+          "`[0, 1, 1, 2, 3, 5]`",
+          "`[0, 1, 1, 2, 3, 5, 8]`",
+          "`[1, 1, 2, 3, 5, 8]`",
+          "`[0, 1, 2, 3, 5, 8]`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `take(6)` ne laisse passer que les **6 premiers** éléments ; chaque `next` renvoie l'ancien `a` puis décale les deux nombres.\n\n**Pas à pas :**\n\n| Appel | `a`, `b` avant | Renvoie | `a` après | `b` après (`valeur + b`) |\n|---|---|---|---|---|\n| 1 | 0, 1 | 0 | 1 | 0 + 1 = 1 |\n| 2 | 1, 1 | 1 | 1 | 1 + 1 = 2 |\n| 3 | 1, 2 | 1 | 2 | 1 + 2 = 3 |\n| 4 | 2, 3 | 2 | 3 | 2 + 3 = 5 |\n| 5 | 3, 5 | 3 | 5 | 3 + 5 = 8 |\n| 6 | 5, 8 | 5 | 8 | 5 + 8 = 13 |\n\nAffiché : `[0, 1, 1, 2, 3, 5]`.\n\n**Pièges :** la liste à 7 éléments ignore `take(6)` ; celle qui commence par 1 oublie que le premier appel renvoie `a = 0` ; `[0, 1, 2, 3, 5, 8]` saute le deuxième 1.\n\n**À retenir :** suis `a` et `b` dans un tableau ; la valeur renvoyée est toujours l'ancien `a`."
+      },
+      {
+        "intitule": "Pourquoi le `take(6)` est-il indispensable ici ?",
+        "type": "choix",
+        "choix": [
+          "`next` ne renvoie jamais `None` : sans `take`, `collect` ne s'arrêterait jamais de lui-même",
+          "Sans `take`, le programme ne compile pas : un itérateur doit pouvoir finir",
+          "`take` trie les valeurs avant de les ranger dans le `Vec`",
+          "`collect` ne sait pas remplir un `Vec` de plus de 6 éléments"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `collect` appelle `next` jusqu'au premier `None`. Un itérateur **infini** renvoie toujours `Some(...)`, donc on le coupe à l'utilisation avec `take(n)`.\n\n**Pas à pas :** notre `next` finit toujours par `Some(valeur)`, il n'y a aucun chemin qui renvoie `None`. Sans `take`, `collect` demanderait un élément, puis un autre, sans fin. (En pratique les nombres de Fibonacci grandissent vite : ils finiraient par dépasser la capacité d'un `u64`, et en mode debug le programme s'arrêterait sur une panique de dépassement.)\n\n**Pièges :**\n- Le compilateur accepte très bien un itérateur infini : rien n'oblige `next` à renvoyer un jour `None`.\n- `take` ne trie rien, il compte seulement les éléments laissés passer.\n- Un `Vec` peut contenir autant d'éléments que la mémoire le permet.\n\n**À retenir :** itérateur infini = `next` renvoie toujours `Some` ; on le coupe avec `take(n)` avant `collect`, `sum`, etc."
+      },
+      {
+        "intitule": "Combien de fois `next` est-il appelé par `take(6).collect()` ?",
+        "type": "nombre",
+        "reponse": 6,
+        "explication": "**Règle :** `take(n)` compte les éléments qu'il a laissé passer. Après le `n`-ième, il répond lui-même `None` **sans** redemander quoi que ce soit à l'itérateur d'origine.\n\n**Pas à pas :** appels 1 à 6 de `Fibonacci::next` : `0, 1, 1, 2, 3, 5`. Au 7e tour, `collect` demande un élément à `take`, qui voit qu'il en a déjà donné 6 et renvoie `None` directement. `Fibonacci::next` a donc été appelé **6** fois.\n\n**Piège :** répondre 7 par analogie avec un itérateur fini (où il faut un appel de plus pour obtenir `None`). Ici le `None` vient de `take`, pas de `Fibonacci`.\n\n**À retenir :** les adaptateurs comme `take` sont paresseux : ils ne demandent un élément que s'ils en ont besoin."
+      },
+      {
+        "intitule": "On remplace la ligne `// B` par `self.b = self.a + self.b;`. Qu'affiche maintenant le programme ?",
+        "type": "choix",
+        "choix": [
+          "`[0, 1, 2, 4, 8, 16]`",
+          "`[0, 1, 1, 2, 3, 5]`",
+          "`[0, 1, 2, 3, 5, 8]`",
+          "`[0, 1, 1, 1, 1, 1]`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** quand on met à jour deux champs qui dépendent l'un de l'autre, il ne faut pas utiliser une valeur **déjà écrasée**.\n\n**Pas à pas :** à la ligne B, `self.a` a **déjà** reçu l'ancien `b`. Donc `self.a + self.b` vaut `b + b`, soit le double de `b`.\n\n| Appel | `a`, `b` avant | Renvoie | `a` après | `b` après (`a + b` avec le nouvel `a`) |\n|---|---|---|---|---|\n| 1 | 0, 1 | 0 | 1 | 1 + 1 = 2 |\n| 2 | 1, 2 | 1 | 2 | 2 + 2 = 4 |\n| 3 | 2, 4 | 2 | 4 | 8 |\n| 4 | 4, 8 | 4 | 8 | 16 |\n| 5 | 8, 16 | 8 | 16 | 32 |\n| 6 | 16, 32 | 16 | 32 | 64 |\n\nAffiché : `[0, 1, 2, 4, 8, 16]`, des puissances de 2 et plus Fibonacci.\n\n**Pièges :** croire que le résultat ne change pas (le bon calcul utilise `valeur`, l'**ancien** `a`) ; ou croire que `b` reste bloqué à 1.\n\n**À retenir :** garde d'abord l'ancienne valeur dans une variable, puis mets à jour les champs en utilisant cette variable."
+      },
+      {
+        "intitule": "Explique avec tes mots pourquoi `next` commence par `let valeur = self.a;`.",
+        "type": "auto",
+        "reponse": "`next` doit renvoyer l'élément **actuel**, mais aussi faire avancer l'état pour le prochain appel. Si on modifiait `a` d'abord, l'élément actuel serait perdu. On le met donc de côté dans `valeur`, on met à jour `a` et `b` (en se servant de `valeur`, l'ancien `a`, pour calculer le nouveau `b`), puis on renvoie `Some(valeur)`.",
+        "explication": "**Règle (cours) :** dans `next`, garde la valeur à renvoyer, fais avancer l'état, renvoie `Some(valeur)`.\n\n**Pas à pas :** `valeur` sert deux fois : c'est l'élément renvoyé, et c'est l'ancien `a` dont on a besoin pour `b = ancien a + ancien b`. Sans elle, on perd le premier élément et on calcule faux (question précédente).\n\nTa réponse est juste si elle dit : on garde l'élément actuel avant de modifier l'état, et cette copie sert aussi au calcul du nouveau `b`.\n\n**À retenir :** garder, avancer, renvoyer : toujours dans cet ordre."
+      }
+    ],
+    "indices": [
+      "Remplis un tableau avec `a` et `b` avant et après chaque appel.",
+      "À la ligne B, regarde si `self.a` contient encore l'ancienne valeur ou déjà la nouvelle."
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| Affichage | `[0, 1, 1, 2, 3, 5]` |\n| Rôle de `take(6)` | couper un itérateur qui ne renvoie jamais `None` |\n| Appels à `next` | 6 (le `None` final vient de `take`) |\n| Ligne B fautive | `[0, 1, 2, 4, 8, 16]` : `self.a` est déjà écrasé, on double `b` |\n| `let valeur = self.a;` | garder l'élément actuel avant d'avancer, et s'en servir pour le nouveau `b` |"
+  },
+  {
+    "id": "associe-ou-generique",
+    "titre": "Type associé ou paramètre générique ?",
+    "difficulte": 2,
+    "enonce": "Le trait `Convertir<T>` est **générique** : `Temperature` l'implémente deux fois.\n\n```rust\ntrait Convertir<T> {\n    fn convertir(&self) -> T;\n}\n\nstruct Temperature(f64);\n\nimpl Convertir<String> for Temperature {\n    fn convertir(&self) -> String {\n        format!(\"{} °C\", self.0)\n    }\n}\n\nimpl Convertir<f64> for Temperature {\n    fn convertir(&self) -> f64 {\n        self.0 * 9.0 / 5.0 + 32.0\n    }\n}\n\nfn main() {\n    let t = Temperature(25.0);\n    let texte: String = t.convertir();\n    let fahrenheit: f64 = t.convertir();\n    println!(\"{} = {} °F\", texte, fahrenheit);\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche ce programme ?",
+        "type": "choix",
+        "choix": [
+          "`25 °C = 77 °F`",
+          "`25.0 °C = 77.0 °F`",
+          "`25 °C = 25 °F`",
+          "Rien : erreur, `Temperature` implémente deux fois `Convertir`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `Convertir<String>` et `Convertir<f64>` sont, pour Rust, **deux traits différents**. Un type peut donc implémenter les deux, et c'est l'annotation de la variable qui choisit lequel appeler.\n\n**Pas à pas :**\n1. `let texte: String = t.convertir();` : on veut un `String`, Rust prend `impl Convertir<String>` : `format!(\"{} °C\", 25.0)` donne `\"25 °C\"` (un `f64` entier s'affiche sans `.0` avec `{}`).\n2. `let fahrenheit: f64 = t.convertir();` : on veut un `f64`, Rust prend `impl Convertir<f64>` : `25 * 9 / 5 + 32 = 45 + 32 = 77`.\n3. Affiché : `25 °C = 77 °F`.\n\n**Pièges :** `25.0` et `77.0` seraient l'affichage avec `{:?}`, pas avec `{}` ; `25 °F` oublie que l'annotation `f64` choisit l'autre `impl` ; les deux `impl` sont permises car le paramètre `T` est différent.\n\n**À retenir :** trait générique = plusieurs `impl` pour un même type ; le type attendu à l'appel choisit la bonne."
+      },
+      {
+        "intitule": "On écrit `let x = t.convertir();` sans annotation, puis `println!(\"{}\", x);`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur « type annotations needed » : Rust ne sait pas s'il faut `Convertir<String>` ou `Convertir<f64>`",
+          "Ça compile : Rust prend la première `impl` écrite (`String`)",
+          "Ça compile : Rust prend la dernière `impl` écrite (`f64`)",
+          "Ça compile et affiche les deux conversions"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** avec un trait générique, il y a **plusieurs** `convertir` possibles pour `Temperature`. Rust a besoin d'un indice (annotation, type de retour, paramètre) pour choisir.\n\n**Pas à pas :** `let x = t.convertir();` ne dit rien du type de `x`, et `println!(\"{}\", x)` accepte aussi bien un `String` qu'un `f64`. Rust ne peut pas choisir : erreur `E0283` « type annotations needed ».\n\n**Pièges :** l'ordre d'écriture des `impl` ne compte jamais pour Rust ; et un appel de méthode ne renvoie qu'**une** valeur.\n\n**À retenir :** générique = il faut dire à l'appel quel `T` on veut (annotation `let x: String`, ou `Convertir::<String>::convertir(&t)`)."
+      },
+      {
+        "intitule": "On réécrit le trait avec un type associé : `trait Convertir { type Sortie; fn convertir(&self) -> Self::Sortie; }`, et on garde **deux** `impl Convertir for Temperature` (l'un avec `type Sortie = String`, l'autre avec `type Sortie = f64`). Que dit le compilateur ?",
+        "type": "choix",
+        "choix": [
+          "Erreur « conflicting implementations » : un seul `impl Convertir` est permis pour `Temperature`",
+          "Ça compile : l'annotation de la variable choisit l'`impl`",
+          "Ça compile : la deuxième `impl` remplace la première",
+          "Erreur : un type associé ne peut pas valoir `f64`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** avec un type associé, le trait n'a pas de paramètre : `Convertir` est **un seul** trait, et un type ne peut l'implémenter **qu'une fois**. Chaque `impl` choisit **une** `Sortie`.\n\n**Pas à pas :** la première `impl Convertir for Temperature` existe déjà ; la seconde vise exactement le même couple (trait `Convertir`, type `Temperature`). Rust refuse : erreur `E0119` « conflicting implementations of trait `Convertir` for type `Temperature` ».\n\n**Pièges :** l'annotation ne peut choisir qu'entre des traits différents, ce qui n'est plus le cas ; Rust ne remplace jamais une `impl` par une autre ; un type associé peut valoir n'importe quel type, `f64` compris.\n\n**À retenir :** type associé = un seul choix par type ; pour plusieurs conversions, il faut un paramètre générique."
+      },
+      {
+        "intitule": "Avec la version à type associé et **une seule** `impl` (`type Sortie = String`), faut-il annoter `let x = t.convertir();` ?",
+        "type": "choix",
+        "choix": [
+          "Non : `Sortie` est unique pour `Temperature`, Rust sait que `x` est un `String`",
+          "Oui : un type associé doit toujours être annoté à l'appel",
+          "Oui, sinon Rust choisit `f64` par défaut",
+          "Non, mais `x` est alors de type `Self::Sortie`, qu'on ne peut pas afficher"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** c'est l'avantage du type associé : comme il n'y a qu'un choix par type, Rust le retrouve tout seul, sans annotation.\n\n**Pas à pas :** `t` est une `Temperature` ; il n'existe qu'une `impl Convertir for Temperature`, avec `type Sortie = String`. Donc `t.convertir()` renvoie un `String`, et `x` est un `String` : `println!(\"{}\", x)` affiche `25 °C`.\n\n**Pièges :** il n'y a aucun type « par défaut » ; et `Self::Sortie` est simplement un autre nom pour `String` ici, on peut l'afficher.\n\n**À retenir :** c'est pour ça que `Iterator` utilise `type Item` : `iter.next()` n'a jamais besoin d'annotation."
+      },
+      {
+        "intitule": "Quel trait générique de conversion de la bibliothèque standard, cité par le cours, un même type peut-il implémenter plusieurs fois (par exemple pour partir d'un `i32` et d'un `f64`) ?",
+        "type": "texte",
+        "reponse": [
+          "From",
+          "From<T>",
+          "std::convert::From"
+        ],
+        "explication": "**Règle :** `From<T>` est générique : `From<i32>` et `From<f64>` sont deux traits différents, donc un type peut implémenter les deux, exactement comme `Convertir<String>` et `Convertir<f64>` ici.\n\n**Pas à pas :** on écrirait `impl From<i32> for MonType { ... }` et `impl From<f64> for MonType { ... }` ; `MonType::from(3)` et `MonType::from(2.5)` choisissent chacun le bon.\n\n**Piège :** `Into` existe aussi, mais il est offert automatiquement à partir de `From` : c'est `From` qu'on implémente.\n\n**À retenir :** plusieurs choix possibles → trait générique (`From<T>`) ; un seul choix logique → type associé (`Iterator::Item`)."
+      }
+    ],
+    "indices": [
+      "Pour Rust, `Convertir<String>` et `Convertir<f64>` sont-ils le même trait ?",
+      "Un type associé est fixé une fois par `impl`, et il n'y a qu'une `impl` d'un trait donné par type."
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| Affichage | `25 °C = 77 °F` |\n| `let x = t.convertir();` | erreur « type annotations needed » : deux `convertir` possibles |\n| Deux `impl` avec type associé | erreur « conflicting implementations » |\n| Une seule `impl` avec type associé | pas d'annotation : `x` est un `String` |\n| Trait générique de la std | `From<T>` |\n\n**Résumé :** générique = plusieurs `impl` possibles, on choisit à l'appel ; type associé = une seule `impl` par type, rien à préciser à l'appel."
+  },
+  {
+    "id": "operateurs-vecteur",
+    "titre": "Les opérateurs sur un vecteur",
+    "difficulte": 1,
+    "enonce": "Le type `Vecteur` implémente quatre traits de `std::ops`.\n\n```rust\nuse std::ops::{Add, Mul, Neg, Sub};\n\n#[derive(Debug, Clone, Copy, PartialEq)]\nstruct Vecteur {\n    x: f64,\n    y: f64,\n}\n\nimpl Add for Vecteur {\n    type Output = Vecteur;\n\n    fn add(self, autre: Vecteur) -> Vecteur {\n        Vecteur { x: self.x + autre.x, y: self.y + autre.y }\n    }\n}\n\nimpl Sub for Vecteur {\n    type Output = Vecteur;\n\n    fn sub(self, autre: Vecteur) -> Vecteur {\n        Vecteur { x: self.x - autre.x, y: self.y - autre.y }\n    }\n}\n\nimpl Neg for Vecteur {\n    type Output = Vecteur;\n\n    fn neg(self) -> Vecteur {\n        Vecteur { x: -self.x, y: -self.y }\n    }\n}\n\nimpl Mul<f64> for Vecteur {\n    type Output = Vecteur;\n\n    fn mul(self, k: f64) -> Vecteur {\n        Vecteur { x: self.x * k, y: self.y * k }\n    }\n}\n\nfn main() {\n    let a = Vecteur { x: 1.0, y: 4.0 };\n    let b = Vecteur { x: 3.0, y: 1.0 };\n    println!(\"{:?}\", b - a);\n    println!(\"{:?}\", -(a + b) * 2.0);\n}\n```",
+    "questions": [
+      {
+        "intitule": "Quel appel de méthode Rust fait-il réellement pour `b - a` ?",
+        "type": "choix",
+        "choix": [
+          "`b.sub(a)`",
+          "`a.sub(b)`",
+          "`b.neg(a)`",
+          "`Sub::sub(a, b)`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** chaque opérateur est relié à un trait de `std::ops`. `x - y` est traduit en `x.sub(y)` : l'opérande de **gauche** devient `self`, celui de **droite** devient l'argument.\n\n**Pas à pas :** dans `b - a`, `b` est à gauche, donc `self = b`, et `a` est à droite, donc `autre = a` : Rust appelle `b.sub(a)`.\n\n**Pièges :** `a.sub(b)` et `Sub::sub(a, b)` sont la même chose (calculer `a - b`), l'ordre est inversé ; `neg` sert au `-` à **un seul** opérande (`-a`).\n\n**À retenir :** `gauche OP droite` = `gauche.methode(droite)`."
+      },
+      {
+        "intitule": "Qu'affiche la première ligne ?",
+        "type": "choix",
+        "choix": [
+          "`Vecteur { x: 2.0, y: -3.0 }`",
+          "`Vecteur { x: -2.0, y: 3.0 }`",
+          "`Vecteur { x: 4.0, y: 5.0 }`",
+          "`Vecteur { x: 2, y: -3 }`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `b - a` appelle `b.sub(a)`, qui calcule `self.x - autre.x` et `self.y - autre.y` avec `self = b`.\n\n**Pas à pas :**\n1. `x` : `b.x - a.x = 3.0 - 1.0 = 2.0`.\n2. `y` : `b.y - a.y = 1.0 - 4.0 = -3.0`.\n3. `{:?}` (le `Debug` dérivé) affiche les `f64` avec leur `.0` : `Vecteur { x: 2.0, y: -3.0 }`.\n\n**Pièges :** `(-2, 3)` serait `a - b` (ordre inversé) ; `(4, 5)` serait `a + b` ; et `Debug` écrit `2.0`, pas `2`.\n\n**À retenir :** pour une soustraction, fais bien `gauche - droite`, champ par champ."
+      },
+      {
+        "intitule": "Qu'affiche la deuxième ligne, `-(a + b) * 2.0` ?",
+        "type": "choix",
+        "choix": [
+          "`Vecteur { x: -8.0, y: -10.0 }`",
+          "`Vecteur { x: -4.0, y: -5.0 }`",
+          "`Vecteur { x: 8.0, y: 10.0 }`",
+          "`Vecteur { x: -7.0, y: -6.0 }`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** chaque opérateur appelle sa méthode : `+` → `add`, `-` devant une valeur → `neg`, `*` → `mul` (ici `Mul<f64>`, car l'opérande de droite est un `f64`).\n\n**Pas à pas :**\n1. Parenthèses d'abord : `a + b` = `a.add(b)` = `(1 + 3, 4 + 1)` = `(4, 5)`.\n2. `-(...)` = `neg` : `(-4, -5)`.\n3. `* 2.0` = `mul(2.0)` : `(-8, -10)`.\n4. Affiché : `Vecteur { x: -8.0, y: -10.0 }`.\n\n**Pièges :** `(-4, -5)` oublie la multiplication ; `(8, 10)` oublie le `-` ; `(-7, -6)` multiplie seulement `b` par 2 avant d'ajouter `a`, alors que les parenthèses entourent `a + b`.\n\n**À retenir :** décompose l'expression en appels de méthodes, dans l'ordre où Rust les évalue."
+      },
+      {
+        "intitule": "On ajoute `println!(\"{:?}\", 2.0 * a);`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : il n'existe pas d'`impl Mul<Vecteur> for f64`",
+          "Affiche `Vecteur { x: 2.0, y: 8.0 }` : la multiplication est commutative",
+          "Rust inverse les opérandes tout seul et appelle `a.mul(2.0)`",
+          "Le programme compile mais panique à l'exécution"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `impl Mul<D> for G` rend possible `g * d` avec `G` à **gauche** et `D` à **droite**, et seulement dans cet ordre.\n\n**Pas à pas :** dans `2.0 * a`, le type de gauche est un nombre flottant et celui de droite un `Vecteur`. Rust cherche `impl Mul<Vecteur> for f64`. Personne ne l'a écrite : erreur `E0277` « cannot multiply `{float}` by `Vecteur` ».\n\n**Pièges :** pour Rust, `a * 2.0` et `2.0 * a` sont deux opérations sans rapport ; il ne les échange jamais, même si en maths le produit est commutatif. Et une `impl` manquante se voit à la compilation, jamais à l'exécution.\n\n**À retenir :** l'ordre des opérandes compte : `impl Mul<f64> for Vecteur` donne `vecteur * nombre`, pas `nombre * vecteur`."
+      },
+      {
+        "intitule": "On enlève `Clone, Copy` du `derive` (il reste `Debug, PartialEq`). Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur « use of moved value » : `b - a` a déplacé `a` et `b`, qui ne peuvent plus servir dans `a + b`",
+          "Rien ne change : les opérateurs prennent toujours leurs opérandes par référence",
+          "Ça compile, mais la deuxième ligne affiche un vecteur vide",
+          "Erreur : le trait `Add` ne peut être implémenté que pour un type `Copy`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `add`, `sub`, `neg` et `mul` prennent `self` **par valeur** : `a + b` **consomme** `a` et `b`. Pour pouvoir les réutiliser, le type doit être `Copy` (la valeur est copiée au lieu d'être déplacée).\n\n**Pas à pas :**\n1. `b - a` appelle `b.sub(a)` : `b` et `a` sont **déplacés** dans la méthode.\n2. Ligne suivante, `a + b` réutilise `a` et `b` : ils n'existent plus. Erreur `E0382` « use of moved value: `a` » (et pareil pour `b`).\n3. Avec `Copy`, chaque utilisation travaille sur une copie, et `a` et `b` restent utilisables.\n\n**Pièges :** les traits de `std::ops` prennent bien `self` par valeur, pas `&self` ; `Add` n'exige pas `Copy` (on peut l'implémenter sur un type non `Copy`, il sera juste consommé) ; un déplacement est une erreur de compilation, pas un résultat bizarre.\n\n**À retenir :** un opérateur consomme ses opérandes ; `#[derive(Clone, Copy)]` (ou une `impl` sur `&Vecteur`) permet de les réutiliser."
+      }
+    ],
+    "indices": [
+      "Remplace chaque opérateur par l'appel de méthode : `x - y` devient `x.sub(y)`.",
+      "Les méthodes de `std::ops` prennent `self` par valeur : que devient la variable après l'appel si le type n'est pas `Copy` ?"
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| `b - a` | `b.sub(a)` |\n| Ligne 1 | `Vecteur { x: 2.0, y: -3.0 }` |\n| Ligne 2 | `a + b = (4, 5)`, `neg` → `(-4, -5)`, `* 2.0` → `Vecteur { x: -8.0, y: -10.0 }` |\n| `2.0 * a` | erreur : il faudrait `impl Mul<Vecteur> for f64` |\n| Sans `Copy` | erreur « use of moved value » : les opérandes sont consommés |"
+  },
+  {
+    "id": "index-grille",
+    "titre": "Lire et écrire dans une grille avec []",
+    "difficulte": 2,
+    "enonce": "Une `Grille` range ses cases dans un seul `Vec`, **ligne après ligne**. Elle implémente `Index` et `IndexMut` avec un couple `(ligne, colonne)`.\n\n```rust\nuse std::ops::{Index, IndexMut};\n\nstruct Grille {\n    largeur: usize,\n    hauteur: usize,\n    cases: Vec<i32>,\n}\n\nimpl Grille {\n    fn position(&self, ligne: usize, colonne: usize) -> usize {\n        assert!(ligne < self.hauteur, \"ligne hors de la grille\");\n        assert!(colonne < self.largeur, \"colonne hors de la grille\");\n        ligne * self.largeur + colonne\n    }\n}\n\nimpl Index<(usize, usize)> for Grille {\n    type Output = i32;\n\n    fn index(&self, (ligne, colonne): (usize, usize)) -> &i32 {\n        &self.cases[self.position(ligne, colonne)]\n    }\n}\n\nimpl IndexMut<(usize, usize)> for Grille {\n    fn index_mut(&mut self, (ligne, colonne): (usize, usize)) -> &mut i32 {\n        let i = self.position(ligne, colonne);\n        &mut self.cases[i]\n    }\n}\n\nfn main() {\n    let mut g = Grille { largeur: 3, hauteur: 2, cases: vec![0; 6] };\n    g[(1, 2)] = 7;\n    g[(0, 1)] += 4;\n    println!(\"{:?}\", g.cases);\n    println!(\"{}\", g[(1, 2)] + g[(0, 1)]);\n}\n```",
+    "questions": [
+      {
+        "intitule": "À quelle position du `Vec` `cases` la case `(1, 2)` est-elle rangée ?",
+        "type": "nombre",
+        "reponse": 5,
+        "explication": "**Règle :** dans une grille rangée ligne après ligne, chaque ligne complète fait passer `largeur` cases. Position = `ligne * largeur + colonne`.\n\n**Pas à pas** (largeur 3, hauteur 2) :\n\n| | colonne 0 | colonne 1 | colonne 2 |\n|---|---|---|---|\n| ligne 0 | 0 | 1 | 2 |\n| ligne 1 | 3 | 4 | 5 |\n\n`(1, 2)` : `1 * 3 + 2 = 5`.\n\n**Pièges :** multiplier par la **hauteur** (`1 * 2 + 2 = 4`) ou échanger ligne et colonne (`2 * 3 + 1 = 7`, qui sort même du `Vec`).\n\n**À retenir :** position = `ligne * largeur + colonne`."
+      },
+      {
+        "intitule": "Quelle méthode Rust appelle-t-il pour `g[(0, 1)] += 4` ?",
+        "type": "choix",
+        "choix": [
+          "`index_mut` seulement",
+          "`index` seulement",
+          "`index` pour lire, puis `index_mut` pour écrire",
+          "`add_assign` sur la grille, sans passer par l'indexation"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `t[i]` en **lecture** appelle `index` ; dès qu'on **modifie** la case (`t[i] = ...` ou `t[i] += ...`), Rust appelle `index_mut`, qui renvoie un `&mut` vers la case.\n\n**Pas à pas :** `g[(0, 1)] += 4` lit et modifie la même case. Rust appelle une seule fois `index_mut((0, 1))`, obtient `&mut cases[1]`, puis fait `+= 4` sur cet entier (le `+=` des `i32`). La case passe de 0 à 4.\n\n**Pièges :** pas besoin d'un `index` en plus, la référence `&mut` permet de lire **et** d'écrire ; le `+=` s'applique à l'`i32` de la case, pas à la grille.\n\n**À retenir :** lecture → `index` (`&`), écriture ou modification → `index_mut` (`&mut`)."
+      },
+      {
+        "intitule": "Qu'affiche la première ligne (`g.cases`) ?",
+        "type": "choix",
+        "choix": [
+          "`[0, 4, 0, 0, 0, 7]`",
+          "`[0, 0, 4, 0, 0, 7]`",
+          "`[0, 4, 0, 0, 7, 0]`",
+          "`[0, 0, 0, 0, 0, 7]`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** chaque écriture passe par `index_mut`, qui calcule la position `ligne * largeur + colonne` (largeur 3).\n\n**Pas à pas :**\n1. Départ : `vec![0; 6]` = `[0, 0, 0, 0, 0, 0]`.\n2. `g[(1, 2)] = 7` : position `1 * 3 + 2 = 5` → `[0, 0, 0, 0, 0, 7]`.\n3. `g[(0, 1)] += 4` : position `0 * 3 + 1 = 1`, `0 + 4 = 4` → `[0, 4, 0, 0, 0, 7]`.\n\n**Pièges :** `[0, 0, 4, 0, 0, 7]` vient d'un calcul `colonne * hauteur + ligne` ; `[0, 4, 0, 0, 7, 0]` d'un calcul avec la hauteur (`1 * 2 + 2 = 4`) ; `[0, 0, 0, 0, 0, 7]` oublie que `+=` modifie bien la case.\n\n**À retenir :** pour suivre des écritures, calcule chaque position puis mets à jour le `Vec` case par case. (La deuxième ligne affiche `7 + 4 = 11`.)"
+      },
+      {
+        "intitule": "On ajoute `println!(\"{}\", g[(0, 4)]);`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Le programme panique avec le message « colonne hors de la grille »",
+          "Affiche `0`, le contenu de la position `0 * 3 + 4 = 4`",
+          "Erreur de compilation : la colonne 4 dépasse la largeur",
+          "Affiche `0`, le contenu de la case `(1, 1)`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une position calculée peut **exister dans le `Vec`** tout en désignant une **autre** case. C'est pour ça qu'on vérifie chaque coordonnée avec `assert!`, qui fait paniquer le programme si la condition est fausse.\n\n**Pas à pas :**\n1. `g[(0, 4)]` appelle `index((0, 4))`, qui appelle `position(0, 4)`.\n2. `assert!(0 < 2)` passe ; `assert!(4 < 3)` échoue.\n3. Panique : `colonne hors de la grille`.\n\nSans les `assert!`, on aurait calculé `0 * 3 + 4 = 4`, qui est en réalité la case `(1, 1)` : un résultat faux sans aucun message.\n\n**Pièges :** les deux réponses « affiche 0 » décrivent exactement le bug que les `assert!` évitent ; et le compilateur ne connaît pas la largeur de la grille (elle est choisie à l'exécution), il ne peut pas refuser `(0, 4)`.\n\n**À retenir :** en deux dimensions, vérifie **chaque** coordonnée avant de calculer la position."
+      },
+      {
+        "intitule": "On supprime `impl Index<(usize, usize)> for Grille` et on garde seulement `IndexMut`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : `IndexMut` a `Index` comme supertrait, et c'est `Index` qui fixe `Output`",
+          "Ça compile : `IndexMut` sert aussi à la lecture",
+          "Ça compile si on ajoute `type Output = i32;` dans l'`impl IndexMut`",
+          "Erreur seulement à l'exécution, à la première lecture"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `IndexMut` est déclaré `trait IndexMut<Idx>: Index<Idx>` : pour être `IndexMut`, il faut **d'abord** être `Index`. Il réutilise le `Output` de `Index`, c'est pourquoi son `impl` ne contient pas de `type Output`.\n\n**Pas à pas :** sans `impl Index`, la condition du supertrait n'est pas remplie : erreur `E0277` (« the type `Grille` cannot be indexed by `(usize, usize)` »).\n\n**Pièges :** `type Output` n'existe pas dans `IndexMut`, l'ajouter donne une autre erreur ; et une `impl` manquante est toujours détectée à la compilation.\n\n**À retenir :** `Index` d'abord (avec `type Output`), puis `IndexMut` (sans `Output`)."
+      }
+    ],
+    "indices": [
+      "Dessine la grille 2 × 3 et numérote les cases de 0 à 5, ligne après ligne.",
+      "`=` et `+=` sur `g[...]` modifient la case : c'est `index_mut`. Une simple lecture, c'est `index`."
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| Position de `(1, 2)` | `1 * 3 + 2 = 5` |\n| `g[(0, 1)] += 4` | `index_mut` seulement |\n| `g.cases` | `[0, 4, 0, 0, 0, 7]` (et la ligne suivante affiche `11`) |\n| `g[(0, 4)]` | panique « colonne hors de la grille » |\n| `IndexMut` sans `Index` | erreur : `Index` est son supertrait |"
+  },
+  {
+    "id": "supertrait-etiquette",
+    "titre": "Un supertrait pour afficher une étiquette",
+    "difficulte": 2,
+    "enonce": "Le trait `Article` exige `Display` : c'est un **supertrait**. Les prix sont rangés en centimes.\n\n```rust\nuse std::fmt;\n\ntrait Article: fmt::Display {\n    fn prix_centimes(&self) -> u32;\n\n    fn etiquette(&self) -> String {\n        format!(\"{} : {:.2} €\", self, self.prix_centimes() as f64 / 100.0)\n    }\n}\n\nstruct Stylo {\n    couleur: String,\n}\n\nimpl fmt::Display for Stylo {\n    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n        write!(f, \"Stylo {}\", self.couleur)\n    }\n}\n\nimpl Article for Stylo {\n    fn prix_centimes(&self) -> u32 {\n        150\n    }\n}\n\nfn main() {\n    let s = Stylo { couleur: \"bleu\".to_string() };\n    println!(\"{}\", s.etiquette());\n    println!(\"{}\", s.prix_centimes() / 100);\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche la première ligne ?",
+        "type": "choix",
+        "choix": [
+          "`Stylo bleu : 1.50 €`",
+          "`Stylo bleu : 1.5 €`",
+          "`bleu : 1.50 €`",
+          "`Stylo bleu : 150 €`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `Stylo` n'écrit pas `etiquette` : c'est la méthode **par défaut** du trait qui sert. Elle met `self` dans un `{}` (ce qui appelle le `fmt` de `Display`) et le prix avec `{:.2}` (2 chiffres après la virgule).\n\n**Pas à pas :**\n1. `{}` avec `self` : `write!(f, \"Stylo {}\", self.couleur)` écrit `Stylo bleu`.\n2. `self.prix_centimes() as f64 / 100.0` : `150.0 / 100.0 = 1.5`.\n3. `{:.2}` écrit `1.5` avec deux décimales : `1.50`.\n4. Résultat : `Stylo bleu : 1.50 €`.\n\n**Pièges :** `1.5` oublie le `.2` ; `bleu` oublie le mot `Stylo` écrit par `fmt` ; `150` oublie la division par 100.\n\n**À retenir :** le supertrait `Display` permet à la méthode par défaut d'écrire `{}` sur `self`."
+      },
+      {
+        "intitule": "Que vaut la deuxième ligne affichée (`s.prix_centimes() / 100`) ?",
+        "type": "nombre",
+        "reponse": 1,
+        "explication": "**Règle :** une division entre deux **entiers** est une division entière : la partie après la virgule est coupée.\n\n**Pas à pas :** `150 / 100` avec des `u32` : `1.5` coupé donne `1`.\n\n**Piège :** croire qu'on obtient `1.5`. C'est pour ça que `etiquette` passe d'abord en `f64` (`as f64`) **avant** de diviser par `100.0`.\n\n**À retenir :** pour un prix en centimes, convertis en `f64` avant de diviser, sinon les centimes sont perdus."
+      },
+      {
+        "intitule": "On ajoute `struct Gomme;` avec seulement `impl Article for Gomme { fn prix_centimes(&self) -> u32 { 80 } }`, sans `impl Display for Gomme`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : `Gomme` n'implémente pas `Display`, condition exigée par `Article`",
+          "Ça compile, mais `etiquette()` panique à l'exécution",
+          "Ça compile : `etiquette` affiche le nom du type, `Gomme`",
+          "Ça compile tant qu'on n'appelle pas `etiquette`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `trait Article: fmt::Display` se lit « pour être un `Article`, il faut **d'abord** être `Display` ». C'est une condition vérifiée à l'`impl`.\n\n**Pas à pas :** `impl Article for Gomme` demande à Rust de vérifier que `Gomme` est `Display`. Ce n'est pas le cas : erreur `E0277` « `Gomme` doesn't implement `std::fmt::Display` », même si `etiquette` n'est jamais appelée.\n\n**Pièges :** Rust ne fabrique jamais d'affichage par défaut ; et la vérification se fait à la compilation, pas à l'exécution.\n\n**À retenir :** supertrait = condition : on implémente d'abord le supertrait, puis le trait."
+      },
+      {
+        "intitule": "On retire `: fmt::Display` après `trait Article` (le reste ne change pas). Où le compilateur signale-t-il une erreur ?",
+        "type": "choix",
+        "choix": [
+          "Dans la méthode par défaut `etiquette` : rien ne garantit plus que `Self` sait s'afficher avec `{}`",
+          "Dans `impl fmt::Display for Stylo`",
+          "Nulle part : `Stylo` est `Display`, donc tout marche",
+          "Dans `main`, à l'appel `s.etiquette()`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une méthode par défaut est vérifiée **une fois**, pour **tous** les types qui implémenteront le trait. Elle ne peut utiliser que ce que le trait garantit.\n\n**Pas à pas :** sans le supertrait, le trait ne promet plus que `Self` est `Display`. Dans `etiquette`, `format!(\"{} ...\", self, ...)` devient impossible : erreur `E0277` « `Self` doesn't implement `std::fmt::Display` », dans le trait lui-même.\n\n**Pièges :** que `Stylo` soit `Display` ne suffit pas : la méthode par défaut doit marcher pour n'importe quel type, y compris un qui ne serait pas `Display`.\n\n**À retenir :** si une méthode par défaut se sert d'un autre trait sur `self`, ce trait doit être un supertrait."
+      },
+      {
+        "intitule": "Quelle macro écrit le texte dans le `Formatter` `f`, dans la méthode `fmt` ?",
+        "type": "texte",
+        "reponse": [
+          "write!",
+          "write",
+          "std::write!"
+        ],
+        "explication": "**Règle :** dans un `fmt`, on écrit avec `write!(f, ...)`. Elle s'utilise comme `format!`, mais écrit dans `f` et renvoie un `fmt::Result`.\n\n**Pas à pas :** `write!(f, \"Stylo {}\", self.couleur)` écrit `Stylo bleu` dans `f`. Pas de `;` à la fin : le `fmt::Result` est la valeur renvoyée par `fmt`.\n\n**Piège :** `format!` fabriquerait un `String` qu'on n'envoie nulle part ; `println!` écrirait à l'écran au lieu du `Formatter`.\n\n**À retenir :** `fmt` = `write!(f, ...)` sans point-virgule."
+      }
+    ],
+    "indices": [
+      "`{}` sur `self` appelle le `fmt` de `Display` ; `{:.2}` garde deux chiffres après la virgule.",
+      "`trait A: B` : tout type qui implémente `A` doit aussi implémenter `B`, et les méthodes par défaut de `A` peuvent utiliser `B`."
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| Ligne 1 | `Stylo bleu : 1.50 €` |\n| Ligne 2 | `150 / 100 = 1` (division entière) |\n| `Gomme` sans `Display` | erreur : le supertrait n'est pas implémenté |\n| Sans `: fmt::Display` | erreur dans `etiquette` : `Self` n'est pas forcément `Display` |\n| Macro de `fmt` | `write!` |"
+  },
+  {
+    "id": "impl-trait-et-dyn",
+    "titre": "impl Trait ou dyn Trait ?",
+    "difficulte": 2,
+    "enonce": "Ce programme mélange `impl Trait` (en argument et en retour) et `Box<dyn Trait>`.\n\n```rust\nuse std::fmt::Display;\n\ntrait Crier {\n    fn cri(&self) -> String;\n}\n\nstruct Chien;\nstruct Chat;\n\nimpl Crier for Chien {\n    fn cri(&self) -> String {\n        \"Wouf\".to_string()\n    }\n}\n\nimpl Crier for Chat {\n    fn cri(&self) -> String {\n        \"Miaou\".to_string()\n    }\n}\n\nfn encadrer(x: impl Display) -> String {\n    format!(\"[{}]\", x)\n}\n\nfn multiples(n: u32) -> impl Iterator<Item = u32> {\n    (1..=n).map(move |i| i * n)\n}\n\nfn animal(chien: bool) -> Box<dyn Crier> {\n    if chien { Box::new(Chien) } else { Box::new(Chat) }\n}\n\nfn main() {\n    println!(\"{} {}\", encadrer(7), encadrer(\"ok\"));\n    let v: Vec<u32> = multiples(3).collect();\n    println!(\"{:?}\", v);\n    let animaux: Vec<Box<dyn Crier>> = vec![animal(false), animal(true), animal(false)];\n    for a in &animaux {\n        print!(\"{} \", a.cri());\n    }\n    println!();\n    println!(\"{} {}\", std::mem::size_of::<Box<Chien>>(), std::mem::size_of::<Box<dyn Crier>>());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Combien de versions de la fonction `encadrer` le compilateur fabrique-t-il pour ce programme ?",
+        "type": "nombre",
+        "reponse": 2,
+        "explication": "**Règle (monomorphisation) :** `impl Display` en argument est un raccourci pour un générique `fn encadrer<T: Display>(x: T)`. Le compilateur fabrique **une copie** de la fonction pour chaque type réellement utilisé.\n\n**Pas à pas :**\n1. `encadrer(7)` : `T = i32` → une version pour `i32`.\n2. `encadrer(\"ok\")` : `T = &str` → une deuxième version.\n3. Total : **2** versions. Affiché : `[7] [ok]`.\n\n**Pièges :** répondre 1 (c'est le cas de `dyn`, avec une seule version et un appel indirect) ; ou compter tous les types qui implémentent `Display` (seuls les types **utilisés** comptent).\n\n**À retenir :** générique / `impl Trait` = une copie par type utilisé, appel direct et rapide, programme un peu plus gros."
+      },
+      {
+        "intitule": "Qu'affiche `println!(\"{:?}\", v)` ?",
+        "type": "choix",
+        "choix": [
+          "`[3, 6, 9]`",
+          "`[1, 2, 3]`",
+          "`[0, 3, 6, 9]`",
+          "`[3, 6, 9, 12]`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `-> impl Iterator<Item = u32>` cache le vrai type (une chaîne `Map<RangeInclusive<u32>, {closure}>` impossible à écrire) : l'appelant sait seulement qu'il reçoit un itérateur de `u32`, et c'est la **fonction** qui a choisi ce type.\n\n**Pas à pas :** `multiples(3)` : `1..=3` donne `1, 2, 3` (borne **incluse** avec `..=`), `map` multiplie chacun par `n = 3` : `3, 6, 9`. Affiché : `[3, 6, 9]`.\n\n**Pièges :** `[1, 2, 3]` oublie le `map` ; `[0, 3, 6, 9]` part de 0 alors que l'intervalle part de 1 ; `[3, 6, 9, 12]` va une fois trop loin.\n\n**À retenir :** `impl Trait` en retour = la fonction choisit un type précis et le cache derrière « un itérateur de `u32` »."
+      },
+      {
+        "intitule": "On remplace `animal` par `fn animal(chien: bool) -> impl Crier { if chien { Chien } else { Chat } }`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur : « `if` and `else` have incompatible types », car `impl Crier` désigne **un seul** type concret",
+          "Ça compile : `impl Crier` accepte tout type qui implémente `Crier`",
+          "Ça compile, et le type est choisi à l'exécution comme avec `dyn`",
+          "Erreur : `Chien` n'implémente pas `Crier`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `-> impl Trait` renvoie **un** type, fixé à la compilation. Une fonction ne peut pas renvoyer tantôt un `Chien`, tantôt un `Chat` derrière `impl Crier`.\n\n**Pas à pas :** la branche `if` donne un `Chien`, la branche `else` un `Chat` : deux types différents. Erreur `E0308` « `if` and `else` have incompatible types ». Avec `Box<dyn Crier>` (le code de l'énoncé), les deux branches ont le **même** type, `Box<dyn Crier>`, donc ça marche.\n\n**Pièges :** `impl Crier` ne veut pas dire « n'importe quel type qui implémente `Crier` » à chaque appel ; le choix à l'exécution, c'est le rôle de `dyn`.\n\n**À retenir :** plusieurs types possibles en retour → `Box<dyn Trait>`, pas `impl Trait`."
+      },
+      {
+        "intitule": "Dans la boucle, comment Rust trouve-t-il la bonne méthode pour `a.cri()` ?",
+        "type": "choix",
+        "choix": [
+          "À l'exécution, en suivant le pointeur vers la table des méthodes (vtable) du vrai type rangé dans le `Box`",
+          "À la compilation, en fabriquant une copie de la boucle pour chaque type",
+          "Avec un `match` caché qui teste le type de chaque élément",
+          "Il appelle la méthode du premier type rangé dans le `Vec` (`Chat`)"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un `Box<dyn Crier>` contient deux pointeurs : l'un vers la valeur, l'autre vers la **vtable** (la table des méthodes) du vrai type. L'appel passe par cette table : c'est un appel **indirect**, décidé à l'exécution.\n\n**Pas à pas :** `animaux` contient `Chat`, `Chien`, `Chat` (`animal(false)` donne un chat). Pour chaque élément, Rust lit la vtable : celle de `Chat` pointe vers le `cri` de `Chat`, etc. Affiché : `Miaou Wouf Miaou`.\n\n**Pièges :** la copie par type, c'est la monomorphisation des génériques, pas `dyn` ; il n'y a pas de `match` caché ; chaque élément a sa propre vtable.\n\n**À retenir :** `dyn Trait` = choix à l'exécution par la vtable, petit coût d'un appel indirect."
+      },
+      {
+        "intitule": "Sur une machine 64 bits (un pointeur = 8 octets), la dernière ligne affiche `8` puis la taille en octets d'un `Box<dyn Crier>`. Quel est ce second nombre ?",
+        "type": "nombre",
+        "reponse": 16,
+        "explication": "**Règle :** un `Box<T>` ordinaire est **un** pointeur. Un `Box<dyn Trait>` est un pointeur « large » : **deux** pointeurs, un vers la valeur et un vers la vtable.\n\n**Pas à pas :** `Box<Chien>` : 1 pointeur = 8 octets. `Box<dyn Crier>` : 2 pointeurs = `2 * 8 = 16` octets.\n\n**Pièges :** répondre 8 en oubliant la vtable ; ou chercher la taille de `Chien` (c'est une structure vide, elle ne compte pas : le `Box` pointe vers la valeur sur le tas).\n\n**À retenir :** `Box<dyn Trait>` = pointeur vers la valeur + pointeur vers la vtable."
+      }
+    ],
+    "indices": [
+      "`impl Trait` en argument : l'appelant choisit le type ; en retour : la fonction choisit **un** type. `dyn Trait` : le choix se fait à l'exécution.",
+      "Un `Box<dyn Trait>` contient deux pointeurs : la valeur et la table des méthodes."
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| Versions de `encadrer` | 2 (`i32` et `&str`) : monomorphisation |\n| `v` | `[3, 6, 9]` |\n| `-> impl Crier` avec `Chien` ou `Chat` | erreur : un seul type concret possible |\n| `a.cri()` | appel indirect par la vtable, à l'exécution |\n| Taille de `Box<dyn Crier>` | 16 octets (deux pointeurs) |\n\nLe programme affiche :\n\n```text\n[7] [ok]\n[3, 6, 9]\nMiaou Wouf Miaou\n8 16\n```"
+  },
+  {
+    "id": "dyn-fabrique-et-securite",
+    "titre": "Fabriquer des étapes dyn et les enchaîner",
+    "difficulte": 3,
+    "enonce": "On fabrique des transformations de texte à partir de leur nom, puis on les applique dans l'ordre.\n\n```rust\ntrait Transformation {\n    fn appliquer(&self, texte: &str) -> String;\n}\n\nstruct Majuscules;\nstruct Repeter(usize);\nstruct Entourer(char);\n\nimpl Transformation for Majuscules {\n    fn appliquer(&self, texte: &str) -> String {\n        texte.to_uppercase()\n    }\n}\n\nimpl Transformation for Repeter {\n    fn appliquer(&self, texte: &str) -> String {\n        texte.repeat(self.0)\n    }\n}\n\nimpl Transformation for Entourer {\n    fn appliquer(&self, texte: &str) -> String {\n        format!(\"{}{}{}\", self.0, texte, self.0)\n    }\n}\n\nfn construire(nom: &str) -> Option<Box<dyn Transformation>> {\n    match nom {\n        \"majuscules\" => Some(Box::new(Majuscules)),\n        \"doubler\" => Some(Box::new(Repeter(2))),\n        \"etoiles\" => Some(Box::new(Entourer('*'))),\n        _ => None,\n    }\n}\n\nfn enchainer(etapes: &[Box<dyn Transformation>], texte: &str) -> String {\n    etapes.iter().fold(texte.to_string(), |actuel, etape| etape.appliquer(&actuel))\n}\n\nfn main() {\n    let etapes: Vec<Box<dyn Transformation>> = [\"etoiles\", \"gras\", \"doubler\", \"majuscules\"]\n        .iter()\n        .filter_map(|nom| construire(nom))\n        .collect();\n    println!(\"{}\", etapes.len());\n    println!(\"{}\", enchainer(&etapes, \"ok\"));\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche la première ligne (`etapes.len()`) ?",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Règle :** `filter_map` appelle la fonction sur chaque élément, **garde** ce qui est dans un `Some` et **jette** les `None`.\n\n**Pas à pas :**\n\n| Nom | `construire(nom)` | Gardé ? |\n|---|---|---|\n| `\"etoiles\"` | `Some(Entourer('*'))` | oui |\n| `\"gras\"` | `None` (branche `_`) | non |\n| `\"doubler\"` | `Some(Repeter(2))` | oui |\n| `\"majuscules\"` | `Some(Majuscules)` | oui |\n\nIl reste **3** étapes, dans l'ordre `etoiles`, `doubler`, `majuscules`.\n\n**Piège :** compter 4 en oubliant que `\"gras\"` est inconnu.\n\n**À retenir :** `filter_map` = transformer et ne garder que les `Some`, dans l'ordre d'origine."
+      },
+      {
+        "intitule": "Qu'affiche la deuxième ligne ?",
+        "type": "choix",
+        "choix": [
+          "`*OK**OK*`",
+          "`*OKOK*`",
+          "`*ok**ok*`",
+          "`*OK*`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `fold(depart, |actuel, etape| ...)` part de la valeur de départ et la remplace, étape après étape **dans l'ordre**, par le résultat de l'étape.\n\n**Pas à pas :**\n\n| Étape | `actuel` avant | Transformation | `actuel` après |\n|---|---|---|---|\n| départ | | | `\"ok\"` |\n| 1 | `\"ok\"` | `Entourer('*')` | `\"*ok*\"` |\n| 2 | `\"*ok*\"` | `Repeter(2)` | `\"*ok**ok*\"` |\n| 3 | `\"*ok**ok*\"` | `Majuscules` | `\"*OK**OK*\"` |\n\n**Pièges :** `*OKOK*` correspond à l'ordre inverse (doubler **puis** entourer) ; `*ok**ok*` oublie les majuscules ; `*OK*` oublie le doublement.\n\n**À retenir :** avec `fold`, chaque étape travaille sur le résultat de la précédente : l'ordre des étapes change le résultat."
+      },
+      {
+        "intitule": "Pourquoi `construire` peut-elle renvoyer un `Majuscules` dans une branche et un `Repeter` dans une autre ?",
+        "type": "choix",
+        "choix": [
+          "Chaque branche renvoie le même type, `Option<Box<dyn Transformation>>` : le vrai type est caché derrière le `Box`",
+          "Parce qu'un `match` accepte un type différent dans chaque branche",
+          "Parce que `Majuscules` et `Repeter` ont la même taille en mémoire",
+          "Parce que le type de retour pourrait aussi s'écrire `Option<impl Transformation>`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** toutes les branches d'un `match` doivent avoir le **même** type. `Box::new(Majuscules)` et `Box::new(Repeter(2))` sont convertis en `Box<dyn Transformation>` : un seul type, quel que soit le vrai type rangé dedans.\n\n**Pas à pas :** Rust lit le type de retour `Option<Box<dyn Transformation>>`, et transforme chaque `Box<Majuscules>`, `Box<Repeter>`, `Box<Entourer>` en `Box<dyn Transformation>`. Le `Box` est nécessaire parce que ces types n'ont pas la même taille : on les range sur le tas, et le `Box` a toujours la même taille.\n\n**Pièges :** un `match` exige bien le même type partout ; les tailles sont justement différentes (`Majuscules` est vide, `Repeter` contient un `usize`) ; `impl Transformation` ne cache qu'**un** type concret, il refuserait des branches de types différents.\n\n**À retenir :** fabriquer selon un nom lu à l'exécution → un `match` qui renvoie `Some(Box::new(...))` vers `Box<dyn Trait>`."
+      },
+      {
+        "intitule": "On ajoute au trait `fn inverse(&self) -> Self;` (et on l'écrit dans les trois `impl`). Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur : le trait n'est plus utilisable en `dyn` (« not dyn compatible ») : derrière un `dyn`, Rust ne connaît plus la taille de `Self`",
+          "Ça compile : chaque type renvoie sa propre version",
+          "Ça compile tant qu'on n'appelle pas `inverse` sur un `Box<dyn Transformation>`",
+          "Erreur : une méthode de trait ne peut jamais renvoyer `Self`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle (sécurité d'objet) :** un trait n'est utilisable en `dyn` que si chacune de ses méthodes prend un `self`, ne renvoie pas `Self` et n'a pas de paramètre générique.\n\n**Pas à pas :** derrière un `dyn Transformation`, le vrai type est **oublié**, il ne reste que la vtable. Pour `inverse`, Rust devrait réserver la place du résultat : ce peut être un `Majuscules` (vide) ou un `Repeter` (un `usize`), il ne le sait plus. Tout usage de `dyn Transformation` (dans `construire`, `enchainer`, `main`) est donc refusé : erreur `E0038` « the trait `Transformation` is not dyn compatible » (ancien message : « cannot be made into an object »).\n\n**Pièges :** l'erreur vient de l'**usage** en `dyn`, même sans appeler `inverse` ; et renvoyer `Self` est permis dans un trait qu'on n'utilise pas en `dyn` (comme `Clone`).\n\n**À retenir :** `-> Self` dans un trait empêche de l'utiliser en `dyn Trait`."
+      },
+      {
+        "intitule": "Lequel de ces ajouts au trait le garde utilisable en `Box<dyn Transformation>` ?",
+        "type": "choix",
+        "choix": [
+          "`fn longueur(&self, texte: &str) -> usize;`",
+          "`fn avec<T: Into<String>>(&self, texte: T) -> String;`",
+          "`fn nom() -> String;`",
+          "`fn copie(&self) -> Self;`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** pour `dyn`, chaque méthode doit avoir un `self`, ne pas renvoyer `Self` et ne pas avoir de paramètre générique.\n\n**Pas à pas :**\n\n| Méthode | `self` ? | Renvoie `Self` ? | Générique ? | OK pour `dyn` ? |\n|---|---|---|---|---|\n| `longueur(&self, texte: &str) -> usize` | oui | non | non | **oui** |\n| `avec<T: Into<String>>(&self, texte: T)` | oui | non | **oui** | non : il faudrait une version par `T` dans la vtable, en nombre infini |\n| `nom() -> String` | **non** | non | non | non : pas de valeur pour trouver la vtable |\n| `copie(&self) -> Self` | oui | **oui** | non | non : taille de `Self` inconnue |\n\n**À retenir :** une seule case « non » dans le tableau suffit à rendre le trait inutilisable en `dyn`."
+      }
+    ],
+    "indices": [
+      "Fais un tableau des noms : lesquels donnent `Some`, lesquels donnent `None` ?",
+      "Pour `fold`, suis la valeur de `actuel` après chaque étape. Pour la sécurité d'objet : `self` obligatoire, pas de `Self` en retour, pas de générique."
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| `etapes.len()` | 3 (`\"gras\"` donne `None`) |\n| Résultat | `\"ok\"` → `\"*ok*\"` → `\"*ok**ok*\"` → `\"*OK**OK*\"` |\n| Branches de types différents | toutes deviennent `Box<dyn Transformation>`, un seul type |\n| `fn inverse(&self) -> Self` | erreur « not dyn compatible » |\n| Ajout compatible | `fn longueur(&self, texte: &str) -> usize` |"
+  },
+  {
+    "id": "conversions-from-tryfrom",
+    "titre": "Convertir avec From et TryFrom",
+    "difficulte": 2,
+    "enonce": "Une conversion qui réussit toujours, et une qui peut échouer.\n\n```rust\n#[derive(Debug)]\nstruct Celsius(f64);\n\n#[derive(Debug)]\nstruct Fahrenheit(f64);\n\nimpl From<Celsius> for Fahrenheit {\n    fn from(c: Celsius) -> Fahrenheit {\n        Fahrenheit(c.0 * 9.0 / 5.0 + 32.0)\n    }\n}\n\n#[derive(Debug)]\nstruct Note(u8);\n\nimpl TryFrom<i32> for Note {\n    type Error = String;\n\n    fn try_from(n: i32) -> Result<Note, String> {\n        if (0..=20).contains(&n) {\n            Ok(Note(n as u8))\n        } else {\n            Err(format!(\"note invalide : {}\", n))\n        }\n    }\n}\n\nfn main() {\n    let f: Fahrenheit = Celsius(100.0).into();\n    println!(\"{:?}\", f);\n    println!(\"{:?}\", Note::try_from(20));\n    let essai: Result<Note, _> = 21.try_into();\n    println!(\"{:?}\", essai);\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche la première ligne ?",
+        "type": "choix",
+        "choix": [
+          "`Fahrenheit(212.0)`",
+          "`Fahrenheit(212)`",
+          "`Fahrenheit(100.0)`",
+          "Rien : erreur, il manque `impl Into<Fahrenheit> for Celsius`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** on implémente `From`, et `into()` vient **gratuitement** : la bibliothèque standard contient la blanket impl `impl<T, U: From<T>> Into<U> for T`.\n\n**Pas à pas :**\n1. `let f: Fahrenheit = Celsius(100.0).into();` : l'annotation dit qu'on veut un `Fahrenheit`.\n2. Rust trouve `From<Celsius> for Fahrenheit` et appelle `from` : `100 * 9 / 5 + 32 = 180 + 32 = 212`.\n3. `{:?}` affiche le `f64` avec son `.0` : `Fahrenheit(212.0)`.\n\n**Pièges :** `{:?}` d'un `f64` écrit `212.0`, pas `212` ; `100.0` oublie la conversion ; et il ne faut jamais écrire `Into` à la main.\n\n**À retenir :** `From<A> for B` donne `a.into()` vers `B`."
+      },
+      {
+        "intitule": "Qu'affiche la dernière ligne (`essai`) ?",
+        "type": "choix",
+        "choix": [
+          "`Err(\"note invalide : 21\")`",
+          "`Ok(Note(21))`",
+          "`Ok(Note(20))`",
+          "`None`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `try_into()` existe grâce à `TryFrom` (comme `into` grâce à `From`). Il appelle `try_from` et renvoie un `Result`.\n\n**Pas à pas :**\n1. `21.try_into()` vers `Note` appelle `Note::try_from(21)`.\n2. `(0..=20).contains(&21)` : `0..=20` va de 0 à 20 **inclus**, 21 n'y est pas.\n3. On renvoie `Err(format!(\"note invalide : {}\", 21))`. Affiché : `Err(\"note invalide : 21\")` (`{:?}` met des guillemets autour du texte).\n\n**Pièges :** `Ok(Note(21))` ignore la vérification ; `Ok(Note(20))` est la ligne d'avant (20 est bien accepté) ; un `Result` ne contient jamais `None`.\n\n**À retenir :** `TryFrom` → `Ok(...)` si la valeur est acceptée, `Err(...)` sinon ; `try_into` est offert."
+      },
+      {
+        "intitule": "On remplace `0..=20` par `0..20`. Que donne maintenant `Note::try_from(20)` ?",
+        "type": "choix",
+        "choix": [
+          "`Err(\"note invalide : 20\")`",
+          "`Ok(Note(20))`",
+          "`Ok(Note(19))`",
+          "Erreur de compilation"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `a..=b` inclut `b`, `a..b` s'arrête **juste avant** `b`.\n\n**Pas à pas :** `0..20` contient `0, 1, ..., 19`. `contains(&20)` est faux, donc on tombe dans le `else` : `Err(\"note invalide : 20\")`. Un 20/20 serait refusé !\n\n**Pièges :** les deux écritures compilent ; et Rust ne « remplace » jamais une valeur par une autre (pas de `Note(19)`).\n\n**À retenir :** vérifie toujours si une borne est incluse : `..=` pour « jusqu'à b compris »."
+      },
+      {
+        "intitule": "On écrit `let f = Celsius(100.0).into();` sans annotation, puis on affiche `f.0`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur « type annotations needed » : `into` ne sait pas vers quel type convertir",
+          "Ça compile : Rust prend la seule conversion écrite, vers `Fahrenheit`",
+          "Ça compile : `f` reste un `Celsius`",
+          "Ça compile, mais `f.0` vaut `100`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `into()` est générique sur le type d'**arrivée**. Rust doit le connaître par un indice : annotation (`let f: Fahrenheit`), type de retour de la fonction, type d'un paramètre...\n\n**Pas à pas :** sans annotation, `f` peut être n'importe quel `U` tel que `U: From<Celsius>`. Il y en a au moins deux : `Fahrenheit`, et `Celsius` lui-même (tout type `T` implémente `From<T>`). Rust ne choisit pas à ta place : erreur `E0282` « type annotations needed ».\n\n**Pièges :** même si tu n'as écrit qu'un `From`, Rust ne devine pas ; et `f.0` ne suffit pas comme indice.\n\n**À retenir :** `.into()` a toujours besoin de savoir le type d'arrivée."
+      },
+      {
+        "intitule": "Comment s'appelle le type associé de `TryFrom` qui fixe le type de l'erreur renvoyée ?",
+        "type": "texte",
+        "reponse": [
+          "Error",
+          "Self::Error",
+          "type Error"
+        ],
+        "explication": "**Règle :** `TryFrom<T>` a un type associé `Error` : chaque `impl` choisit le type qui accompagne l'échec.\n\n**Pas à pas :** dans le code, `type Error = String;` donc `try_from` renvoie `Result<Note, String>` (on aurait pu écrire `Result<Note, Self::Error>`). Une `enum` d'erreurs serait aussi possible.\n\n**Piège :** ne pas confondre avec `Output`, le type associé des opérateurs (`Add`, `Mul`...).\n\n**À retenir :** conversion qui peut rater → `TryFrom` avec `type Error = ...;` et un retour `Result<Self, Self::Error>`."
+      }
+    ],
+    "indices": [
+      "`into()` vient de `From`, `try_into()` vient de `TryFrom`.",
+      "`0..=20` contient 20, `0..20` s'arrête à 19."
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| Ligne 1 | `Fahrenheit(212.0)` (`into` offert par `From`) |\n| `essai` | `Err(\"note invalide : 21\")` |\n| Avec `0..20` | `Note::try_from(20)` donne `Err(\"note invalide : 20\")` |\n| `into()` sans annotation | erreur « type annotations needed » |\n| Type de l'erreur | le type associé `Error` |\n\nLe programme affiche :\n\n```text\nFahrenheit(212.0)\nOk(Note(20))\nErr(\"note invalide : 21\")\n```"
+  },
+  {
+    "id": "blanket-et-newtype",
+    "titre": "Blanket impl, newtype et règle des orphelins",
+    "difficulte": 2,
+    "enonce": "Le trait `Resumer` est implémenté pour **tous** les types `Display`. `Liste` enveloppe un `Vec<String>`.\n\n```rust\nuse std::fmt;\n\ntrait Resumer {\n    fn resume(&self) -> String;\n}\n\nimpl<T: fmt::Display> Resumer for T {\n    fn resume(&self) -> String {\n        format!(\"<{}>\", self)\n    }\n}\n\nstruct Liste(Vec<String>);\n\nimpl fmt::Display for Liste {\n    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n        write!(f, \"[{}]\", self.0.join(\", \"))\n    }\n}\n\nfn main() {\n    let l = Liste(vec![\"a\".to_string(), \"b\".to_string()]);\n    println!(\"{}\", 42.resume());\n    println!(\"{}\", l.resume());\n    println!(\"{}\", Liste(Vec::new()).to_string().len());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche la deuxième ligne (`l.resume()`) ?",
+        "type": "choix",
+        "choix": [
+          "`<[a, b]>`",
+          "`[a, b]`",
+          "`<a, b>`",
+          "Rien : erreur, `Liste` n'a pas d'`impl Resumer`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `impl<T: fmt::Display> Resumer for T` se lit « pour **tout** type `T` qui est `Display`, voici `Resumer` ». Un type à toi qui devient `Display` reçoit donc `resume` automatiquement.\n\n**Pas à pas :**\n1. `Liste` implémente `Display` : la condition est remplie, `l.resume()` existe.\n2. `format!(\"<{}>\", self)` appelle le `fmt` de `Liste` : `self.0.join(\", \")` donne `\"a, b\"`, entouré de crochets : `[a, b]`.\n3. `resume` ajoute `<` et `>` : `<[a, b]>`.\n\n**Pièges :** `[a, b]` serait `l.to_string()` ; `<a, b>` oublie les crochets écrits par `fmt` ; pas besoin d'`impl Resumer for Liste`, la blanket impl la couvre.\n\n**À retenir :** blanket impl = un trait offert à tous les types qui remplissent la condition, présents et futurs."
+      },
+      {
+        "intitule": "Que vaut la dernière ligne (`Liste(Vec::new()).to_string().len()`) ?",
+        "type": "nombre",
+        "reponse": 2,
+        "explication": "**Règle :** `join` colle les éléments en mettant le séparateur **entre** eux ; pour un `Vec` vide, il renvoie une chaîne vide. Et `to_string()` existe pour tout type `Display` (blanket impl `impl<T: Display> ToString for T`).\n\n**Pas à pas :**\n1. `self.0.join(\", \")` sur un `Vec` vide : `\"\"`.\n2. `write!(f, \"[{}]\", \"\")` écrit `[]`.\n3. `\"[]\".len()` : 2 caractères (octets).\n\n**Pièges :** répondre 0 en oubliant les crochets ; ou 4 en croyant que `join` ajoute `\", \"` même sans élément.\n\n**À retenir :** `to_string()` est offert à tout type `Display` ; `join` sur une liste vide donne `\"\"`."
+      },
+      {
+        "intitule": "Pourquoi enveloppe-t-on le `Vec<String>` dans `Liste` au lieu d'écrire `impl fmt::Display for Vec<String>` ?",
+        "type": "choix",
+        "choix": [
+          "Parce que `Display` et `Vec<String>` viennent tous deux de la bibliothèque standard : la règle des orphelins l'interdit",
+          "Parce que `Vec<String>` a déjà un `Display`",
+          "Parce qu'un `Vec` ne peut implémenter aucun trait",
+          "Pour gagner de la place en mémoire"
+        ],
+        "reponse": 0,
+        "explication": "**Règle des orphelins :** on ne peut implémenter un trait que si le **trait** ou le **type** vient de notre crate.\n\n| Trait | Type | Permis ? |\n|---|---|---|\n| `Resumer` (à nous) | `i32` (étranger) | oui |\n| `Display` (étranger) | `Liste` (à nous) | oui |\n| `Display` (étranger) | `Vec<String>` (étranger) | **non** : erreur `E0117` |\n\n**Pas à pas :** `Liste` est un **newtype** : un type à nous, à un seul champ. `impl Display for Liste` respecte la règle. Le newtype ne coûte rien à l'exécution : il a la même taille que le `Vec`.\n\n**Pièges :** `Vec<String>` n'a **pas** de `Display` (seulement `Debug`) ; un `Vec` implémente plein de traits (`Debug`, `Clone`...) ; le but n'est pas la mémoire.\n\n**À retenir :** trait étranger + type étranger = interdit ; enveloppe le type dans `struct Nom(Type);`."
+      },
+      {
+        "intitule": "On supprime `impl fmt::Display for Liste`. Que devient `l.resume()` ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : `Liste` n'est plus `Display`, donc la blanket impl ne lui donne plus `resume`",
+          "Ça compile : `resume` affiche `<Liste>`",
+          "Ça compile : `resume` utilise `Debug` à la place",
+          "Ça compile, mais `resume` panique"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une blanket impl ne s'applique qu'aux types qui remplissent sa condition (ici `T: Display`).\n\n**Pas à pas :** sans `impl Display for Liste`, la condition `Liste: Display` est fausse : `resume` n'existe pas pour `Liste`. Erreur `E0599` (« `Liste` doesn't implement `std::fmt::Display` »).\n\n**Pièges :** Rust n'invente pas d'affichage ; `Debug` n'est pas `Display` (et `Liste` n'a même pas de `Debug` ici).\n\n**À retenir :** pas de condition remplie, pas de méthode : tout se décide à la compilation."
+      },
+      {
+        "intitule": "Peut-on écrire `l.len()` pour obtenir le nombre d'éléments de la liste ?",
+        "type": "choix",
+        "choix": [
+          "Non : un newtype n'hérite pas des méthodes de `Vec` ; il faut écrire `l.0.len()`",
+          "Oui : `Liste` enveloppe un `Vec`, elle a toutes ses méthodes",
+          "Oui, grâce à la blanket impl de `Resumer`",
+          "Non : il est impossible d'accéder au `Vec` enveloppé"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le newtype est un type **nouveau** : il n'a que ce qu'on lui donne. On accède au contenu par `self.0` (le champ n° 0).\n\n**Pas à pas :** `l.len()` : Rust cherche une méthode `len` pour `Liste`, n'en trouve pas : erreur `E0599` « no method named `len` found for struct `Liste` ». `l.0.len()` appelle le `len` du `Vec` : `2`.\n\n**Pièges :** `Resumer` n'apporte que `resume` ; et le champ `.0` est bien accessible (dans le même module).\n\n**À retenir :** newtype = enveloppe sans les méthodes du type enveloppé ; passe par `.0`."
+      }
+    ],
+    "indices": [
+      "`impl<T: fmt::Display> Resumer for T` : quels types reçoivent `resume` ?",
+      "Règle des orphelins : il faut que le trait **ou** le type soit à toi."
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| `l.resume()` | `<[a, b]>` |\n| Longueur pour une liste vide | `\"[]\"` : 2 |\n| Pourquoi `Liste` | règle des orphelins : `Display` et `Vec` sont étrangers |\n| Sans `Display` pour `Liste` | `resume` n'existe plus : erreur |\n| `l.len()` | refusé : écrire `l.0.len()` |\n\nLe programme affiche `<42>`, `<[a, b]>`, puis `2`."
+  },
+  {
+    "id": "classement-ord",
+    "titre": "Trier des joueurs avec Ord",
+    "difficulte": 3,
+    "enonce": "On veut le **score le plus haut d'abord**, puis, à score égal, les noms dans l'ordre alphabétique.\n\n```rust\nuse std::cmp::Ordering;\n\n#[derive(Debug, PartialEq, Eq)]\nstruct Joueur {\n    nom: String,\n    score: u32,\n}\n\nimpl Ord for Joueur {\n    fn cmp(&self, autre: &Joueur) -> Ordering {\n        autre.score.cmp(&self.score).then_with(|| self.nom.cmp(&autre.nom))\n    }\n}\n\nimpl PartialOrd for Joueur {\n    fn partial_cmp(&self, autre: &Joueur) -> Option<Ordering> {\n        Some(self.cmp(autre))\n    }\n}\n\nfn joueur(nom: &str, score: u32) -> Joueur {\n    Joueur { nom: nom.to_string(), score }\n}\n\nfn main() {\n    let mut joueurs = vec![joueur(\"Lea\", 50), joueur(\"Max\", 80), joueur(\"Ana\", 80), joueur(\"Zoe\", 20)];\n    joueurs.sort();\n    for j in &joueurs {\n        print!(\"{} \", j.nom);\n    }\n    println!();\n    if let Some(j) = joueurs.iter().max() {\n        println!(\"{}\", j.nom);\n    }\n    println!(\"{:?}\", joueur(\"Ana\", 80).cmp(&joueur(\"Lea\", 50)));\n}\n```",
+    "questions": [
+      {
+        "intitule": "Que renvoie `joueur(\"Ana\", 80).cmp(&joueur(\"Lea\", 50))` (dernière ligne) ?",
+        "type": "choix",
+        "choix": [
+          "`Less`",
+          "`Greater`",
+          "`Equal`",
+          "`Some(Less)`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `a.cmp(&b)` renvoie `Less` si `a` passe **avant** `b`, `Greater` s'il passe après, `Equal` sinon. Inverser les côtés (`autre` avant `self`) inverse l'ordre.\n\n**Pas à pas** avec `self` = Ana (80) et `autre` = Lea (50) :\n1. Critère principal : `autre.score.cmp(&self.score)` = `50.cmp(&80)` = `Less`.\n2. Ce n'est pas `Equal`, donc `then_with` ne calcule même pas le second critère.\n3. Résultat : `Less` : Ana passe avant Lea (le plus haut score d'abord).\n\n**Pièges :** `Greater` serait la réponse avec `self.score.cmp(&autre.score)` (ordre croissant) ; `Equal` n'arrive qu'à score et nom égaux ; `Some(...)` est le retour de `partial_cmp`, pas de `cmp`.\n\n**À retenir :** `autre.x.cmp(&self.x)` = ordre décroissant sur `x`."
+      },
+      {
+        "intitule": "Qu'affiche la boucle après `sort()` ?",
+        "type": "choix",
+        "choix": [
+          "`Ana Max Lea Zoe`",
+          "`Max Ana Lea Zoe`",
+          "`Zoe Lea Ana Max`",
+          "`Ana Lea Max Zoe`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `sort()` range du plus « petit » au plus « grand » selon `cmp`. `then_with(|| ...)` n'est utilisé que si le premier critère donne `Equal`.\n\n**Pas à pas :**\n1. Score décroissant : Max (80), Ana (80), Lea (50), Zoe (20).\n2. Max et Ana sont à égalité (`Equal`) : départage `self.nom.cmp(&autre.nom)` (croissant) : `\"Ana\" < \"Max\"`, Ana passe devant.\n3. Ordre final : Ana, Max, Lea, Zoe.\n\n**Pièges :** `Max Ana ...` garde l'ordre d'origine des ex æquo (oublie le départage) ; `Zoe Lea ...` trie les scores en croissant ; `Ana Lea Max Zoe` trie seulement par nom.\n\n**À retenir :** critère principal d'abord, `then_with` seulement pour départager les égalités."
+      },
+      {
+        "intitule": "Qu'affiche `joueurs.iter().max()` (deuxième ligne) ?",
+        "type": "choix",
+        "choix": [
+          "`Zoe`",
+          "`Ana`",
+          "`Max`",
+          "`Lea`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `max()` renvoie l'élément le plus « grand » **selon `cmp`**, c'est-à-dire celui qui serait **dernier** après le tri. Ce n'est pas forcément le meilleur score !\n\n**Pas à pas :** l'ordre défini par `cmp` est Ana, Max, Lea, Zoe. Le plus « grand » est le dernier : Zoe (20 points). Pour obtenir le premier du classement, il faut `min()` (ici Ana).\n\n**Pièges :** répondre Ana ou Max en pensant « plus gros score » : `max` ne regarde pas le champ `score`, il utilise `cmp`, qui a été inversé.\n\n**À retenir :** `min()` = premier après `sort()`, `max()` = dernier après `sort()`, selon `cmp`."
+      },
+      {
+        "intitule": "On enlève `impl Ord` et `impl PartialOrd`, et on écrit `#[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]` sur `struct Joueur { score: u32, nom: String }` (score déclaré en premier). Dans quel ordre `sort()` range-t-il Max (80), Lea (50) et Ana (80) ?",
+        "type": "choix",
+        "choix": [
+          "`Lea Ana Max`",
+          "`Ana Max Lea`",
+          "`Max Ana Lea`",
+          "`Lea Max Ana`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** avec `#[derive(PartialOrd, Ord)]`, la comparaison suit **l'ordre des champs** dans la structure, en **croissant** pour chacun.\n\n**Pas à pas :**\n1. Premier champ, `score`, croissant : Lea (50), puis Max et Ana (80).\n2. Égalité à 80 : second champ, `nom`, croissant : Ana avant Max.\n3. Ordre : Lea, Ana, Max.\n\n**Pièges :** `Ana Max Lea` est l'ordre voulu (score décroissant), que le `derive` ne sait pas faire ; `Lea Max Ana` oublie le départage par nom.\n\n**À retenir :** `derive(Ord)` = ordre des champs, tout en croissant ; pour décroissant ou un autre ordre des critères, écris `cmp` à la main."
+      },
+      {
+        "intitule": "Que se passe-t-il avec `let mut v: Vec<f64> = vec![2.5, 1.0, 3.0]; v.sort();` ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : les `f64` n'ont pas `Ord` (à cause de `NaN`) ; il faut `v.sort_by(|a, b| a.total_cmp(b))`",
+          "Affiche `[1.0, 2.5, 3.0]` une fois trié",
+          "Le programme panique s'il y a un `NaN`, sinon il trie",
+          "Ça compile, mais le tri se fait sur la partie entière"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `sort()` demande `Ord`, un ordre **total** (tout se compare). Les `f64` n'ont que `PartialOrd`, car `NaN` (« pas un nombre ») n'est ni plus petit, ni plus grand, ni égal à rien.\n\n**Pas à pas :** `v.sort()` : Rust cherche `f64: Ord`, ne le trouve pas : erreur `E0277` « the trait bound `f64: Ord` is not satisfied ». La solution du cours : `v.sort_by(|a, b| a.total_cmp(b))`, qui donne bien `[1.0, 2.5, 3.0]`.\n\n**Pièges :** l'erreur est à la compilation, quelles que soient les valeurs ; il n'y a aucune troncature.\n\n**À retenir :** pour trier des flottants : `sort_by(|a, b| a.total_cmp(b))`."
+      }
+    ],
+    "indices": [
+      "`a.cmp(&b)` = `Less` signifie « `a` passe avant `b` ». Ici `autre` est à gauche pour le score.",
+      "`max()` utilise `cmp`, pas le champ `score` : c'est le dernier élément après le tri."
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| `Ana.cmp(&Lea)` | `50.cmp(&80)` = `Less` |\n| Après `sort()` | `Ana Max Lea Zoe` |\n| `max()` | `Zoe` (le dernier selon `cmp`) |\n| `derive(Ord)` avec `score` en premier | `Lea Ana Max` (tout croissant) |\n| Trier des `f64` | `sort()` refusé ; `sort_by(|a, b| a.total_cmp(b))` |\n\nLe programme affiche :\n\n```text\nAna Max Lea Zoe\nZoe\nLess\n```"
+  }
+]

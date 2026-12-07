@@ -63,6 +63,10 @@ export function estDomaineCode(domaine) {
   return Object.hasOwn(DOMAINES_CODE, domaine);
 }
 
+export function aDesExercicesDeCode(chapitre) {
+  return estDomaineCode(chapitre.domaine) && !chapitre.exercicesAReponses;
+}
+
 export function langageDe(domaine) {
   return DOMAINES_CODE[domaine].langage;
 }
@@ -119,7 +123,7 @@ export const PRESENTATIONS_MATIERES = {
   'rust-avance': {
     icone: 'R+',
     couleur: '#d6455d',
-    texte: 'Rust avancé : pointeurs intelligents, traits, concurrence, async, macros et unsafe. Exercices de code vérifiés par le compilateur.',
+    texte: 'Rust avancé : pointeurs intelligents, traits, concurrence, async, macros et unsafe. Exercices de compréhension : lire le code et expliquer ce qui se passe derrière.',
   },
   anglais: {
     icone: 'En',
