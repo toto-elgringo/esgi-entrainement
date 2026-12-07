@@ -1,0 +1,628 @@
+[
+  {
+    "id": "newtype-unites",
+    "titre": "Un type pour chaque unité",
+    "difficulte": 1,
+    "enonce": "Deux newtypes pour ne plus mélanger les mètres et les secondes, et un alias pour comparer.\n\n```rust\nstruct Metres(f64);\nstruct Secondes(f64);\n\nfn vitesse(distance: Metres, duree: Secondes) -> f64 {\n    distance.0 / duree.0\n}\n\ntype Litres = f64;\n\nfn main() {\n    let v = vitesse(Metres(200.0), Secondes(25.0));\n    println!(\"{v} m/s\");\n    let volume: Litres = 1.5;\n    println!(\"{}\", volume * 2.0);\n    println!(\"{}\", std::mem::size_of::<Metres>());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche la première ligne ?",
+        "type": "choix",
+        "choix": [
+          "`8 m/s`",
+          "`8.0 m/s`",
+          "`0.125 m/s`",
+          "`Metres(8.0) m/s`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `.0` désigne le premier champ d'une structure à champs sans nom (un *tuple struct*) ; `{}` affiche un `f64` entier **sans** `.0`.\n\n**Pas à pas :**\n1. `vitesse(Metres(200.0), Secondes(25.0))` : `distance.0 = 200.0`, `duree.0 = 25.0`.\n2. `200.0 / 25.0 = 8.0`, un `f64`.\n3. `{v}` affiche `8` : on lit `8 m/s`.\n\n**Pièges :** `8.0` serait l'affichage avec `{:?}` ; `0.125` est le résultat avec les arguments inversés (`25 / 200`) ; la fonction renvoie un simple `f64`, pas un `Metres`.\n\n**À retenir :** un newtype se lit avec `.0`, et un `f64` entier s'affiche sans décimale avec `{}`."
+      },
+      {
+        "intitule": "On écrit `vitesse(Secondes(25.0), Metres(200.0))` (arguments inversés). Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : le premier argument doit être un `Metres`, pas un `Secondes`",
+          "Ça compile et affiche `0.125 m/s`",
+          "Ça compile et affiche `8 m/s` : Rust remet les arguments dans l'ordre",
+          "Le programme panique à l'exécution"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un newtype est un type **différent** pour le compilateur, même s'il ne contient qu'un `f64`.\n\n**Pas à pas :** `vitesse` attend `(Metres, Secondes)`. On lui donne `(Secondes, Metres)` : les types ne correspondent pas, erreur `E0308` (« arguments to this function are incorrect », « expected `Metres`, found `Secondes` »). Le programme n'est même pas fabriqué.\n\n**Pièges :** avec deux `f64` simples, cette inversion passerait sans bruit et donnerait `0.125` ; Rust ne réordonne jamais les arguments ; et l'erreur est attrapée à la compilation, pas à l'exécution.\n\n**À retenir :** le newtype transforme une erreur de logique silencieuse en erreur de compilation."
+      },
+      {
+        "intitule": "On remplace les deux structures par des alias `type Metres = f64;` et `type Secondes = f64;` (et `vitesse` calcule `distance / duree`), puis on appelle `vitesse(t, d)` avec `d: Metres = 200.0` et `t: Secondes = 25.0`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Ça compile et affiche `0.125 m/s` : les alias sont tous les deux des `f64`",
+          "Erreur de compilation : `Secondes` n'est pas `Metres`",
+          "Ça compile et affiche `8 m/s`",
+          "Erreur : on ne peut pas diviser deux alias"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `type Metres = f64;` crée un **alias** : juste un deuxième nom pour `f64`, pas un nouveau type.\n\n**Pas à pas :** pour le compilateur, `vitesse` prend `(f64, f64)`. `vitesse(t, d)` passe `25.0` comme distance et `200.0` comme durée : `25 / 200 = 0.125`. Aucune erreur, mais un résultat faux.\n\n**Pièges :** l'erreur de compilation n'existe qu'avec des newtypes ; `8 m/s` serait le bon calcul, que l'inversion empêche.\n\n**À retenir :** un alias raccourcit un nom, il ne protège de rien ; seul `struct X(T);` crée un type distinct."
+      },
+      {
+        "intitule": "Que vaut la dernière ligne, la taille en octets d'un `Metres` ?",
+        "type": "nombre",
+        "reponse": 8,
+        "explication": "**Règle :** un newtype **ne coûte rien** à l'exécution : il a exactement la taille de ce qu'il enveloppe.\n\n**Pas à pas :** `Metres` contient un seul `f64`, qui fait 8 octets (64 bits). `size_of::<Metres>()` vaut donc **8**.\n\n**Piège :** croire que l'enveloppe ajoute une étiquette ou un pointeur ; le nom du type n'existe qu'à la compilation.\n\n**À retenir :** newtype = sécurité à la compilation, zéro coût en mémoire et en vitesse."
+      },
+      {
+        "intitule": "Avec `struct Kilos(f64);`, que donne `Kilos(3.0) + 1.0` ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : `Kilos` n'a pas d'addition, le newtype n'hérite de rien",
+          "`Kilos(4.0)`",
+          "`4`",
+          "Erreur à l'exécution"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un newtype n'a **que** ce qu'on lui donne. `f64` sait s'additionner, mais `Kilos` est un autre type : il n'a ni `+`, ni affichage, ni comparaison.\n\n**Pas à pas :** Rust cherche `impl Add<f64> for Kilos`, ne la trouve pas : erreur `E0369` (« cannot add `{float}` to `Kilos` »). Il faudrait écrire `impl Add` à la main (et `derive` pour les traits simples comme `Debug`, `Clone`, `PartialEq`).\n\n**Pièges :** à l'inverse, avec l'alias `Litres`, `volume * 2.0` marche (deuxième ligne : `3`) car `Litres` **est** un `f64`.\n\n**À retenir :** pour un newtype, chaque capacité se demande : `derive` ou `impl` du trait."
+      }
+    ],
+    "indices": [
+      "Un alias (`type`) est un autre nom, un newtype (`struct X(T);`) est un autre type.",
+      "La taille d'un newtype est celle de son unique champ."
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| Ligne 1 | `200 / 25 = 8` : `8 m/s` |\n| Arguments inversés (newtypes) | erreur de compilation (types différents) |\n| Arguments inversés (alias) | compile, affiche `0.125 m/s` (bogue silencieux) |\n| Taille de `Metres` | 8 octets, comme un `f64` |\n| `Kilos(3.0) + 1.0` | erreur : pas d'`impl Add` |\n\nLe programme affiche `8 m/s`, `3`, puis `8`."
+  },
+  {
+    "id": "newtype-durees",
+    "titre": "Additionner des durées enveloppées",
+    "difficulte": 2,
+    "enonce": "Des durées en `Minutes` et en `Secondes`, avec une conversion, une addition et un affichage.\n\n```rust\nuse std::fmt;\nuse std::ops::Add;\n\n#[derive(Debug, Clone, Copy, PartialEq)]\nstruct Minutes(f64);\n\n#[derive(Debug, Clone, Copy, PartialEq)]\nstruct Secondes(f64);\n\nimpl From<Minutes> for Secondes {\n    fn from(m: Minutes) -> Secondes {\n        Secondes(m.0 * 60.0)\n    }\n}\n\nimpl Add for Secondes {\n    type Output = Secondes;\n\n    fn add(self, autre: Secondes) -> Secondes {\n        Secondes(self.0 + autre.0)\n    }\n}\n\nimpl fmt::Display for Secondes {\n    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {\n        write!(f, \"{} s\", self.0)\n    }\n}\n\nfn duree_totale(morceaux: &[Secondes]) -> Secondes {\n    morceaux.iter().fold(Secondes(0.0), |total, morceau| total + *morceau)\n}\n\nfn main() {\n    let morceaux = [Secondes(45.0), Secondes::from(Minutes(1.5)), Secondes(20.5)];\n    println!(\"{}\", duree_totale(&morceaux));\n    println!(\"{:?}\", morceaux[1]);\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche la première ligne ?",
+        "type": "choix",
+        "choix": [
+          "`155.5 s`",
+          "`67 s`",
+          "`Secondes(155.5)`",
+          "`155.5`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `fold` part de `Secondes(0.0)` et ajoute chaque morceau avec **notre** `+` (`impl Add for Secondes`). L'affichage `{}` passe par notre `Display`, qui écrit le nombre puis ` s`.\n\n**Pas à pas :**\n1. `Secondes::from(Minutes(1.5))` : `1.5 * 60.0 = 90`, donc `Secondes(90.0)`.\n2. Somme :\n\n| Étape | `total` avant | Morceau | `total` après |\n|---|---|---|---|\n| départ | | | 0 |\n| 1 | 0 | 45 | 45 |\n| 2 | 45 | 90 | 135 |\n| 3 | 135 | 20.5 | 155.5 |\n\n3. Affiché : `155.5 s`.\n\n**Pièges :** `67 s` compte les minutes comme des secondes (`45 + 1.5 + 20.5`) ; `Secondes(155.5)` serait l'affichage `{:?}` ; `155.5` oublie le ` s` écrit par `Display`.\n\n**À retenir :** avec des newtypes, la conversion d'unité est explicite (`From`) et ne peut pas être oubliée."
+      },
+      {
+        "intitule": "Qu'affiche la deuxième ligne (`{:?}` de `morceaux[1]`) ?",
+        "type": "choix",
+        "choix": [
+          "`Secondes(90.0)`",
+          "`Minutes(1.5)`",
+          "`90 s`",
+          "`Secondes(90)`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `{:?}` utilise le `Debug` **dérivé** : le nom du type puis ses champs, et un `f64` y garde son `.0`.\n\n**Pas à pas :** `morceaux[1]` a été construit par `Secondes::from(Minutes(1.5))` : c'est un `Secondes(90.0)`. Le tableau ne garde aucune trace des minutes.\n\n**Pièges :** `Minutes(1.5)` n'existe plus, `from` a fabriqué une nouvelle valeur ; `90 s` est l'affichage `{}` (notre `Display`) ; `Debug` écrit `90.0`, pas `90`.\n\n**À retenir :** `{}` = `Display` (écrit à la main), `{:?}` = `Debug` (souvent dérivé)."
+      },
+      {
+        "intitule": "On remplace le corps de `duree_totale` par `morceaux.iter().sum()`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : `Secondes` n'implémente pas le trait `Sum`",
+          "Ça compile : `sum` utilise notre `impl Add`",
+          "Ça compile et renvoie `Secondes(0.0)`",
+          "Erreur à l'exécution sur un tableau vide"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `sum` ne se sert pas de `Add` : il demande le trait `Sum`, que notre newtype n'a pas (il n'hérite de rien).\n\n**Pas à pas :** Rust cherche de quoi fabriquer un `Secondes` en additionnant des `&Secondes`, ne le trouve pas : erreur `E0277` (« a value of type `Secondes` cannot be made by summing an iterator over elements of type `&Secondes` »). C'est pour ça que le code utilise `fold` avec notre `+`.\n\n**Pièges :** avoir `Add` ne donne pas `Sum` automatiquement ; et une `impl` manquante se voit toujours à la compilation.\n\n**À retenir :** pour additionner une liste de newtypes sans `Sum`, `fold(valeur_de_depart, |total, x| total + x)`."
+      },
+      {
+        "intitule": "On enlève `Clone, Copy` du `derive` de `Secondes`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur : on ne peut pas sortir `*morceau` d'une référence partagée (`cannot move out of *morceau`)",
+          "Rien ne change",
+          "Ça compile, mais `morceaux` est vide après l'appel",
+          "Erreur dans `impl From<Minutes> for Secondes`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `iter()` donne des **références** (`&Secondes`). `*morceau` récupère la valeur : c'est possible seulement si le type est `Copy` (on copie). Sinon, ce serait **déplacer** la valeur hors d'un tableau qu'on a seulement emprunté.\n\n**Pas à pas :** sans `Copy`, `total + *morceau` voudrait déplacer le `Secondes` rangé dans le tableau : interdit, erreur `E0507` (« cannot move out of `*morceau` which is behind a shared reference »).\n\n**Pièges :** `From` ne copie rien, il crée une nouvelle valeur, donc pas d'erreur là ; et Rust ne vide jamais un tableau en douce.\n\n**À retenir :** `*reference` sur un type non `Copy` = déplacement interdit ; `derive(Clone, Copy)` sur un petit newtype règle le problème."
+      },
+      {
+        "intitule": "Quel trait implémente-t-on pour pouvoir écrire `Secondes::from(Minutes(1.5))` ?",
+        "type": "texte",
+        "reponse": [
+          "From",
+          "From<Minutes>",
+          "std::convert::From"
+        ],
+        "explication": "**Règle :** `impl From<A> for B` donne `B::from(a)`, et aussi `a.into()` vers `B`, gratuitement.\n\n**Pas à pas :** le code contient `impl From<Minutes> for Secondes` : `Secondes::from(Minutes(1.5))` appelle cette `from`, qui multiplie par 60.\n\n**Piège :** on n'implémente jamais `Into` à la main : il découle de `From`.\n\n**À retenir :** conversion d'unité toujours possible → `impl From`."
+      }
+    ],
+    "indices": [
+      "Convertis d'abord les minutes en secondes, puis additionne étape par étape.",
+      "`iter()` donne des `&Secondes` ; `sum` demande le trait `Sum`, pas `Add`."
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| Ligne 1 | `45 + 90 + 20.5 = 155.5` : `155.5 s` |\n| Ligne 2 | `Secondes(90.0)` |\n| `iter().sum()` | erreur : pas de `Sum` pour `Secondes` |\n| Sans `Copy` | erreur : `*morceau` déplacerait la valeur |\n| Trait de conversion | `From` |"
+  },
+  {
+    "id": "constructeur-valide",
+    "titre": "Un pourcentage qui ne peut pas être faux",
+    "difficulte": 2,
+    "enonce": "`Pourcentage` est rangé dans un module : son champ est **privé**, on ne peut le créer qu'avec `new`.\n\n```rust\nmod remise {\n    #[derive(Debug)]\n    pub struct Pourcentage(u8);\n\n    impl Pourcentage {\n        pub fn new(valeur: u8) -> Result<Pourcentage, String> {\n            if valeur <= 100 {\n                Ok(Pourcentage(valeur))\n            } else {\n                Err(format!(\"{valeur} dépasse 100\"))\n            }\n        }\n\n        pub fn valeur(&self) -> u8 {\n            self.0\n        }\n    }\n}\n\nuse remise::Pourcentage;\n\nfn appliquer_remise(prix: u32, remise: &Pourcentage) -> u32 {\n    prix - prix * u32::from(remise.valeur()) / 100\n}\n\nfn main() {\n    println!(\"{:?}\", Pourcentage::new(101));\n    if let Ok(p) = Pourcentage::new(15) {\n        println!(\"{}\", appliquer_remise(80, &p));\n    }\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche la première ligne ?",
+        "type": "choix",
+        "choix": [
+          "`Err(\"101 dépasse 100\")`",
+          "`Ok(Pourcentage(101))`",
+          "`Ok(Pourcentage(100))`",
+          "Le programme panique"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un constructeur validé vérifie la valeur et renvoie `Ok(...)` ou `Err(raison)`, sans jamais paniquer.\n\n**Pas à pas :** `101 <= 100` est faux : on renvoie `Err(format!(\"{valeur} dépasse 100\"))`, soit `Err(\"101 dépasse 100\")` (`{:?}` met des guillemets autour du texte).\n\n**Pièges :** `Ok(Pourcentage(101))` est justement ce que `new` empêche ; Rust ne ramène jamais une valeur à 100 tout seul ; et un `Result` sert à **éviter** la panique.\n\n**À retenir :** valeur invalide → `Err` avec la raison ; la valeur invalide n'existe jamais."
+      },
+      {
+        "intitule": "Que vaut la deuxième ligne (`appliquer_remise(80, &p)` avec 15 %) ?",
+        "type": "nombre",
+        "reponse": 68,
+        "explication": "**Règle :** sur des entiers, on **multiplie avant de diviser** (la division entière coupe la partie décimale), et on passe en `u32` avant de multiplier (un `u8` s'arrête à 255).\n\n**Pas à pas :**\n1. `u32::from(remise.valeur())` : `15` en `u32`.\n2. `prix * 15 / 100` = `80 * 15 / 100` = `1200 / 100` = `12` (le montant de la remise).\n3. `80 - 12 = 68`.\n\n**Pièges :** répondre 12 (c'est la remise, pas le prix final) ; et garder le calcul en `u8` (`80 * 15` dépasserait 255).\n\n**À retenir :** remise = `prix * taux / 100` (multiplier d'abord), puis prix moins remise."
+      },
+      {
+        "intitule": "On écrit `prix - prix * (u32::from(remise.valeur()) / 100)` (division faite en premier). Que vaut maintenant `appliquer_remise(80, &p)` ?",
+        "type": "nombre",
+        "reponse": 80,
+        "explication": "**Règle :** la division entière **coupe** la partie après la virgule.\n\n**Pas à pas :**\n1. Parenthèses d'abord : `15 / 100` = `0.15` coupé = `0`.\n2. `80 * 0 = 0` : la remise vaut 0.\n3. `80 - 0 = 80` : la remise a disparu !\n\n**Piège :** croire que l'ordre ne compte pas, comme en maths. Sur des entiers, `a * b / c` et `a * (b / c)` peuvent donner des résultats très différents.\n\n**À retenir :** multiplie avant de diviser quand tu calcules sur des entiers."
+      },
+      {
+        "intitule": "Dans `main` (hors du module `remise`), on écrit `let p = Pourcentage(250);`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : le champ de `Pourcentage` est privé, on ne peut pas construire la valeur directement",
+          "Ça compile : `p` vaut `Pourcentage(250)`",
+          "Ça compile, mais `p.valeur()` renvoie une erreur",
+          "Erreur : 250 ne tient pas dans un `u8`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** si le champ n'est pas `pub`, seul le module qui définit le type peut écrire `Pourcentage(...)`. Ailleurs, la seule porte d'entrée est `new`, qui vérifie.\n\n**Pas à pas :** `main` est hors du module `remise` : erreur `E0423` (« cannot initialize a tuple struct which contains private fields »). Avec `pub struct Pourcentage(pub u8);`, la ligne compilerait et toute la garantie tomberait.\n\n**Pièges :** `250` tient bien dans un `u8` (0 à 255) ; et la protection agit à la compilation, pas à l'appel de `valeur()`.\n\n**À retenir :** constructeur validé = champ **privé** + `new` qui renvoie un `Result`."
+      },
+      {
+        "intitule": "Explique avec tes mots pourquoi `appliquer_remise` n'a pas besoin de vérifier que la remise est au plus 100.",
+        "type": "auto",
+        "reponse": "`appliquer_remise` reçoit un `Pourcentage`, pas un simple nombre. Or un `Pourcentage` ne peut être créé que par `new` (le champ est privé), et `new` refuse tout ce qui dépasse 100. Si la fonction a un `Pourcentage` entre les mains, il est donc forcément valide : la vérification a été faite une fois, à la création, et le type en garde la preuve (« parser, pas vérifier »).",
+        "explication": "**Règle :** « parser, pas vérifier » : au lieu de renvoyer un booléen qu'on oublie, la validation renvoie une valeur d'un **type plus précis**, qui garde la preuve de la vérification.\n\n**Pas à pas :** frontière (saisie, fichier) → `Pourcentage::new` vérifie une fois → toutes les fonctions qui prennent un `Pourcentage` peuvent lui faire confiance.\n\nTa réponse est juste si elle cite : champ privé, seul `new` crée la valeur, `new` vérifie, donc le type garantit la règle.\n\n**À retenir :** valide une fois à l'entrée, puis laisse le type porter la garantie."
+      }
+    ],
+    "indices": [
+      "`new` est la seule façon de créer un `Pourcentage` hors du module.",
+      "Sur des entiers, `15 / 100` vaut 0."
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| `Pourcentage::new(101)` | `Err(\"101 dépasse 100\")` |\n| Remise de 15 % sur 80 | `80 - 80 * 15 / 100 = 80 - 12 = 68` |\n| Division d'abord | `15 / 100 = 0`, résultat `80` |\n| `Pourcentage(250)` hors du module | erreur : champ privé |\n| Pas de vérification dans `appliquer_remise` | le type garantit déjà `<= 100` |"
+  },
+  {
+    "id": "erreur-enum-email",
+    "titre": "Un e-mail validé avec une erreur précise",
+    "difficulte": 2,
+    "enonce": "`Email::new` vérifie le texte **dans l'ordre** et renvoie une erreur de l'`enum` `ErreurEmail`.\n\n```rust\n#[derive(Debug, PartialEq)]\nenum ErreurEmail {\n    SansArobase,\n    PartieVide,\n    DomaineSansPoint,\n}\n\n#[derive(Debug)]\nstruct Email(String);\n\nimpl Email {\n    fn new(texte: &str) -> Result<Email, ErreurEmail> {\n        let (nom, domaine) = texte.split_once('@').ok_or(ErreurEmail::SansArobase)?;\n        if nom.is_empty() || domaine.is_empty() {\n            return Err(ErreurEmail::PartieVide);\n        }\n        if !domaine.contains('.') {\n            return Err(ErreurEmail::DomaineSansPoint);\n        }\n        Ok(Email(texte.to_string()))\n    }\n\n    fn domaine(&self) -> &str {\n        self.0.split_once('@').map_or(\"\", |(_, domaine)| domaine)\n    }\n}\n\nfn main() {\n    for essai in [\"alice.fr\", \"@ecole\", \"alice@ecole\", \"a@b@ecole.fr\"] {\n        match Email::new(essai) {\n            Ok(e) => println!(\"{essai} : domaine {}\", e.domaine()),\n            Err(erreur) => println!(\"{essai} refusé : {erreur:?}\"),\n        }\n    }\n}\n```",
+    "questions": [
+      {
+        "intitule": "Que fait `texte.split_once('@').ok_or(ErreurEmail::SansArobase)?` quand le texte ne contient pas de `@` ?",
+        "type": "choix",
+        "choix": [
+          "Il sort tout de suite de `new` en renvoyant `Err(ErreurEmail::SansArobase)`",
+          "Il fait paniquer le programme",
+          "Il met `nom` et `domaine` à `\"\"` et continue",
+          "Il renvoie `None`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :**\n- `split_once('@')` renvoie `Some((avant, après))`, ou `None` s'il n'y a pas de `@`.\n- `.ok_or(e)` change l'`Option` en `Result` : `Some(x)` → `Ok(x)`, `None` → `Err(e)`.\n- `?` : sur un `Err`, on **sort** de la fonction avec cette erreur ; sur un `Ok`, on récupère la valeur.\n\n**Pas à pas** avec `\"alice.fr\"` : `split_once` → `None` → `ok_or` → `Err(SansArobase)` → `?` sort de `new`. Affiché : `alice.fr refusé : SansArobase`.\n\n**Pièges :** `?` ne panique jamais (c'est `unwrap` qui panique) ; aucune valeur par défaut n'est inventée ; `new` renvoie un `Result`, pas une `Option`.\n\n**À retenir :** `option.ok_or(erreur)?` = « donne-moi la valeur, ou sors avec cette erreur »."
+      },
+      {
+        "intitule": "Quelle erreur donne `\"@ecole\"` ?",
+        "type": "choix",
+        "choix": [
+          "`PartieVide`",
+          "`DomaineSansPoint`",
+          "`SansArobase`",
+          "Aucune : il est accepté"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** les vérifications se font **dans l'ordre**, et la **première** qui échoue donne l'erreur.\n\n**Pas à pas :**\n1. `split_once('@')` sur `\"@ecole\"` : `Some((\"\", \"ecole\"))` → pas d'erreur.\n2. `nom.is_empty()` : `nom` vaut `\"\"`, c'est vrai → `return Err(PartieVide)`.\n3. On ne va **jamais** jusqu'au test du point.\n\n**Piège :** `\"ecole\"` n'a pas de point, donc `DomaineSansPoint` est aussi « vrai »... mais ce test vient après, il n'est pas atteint.\n\n**À retenir :** avec des vérifications en série, c'est la première ratée qui gagne."
+      },
+      {
+        "intitule": "Que donne `\"a@b@ecole.fr\"` ?",
+        "type": "choix",
+        "choix": [
+          "Accepté, avec le domaine `b@ecole.fr`",
+          "Accepté, avec le domaine `ecole.fr`",
+          "Refusé : `PartieVide`",
+          "Refusé : `SansArobase`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `split_once('@')` coupe au **premier** `@` seulement.\n\n**Pas à pas :**\n1. `split_once('@')` → `Some((\"a\", \"b@ecole.fr\"))`.\n2. `\"a\"` et `\"b@ecole.fr\"` ne sont pas vides.\n3. `\"b@ecole.fr\"` contient un `.` : accepté.\n4. `domaine()` refait le même découpage : `b@ecole.fr`.\n\n**Pièges :** `ecole.fr` supposerait une coupe au **dernier** `@` ; les deux parties sont bien non vides ; il y a bien un `@`.\n\n**À retenir :** un type validé n'est jamais plus sûr que ses règles : ici, deux `@` passent, il faudrait une vérification de plus."
+      },
+      {
+        "intitule": "Sur les 4 essais de la boucle, combien sont acceptés ?",
+        "type": "nombre",
+        "reponse": 1,
+        "explication": "**Règle :** une valeur n'est acceptée que si **toutes** les vérifications passent.\n\n**Pas à pas :**\n\n| Texte | Résultat |\n|---|---|\n| `\"alice.fr\"` | `SansArobase` |\n| `\"@ecole\"` | `PartieVide` |\n| `\"alice@ecole\"` | `DomaineSansPoint` (`\"ecole\"` sans point) |\n| `\"a@b@ecole.fr\"` | accepté |\n\nUn seul accepté.\n\n**Piège :** croire que `\"alice@ecole\"` passe : le domaine doit contenir un point.\n\n**À retenir :** passe chaque essai dans les vérifications, dans l'ordre, et note la première qui échoue."
+      },
+      {
+        "intitule": "Pourquoi une `enum` `ErreurEmail` plutôt qu'un simple `String` comme type d'erreur ?",
+        "type": "choix",
+        "choix": [
+          "L'appelant peut réagir à chaque cas avec un `match`, et le compilateur vérifie qu'aucun cas n'est oublié",
+          "Une `enum` prend toujours moins de place qu'un `String`, c'est sa seule raison",
+          "Un `Result` ne peut pas contenir de `String`",
+          "Pour que `?` marche : il refuse les erreurs de type `String`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une `enum` d'erreurs liste **tous** les cas possibles. On peut afficher un message différent pour chacun, réessayer... et un `match` sans `_` cesse de compiler si on ajoute un cas plus tard.\n\n**Pas à pas :** l'appelant peut écrire `match erreur { ErreurEmail::SansArobase => ..., ErreurEmail::PartieVide => ..., ErreurEmail::DomaineSansPoint => ... }`. Avec un `String`, il devrait comparer des textes, fragile et sans aide du compilateur.\n\n**Pièges :** la place n'est pas l'argument du cours ; un `Result<_, String>` est tout à fait permis (le cours en utilise) ; et `?` marche avec n'importe quel type d'erreur.\n\n**À retenir :** erreur en `enum` = des cas nommés que le code peut traiter un par un."
+      }
+    ],
+    "indices": [
+      "Suis chaque essai : `split_once`, puis parties vides, puis point dans le domaine.",
+      "`split_once` coupe au premier `@`, et la première vérification ratée donne l'erreur."
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| `ok_or(...)?` sans `@` | sort de `new` avec `Err(SansArobase)` |\n| `\"@ecole\"` | `PartieVide` (vérifié avant le point) |\n| `\"a@b@ecole.fr\"` | accepté, domaine `b@ecole.fr` |\n| Essais acceptés | 1 |\n| Pourquoi une `enum` | traiter chaque cas avec `match`, vérifié par le compilateur |\n\nLe programme affiche :\n\n```text\nalice.fr refusé : SansArobase\n@ecole refusé : PartieVide\nalice@ecole refusé : DomaineSansPoint\na@b@ecole.fr : domaine b@ecole.fr\n```"
+  },
+  {
+    "id": "enum-paiement",
+    "titre": "Des états de paiement plutôt que des booléens",
+    "difficulte": 1,
+    "enonce": "Un paiement a trois états, chacun avec ses propres données.\n\n```rust\n#[derive(Debug)]\nenum Paiement {\n    EnAttente,\n    Paye { montant: u32 },\n    Rembourse { montant: u32, motif: String },\n}\n\nfn libelle(p: &Paiement) -> String {\n    match p {\n        Paiement::EnAttente => \"en attente\".to_string(),\n        Paiement::Paye { montant } => format!(\"payé : {montant} euros\"),\n        Paiement::Rembourse { montant, motif } => format!(\"remboursé : {montant} euros ({motif})\"),\n    }\n}\n\nfn montant_encaisse(p: &Paiement) -> u32 {\n    match p {\n        Paiement::Paye { montant } => *montant,\n        _ => 0,\n    }\n}\n\nfn rembourser(p: Paiement, motif: &str) -> Result<Paiement, String> {\n    match p {\n        Paiement::Paye { montant } => Ok(Paiement::Rembourse { montant, motif: motif.to_string() }),\n        _ => Err(\"seul un paiement payé peut être remboursé\".to_string()),\n    }\n}\n\nfn main() {\n    let p = Paiement::Paye { montant: 30 };\n    println!(\"{} / {}\", libelle(&p), montant_encaisse(&p));\n    let r = rembourser(p, \"doublon\");\n    match &r {\n        Ok(nouveau) => println!(\"{} / {}\", libelle(nouveau), montant_encaisse(nouveau)),\n        Err(message) => println!(\"{message}\"),\n    }\n    println!(\"{:?}\", rembourser(Paiement::EnAttente, \"erreur\"));\n}\n```",
+    "questions": [
+      {
+        "intitule": "Avec trois booléens `paye`, `rembourse` et `annule` à la place de l'`enum`, combien de combinaisons de valeurs seraient possibles ?",
+        "type": "nombre",
+        "reponse": 8,
+        "explication": "**Règle :** chaque booléen a 2 valeurs ; `n` booléens donnent `2 × 2 × ... = 2^n` combinaisons, qu'elles aient un sens ou non.\n\n**Pas à pas :** `2 × 2 × 2 = 8` combinaisons. Or il n'y a que 4 états réels (en attente, payé, remboursé, annulé) : 4 combinaisons sont absurdes (par exemple `paye: false, rembourse: true`) et il faudrait les surveiller partout. Une `enum` à 4 variantes n'autorise **que** les 4 états voulus.\n\n**Piège :** répondre 6 (`2 + 2 + 2`) : les possibilités se **multiplient**.\n\n**À retenir :** plusieurs booléens = des combinaisons absurdes possibles ; une `enum` = exactement les états voulus."
+      },
+      {
+        "intitule": "Qu'affiche la deuxième ligne (le paiement remboursé) ?",
+        "type": "choix",
+        "choix": [
+          "`remboursé : 30 euros (doublon) / 0`",
+          "`remboursé : 30 euros (doublon) / 30`",
+          "`payé : 30 euros / 30`",
+          "`seul un paiement payé peut être remboursé`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `match` essaie les branches dans l'ordre et **sort** les champs de la variante dans des variables ; `_` attrape tous les autres cas.\n\n**Pas à pas :**\n1. `rembourser(p, \"doublon\")` : `p` est `Paye { montant: 30 }`, la première branche fabrique `Rembourse { montant: 30, motif: \"doublon\" }` → `Ok(...)`.\n2. `libelle` : branche `Rembourse { montant, motif }` → `remboursé : 30 euros (doublon)`.\n3. `montant_encaisse` : `Rembourse` n'est pas `Paye`, il tombe dans `_` → `0`.\n\n**Pièges :** le montant est toujours dans la variante, mais `montant_encaisse` ne compte que les paiements **payés** ; la ligne `payé ...` est la première ligne affichée ; le message d'erreur correspond à `EnAttente` (dernière ligne).\n\n**À retenir :** chaque variante porte ses données ; `_` regroupe « tous les autres états »."
+      },
+      {
+        "intitule": "On ajoute `println!(\"{}\", libelle(&p));` juste après `let r = rembourser(p, \"doublon\");`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation « borrow of moved value: `p` » : `rembourser` a pris `p` par valeur",
+          "Affiche `payé : 30 euros` : `p` n'a pas changé",
+          "Affiche `remboursé : 30 euros (doublon)` : `p` a été modifié",
+          "Le programme panique"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une transition qui prend la valeur **par valeur** (`p: Paiement`) la **consomme** et en rend une nouvelle.\n\n**Pas à pas :** `rembourser(p, ...)` déplace `p` dans la fonction. Ensuite, `&p` essaie d'emprunter une variable qui n'existe plus : erreur `E0382` (« borrow of moved value: `p` »). Le nouvel état est dans `r`.\n\n**Pièges :** `p` n'a pas été modifié sur place, il a été **déplacé** ; et c'est une erreur de compilation, pas d'exécution.\n\n**À retenir :** transition = prendre l'ancien état par valeur, rendre le nouveau ; l'ancien ne peut plus servir."
+      },
+      {
+        "intitule": "On ajoute une variante `Annule` à l'`enum`, sans rien changer d'autre. Combien des trois fonctions (`libelle`, `montant_encaisse`, `rembourser`) cessent de compiler ?",
+        "type": "nombre",
+        "reponse": 1,
+        "explication": "**Règle :** un `match` doit couvrir **tous** les cas. Sans `_`, ajouter une variante le rend incomplet : le compilateur refuse et montre l'endroit à mettre à jour.\n\n**Pas à pas :**\n\n| Fonction | Branche `_` ? | Compile encore ? |\n|---|---|---|\n| `libelle` | non | **non** : `E0004` « `&Paiement::Annule` not covered » |\n| `montant_encaisse` | oui | oui (`Annule` → 0) |\n| `rembourser` | oui | oui (`Annule` → erreur) |\n\nUne seule fonction.\n\n**Pièges :** répondre 3 (le `_` absorbe la nouvelle variante) ; ou 0 (Rust vérifie bien l'exhaustivité).\n\n**À retenir :** sans `_`, le compilateur te liste tous les `match` à compléter quand un état apparaît ; avec `_`, il se tait."
+      }
+    ],
+    "indices": [
+      "Les possibilités de plusieurs booléens se multiplient.",
+      "`rembourser` prend `p` par valeur ; un `match` sans `_` doit lister toutes les variantes."
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| Trois booléens | `2 × 2 × 2 = 8` combinaisons |\n| Ligne 2 | `remboursé : 30 euros (doublon) / 0` |\n| `libelle(&p)` après `rembourser` | erreur : `p` a été déplacé |\n| Variante `Annule` ajoutée | 1 fonction cesse de compiler (`libelle`) |\n\nLe programme affiche :\n\n```text\npayé : 30 euros / 30\nremboursé : 30 euros (doublon) / 0\nErr(\"seul un paiement payé peut être remboursé\")\n```"
+  },
+  {
+    "id": "builder-requete",
+    "titre": "Construire une requête pas à pas",
+    "difficulte": 2,
+    "enonce": "Un builder avec des valeurs par défaut et une seule vérification à la fin.\n\n```rust\n#[derive(Debug)]\nstruct Requete {\n    url: String,\n    methode: String,\n    delai: u32,\n    en_tetes: Vec<(String, String)>,\n}\n\nstruct RequeteBuilder {\n    url: Option<String>,\n    methode: String,\n    delai: u32,\n    en_tetes: Vec<(String, String)>,\n}\n\nimpl RequeteBuilder {\n    fn nouveau() -> RequeteBuilder {\n        RequeteBuilder { url: None, methode: \"GET\".to_string(), delai: 30, en_tetes: Vec::new() }\n    }\n\n    fn url(mut self, url: &str) -> RequeteBuilder {\n        self.url = Some(url.to_string());\n        self\n    }\n\n    fn delai(mut self, secondes: u32) -> RequeteBuilder {\n        self.delai = secondes;\n        self\n    }\n\n    fn en_tete(mut self, nom: &str, valeur: &str) -> RequeteBuilder {\n        self.en_tetes.push((nom.to_string(), valeur.to_string()));\n        self\n    }\n\n    fn construire(self) -> Result<Requete, String> {\n        let url = self.url.ok_or(\"l'adresse est obligatoire\")?;\n        if self.delai == 0 {\n            return Err(\"le délai doit être positif\".to_string());\n        }\n        Ok(Requete { url, methode: self.methode, delai: self.delai, en_tetes: self.en_tetes })\n    }\n}\n\nfn main() {\n    let requete = RequeteBuilder::nouveau()\n        .en_tete(\"Accept\", \"json\")\n        .url(\"https://exemple.fr\")\n        .en_tete(\"Langue\", \"fr\")\n        .construire();\n    if let Ok(r) = &requete {\n        println!(\"{} {} {} {}\", r.methode, r.url, r.delai, r.en_tetes.len());\n    }\n    println!(\"{:?}\", RequeteBuilder::nouveau().delai(0).construire().err());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche la première ligne ?",
+        "type": "choix",
+        "choix": [
+          "`GET https://exemple.fr 30 2`",
+          "`GET https://exemple.fr 30 1`",
+          "`POST https://exemple.fr 30 2`",
+          "`GET https://exemple.fr 0 2`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `nouveau()` met les valeurs par défaut ; chaque méthode change un champ et rend le builder ; `construire` vérifie et fabrique la `Requete`.\n\n**Pas à pas :**\n\n| Appel | `url` | `methode` | `delai` | `en_tetes` |\n|---|---|---|---|---|\n| `nouveau()` | `None` | `\"GET\"` | 30 | `[]` |\n| `.en_tete(\"Accept\", \"json\")` | inchangé | inchangé | inchangé | 1 élément |\n| `.url(...)` | `Some(\"https://exemple.fr\")` | inchangé | inchangé | 1 élément |\n| `.en_tete(\"Langue\", \"fr\")` | inchangé | inchangé | inchangé | 2 éléments |\n\n`construire` : adresse présente, délai 30 non nul → `Ok`. Affiché : `GET https://exemple.fr 30 2`.\n\n**Pièges :** l'ordre des appels n'efface rien, les deux en-têtes sont gardés (`push` ajoute) ; personne n'a changé la méthode (défaut `GET`) ni le délai (défaut 30).\n\n**À retenir :** suis le builder dans un tableau ; ce qui n'est jamais appelé garde sa valeur par défaut."
+      },
+      {
+        "intitule": "Qu'affiche la deuxième ligne (`nouveau().delai(0).construire().err()`) ?",
+        "type": "choix",
+        "choix": [
+          "`Some(\"l'adresse est obligatoire\")`",
+          "`Some(\"le délai doit être positif\")`",
+          "`None`",
+          "Les deux messages"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `construire` vérifie dans l'ordre : d'abord l'adresse (avec `?`, qui sort tout de suite), puis le délai. La première erreur gagne. `.err()` change le `Result` en `Option` : `Err(e)` → `Some(e)`.\n\n**Pas à pas :** `url` vaut `None` → `ok_or(...)` donne `Err(\"l'adresse est obligatoire\")` → `?` sort de `construire`. Le test du délai n'est jamais atteint.\n\n**Pièges :** le délai 0 est bien faux, mais vérifié **après** ; `None` voudrait dire que la construction a réussi ; une fonction ne renvoie qu'**une** erreur.\n\n**À retenir :** avec plusieurs vérifications, regarde laquelle vient en premier."
+      },
+      {
+        "intitule": "On réécrit `delai` ainsi : `fn delai(&mut self, secondes: u32) { self.delai = secondes; }`. Que devient `RequeteBuilder::nouveau().delai(0).construire()` ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : `delai` ne renvoie plus rien (`()`), on ne peut plus enchaîner `.construire()`",
+          "Ça marche pareil : `&mut self` modifie le builder sur place",
+          "Ça compile, mais le délai reste à 30",
+          "Ça compile, mais `construire` panique"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** l'enchaînement par points marche parce que chaque méthode **prend `self` et le renvoie** : chaque point reçoit le builder rendu par l'appel précédent.\n\n**Pas à pas :** la nouvelle `delai` ne renvoie rien, c'est-à-dire `()` (le type « vide »). `.construire()` est donc appelé sur `()` : erreur `E0599` (« no method named `construire` found for unit type `()` »).\n\n**Pièges :** `&mut self` modifie bien le builder, mais il faudrait le garder dans une variable et appeler `construire` sur elle ; l'erreur est à la compilation.\n\n**À retenir :** builder enchaînable = `fn x(mut self, ...) -> Self { ...; self }`."
+      },
+      {
+        "intitule": "Dans `construire`, on écrit `return Err(\"le délai doit être positif\");` (sans `.to_string()`). Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur « mismatched types » : la fonction promet un `String`, et `return Err(...)` ne convertit pas le `&str`",
+          "Ça compile : `?` et `return Err` convertissent pareil",
+          "Ça compile : un `&str` est un `String`",
+          "Ça compile, mais le message est vide"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `?` convertit l'erreur avec `From` (un `String` sait se construire depuis un `&str`). `return Err(...)` ne fait **aucune** conversion.\n\n**Pas à pas :**\n1. `self.url.ok_or(\"l'adresse est obligatoire\")?` : l'erreur est un `&str`, `?` la convertit en `String` → ça compile.\n2. `return Err(\"le délai doit être positif\")` : on renvoie un `Result<_, &str>` alors que la signature dit `Result<Requete, String>` → erreur `E0308` « mismatched types ».\n\n**Pièges :** `&str` (un morceau de texte emprunté) et `String` (un texte possédé) sont deux types différents.\n\n**À retenir :** `?` convertit l'erreur, `return Err(...)` non : ajoute `.to_string()`."
+      }
+    ],
+    "indices": [
+      "Les valeurs par défaut sont dans `nouveau()` ; `push` ajoute à la fin.",
+      "`?` sort de la fonction à la première erreur et convertit l'erreur avec `From`."
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| Ligne 1 | `GET https://exemple.fr 30 2` |\n| Sans adresse et délai 0 | `Some(\"l'adresse est obligatoire\")` (vérifiée en premier) |\n| `delai(&mut self)` sans retour | erreur : `.construire()` appelé sur `()` |\n| `return Err(\"...\")` sans `.to_string()` | erreur « mismatched types » |"
+  },
+  {
+    "id": "typestate-connexion",
+    "titre": "Une connexion dont l'état est dans le type",
+    "difficulte": 3,
+    "enonce": "`Connexion<Fermee>` et `Connexion<Ouverte>` sont deux types différents. Les états sont des structures vides, portées par `PhantomData`.\n\n```rust\nuse std::marker::PhantomData;\n\nstruct Fermee;\nstruct Ouverte;\n\nstruct Connexion<Etat> {\n    adresse: String,\n    envoyes: u32,\n    etat: PhantomData<Etat>,\n}\n\nimpl Connexion<Fermee> {\n    fn nouvelle(adresse: &str) -> Connexion<Fermee> {\n        Connexion { adresse: adresse.to_string(), envoyes: 0, etat: PhantomData }\n    }\n\n    fn ouvrir(self) -> Connexion<Ouverte> {\n        Connexion { adresse: self.adresse, envoyes: self.envoyes, etat: PhantomData }\n    }\n}\n\nimpl Connexion<Ouverte> {\n    fn envoyer(&mut self, message: &str) -> u32 {\n        self.envoyes += 1;\n        println!(\"-> {message}\");\n        self.envoyes\n    }\n\n    fn fermer(self) -> Connexion<Fermee> {\n        Connexion { adresse: self.adresse, envoyes: self.envoyes, etat: PhantomData }\n    }\n}\n\nimpl<Etat> Connexion<Etat> {\n    fn resume(&self) -> String {\n        format!(\"{} : {} message(s)\", self.adresse, self.envoyes)\n    }\n}\n\nfn main() {\n    let mut c = Connexion::nouvelle(\"serveur:80\").ouvrir();\n    c.envoyer(\"salut\");\n    let total = c.envoyer(\"ça va ?\");\n    let c = c.fermer();\n    let mut c = c.ouvrir();\n    c.envoyer(\"re\");\n    println!(\"{total} / {}\", c.resume());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche la dernière ligne ?",
+        "type": "choix",
+        "choix": [
+          "`2 / serveur:80 : 3 message(s)`",
+          "`2 / serveur:80 : 1 message(s)`",
+          "`3 / serveur:80 : 3 message(s)`",
+          "`2 / serveur:80 : 2 message(s)`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** les transitions (`ouvrir`, `fermer`) fabriquent une nouvelle structure en **reprenant** les champs de l'ancienne : le compteur n'est jamais remis à zéro. `envoyer` augmente le compteur et renvoie le **nouveau** total.\n\n**Pas à pas :**\n\n| Ligne | Type de `c` | `envoyes` | Remarque |\n|---|---|---|---|\n| `nouvelle(...).ouvrir()` | `Connexion<Ouverte>` | 0 | |\n| `envoyer(\"salut\")` | `Connexion<Ouverte>` | 1 | |\n| `total = envoyer(\"ça va ?\")` | `Connexion<Ouverte>` | 2 | `total = 2` |\n| `fermer()` | `Connexion<Fermee>` | 2 | gardé |\n| `ouvrir()` | `Connexion<Ouverte>` | 2 | gardé |\n| `envoyer(\"re\")` | `Connexion<Ouverte>` | 3 | |\n\nAffiché : `2 / serveur:80 : 3 message(s)` (après les trois lignes `-> ...`).\n\n**Pièges :** `1 message` ferait repartir de zéro à la réouverture ; `total` a été pris **avant** le dernier envoi, il vaut 2, pas 3.\n\n**À retenir :** une transition change le type mais garde les données en les recopiant champ par champ."
+      },
+      {
+        "intitule": "On écrit `let mut c = Connexion::nouvelle(\"serveur:80\"); c.envoyer(\"salut\");` (sans `ouvrir`). Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : `envoyer` n'existe pas pour `Connexion<Fermee>`",
+          "Le programme panique : la connexion est fermée",
+          "Ça compile, et `envoyer` ne fait rien",
+          "Ça compile : `envoyer` ouvre la connexion tout seul"
+        ],
+        "reponse": 0,
+        "explication": "**Règle (typestate) :** chaque état a son propre bloc `impl Connexion<Etat>` avec **seulement** ses méthodes. Une opération interdite dans un état n'existe tout simplement pas pour ce type.\n\n**Pas à pas :** `nouvelle` renvoie une `Connexion<Fermee>`. `envoyer` n'est écrite que dans `impl Connexion<Ouverte>`. Erreur `E0599` (« no method named `envoyer` found for struct `Connexion<Fermee>` »).\n\n**Pièges :** aucun test à l'exécution, aucun booléen `ouverte` : l'erreur est attrapée **à la compilation**.\n\n**À retenir :** typestate = l'oubli d'une étape (ouvrir avant d'envoyer) devient une erreur de compilation."
+      },
+      {
+        "intitule": "On écrit `let fermee = Connexion::nouvelle(\"x\"); let ouverte = fermee.ouvrir();` puis `println!(\"{}\", fermee.resume());`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur « borrow of moved value: `fermee` » : `ouvrir(self)` a consommé la connexion fermée",
+          "Affiche `x : 0 message(s)` : l'ancienne variable existe encore",
+          "Erreur : `resume` n'existe pas pour `Connexion<Fermee>`",
+          "Ça compile, mais `fermee` et `ouverte` partagent le même compteur"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une transition prend `self` **par valeur** : elle consomme l'ancien état. L'ancienne variable ne peut plus servir, donc deux états contradictoires ne peuvent pas exister en même temps.\n\n**Pas à pas :** `fermee.ouvrir()` déplace `fermee` dans `ouvrir`. Ensuite, `fermee.resume()` emprunte une valeur déplacée : erreur `E0382`.\n\n**Pièges :** `resume` existe bien pour tous les états (`impl<Etat> Connexion<Etat>`), ce n'est pas le problème ; avec `&self` au lieu de `self`, l'ancienne connexion resterait utilisable, ce que le typestate veut empêcher.\n\n**À retenir :** transition = `fn x(self) -> NouvelEtat` : l'ancien état disparaît."
+      },
+      {
+        "intitule": "Combien d'octets occupe un `PhantomData<Ouverte>` en mémoire ?",
+        "type": "nombre",
+        "reponse": 0,
+        "explication": "**Règle :** `PhantomData<Etat>` est un champ « fantôme » : il ne prend **aucune place**, il sert seulement à dire au compilateur que le type dépend de `Etat`.\n\n**Pas à pas :** `std::mem::size_of::<PhantomData<Ouverte>>()` vaut `0`. Du coup, `Connexion<Ouverte>` et `Connexion<Fermee>` ont exactement la même taille : l'état n'existe qu'à la compilation.\n\n**Piège :** croire qu'il stocke une valeur `Ouverte` (de toute façon, `Ouverte` est une structure vide).\n\n**À retenir :** typestate avec `PhantomData` = sécurité gratuite, aucun octet en plus."
+      },
+      {
+        "intitule": "On supprime le champ `etat: PhantomData<Etat>` de la structure (et des constructions). Que dit le compilateur ?",
+        "type": "choix",
+        "choix": [
+          "Erreur « type parameter `Etat` is never used » : un paramètre générique doit servir dans un champ",
+          "Rien : `Etat` sert déjà dans les blocs `impl`",
+          "Ça compile, mais `Connexion<Ouverte>` et `Connexion<Fermee>` deviennent le même type",
+          "Erreur : `Fermee` et `Ouverte` sont des structures vides"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** Rust refuse un paramètre générique qui n'apparaît dans **aucun** champ.\n\n**Pas à pas :** sans le champ, `struct Connexion<Etat> { adresse: String, envoyes: u32 }` n'utilise jamais `Etat` : erreur `E0392` « type parameter `Etat` is never used ». `PhantomData<Etat>` est justement là pour l'« utiliser » sans prendre de place.\n\n**Pièges :** les `impl` ne comptent pas comme utilisation ; les structures vides sont permises (ce sont de simples étiquettes).\n\n**À retenir :** paramètre d'état sans vraie donnée → champ `PhantomData<Etat>`, créé avec `etat: PhantomData`."
+      }
+    ],
+    "indices": [
+      "Suis le type de `c` et le compteur `envoyes` ligne par ligne.",
+      "Une méthode n'existe que dans le bloc `impl` de son état ; une transition prend `self`."
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| Dernière ligne | `2 / serveur:80 : 3 message(s)` |\n| `envoyer` sur une connexion fermée | erreur : méthode absente pour `Connexion<Fermee>` |\n| Réutiliser `fermee` après `ouvrir` | erreur : valeur déplacée |\n| Taille de `PhantomData` | 0 octet |\n| Sans `PhantomData` | erreur : `Etat` jamais utilisé |\n\nLe programme affiche :\n\n```text\n-> salut\n-> ça va ?\n-> re\n2 / serveur:80 : 3 message(s)\n```"
+  },
+  {
+    "id": "typestate-commande",
+    "titre": "Une commande dont l'état porte des données",
+    "difficulte": 3,
+    "enonce": "Ici l'état n'est pas un `PhantomData` mais une vraie valeur : `Expediee` contient le numéro de suivi.\n\n```rust\nstruct Brouillon;\nstruct Validee;\nstruct Expediee {\n    suivi: String,\n}\n\nstruct Commande<Etat> {\n    numero: u32,\n    articles: Vec<String>,\n    etat: Etat,\n}\n\nimpl Commande<Brouillon> {\n    fn nouvelle(numero: u32) -> Commande<Brouillon> {\n        Commande { numero, articles: Vec::new(), etat: Brouillon }\n    }\n\n    fn ajouter(&mut self, article: &str) {\n        self.articles.push(article.to_string());\n    }\n\n    fn valider(self) -> Result<Commande<Validee>, String> {\n        if self.articles.is_empty() {\n            return Err(format!(\"Commande {} refusée : aucun article\", self.numero));\n        }\n        Ok(Commande { numero: self.numero, articles: self.articles, etat: Validee })\n    }\n}\n\nimpl Commande<Validee> {\n    fn expedier(self) -> Commande<Expediee> {\n        let suivi = format!(\"SUIVI-{}\", self.numero);\n        Commande { numero: self.numero, articles: self.articles, etat: Expediee { suivi } }\n    }\n}\n\nimpl Commande<Expediee> {\n    fn suivi(&self) -> &str {\n        &self.etat.suivi\n    }\n}\n\nfn main() {\n    let mut c = Commande::nouvelle(42);\n    c.ajouter(\"livre\");\n    c.ajouter(\"stylo\");\n    match c.valider() {\n        Ok(validee) => {\n            let expediee = validee.expedier();\n            println!(\"{} : {} article(s)\", expediee.suivi(), expediee.articles.len());\n        }\n        Err(message) => println!(\"{message}\"),\n    }\n    println!(\"{:?}\", Commande::nouvelle(7).valider().err());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche la première ligne ?",
+        "type": "choix",
+        "choix": [
+          "`SUIVI-42 : 2 article(s)`",
+          "`SUIVI-42 : 0 article(s)`",
+          "`Commande 42 refusée : aucun article`",
+          "`SUIVI-7 : 2 article(s)`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** chaque transition reprend les champs de l'ancien état (`numero`, `articles`) et ne change que l'état.\n\n**Pas à pas :**\n1. `nouvelle(42)` : brouillon, aucun article.\n2. Deux `ajouter` (qui prennent `&mut self`, l'état ne change pas) : `[\"livre\", \"stylo\"]`.\n3. `valider()` : la liste n'est pas vide → `Ok(Commande<Validee>)` avec les mêmes articles.\n4. `expedier()` : `suivi = \"SUIVI-42\"`, articles gardés.\n5. Affiché : `SUIVI-42 : 2 article(s)`.\n\n**Pièges :** les articles ne sont pas perdus en changeant d'état ; la commande 42 a des articles, elle n'est pas refusée ; le numéro 7 est celui de la ligne suivante.\n\n**À retenir :** une transition recopie les données et ne change que le type de l'état."
+      },
+      {
+        "intitule": "Qu'affiche la deuxième ligne ?",
+        "type": "choix",
+        "choix": [
+          "`Some(\"Commande 7 refusée : aucun article\")`",
+          "`None`",
+          "`Err(\"Commande 7 refusée : aucun article\")`",
+          "`Some(\"SUIVI-7\")`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une transition qui peut **échouer** renvoie un `Result<NouvelEtat, E>`. `.err()` change ce `Result` en `Option` : `Err(e)` → `Some(e)`, `Ok(_)` → `None`.\n\n**Pas à pas :** `Commande::nouvelle(7)` n'a aucun article ; `valider` renvoie `Err(\"Commande 7 refusée : aucun article\")` ; `.err()` donne `Some(...)`.\n\n**Pièges :** `None` voudrait dire que la validation a réussi ; `Err(...)` serait l'affichage **sans** `.err()` ; aucune commande n'est expédiée ici.\n\n**À retenir :** `result.err()` = l'erreur dans un `Some`, ou `None` si tout va bien."
+      },
+      {
+        "intitule": "Après `if let Ok(mut v) = c.valider()`, on écrit `v.ajouter(\"gomme\");`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : `ajouter` n'existe que pour `Commande<Brouillon>`",
+          "Ça compile : `ajouter` prend `&mut self` et `v` est `mut`",
+          "Ça compile, mais la gomme n'est pas ajoutée",
+          "Le programme panique : la commande est validée"
+        ],
+        "reponse": 0,
+        "explication": "**Règle (typestate) :** une méthode n'existe que dans le bloc `impl` de son état.\n\n**Pas à pas :** `v` est une `Commande<Validee>`. `ajouter` est dans `impl Commande<Brouillon>` seulement : erreur `E0599` (« no method named `ajouter` found for struct `Commande<Validee>` »).\n\n**Pièges :** `mut` permet de modifier, mais ne crée pas de méthode ; la règle « on n'ajoute plus rien à une commande validée » est garantie à la compilation, sans aucun test à l'exécution.\n\n**À retenir :** pour interdire une action dans un état, il suffit de ne pas l'écrire dans l'`impl` de cet état."
+      },
+      {
+        "intitule": "Pourquoi `suivi` est-il rangé dans `Expediee { suivi }` plutôt que dans un champ `suivi: Option<String>` de `Commande` ?",
+        "type": "choix",
+        "choix": [
+          "Le numéro de suivi n'existe qu'une fois la commande expédiée : rangé dans l'état, il ne peut pas manquer ni exister trop tôt",
+          "Parce qu'un `Option` ne peut pas contenir de `String`",
+          "Parce que `PhantomData` ne marche pas avec trois états",
+          "Pour que `suivi()` marche aussi sur un brouillon"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** quand un état a des données à lui, on les met **dans** la structure de l'état. Elles n'existent que dans cet état.\n\n**Pas à pas :** avec `Option<String>`, un brouillon pourrait avoir un suivi, et une commande expédiée pourrait avoir `None` : deux états illégaux, à vérifier partout. Avec `Expediee { suivi }`, toute `Commande<Expediee>` a un suivi, et `suivi()` (écrite seulement pour `Commande<Expediee>`) renvoie directement `&str`, sans `Option`.\n\n**Pièges :** `Option<String>` est permis, mais il laisse passer des états absurdes ; `PhantomData` marche avec autant d'états qu'on veut, il ne porte juste aucune donnée ; `suivi()` n'existe **pas** pour un brouillon.\n\n**À retenir :** donnée propre à un état → dans la structure de l'état ; état sans donnée → structure vide (ou `PhantomData`)."
+      },
+      {
+        "intitule": "Combien d'octets occupe la structure vide `Brouillon` ?",
+        "type": "nombre",
+        "reponse": 0,
+        "explication": "**Règle :** une structure sans champ ne contient rien : elle prend 0 octet. Elle n'existe que comme **étiquette** de type.\n\n**Pas à pas :** `std::mem::size_of::<Brouillon>()` vaut `0`. Le champ `etat: Brouillon` ne coûte donc rien ; seul `Expediee`, qui contient un `String`, prend de la place.\n\n**Piège :** croire qu'un champ prend toujours au moins un octet.\n\n**À retenir :** les états sans données (`struct Brouillon;`) sont gratuits en mémoire."
+      }
+    ],
+    "indices": [
+      "Les transitions recopient `numero` et `articles` ; `.err()` met l'erreur dans un `Some`.",
+      "Regarde dans quel bloc `impl` chaque méthode est écrite."
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| Ligne 1 | `SUIVI-42 : 2 article(s)` |\n| Ligne 2 | `Some(\"Commande 7 refusée : aucun article\")` |\n| `ajouter` sur une commande validée | erreur : méthode absente pour `Commande<Validee>` |\n| `suivi` dans `Expediee` | la donnée n'existe que dans l'état expédié |\n| Taille de `Brouillon` | 0 octet |"
+  },
+  {
+    "id": "chaine-option-result",
+    "titre": "Du texte brut à une valeur validée",
+    "difficulte": 2,
+    "enonce": "On enchaîne `parse`, `map_err` et `and_then` pour passer d'un texte à un `Pourcentage` validé, puis on traite des listes.\n\n```rust\n#[derive(Debug)]\nstruct Pourcentage(u8);\n\nimpl Pourcentage {\n    fn new(valeur: u8) -> Result<Pourcentage, String> {\n        if valeur <= 100 { Ok(Pourcentage(valeur)) } else { Err(format!(\"{valeur} dépasse 100\")) }\n    }\n}\n\nfn lire(texte: &str) -> Result<Pourcentage, String> {\n    texte\n        .trim()\n        .parse::<u8>()\n        .map_err(|_| format!(\"« {texte} » n'est pas un nombre\"))\n        .and_then(Pourcentage::new)\n}\n\nfn somme(textes: &[&str]) -> Result<u32, String> {\n    textes.iter().map(|t| lire(t).map(|p| u32::from(p.0))).sum()\n}\n\nfn premier_valide(textes: &[&str]) -> Option<Pourcentage> {\n    textes.iter().find_map(|t| lire(t).ok())\n}\n\nfn main() {\n    println!(\"{:?}\", lire(\" 45 \"));\n    println!(\"{:?}\", lire(\"300\"));\n    println!(\"{:?}\", lire(\"150\"));\n    println!(\"{:?}\", somme(&[\"10\", \"20\", \"5\"]));\n    println!(\"{:?}\", somme(&[\"10\", \"200\", \"x\"]));\n    println!(\"{:?}\", premier_valide(&[\"x\", \"300\", \"101\", \"40\", \"7\"]));\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche `lire(\"300\")` ?",
+        "type": "choix",
+        "choix": [
+          "`Err(\"« 300 » n'est pas un nombre\")`",
+          "`Err(\"300 dépasse 100\")`",
+          "`Ok(Pourcentage(300))`",
+          "Le programme panique"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `parse::<u8>()` refuse tout ce qui ne tient pas dans un `u8` (0 à 255), pas seulement les lettres. `map_err` remplace alors l'erreur de `parse` par notre message, et `and_then` n'est **pas** appelé.\n\n**Pas à pas :**\n1. `trim` : `\"300\"`.\n2. `parse::<u8>()` : 300 dépasse 255 → `Err(...)`.\n3. `map_err` → `Err(\"« 300 » n'est pas un nombre\")`.\n4. `and_then(Pourcentage::new)` : sur un `Err`, il laisse passer l'erreur sans appeler `new`.\n\n**Pièges :** `300 dépasse 100` supposerait que `parse` a réussi ; un `u8` ne peut pas contenir 300 ; rien ne panique, tout est dans le `Result`.\n\n**À retenir :** la première étape qui échoue court-circuite toute la suite."
+      },
+      {
+        "intitule": "Qu'affiche `lire(\"150\")` ?",
+        "type": "choix",
+        "choix": [
+          "`Err(\"150 dépasse 100\")`",
+          "`Err(\"« 150 » n'est pas un nombre\")`",
+          "`Ok(Pourcentage(150))`",
+          "`Ok(Err(\"150 dépasse 100\"))`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `map_err` ne touche que l'erreur **de l'étape d'avant** (`parse`). L'erreur produite plus tard par `and_then` ressort telle quelle.\n\n**Pas à pas :**\n1. `parse::<u8>()` : 150 tient dans un `u8` → `Ok(150)`.\n2. `map_err` : pas d'erreur, rien à faire → `Ok(150)`.\n3. `and_then(Pourcentage::new)` : `new(150)` → `Err(\"150 dépasse 100\")`.\n\n**Pièges :** le message « n'est pas un nombre » vient de `map_err`, placé **avant** `and_then` ; `and_then` aplatit, il n'y a pas de `Ok(Err(...))`.\n\n**À retenir :** l'ordre des étapes décide quelle erreur sort."
+      },
+      {
+        "intitule": "On remplace `.and_then(Pourcentage::new)` par `.map(Pourcentage::new)`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : on obtiendrait un `Result<Result<Pourcentage, String>, String>`, pas le `Result<Pourcentage, String>` annoncé",
+          "Rien ne change : `map` et `and_then` font la même chose",
+          "Ça compile, mais `lire(\"150\")` renvoie `Ok(Pourcentage(150))`",
+          "Ça compile, mais toutes les erreurs disparaissent"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `map(f)` met le résultat de `f` **dans** la boîte. Si `f` renvoie déjà un `Result`, on obtient une boîte dans une boîte. `and_then(f)` « aplatit » : il rend directement le `Result` de `f`.\n\n**Pas à pas :** `Pourcentage::new` renvoie un `Result<Pourcentage, String>`. Avec `map`, `lire` produirait `Ok(Ok(Pourcentage(45)))` ou `Ok(Err(\"150 dépasse 100\"))`, de type `Result<Result<...>, String>`. La signature promet `Result<Pourcentage, String>` : erreur `E0308` « mismatched types ».\n\n**Pièges :** `map` convient seulement quand l'étape **ne peut pas** échouer (comme `map(|p| u32::from(p.0))` dans `somme`).\n\n**À retenir :** étape qui peut échouer → `and_then` ; étape qui ne peut pas échouer → `map`."
+      },
+      {
+        "intitule": "Qu'affiche `somme(&[\"10\", \"200\", \"x\"])` ?",
+        "type": "choix",
+        "choix": [
+          "`Err(\"200 dépasse 100\")`",
+          "`Err(\"« x » n'est pas un nombre\")`",
+          "`Ok(10)`",
+          "`Ok(210)`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `sum` sur des `Result` renvoie `Ok(total)` si tout réussit, sinon la **première** erreur rencontrée, et s'arrête là.\n\n**Pas à pas :**\n\n| Texte | `lire(t).map(...)` | Effet |\n|---|---|---|\n| `\"10\"` | `Ok(10)` | total 10 |\n| `\"200\"` | `Err(\"200 dépasse 100\")` | **arrêt** |\n| `\"x\"` | jamais lu | |\n\n**Pièges :** l'erreur de `\"x\"` vient après, elle n'est jamais calculée ; `sum` ne renvoie pas un total partiel ; 200 n'est pas un pourcentage valide. (La ligne précédente, avec `\"10\", \"20\", \"5\"`, donne bien `Ok(35)`.)\n\n**À retenir :** `sum` sur des `Result` = tout ou rien, la première erreur gagne."
+      },
+      {
+        "intitule": "Qu'affiche `premier_valide(&[\"x\", \"300\", \"101\", \"40\", \"7\"])` ?",
+        "type": "choix",
+        "choix": [
+          "`Some(Pourcentage(40))`",
+          "`Some(Pourcentage(7))`",
+          "`None`",
+          "`Ok(Pourcentage(40))`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `ok()` change un `Result` en `Option` (`Ok(x)` → `Some(x)`, `Err` → `None`). `find_map` renvoie le **premier** `Some`, ou `None` si aucun.\n\n**Pas à pas :**\n\n| Texte | `lire(t).ok()` |\n|---|---|\n| `\"x\"` | `None` (pas un nombre) |\n| `\"300\"` | `None` (dépasse 255) |\n| `\"101\"` | `None` (dépasse 100) |\n| `\"40\"` | `Some(Pourcentage(40))` : **on s'arrête** |\n\n**Pièges :** `7` est aussi valide mais vient après ; la fonction renvoie une `Option`, pas un `Result`.\n\n**À retenir :** `find_map(|t| ...ok())` = le premier succès."
+      }
+    ],
+    "indices": [
+      "Suis le texte étape par étape : `trim`, `parse`, `map_err`, `and_then`.",
+      "`map_err` ne change que l'erreur venant de l'étape d'avant ; `sum` et `find_map` s'arrêtent dès qu'ils ont leur réponse."
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| `lire(\"300\")` | `Err(\"« 300 » n'est pas un nombre\")` (ne tient pas dans un `u8`) |\n| `lire(\"150\")` | `Err(\"150 dépasse 100\")` |\n| `map` au lieu de `and_then` | erreur : `Result` dans un `Result` |\n| `somme(&[\"10\", \"200\", \"x\"])` | `Err(\"200 dépasse 100\")` |\n| `premier_valide(...)` | `Some(Pourcentage(40))` |\n\nLe programme affiche :\n\n```text\nOk(Pourcentage(45))\nErr(\"« 300 » n'est pas un nombre\")\nErr(\"150 dépasse 100\")\nOk(35)\nErr(\"200 dépasse 100\")\nSome(Pourcentage(40))\n```"
+  },
+  {
+    "id": "contrat-nonzero",
+    "titre": "Une signature qui interdit zéro",
+    "difficulte": 1,
+    "enonce": "`NonZeroU32` (bibliothèque standard) est un newtype qui ne peut pas valoir zéro.\n\n```rust\nuse std::num::NonZeroU32;\n\nfn partager(total: u32, personnes: NonZeroU32) -> u32 {\n    total / personnes.get()\n}\n\nfn main() {\n    for n in [4, 0] {\n        match NonZeroU32::new(n) {\n            Some(p) => println!(\"{}\", partager(90, p)),\n            None => println!(\"zéro personne\"),\n        }\n    }\n}\n```",
+    "questions": [
+      {
+        "intitule": "Que vaut la première ligne affichée ?",
+        "type": "nombre",
+        "reponse": 22,
+        "explication": "**Règle :** `NonZeroU32::new(n)` renvoie `Some(...)` si `n` n'est pas zéro, `None` sinon. `.get()` rend le `u32` enveloppé. La division de deux entiers est entière.\n\n**Pas à pas :** `n = 4` → `Some(p)` → `partager(90, p)` = `90 / 4` = `22.5` coupé = `22`. Puis `n = 0` → `None` → `zéro personne`.\n\n**Piège :** répondre 22.5 : `u32 / u32` coupe la partie décimale.\n\n**À retenir :** `NonZeroU32::new` est un constructeur validé qui renvoie une `Option`."
+      },
+      {
+        "intitule": "On écrit `partager(90, 3)`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : `partager` attend un `NonZeroU32`, pas un entier",
+          "Affiche `30`",
+          "Rust convertit `3` en `NonZeroU32` tout seul",
+          "Le programme panique"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une signature est un **contrat** : `personnes: NonZeroU32` exige une valeur dont le type prouve qu'elle n'est pas nulle.\n\n**Pas à pas :** `3` est un entier, pas un `NonZeroU32` : erreur `E0308` « mismatched types ». Il faut passer par `NonZeroU32::new(3)` (qui renvoie une `Option`), comme dans `main`.\n\n**Pièges :** même si 3 n'est pas zéro, Rust ne fait aucune conversion automatique ; et l'erreur est à la compilation.\n\n**À retenir :** un type d'entrée précis oblige l'appelant à valider avant d'appeler."
+      },
+      {
+        "intitule": "Laquelle de ces signatures garantit, par son seul type, que la division ne se fera jamais par zéro ?",
+        "type": "choix",
+        "choix": [
+          "`fn diviser(a: i32, b: NonZeroI32) -> i32`",
+          "`fn diviser(a: i32, b: i32) -> i32`",
+          "`fn diviser(a: i32, b: i32) -> Option<i32>`",
+          "`fn diviser(a: i32, b: u32) -> i32`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** lis une signature comme une promesse.\n\n| Signature | Ce qu'elle promet |\n|---|---|\n| `(a: i32, b: i32) -> i32` | rien sur `b = 0` : plante peut-être |\n| `(a: i32, b: i32) -> Option<i32>` | peut ne pas avoir de résultat (elle gère le zéro, mais l'appelant doit traiter `None`) |\n| `(a: i32, b: u32) -> i32` | `b` positif ou **nul** : zéro reste possible |\n| `(a: i32, b: NonZeroI32) -> i32` | `b` ne peut **jamais** être zéro |\n\n**Piège :** `Option` ne garantit pas que la division a lieu, elle prévient seulement qu'elle peut ne pas avoir de résultat ; `u32` interdit le négatif, pas le zéro.\n\n**À retenir :** plus le type d'entrée est précis, moins la fonction a de cas à vérifier."
+      },
+      {
+        "intitule": "Explique avec tes mots pourquoi `partager` n'a besoin d'aucun test « si zéro ».",
+        "type": "auto",
+        "reponse": "Son paramètre est un `NonZeroU32`, et un `NonZeroU32` ne peut être créé que par `NonZeroU32::new`, qui renvoie `None` pour zéro. Si `partager` reçoit une valeur, elle est donc forcément non nulle : la vérification a été faite avant l'appel (dans le `match` de `main`), et le type en garde la preuve. La division `total / personnes.get()` ne peut pas échouer.",
+        "explication": "**Règle :** c'est la même idée que le `Pourcentage` validé : on valide une fois, à la frontière (ici `NonZeroU32::new` dans `main`), puis le type garantit la règle partout ailleurs.\n\nTa réponse est juste si elle dit : le type `NonZeroU32` ne peut pas contenir zéro, donc la vérification est déjà faite à la création et la fonction peut diviser sans test.\n\n**À retenir :** « rendre les états illégaux impossibles à représenter » : un zéro ne peut pas entrer dans `partager`."
+      }
+    ],
+    "indices": [
+      "`NonZeroU32::new(0)` renvoie `None`.",
+      "Une signature est un contrat : regarde ce que chaque type d'entrée interdit."
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| Ligne 1 | `90 / 4 = 22` (division entière), puis `zéro personne` |\n| `partager(90, 3)` | erreur : un entier n'est pas un `NonZeroU32` |\n| Signature sûre | `fn diviser(a: i32, b: NonZeroI32) -> i32` |\n| Pas de test « si zéro » | le type garantit déjà `personnes != 0` |"
+  }
+]

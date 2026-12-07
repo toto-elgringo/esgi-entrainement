@@ -125,13 +125,18 @@ export async function lireExercice(dossierContenu, langage, chapitreId, exercice
   };
 }
 
+export async function lireExercicesAReponses(dossierContenu, chapitreId) {
+  exigerIds(chapitreId);
+  return lireJson(path.join(dossierChapitre(dossierContenu, chapitreId), 'exercices.json'));
+}
+
 async function chapitresCode(dossierContenu, langage) {
   const chapitres = [];
   for (const id of await listerIdsChapitres(dossierContenu)) {
     const meta = await lireMetaChapitre(dossierContenu, id);
-    const idsExercices = await listerIdsExercices(dossierContenu, id);
-    const exercices = await Promise.all(
-      idsExercices.map(async (exerciceId) => {
+    const exercicesAReponses = await lireExercicesAReponses(dossierContenu, id);
+    const exercices = exercicesAReponses ?? await Promise.all(
+      (await listerIdsExercices(dossierContenu, id)).map(async (exerciceId) => {
         const exercice = await lireExercice(dossierContenu, langage, id, exerciceId);
         return {
           id: exerciceId,
@@ -150,6 +155,7 @@ async function chapitresCode(dossierContenu, langage) {
       source: meta.source ?? 'fondamentaux',
       ...(meta.supports ? { supports: meta.supports } : {}),
       ...(meta.videos ? { videos: meta.videos } : {}),
+      ...(exercicesAReponses ? { exercicesAReponses: true } : {}),
       exercices,
       quiz: await lireQuiz(dossierContenu, id),
     });

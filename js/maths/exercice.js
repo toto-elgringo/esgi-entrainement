@@ -1,4 +1,4 @@
-import { avecFormules } from '../domaines.js';
+import { avecFormules, estDomaineCode, langageDe, LANGAGES } from '../domaines.js';
 import { CONFIRMATION_RECOMMENCER, creerBascule, creerIndices, etoiles, navigationExercices } from '../exercice-commun.js';
 import { versLatex } from './expression.js';
 import { colorerCode, echapper, rendreLatex, rendreMarkdown, rendreMarkdownEnLigne } from '../outils.js';
@@ -7,10 +7,10 @@ import { lireSaisie, variableDe, verifierQuestion } from './verification.js';
 
 const LETTRES = 'abcdefghijklmnopqrstuvwxyz';
 
-function aideSaisie(question) {
+export function aideSaisie(question, { formules = true } = {}) {
   const v = variableDe(question);
   const aides = {
-    nombre: 'Un nombre : 12, 2.5, 1/3, ln(2), e^2, sqrt(3)…',
+    nombre: formules ? 'Un nombre : 12, 2.5, 1/3, ln(2), e^2, sqrt(3)…' : 'Un nombre : 12, 2.5…',
     expression: `Une expression en ${v} : 3${v}^2 + 2${v}, e^(2${v}), ln(${v})…`,
     ensemble: 'Un ensemble : {1, 2, 3} (ordre libre), {} pour l’ensemble vide',
     vecteur: 'Un vecteur : (2, -1, 0)',
@@ -50,7 +50,7 @@ function champ(question, index, saisie, rendu, etiquettes) {
   }
   return `
     <input class="saisie" data-saisie="${index}" ${etiquettes} type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
-      placeholder="${echapper(aideSaisie(question))}" value="${echapper(saisie ?? '')}">
+      placeholder="${echapper(aideSaisie(question, rendu))}" value="${echapper(saisie ?? '')}">
     <div class="apercu" data-apercu="${index}"></div>`;
 }
 
@@ -77,6 +77,7 @@ export function afficherExerciceMaths(ctx, chapitre, exercice) {
   const { precedent, suivant } = voisins(ctx.chapitres, chapitre.cle, exercice.id);
   let reussi = estReussi(ctx.progression, chapitre.cle, exercice.id);
   const options = { formules: avecFormules(chapitre.domaine) };
+  const surligneur = estDomaineCode(chapitre.domaine) ? LANGAGES[langageDe(chapitre.domaine)].surligneur : undefined;
   const reperes = reperesQuestions(exercice.questions);
 
   ctx.conteneur.innerHTML = `
@@ -107,7 +108,7 @@ export function afficherExerciceMaths(ctx, chapitre, exercice) {
   const boutonIndice = trouver('[data-action="indice"]');
   const boutonCorrection = trouver('[data-action="correction"]');
   const zoneCorrection = trouver('[data-correction]');
-  colorerCode(trouver('.enonce'));
+  colorerCode(trouver('.enonce'), surligneur);
 
   function enregistrer() {
     ctx.enregistrerSaisies(cle, saisies);
@@ -150,7 +151,7 @@ export function afficherExerciceMaths(ctx, chapitre, exercice) {
     zone.hidden = !visible || !texte;
     if (zone.hidden) return;
     zone.innerHTML = `<span class="explication-titre">Pourquoi ?</span>${rendreMarkdown(texte, options)}`;
-    colorerCode(zone);
+    colorerCode(zone, surligneur);
   }
 
   function effacerMarque(index) {
@@ -172,7 +173,7 @@ export function afficherExerciceMaths(ctx, chapitre, exercice) {
         <button type="button" class="bouton" data-evaluation="${index}" data-valeur="non">Non, à revoir</button>
       </div>`;
     zone.hidden = false;
-    colorerCode(zone);
+    colorerCode(zone, surligneur);
   }
 
   function afficherBilan(justes, total, enAttente) {
@@ -264,7 +265,7 @@ export function afficherExerciceMaths(ctx, chapitre, exercice) {
 
   function montrerCorrection() {
     zoneCorrection.innerHTML = `<h3>Correction</h3>${rendreMarkdown(exercice.correction, options)}`;
-    colorerCode(zoneCorrection);
+    colorerCode(zoneCorrection, surligneur);
   }
 
   const correction = creerBascule({

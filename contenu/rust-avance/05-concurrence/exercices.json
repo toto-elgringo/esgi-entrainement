@@ -1,0 +1,776 @@
+[
+  {
+    "id": "spawn-join",
+    "titre": "Lancer un thread et récupérer son résultat",
+    "difficulte": 1,
+    "enonce": "On fait un calcul dans un thread séparé, puis on attend son résultat dans `main`.\n\n```rust\nuse std::thread;\n\nfn main() {\n    let handle = thread::spawn(|| {\n        let mut produit: u64 = 1;\n        for i in 1..=5 {\n            produit *= i;\n        }\n        produit\n    });\n    println!(\"lancé\");\n    let resultat = handle.join().unwrap();\n    println!(\"résultat : {resultat}\");\n}\n```",
+    "questions": [
+      {
+        "intitule": "Quelle valeur contient `resultat` ?",
+        "type": "nombre",
+        "reponse": 120,
+        "explication": "**Règle :** la closure donnée à `thread::spawn` tourne dans un nouveau thread ; sa dernière expression (sans `;`) est la valeur renvoyée par le thread. `join()` attend la fin du thread et rend cette valeur dans un `Ok(...)`.\n\n**Pas à pas :** `1..=5` va de 1 à 5, **5 compris** (à cause du `=`).\n\n| `i` | `produit` après `produit *= i` |\n|---|---|\n| départ | 1 |\n| 1 | 1 |\n| 2 | 2 |\n| 3 | 6 |\n| 4 | 24 |\n| 5 | 120 |\n\nLa dernière ligne de la closure, `produit`, renvoie 120. `handle.join()` donne `Ok(120)` et `.unwrap()` sort 120.\n\n**Pièges :** 24 si on oublie que `1..=5` inclut 5 ; 15 si on additionne au lieu de multiplier.\n\n**À retenir :** la valeur renvoyée par la closure du thread est ce que rend `join().unwrap()`."
+      },
+      {
+        "intitule": "Quel est le nom du type de `handle` (sans ce qui est entre chevrons) ?",
+        "type": "texte",
+        "reponse": [
+          "JoinHandle",
+          "JoinHandle<u64>",
+          "thread::JoinHandle",
+          "thread::JoinHandle<u64>",
+          "std::thread::JoinHandle",
+          "std::thread::JoinHandle<u64>"
+        ],
+        "explication": "**Règle :** `thread::spawn` renvoie un `JoinHandle<T>`, le « ticket » du thread. `T` est le type renvoyé par la closure.\n\n**Pas à pas :** la closure renvoie `produit`, déclaré `u64`. Donc `handle` est un `JoinHandle<u64>`, et `handle.join()` est un `Result<u64, ...>`.\n\n**Piège :** ce n'est pas le résultat lui-même (un `u64`) : tant qu'on n'a pas appelé `join`, on n'a qu'un ticket.\n\n**À retenir :** `spawn` rend un `JoinHandle<T>` ; on le garde pour pouvoir faire `join` plus tard."
+      },
+      {
+        "intitule": "Pourquoi `lancé` peut-il s'afficher avant que le produit soit calculé ?",
+        "type": "choix",
+        "choix": [
+          "`spawn` rend la main tout de suite : le calcul continue dans l'autre thread pendant que `main` avance",
+          "`println!` passe toujours avant les autres threads",
+          "Le thread ne démarre qu'au moment du `join`",
+          "C'est impossible : `lancé` s'affiche toujours après le calcul"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `thread::spawn` lance le thread et **rend la main tout de suite**, sans attendre la fin du calcul. Les deux threads avancent ensuite en même temps, et c'est le système qui décide qui passe quand.\n\n**Pas à pas :**\n\n1. `thread::spawn(...)` : le nouveau thread démarre (il commence son calcul quand le système lui donne la main).\n2. `main` passe directement à `println!(\"lancé\")`, sans attendre.\n3. `handle.join()` : là seulement, `main` attend que le thread ait fini.\n\nLe calcul peut donc être fini avant `lancé`, ou après : les deux sont possibles.\n\n**Pourquoi les autres réponses sont fausses :** `println!` n'a aucune priorité ; le thread ne « dort » pas jusqu'au `join` (le `join` ne fait qu'**attendre** la fin) ; et rien n'oblige `lancé` à venir après le calcul.\n\n**À retenir :** `spawn` lance et rend la main ; seul `join` attend."
+      },
+      {
+        "intitule": "Si la closure faisait `panic!`, que renverrait `handle.join()` ?",
+        "type": "choix",
+        "choix": [
+          "`Err(...)`, et le `.unwrap()` ferait alors paniquer `main` à son tour",
+          "`Ok(0)`",
+          "Rien : `join` attendrait pour toujours",
+          "Le programme ne compilerait pas"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `join()` renvoie un `Result` : `Ok(valeur)` si le thread a fini normalement, `Err(...)` s'il a **paniqué**.\n\n**Pas à pas :**\n\n1. Le thread panique : il s'arrête, sans renvoyer de valeur.\n2. `handle.join()` rend la main (le thread est bien fini) avec `Err(...)`.\n3. `.unwrap()` sur un `Err` fait paniquer `main`.\n\n**Pourquoi les autres réponses sont fausses :** il n'y a pas de valeur « par défaut » `0` ; `join` n'attend pas pour toujours (le thread est terminé, même mal) ; et une panique se produit à l'exécution, le code compile très bien.\n\n**À retenir :** `join()` = `Ok(valeur)` ou `Err` si le thread a paniqué ; c'est pour ça qu'on écrit `join().unwrap()`."
+      },
+      {
+        "intitule": "On supprime les deux dernières lignes (le `join` et l'affichage du résultat). Que risque-t-on ?",
+        "type": "choix",
+        "choix": [
+          "Le thread peut être coupé avant d'avoir fini : quand `main` se termine, tous les threads encore en cours s'arrêtent",
+          "Rien : `main` attend toujours la fin de tous ses threads",
+          "Une erreur de compilation : un `JoinHandle` doit être utilisé",
+          "Le calcul se fait alors dans `main`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** quand `main` se termine, le programme s'arrête et **tous** les threads encore en cours sont coupés d'un coup. Seul `join` force `main` à attendre.\n\n**Pas à pas :** sans `join`, `main` affiche `lancé` puis se termine aussitôt. Si le thread n'a pas encore fini son calcul à ce moment-là, il est arrêté au milieu.\n\n**Pourquoi les autres réponses sont fausses :** `main` n'attend pas ses threads tout seul (c'est le piège du cours) ; garder un `JoinHandle` sans l'utiliser donne au plus un avertissement de variable inutilisée, pas une erreur ; et le calcul reste dans le thread.\n\n**À retenir :** toujours faire `join` sur chaque thread dont le travail compte."
+      }
+    ],
+    "indices": [
+      "Le thread renvoie la dernière expression de sa closure.",
+      "`spawn` rend la main tout de suite ; `join` attend et rend un `Result` (`Err` si le thread a paniqué)."
+    ],
+    "correction": "- `resultat` vaut **120** (1 × 2 × 3 × 4 × 5).\n- `handle` est un **`JoinHandle<u64>`**.\n- `lancé` peut s'afficher avant la fin du calcul, car `spawn` rend la main tout de suite.\n- Si le thread panique, `join()` renvoie **`Err`** et `unwrap()` fait paniquer `main`.\n- Sans `join`, le thread peut être **coupé** quand `main` se termine."
+  },
+  {
+    "id": "deux-passes",
+    "titre": "Lancer tout, puis attendre tout",
+    "difficulte": 1,
+    "enonce": "Deux façons de calculer le carré de chaque valeur dans un thread.\n\n**Version A**\n\n```rust\nuse std::thread;\n\nfn main() {\n    let valeurs = vec![3, 1, 2];\n    let mut resultats = Vec::new();\n    for v in valeurs {\n        let h = thread::spawn(move || v * v);\n        resultats.push(h.join().unwrap());\n    }\n    println!(\"{resultats:?}\");\n}\n```\n\n**Version B**\n\n```rust\nuse std::thread;\n\nfn main() {\n    let valeurs = vec![3, 1, 2];\n    let handles: Vec<_> = valeurs\n        .into_iter()\n        .map(|v| thread::spawn(move || v * v))\n        .collect();\n    let resultats: Vec<i32> = handles.into_iter().map(|h| h.join().unwrap()).collect();\n    println!(\"{resultats:?}\");\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche la version B ?",
+        "type": "choix",
+        "choix": [
+          "`[9, 1, 4]`",
+          "`[1, 4, 9]`",
+          "`[9, 1, 4]` ou un autre ordre, selon le thread qui finit en premier",
+          "`[3, 1, 2]`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** les résultats sont lus par `join` **dans l'ordre du `Vec` de tickets**, qui est l'ordre des valeurs de départ.\n\n**Pas à pas :**\n\n| Ticket | Valeur | Thread calcule | `join` rend |\n|---|---|---|---|\n| 1er | 3 | 3 × 3 | 9 |\n| 2e | 1 | 1 × 1 | 1 |\n| 3e | 2 | 2 × 2 | 4 |\n\nLa deuxième ligne attend le 1er ticket, puis le 2e, puis le 3e : `[9, 1, 4]`, à chaque lancement.\n\n**Pourquoi les autres réponses sont fausses :** `[1, 4, 9]` est trié, or rien ne trie ; l'ordre ne dépend pas du thread qui finit en premier (on attend les tickets dans l'ordre) ; `[3, 1, 2]` oublie le calcul du carré.\n\n**À retenir :** `join` dans l'ordre du `Vec` = résultats dans l'ordre des données."
+      },
+      {
+        "intitule": "Dans la version A, combien de threads lancés par `spawn` peuvent tourner en même temps, au maximum ?",
+        "type": "nombre",
+        "reponse": 1,
+        "explication": "**Règle :** `join` **bloque** jusqu'à la fin du thread. Si on fait `join` juste après `spawn`, le thread suivant n'est lancé qu'une fois le précédent terminé.\n\n**Pas à pas (version A) :**\n\n1. Tour `v = 3` : on lance un thread, puis `h.join()` attend sa fin → 9.\n2. Tour `v = 1` : le premier thread est déjà fini ; on en lance un nouveau, on l'attend → 1.\n3. Tour `v = 2` : pareil → 4.\n\nÀ tout moment, **un seul** thread de calcul existe : ils tournent l'un après l'autre, comme sans thread.\n\n**Piège :** répondre 3 parce qu'il y a trois `spawn`. Ils ont lieu, mais jamais en même temps.\n\n**À retenir :** `join` juste après `spawn` = aucun parallélisme."
+      },
+      {
+        "intitule": "Et dans la version B, combien peuvent tourner en même temps, au maximum ?",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Règle :** la version B fait **deux passes** : la première lance tous les threads et range les tickets, la deuxième les attend.\n\n**Pas à pas :**\n\n1. `.map(|v| thread::spawn(...)).collect()` lance les **trois** threads, sans en attendre aucun, et range les trois tickets dans `handles`.\n2. Seulement après, la ligne suivante fait les `join`.\n\nPendant la première passe, les trois threads peuvent donc tourner ensemble : jusqu'à 3.\n\n**À retenir :** lancer **tous** les threads, puis faire **tous** les `join` : c'est ce qui permet de travailler en parallèle."
+      },
+      {
+        "intitule": "Dans la version B, le thread qui calcule `2 * 2` finit le premier. Pourquoi l'affichage ne change-t-il pas ?",
+        "type": "choix",
+        "choix": [
+          "Les `join` se font dans l'ordre du `Vec` : on attend d'abord le ticket du `3`, même si un autre thread a déjà fini",
+          "Les threads finissent toujours dans l'ordre où ils ont été lancés",
+          "`collect` trie les résultats",
+          "`join` attend que tous les threads du programme soient finis"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un `join` attend **un** thread précis (celui de son ticket). Le résultat d'un thread fini reste rangé dans son ticket jusqu'à ce qu'on le lise.\n\n**Pas à pas :** le thread de `2` finit en premier, son résultat 4 attend dans le 3e ticket. La deuxième passe lit le 1er ticket (9), puis le 2e (1), puis le 3e (4) : toujours `[9, 1, 4]`.\n\n**Pourquoi les autres réponses sont fausses :** les threads peuvent finir dans n'importe quel ordre ; `collect` range dans l'ordre reçu, sans trier ; `join` n'attend que son propre thread.\n\n**À retenir :** l'ordre des calculs varie, l'ordre de lecture des tickets est fixe."
+      },
+      {
+        "intitule": "Explique avec tes mots pourquoi la version A n'a aucun intérêt par rapport à un calcul sans thread.",
+        "type": "auto",
+        "reponse": "Dans la version A, chaque `join` est fait **juste après** son `spawn`. `join` bloque `main` jusqu'à la fin du thread : le thread suivant n'est lancé qu'une fois le précédent fini. Les calculs se font donc **l'un après l'autre**, comme sans thread, avec en plus le coût de création de chaque thread. Pour gagner du temps, il faut d'abord lancer tous les threads (et garder les tickets), puis les attendre tous.",
+        "explication": "**Ce qu'il fallait dire :**\n\n1. `join` **bloque** jusqu'à la fin du thread.\n2. Dans la version A, on bloque juste après chaque lancement : un seul thread tourne à la fois.\n3. Résultat : même durée qu'un calcul normal, plus le coût de création des threads.\n4. La correction est la version B : deux passes (lancer tout, puis attendre tout).\n\n**À retenir :** un `join` placé trop tôt annule tout le parallélisme."
+      }
+    ],
+    "indices": [
+      "Regarde à quel moment chaque version appelle `join`.",
+      "`join` bloque : dans la version A, le thread suivant n'existe pas encore pendant qu'on attend le précédent."
+    ],
+    "correction": "- La version B affiche **`[9, 1, 4]`**, toujours dans cet ordre (les `join` suivent l'ordre du `Vec`).\n- Version A : **1** thread de calcul à la fois (`join` juste après `spawn`).\n- Version B : jusqu'à **3** threads en même temps (on lance tout, puis on attend tout).\n- Même si un thread finit en premier, son résultat attend dans son ticket : l'affichage ne change pas.\n- La version A tourne l'un après l'autre : aucun gain par rapport à un calcul sans thread."
+  },
+  {
+    "id": "move-propriete",
+    "titre": "move : le thread possède ses données",
+    "difficulte": 1,
+    "enonce": "Ce programme compile et s'exécute sans erreur. La ligne qui nous intéresse est repérée par `// A`.\n\n```rust\nuse std::thread;\n\nfn main() {\n    let prenom = String::from(\"Alice\");\n    let age = 30;\n    let handle = thread::spawn(move || {\n        println!(\"{prenom} a {age} ans\");\n    });\n    println!(\"age dehors : {age}\"); // A\n    handle.join().unwrap();\n}\n```",
+    "questions": [
+      {
+        "intitule": "Pourquoi la ligne A a-t-elle encore le droit d'utiliser `age` ?",
+        "type": "choix",
+        "choix": [
+          "`age` est un `i32` : `move` le copie dans le thread, l'original reste dans `main`",
+          "Parce que le thread n'a pas encore démarré quand la ligne A s'exécute",
+          "Parce que `move` ne s'applique qu'aux `String`",
+          "Parce que la ligne A est avant le `join`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `move` fait passer dans la closure chaque variable qu'elle utilise. Pour un type **copiable** (`i32`, `u64`, `bool`, `char`, une référence `&T`…), « passer » veut dire **copier** : la variable d'origine reste utilisable.\n\n**Pas à pas :**\n\n| Variable | Type | Effet de `move` | Utilisable dans `main` après ? |\n|---|---|---|---|\n| `prenom` | `String` | **déplacée** dans le thread | non |\n| `age` | `i32` | **copiée** dans le thread | oui |\n\nLa ligne A lit la copie qui est restée dans `main` : elle affiche `age dehors : 30`.\n\n**Pourquoi les autres réponses sont fausses :** le compilateur ne sait rien de l'ordre d'exécution, il raisonne sur la propriété ; `move` s'applique à toutes les variables utilisées, mais un `i32` se copie ; la place du `join` ne change rien à la propriété.\n\n**À retenir :** `move` déplace les gros types (`String`, `Vec`…) et copie les petits types `Copy`."
+      },
+      {
+        "intitule": "On ajoute `println!(\"{prenom}\");` juste après le `spawn`. Que dit le compilateur ?",
+        "type": "choix",
+        "choix": [
+          "Erreur : `prenom` a été déplacé dans la closure (*borrow of moved value*)",
+          "Rien : ça compile et affiche `Alice`",
+          "Erreur : c'est `age` qui a été déplacé",
+          "Un simple avertissement, le programme se lance quand même"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une valeur déplacée n'appartient plus à l'ancienne variable : l'utiliser ensuite est refusé (erreur E0382, *borrow of moved value*).\n\n**Pas à pas :**\n\n1. `let prenom = String::from(\"Alice\");` : `main` possède la `String`.\n2. `thread::spawn(move || { ... prenom ... })` : la `String` est **déplacée** dans la closure, donc dans le thread.\n3. `println!(\"{prenom}\")` dans `main` : `prenom` est vide de sens, la valeur est partie. Le compilateur refuse et propose de cloner avant le `move`.\n\n**Pourquoi les autres réponses sont fausses :** ce n'est pas un avertissement mais une vraie erreur ; et `age`, copiable, n'est pas concerné.\n\n**À retenir :** après un `move`, `main` ne peut plus toucher aux valeurs non copiables données au thread (sinon, `clone()` avant)."
+      },
+      {
+        "intitule": "On enlève le mot `move` (sans rien changer d'autre). Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur : la closure pourrait vivre plus longtemps que `main`, alors qu'elle emprunte `prenom` et `age`",
+          "Ça compile : le thread emprunte simplement `prenom`",
+          "Ça compile, et `prenom` est copié automatiquement",
+          "Ça compile, mais le programme plante à l'exécution"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un thread lancé avec `thread::spawn` peut vivre **plus longtemps** que la fonction qui l'a créé. Il n'a donc pas le droit d'**emprunter** ses variables locales : il doit les posséder.\n\n**Pas à pas :**\n\n1. Sans `move`, la closure se contente d'emprunter `prenom` et `age` (ce qui suffit pour un `println!`).\n2. Le compilateur ne peut pas prouver que `main` gardera ces variables vivantes jusqu'à la fin du thread.\n3. Il refuse (erreur E0373, *closure may outlive the current function*) et conseille d'ajouter `move`.\n\n**Pourquoi les autres réponses sont fausses :** l'emprunt est justement interdit avec `thread::spawn` ; une `String` n'est jamais copiée toute seule ; et l'erreur arrive à la compilation, pas à l'exécution.\n\n**À retenir :** avec `thread::spawn`, mets `move` : le thread doit posséder ce qu'il utilise."
+      },
+      {
+        "intitule": "Juste après le `spawn`, qui possède la `String` `\"Alice\"` ?",
+        "type": "choix",
+        "choix": [
+          "La closure du thread (donc le thread)",
+          "`main` ; le thread ne fait que l'emprunter",
+          "Les deux, car elle a été copiée",
+          "Personne : elle a déjà été libérée"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `move` **transfère la propriété**. Une `String` n'est pas copiable : il y a toujours un seul propriétaire.\n\n**Pas à pas :** avant le `spawn`, le propriétaire est `main` (variable `prenom`). Le `move` la donne à la closure, que le thread exécute. La `String` sera libérée quand la closure sera détruite, c'est-à-dire à la fin du thread.\n\n**Pourquoi les autres réponses sont fausses :** il n'y a pas d'emprunt avec `move` ; pas de copie d'une `String` sans `clone()` ; et elle n'est pas libérée, le thread s'en sert encore.\n\n**À retenir :** après `move`, le thread est propriétaire ; la valeur vit aussi longtemps que lui."
+      }
+    ],
+    "indices": [
+      "Compare le type de `prenom` et celui de `age`.",
+      "`move` déplace les valeurs non copiables et copie les types `Copy` ; sans `move`, la closure emprunte."
+    ],
+    "correction": "- La ligne A marche car `age` (`i32`) est **copié** par `move` ; `prenom` (`String`) est **déplacé**.\n- Utiliser `prenom` après le `spawn` : erreur *borrow of moved value*.\n- Sans `move` : erreur *closure may outlive the current function* (le thread emprunterait des variables de `main`).\n- Après le `spawn`, c'est le **thread** qui possède la `String`."
+  },
+  {
+    "id": "scope-et-morceaux",
+    "titre": "Threads à portée et morceaux",
+    "difficulte": 2,
+    "enonce": "On additionne des notes par morceaux de 3, un thread par morceau.\n\n```rust\nuse std::thread;\n\nfn main() {\n    let notes = [12, 5, 18, 9, 14, 7, 20, 3];\n    let sommes: Vec<i32> = thread::scope(|s| {\n        let handles: Vec<_> = notes\n            .chunks(3)\n            .map(|morceau| s.spawn(move || morceau.iter().sum::<i32>()))\n            .collect();\n        handles.into_iter().map(|h| h.join().unwrap()).collect()\n    });\n    println!(\"{sommes:?}\");\n    println!(\"notes encore là : {}\", notes.len());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Combien de threads `s.spawn` lance-t-il ?",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Règle :** `chunks(n)` découpe une liste en morceaux de `n` éléments ; le **dernier** morceau est plus court s'il ne reste pas assez d'éléments.\n\n**Pas à pas :** 8 notes, morceaux de 3 :\n\n| Morceau | Contenu |\n|---|---|\n| 1 | `[12, 5, 18]` |\n| 2 | `[9, 14, 7]` |\n| 3 | `[20, 3]` |\n\nUn `s.spawn` par morceau : **3** threads.\n\n**Pièges :** 2 (8 / 3 arrondi vers le bas) oublie le dernier morceau incomplet ; 8 confond avec le nombre de notes.\n\n**À retenir :** nombre de morceaux = nombre d'éléments divisé par `n`, arrondi **vers le haut**."
+      },
+      {
+        "intitule": "Qu'affiche la première ligne ?",
+        "type": "choix",
+        "choix": [
+          "`[35, 30, 23]`",
+          "`[35, 30, 20]`",
+          "`[35, 30, 23]`, mais dans un ordre qui peut changer",
+          "`[88]`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** chaque thread renvoie la somme de son morceau ; la deuxième passe fait les `join` **dans l'ordre des morceaux**, et le bloc `scope` renvoie le `Vec` obtenu.\n\n**Pas à pas :**\n\n| Morceau | Calcul | Somme |\n|---|---|---|\n| `[12, 5, 18]` | 12 + 5 + 18 | 35 |\n| `[9, 14, 7]` | 9 + 14 + 7 | 30 |\n| `[20, 3]` | 20 + 3 | 23 |\n\nLa dernière expression du `scope` est ce `Vec` : `sommes = [35, 30, 23]`, toujours dans cet ordre.\n\n**Pourquoi les autres réponses sont fausses :** `20` oublie la note 3 du dernier morceau ; l'ordre ne varie pas (les `join` suivent l'ordre des tickets) ; `[88]` est la somme totale, pas une somme par morceau.\n\n**À retenir :** `chunks` + un thread par morceau + `join` dans l'ordre = un résultat par morceau, dans l'ordre des morceaux."
+      },
+      {
+        "intitule": "Pourquoi ces threads peuvent-ils emprunter `notes`, sans `Arc` ni copie ?",
+        "type": "choix",
+        "choix": [
+          "`thread::scope` garantit que tous ses threads sont finis à la sortie du bloc, donc `notes` vit plus longtemps qu'eux",
+          "Parce que les tableaux sont toujours partagés entre threads",
+          "Parce que `s.spawn` copie `notes` dans chaque thread",
+          "Parce que les threads ne font que lire"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** avec `thread::scope`, les threads sont **attendus à la sortie du bloc** (même ceux qu'on n'aurait pas `join` à la main). Le compilateur sait donc qu'ils ne survivront pas aux variables locales : ils peuvent les emprunter.\n\n**Pas à pas :**\n\n1. `notes` est créé dans `main`, **avant** le `scope`.\n2. Les threads empruntent des morceaux de `notes`.\n3. À la sortie de `thread::scope(...)`, tous les threads sont finis.\n4. `notes` n'est détruit qu'à la fin de `main` : il vit bien plus longtemps que les threads.\n\n**Pourquoi les autres réponses sont fausses :** un tableau n'a rien de spécial ; il n'y a aucune copie ; et « seulement lire » ne suffit pas : avec `thread::spawn`, même un emprunt en lecture est refusé, car le thread pourrait survivre à `main`.\n\n**À retenir :** `thread::scope` = des threads qui peuvent **emprunter** des variables locales."
+      },
+      {
+        "intitule": "Que copie le `move` de `move || morceau.iter().sum::<i32>()` ?",
+        "type": "choix",
+        "choix": [
+          "La référence `morceau` (un `&[i32]`) : les nombres restent à leur place dans `notes`",
+          "Les nombres du morceau",
+          "Tout le tableau `notes`",
+          "Rien : `move` est interdit dans un `scope`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `chunks` ne copie rien : chaque morceau est un **emprunt** `&[i32]` d'une partie du tableau. Une référence est un type copiable : `move` copie la référence, pas les données.\n\n**Pas à pas :** pour le 1er morceau, `morceau` est une référence vers les cases `12, 5, 18` de `notes`. Le `move` met une copie de cette référence (une adresse et une longueur) dans le thread. Le thread lit les nombres directement dans `notes`.\n\n**Pourquoi les autres réponses sont fausses :** les nombres ne bougent pas ; `notes` n'est pas déplacé (on peut encore l'utiliser après) ; et `move` est permis dans un `scope`.\n\n**À retenir :** dans un `scope`, `move` sur une référence copie seulement la référence."
+      },
+      {
+        "intitule": "La dernière ligne lit `notes.len()` après le `scope`. Est-ce permis ?",
+        "type": "choix",
+        "choix": [
+          "Oui : `notes` n'a été qu'emprunté et les threads sont finis ; elle affiche `notes encore là : 8`",
+          "Non : `notes` a été déplacé dans les threads",
+          "Oui, mais elle affiche `notes encore là : 0`",
+          "Non : `chunks` a vidé le tableau"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un emprunt prend fin quand plus personne ne s'en sert. À la sortie du `scope`, tous les threads sont finis : leurs emprunts aussi.\n\n**Pas à pas :** `notes` appartient toujours à `main` ; il n'a jamais été déplacé ni modifié. `notes.len()` vaut 8.\n\n**Pourquoi les autres réponses sont fausses :** seules des références ont été données aux threads ; `chunks` lit sans rien retirer.\n\n**À retenir :** après un `scope`, les données empruntées par les threads sont de nouveau libres d'usage."
+      }
+    ],
+    "indices": [
+      "Écris les morceaux donnés par `chunks(3)` sur 8 éléments.",
+      "`scope` attend ses threads à la sortie du bloc ; chaque morceau est un emprunt `&[i32]`."
+    ],
+    "correction": "- `chunks(3)` donne `[12, 5, 18]`, `[9, 14, 7]`, `[20, 3]` : **3** threads.\n- Affichage : **`[35, 30, 23]`**, toujours dans cet ordre, puis `notes encore là : 8`.\n- Les threads peuvent emprunter `notes` car `thread::scope` les attend tous à la sortie du bloc.\n- `move` copie seulement la **référence** `morceau`."
+  },
+  {
+    "id": "canal-producteurs",
+    "titre": "Un canal, trois producteurs",
+    "difficulte": 2,
+    "enonce": "Trois threads envoient chacun deux nombres dans le même canal. La ligne repérée `// A` compte beaucoup.\n\n```rust\nuse std::sync::mpsc;\nuse std::thread;\n\nfn main() {\n    let (tx, rx) = mpsc::channel();\n    for id in 1..=3 {\n        let tx = tx.clone();\n        thread::spawn(move || {\n            for k in 0..2 {\n                tx.send(id * 10 + k).unwrap();\n            }\n        });\n    }\n    drop(tx); // A\n    let mut recus: Vec<i32> = rx.iter().collect();\n    recus.sort();\n    println!(\"{} messages : {recus:?}\", recus.len());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Combien d'émetteurs (`Sender`) sont créés en tout, l'original compris ?",
+        "type": "nombre",
+        "reponse": 4,
+        "explication": "**Règle :** `mpsc::channel()` crée **un** émetteur et un récepteur ; chaque `tx.clone()` crée un émetteur de plus.\n\n**Pas à pas :**\n\n| Moment | Émetteurs créés |\n|---|---|\n| `mpsc::channel()` | 1 (le `tx` de `main`) |\n| tour `id = 1` : `tx.clone()` | 2 |\n| tour `id = 2` | 3 |\n| tour `id = 3` | 4 |\n\n**Piège :** répondre 3 en oubliant l'original de `main`. C'est justement lui qu'il faut détruire à la ligne A.\n\n**À retenir :** un `tx.clone()` par producteur, **plus** l'original de `main`."
+      },
+      {
+        "intitule": "Qu'affiche ce programme ?",
+        "type": "choix",
+        "choix": [
+          "`6 messages : [10, 11, 20, 21, 30, 31]`",
+          "`3 messages : [10, 20, 30]`",
+          "`6 messages : [0, 1, 10, 11, 20, 21]`",
+          "`6 messages`, avec un ordre qui change à chaque lancement"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `rx.iter().collect()` lit **tous** les messages jusqu'à la fermeture du canal ; `sort()` les range ensuite par ordre croissant.\n\n**Pas à pas :** chaque thread envoie `id * 10 + k` pour `k = 0` puis `k = 1`.\n\n| `id` | messages |\n|---|---|\n| 1 | 10, 11 |\n| 2 | 20, 21 |\n| 3 | 30, 31 |\n\n6 messages reçus dans un ordre qui varie, puis triés : `[10, 11, 20, 21, 30, 31]`.\n\n**Pourquoi les autres réponses sont fausses :** chaque thread envoie **deux** messages (boucle `0..2`) ; `id` commence à 1 (`1..=3`), donc pas de 0 ni de 1 ; et le `sort()` rend l'ordre fixe.\n\n**À retenir :** lire jusqu'à la fermeture, puis trier = un résultat stable."
+      },
+      {
+        "intitule": "On supprime la ligne A (`drop(tx)`). Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Le programme reste bloqué : l'émetteur de `main` existe encore, donc le canal ne se ferme jamais et `rx.iter()` attend pour toujours",
+          "Erreur de compilation : `tx` n'est plus utilisé",
+          "Rien ne change : les threads ferment le canal en finissant",
+          "Le programme affiche `0 messages : []`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un canal se ferme quand **tous** les émetteurs sont détruits. `rx.iter()` s'arrête seulement à la fermeture (canal fermé **et** vide).\n\n**Pas à pas sans la ligne A :**\n\n1. Les 3 threads envoient leurs messages, finissent, et leurs 3 clones sont détruits.\n2. Il reste 1 émetteur vivant : le `tx` de `main`, qui ne sera détruit qu'à la fin de `main`.\n3. `rx.iter()` a lu les 6 messages et attend le suivant… qui ne viendra jamais. `main` ne finit jamais, donc son `tx` n'est jamais détruit : blocage.\n\n**Pourquoi les autres réponses sont fausses :** garder une variable sans s'en servir n'est pas une erreur ; les threads ne détruisent que **leurs** clones ; et les messages arrivent bien, c'est la fin du canal qui manque.\n\n**À retenir :** après avoir distribué les clones, `drop(tx)` sur l'original de `main`."
+      },
+      {
+        "intitule": "Sans le `sort()`, qu'est-ce qui reste garanti dans `recus` ?",
+        "type": "choix",
+        "choix": [
+          "`10` arrive avant `11` (même producteur, file dans l'ordre d'arrivée), mais l'ordre entre producteurs change",
+          "Rien du tout : même `11` peut arriver avant `10`",
+          "Toujours l'ordre `10, 11, 20, 21, 30, 31`",
+          "Les messages du thread `id = 1` arrivent toujours en premier"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un canal est une file : les messages sortent **dans l'ordre où ils sont entrés**. Un seul thread envoie toujours ses messages dans l'ordre de son code ; entre plusieurs threads, l'ordre dépend du système.\n\n**Pas à pas :** le thread 1 fait `send(10)` **puis** `send(11)` : 10 entre dans la file avant 11, donc sort avant. Mais le thread 3 peut envoyer 30 avant que le thread 1 n'ait envoyé 10. Un ordre possible : `[20, 30, 10, 21, 11, 31]`.\n\n**Pourquoi les autres réponses sont fausses :** l'ordre d'un même producteur est garanti ; mais l'ordre entre producteurs ne l'est pas (le thread 1 n'est pas forcément le plus rapide).\n\n**À retenir :** un seul producteur = ordre garanti ; plusieurs producteurs = on trie."
+      },
+      {
+        "intitule": "Quel est le nom du type du bout `rx` (sans ce qui est entre chevrons) ?",
+        "type": "texte",
+        "reponse": [
+          "Receiver",
+          "Receiver<i32>",
+          "mpsc::Receiver",
+          "mpsc::Receiver<i32>",
+          "std::sync::mpsc::Receiver",
+          "std::sync::mpsc::Receiver<i32>"
+        ],
+        "explication": "**Règle :** `mpsc::channel()` renvoie un couple `(Sender<T>, Receiver<T>)` : l'émetteur pour `send`, le récepteur pour `recv` ou `iter`.\n\n**Pas à pas :** `let (tx, rx) = mpsc::channel();` : `tx` est le `Sender`, `rx` le `Receiver`. Le type des messages (`i32`) est deviné grâce au `send` et au `Vec<i32>`.\n\n**Piège :** `mpsc` veut dire *multiple producers, single consumer* : on clone les `Sender`, mais il n'y a qu'**un** `Receiver`.\n\n**À retenir :** `tx` = `Sender` (plusieurs), `rx` = `Receiver` (un seul)."
+      }
+    ],
+    "indices": [
+      "Compte les émetteurs vivants à chaque étape : le canal se ferme quand il n'y en a plus.",
+      "Un canal garde l'ordre d'envoi d'un même thread, pas l'ordre entre threads."
+    ],
+    "correction": "- **4** émetteurs : l'original + 3 clones.\n- Affichage : **`6 messages : [10, 11, 20, 21, 30, 31]`**.\n- Sans `drop(tx)`, l'émetteur de `main` garde le canal ouvert : `rx.iter()` attend pour toujours.\n- Sans tri, seul l'ordre des messages d'un **même** producteur est garanti.\n- `rx` est un **`Receiver<i32>`**."
+  },
+  {
+    "id": "canal-borne-chaine",
+    "titre": "Canaux bornés en chaîne",
+    "difficulte": 2,
+    "enonce": "**Programme 1** : une chaîne à deux étapes, reliée par des canaux bornés.\n\n```rust\nuse std::sync::mpsc;\nuse std::thread;\n\nfn main() {\n    let (tx_nombres, rx_nombres) = mpsc::sync_channel(2);\n    let (tx_carres, rx_carres) = mpsc::sync_channel(0);\n\n    let producteur = thread::spawn(move || {\n        for n in 1..=4 {\n            tx_nombres.send(n).unwrap();\n        }\n    });\n\n    let calculateur = thread::spawn(move || {\n        for n in rx_nombres {\n            tx_carres.send(n * n).unwrap();\n        }\n    });\n\n    let carres: Vec<i32> = rx_carres.iter().collect();\n    producteur.join().unwrap();\n    calculateur.join().unwrap();\n    println!(\"{carres:?}\");\n}\n```\n\n**Programme 2** : tout se passe dans `main`.\n\n```rust\nuse std::sync::mpsc;\n\nfn main() {\n    let (tx, rx) = mpsc::sync_channel(0);\n    tx.send(1).unwrap();\n    println!(\"{}\", rx.recv().unwrap());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche le programme 1 ?",
+        "type": "choix",
+        "choix": [
+          "`[1, 4, 9, 16]`",
+          "`[1, 2, 3, 4]`",
+          "`[1, 4]`, car le premier canal ne garde que 2 messages",
+          "Les quatre carrés, dans un ordre qui change à chaque lancement"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un canal borné limite le nombre de messages **en attente**, pas le nombre total de messages. Avec un seul producteur par canal, l'ordre est garanti.\n\n**Pas à pas :**\n\n1. Le producteur envoie 1, 2, 3, 4 dans le premier canal.\n2. Le calculateur lit chaque nombre et envoie son carré : 1, 4, 9, 16.\n3. `main` lit le second canal jusqu'à sa fermeture : `[1, 4, 9, 16]`.\n\n**Pourquoi les autres réponses sont fausses :** `[1, 2, 3, 4]` oublie le calcul ; la capacité 2 freine le producteur sans rien perdre ; et chaque canal n'a qu'un producteur, donc pas de mélange.\n\n**À retenir :** la capacité d'un `sync_channel` freine, elle ne coupe rien."
+      },
+      {
+        "intitule": "Au plus, combien de nombres peuvent attendre dans le premier canal ?",
+        "type": "nombre",
+        "reponse": 2,
+        "explication": "**Règle :** `mpsc::sync_channel(n)` garde **au plus `n` messages en attente** (envoyés mais pas encore reçus).\n\n**Pas à pas :** le premier canal est créé avec `sync_channel(2)` : au plus 2 nombres attendent que le calculateur les lise.\n\n**Piège :** répondre 4 (le nombre total de messages) : ils passent tous, mais jamais plus de 2 à la fois dans la file.\n\n**À retenir :** le nombre entre parenthèses est la taille maximale de la file d'attente."
+      },
+      {
+        "intitule": "Le producteur veut envoyer `3` alors que `1` et `2` attendent encore. Que fait `tx_nombres.send(3)` ?",
+        "type": "choix",
+        "choix": [
+          "Il attend que le calculateur retire un message, puis il envoie `3`",
+          "Il renvoie `Err` et `3` est perdu",
+          "Il remplace le plus ancien message",
+          "Il ajoute `3` quand même : la limite n'est qu'un conseil"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** sur un `sync_channel` plein, `send` **attend** (le thread est mis en pause) jusqu'à ce qu'il y ait de la place.\n\n**Pas à pas :**\n\n| Action | File | Producteur |\n|---|---|---|\n| envoie 1 | `[1]` | continue |\n| envoie 2 | `[1, 2]` | continue (file pleine) |\n| veut envoyer 3 | `[1, 2]` | **attend** |\n| le calculateur reçoit 1 | `[2]` | se débloque, envoie 3 → `[2, 3]` |\n\n**Pourquoi les autres réponses sont fausses :** rien n'est perdu ni remplacé ; et la limite est réelle, c'est tout l'intérêt (freiner un producteur trop rapide).\n\n**À retenir :** file pleine → `send` attend ; c'est ce qui freine le producteur."
+      },
+      {
+        "intitule": "Comment la boucle `for n in rx_nombres` du calculateur s'arrête-t-elle ?",
+        "type": "choix",
+        "choix": [
+          "Le producteur finit, `tx_nombres` est détruit : une fois vide, le canal est fermé et la boucle s'arrête",
+          "Au bout de 4 tours, car le canal sait combien de messages arriveront",
+          "Elle ne s'arrête jamais : il faudrait `drop(rx_nombres)`",
+          "Quand `main` appelle `producteur.join()`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `for x in rx` lit jusqu'à la **fermeture** : tous les émetteurs détruits et file vide. Dans une chaîne, la fermeture se **propage** d'une étape à l'autre.\n\n**Pas à pas :**\n\n1. Le producteur envoie 4 nombres et sa closure se termine : `tx_nombres` (déplacé dedans) est détruit.\n2. Le calculateur vide le premier canal, puis sa boucle s'arrête.\n3. Son thread finit : `tx_carres` est détruit, le second canal se ferme.\n4. `rx_carres.iter()` dans `main` s'arrête à son tour.\n\n**Pourquoi les autres réponses sont fausses :** le canal ne connaît pas le nombre de messages à l'avance ; c'est l'**émetteur** qu'il faut détruire, pas le récepteur ; et le `join` vient après, il n'a aucun effet sur la boucle.\n\n**À retenir :** chaque `tx` déplacé dans un thread est détruit à la fin du thread : la chaîne se ferme toute seule, en cascade."
+      },
+      {
+        "intitule": "Que fait le programme 2 ?",
+        "type": "choix",
+        "choix": [
+          "Il reste bloqué sur `send` : avec une capacité 0, `send` attend que quelqu'un reçoive, et le seul receveur est `main` lui-même",
+          "Il affiche `1`",
+          "Erreur de compilation : la capacité doit valoir au moins 1",
+          "`send` renvoie `Err`, et le `unwrap` fait paniquer"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `sync_channel(0)` est un **rendez-vous** : chaque `send` attend que le récepteur soit en train de recevoir. L'envoi et la réception doivent donc se faire dans des threads **différents**.\n\n**Pas à pas :**\n\n1. `main` appelle `tx.send(1)` : il attend qu'un `recv` prenne le message.\n2. Le seul `recv` est à la ligne suivante, dans `main`… qui est bloqué sur `send`.\n3. Personne ne reçoit jamais : le programme gèle.\n\n**Pourquoi les autres réponses sont fausses :** une capacité 0 est permise ; `send` ne renvoie `Err` que si le récepteur est détruit, or `rx` existe ; et rien ne s'affiche.\n\n**À retenir :** avec un canal borné (surtout de capacité 0), envoie et reçois dans deux threads différents."
+      }
+    ],
+    "indices": [
+      "La capacité d'un `sync_channel` limite la file d'attente, pas le nombre total de messages.",
+      "Une boucle `for x in rx` s'arrête quand tous les émetteurs ont disparu ; capacité 0 = rendez-vous entre deux threads."
+    ],
+    "correction": "- Programme 1 : **`[1, 4, 9, 16]`**, dans l'ordre.\n- Au plus **2** nombres attendent dans le premier canal.\n- File pleine : `send(3)` **attend** que le calculateur retire un message.\n- La boucle du calculateur s'arrête quand `tx_nombres` est détruit (fin du producteur) ; la fermeture se propage au second canal.\n- Programme 2 : **bloqué** sur `send`, car avec `sync_channel(0)` personne d'autre ne reçoit."
+  },
+  {
+    "id": "arc-mutex",
+    "titre": "Un compteur partagé avec Arc<Mutex<T>>",
+    "difficulte": 2,
+    "enonce": "Trois threads ajoutent 2 au même compteur, 500 fois chacun.\n\n```rust\nuse std::sync::{Arc, Mutex};\nuse std::thread;\n\nfn main() {\n    let compteur = Arc::new(Mutex::new(0));\n    let mut handles = Vec::new();\n\n    for _ in 0..3 {\n        let compteur = Arc::clone(&compteur);\n        handles.push(thread::spawn(move || {\n            for _ in 0..500 {\n                *compteur.lock().unwrap() += 2;\n            }\n        }));\n    }\n\n    for handle in handles {\n        handle.join().unwrap();\n    }\n\n    println!(\"propriétaires : {}\", Arc::strong_count(&compteur));\n    let total = Arc::try_unwrap(compteur).unwrap().into_inner().unwrap();\n    println!(\"total : {total}\");\n}\n```",
+    "questions": [
+      {
+        "intitule": "Que vaut `total` ?",
+        "type": "nombre",
+        "reponse": 3000,
+        "explication": "**Règle :** chaque `+= 2` se fait **sous verrou** : un seul thread à la fois modifie le nombre, aucun ajout n'est perdu.\n\n**Pas à pas :** 3 threads × 500 tours × 2 = 3 000. Le résultat est le même à chaque lancement, car tous les threads sont attendus (`join`) avant la lecture.\n\n**Pièges :** 1 500 (oublier un facteur) ; une valeur plus petite qui changerait d'un lancement à l'autre : c'est ce qui arriverait **sans** `Mutex`, et Rust le refuserait.\n\n**À retenir :** `Mutex` + `join` de tous les threads = un total juste et toujours le même."
+      },
+      {
+        "intitule": "Quel nombre la ligne `propriétaires : …` affiche-t-elle ?",
+        "type": "nombre",
+        "reponse": 1,
+        "explication": "**Règle :** `Arc::clone` ajoute un propriétaire (le compteur de l'`Arc` augmente) ; chaque `Arc` détruit en retire un.\n\n**Pas à pas :**\n\n| Étape | Propriétaires |\n|---|---|\n| `Arc::new(...)` | 1 (`main`) |\n| 3 `Arc::clone` déplacés dans les threads | jusqu'à 4 |\n| chaque thread finit : son `Arc` est détruit | 3, 2, puis 1 |\n| après les 3 `join` | **1** |\n\nAprès les `join`, tous les threads sont finis : il ne reste que l'`Arc` de `main`.\n\n**Piège :** répondre 4 : c'est le maximum pendant que les threads tournent, pas la valeur après les `join`.\n\n**À retenir :** un `Arc` déplacé dans un thread est détruit à la fin de ce thread."
+      },
+      {
+        "intitule": "Quand le verrou est-il relâché dans `*compteur.lock().unwrap() += 2;` ?",
+        "type": "choix",
+        "choix": [
+          "À la fin de cette instruction : le garde est un temporaire, détruit tout de suite",
+          "À la fin de la boucle `for _ in 0..500`",
+          "À la fin du thread",
+          "Jamais tout seul : il faut appeler `unlock()`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `lock()` rend un **garde** (`MutexGuard`) ; le verrou est relâché quand ce garde est **détruit**. Un garde qui n'est rangé dans aucune variable est un temporaire, détruit à la fin de l'instruction.\n\n**Pas à pas :**\n\n1. `compteur.lock().unwrap()` : prend le verrou, donne un garde temporaire.\n2. `*garde += 2` : modifie le nombre protégé.\n3. `;` : fin de l'instruction, le garde est détruit, le verrou est relâché.\n\nChaque tour de boucle reprend donc le verrou, puis le rend : les trois threads se le passent au fil des tours.\n\n**Pourquoi les autres réponses sont fausses :** le garde ne vit pas jusqu'à la fin de la boucle ni du thread (il faudrait le ranger dans une variable pour ça) ; et il n'existe pas de `unlock()` en Rust.\n\n**À retenir :** verrou relâché = garde détruit ; sans variable, c'est à la fin de la ligne."
+      },
+      {
+        "intitule": "Pourquoi faut-il faire tous les `join` avant `Arc::try_unwrap(compteur)` ?",
+        "type": "choix",
+        "choix": [
+          "`try_unwrap` ne réussit que s'il reste un seul propriétaire ; un thread pas encore fini peut encore tenir son `Arc`, et on obtiendrait `Err`",
+          "Parce que `try_unwrap` a besoin de verrouiller le `Mutex`",
+          "Pour que `into_inner` sache combien de threads ont tourné",
+          "Ce n'est pas nécessaire : `try_unwrap` attend les threads tout seul"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `Arc::try_unwrap(a)` rend `Ok(contenu)` **seulement** si `a` est le dernier propriétaire ; sinon `Err` (et le `unwrap` qui suit paniquerait).\n\n**Pas à pas :**\n\n1. Après les 3 `join`, les threads sont finis : leurs `Arc` sont détruits, `main` est seul (1 propriétaire).\n2. `Arc::try_unwrap(compteur)` → `Ok(Mutex)`, premier `unwrap` → le `Mutex`.\n3. `.into_inner()` détruit le `Mutex` et rend le nombre (dans un `Result`), second `unwrap` → 3000.\n\nSans les `join`, un thread encore en cours garde son `Arc` : 2 propriétaires ou plus → `Err`.\n\n**Pourquoi les autres réponses sont fausses :** `try_unwrap` ne verrouille rien et n'attend personne : il regarde juste le nombre de propriétaires.\n\n**À retenir :** `join` d'abord, puis `Arc::try_unwrap(x).unwrap().into_inner().unwrap()`."
+      },
+      {
+        "intitule": "Si un thread paniquait pendant qu'il tient le verrou, que renverraient les `lock()` suivants ?",
+        "type": "choix",
+        "choix": [
+          "`Err` : le `Mutex` est empoisonné",
+          "`Ok`, avec la valeur remise à 0",
+          "Rien : ils attendraient pour toujours",
+          "`Ok`, comme si de rien n'était"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** si un thread panique **en tenant le verrou**, le `Mutex` est marqué **empoisonné** : la donnée a peut-être été laissée à moitié modifiée. Les `lock()` suivants renvoient alors `Err`.\n\n**Pas à pas :** le thread panique au milieu de sa modification ; son garde est détruit pendant la panique, le verrou est relâché mais marqué empoisonné. Le prochain `lock()` rend `Err`, et notre `.unwrap()` fait paniquer ce thread aussi.\n\n**Pourquoi les autres réponses sont fausses :** la valeur n'est pas remise à zéro ; le verrou est bien relâché (pas d'attente sans fin) ; et Rust ne fait pas comme si rien ne s'était passé : il prévient.\n\n**À retenir :** `lock()` renvoie un `Result` à cause de l'empoisonnement ; d'où `lock().unwrap()`."
+      }
+    ],
+    "indices": [
+      "Compte les ajouts : threads × tours × valeur ajoutée.",
+      "Un garde sans variable meurt à la fin de la ligne ; un `Arc` déplacé dans un thread meurt avec le thread."
+    ],
+    "correction": "- `total` = 3 × 500 × 2 = **3000**.\n- Après les `join`, il reste **1** propriétaire (`main`).\n- Le verrou est relâché à la fin de l'instruction (garde temporaire).\n- `try_unwrap` exige un seul propriétaire : il faut donc avoir attendu tous les threads.\n- Un thread qui panique en tenant le verrou **empoisonne** le `Mutex` : les `lock()` suivants rendent `Err`."
+  },
+  {
+    "id": "rwlock-annuaire",
+    "titre": "Plusieurs lecteurs, un seul écrivain",
+    "difficulte": 2,
+    "enonce": "Un annuaire partagé entre threads garde ses noms dans un `RwLock`.\n\n```rust\nuse std::sync::{Arc, RwLock};\nuse std::thread;\n\nstruct Annuaire {\n    noms: RwLock<Vec<String>>,\n}\n\nimpl Annuaire {\n    fn ajouter(&self, nom: &str) {\n        self.noms.write().unwrap().push(nom.to_string());\n    }\n\n    fn nombre(&self) -> usize {\n        self.noms.read().unwrap().len()\n    }\n}\n\nfn main() {\n    let annuaire = Arc::new(Annuaire { noms: RwLock::new(Vec::new()) });\n    let handles: Vec<_> = [\"Ada\", \"Linus\", \"Grace\"]\n        .into_iter()\n        .map(|nom| {\n            let annuaire = Arc::clone(&annuaire);\n            thread::spawn(move || annuaire.ajouter(nom))\n        })\n        .collect();\n    for h in handles {\n        h.join().unwrap();\n    }\n    {\n        let a = annuaire.noms.read().unwrap();\n        let b = annuaire.noms.read().unwrap();\n        println!(\"{} {}\", a.len(), b.len());\n    }\n    println!(\"{}\", annuaire.nombre());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Que fait le bloc qui prend `a` puis `b` ?",
+        "type": "choix",
+        "choix": [
+          "Il affiche `3 3` : deux gardes de lecture peuvent exister en même temps",
+          "Il reste bloqué : le second `read()` attend que `a` soit relâché",
+          "Il affiche `3 0`",
+          "Erreur de compilation : on ne peut pas emprunter deux fois le même verrou"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un `RwLock` accepte **plusieurs lecteurs en même temps** (`read()`), ou **un seul écrivain** (`write()`).\n\n**Pas à pas :**\n\n1. Les 3 threads ont ajouté leur nom et sont finis (`join`) : le `Vec` contient 3 noms.\n2. `a = read()` : aucun écrivain, accepté.\n3. `b = read()` alors que `a` existe encore : un lecteur de plus, accepté.\n4. Les deux voient le même `Vec` : `3 3`. À l'accolade fermante, les deux gardes sont détruits.\n\n**Pourquoi les autres réponses sont fausses :** le blocage arriverait avec un `Mutex` (un seul accès à la fois) ou avec un `write()` ; les deux lectures voient la même donnée ; et le compilateur n'interdit rien, c'est le verrou qui gère à l'exécution.\n\n**À retenir :** `read()` + `read()` = permis en même temps ; c'est la différence avec un `Mutex`."
+      },
+      {
+        "intitule": "Pourquoi `ajouter` peut-elle modifier la liste alors qu'elle prend `&self` et non `&mut self` ?",
+        "type": "choix",
+        "choix": [
+          "Le `RwLock` donne de la mutabilité intérieure : `write()` rend un garde qui permet de modifier le `Vec` à travers `&self`",
+          "Parce que `Arc` rend son contenu modifiable",
+          "Parce que `push` ne modifie pas vraiment le `Vec`",
+          "C'est une erreur : il faudrait `&mut self`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un `RwLock` (comme un `Mutex`) permet de modifier une donnée à travers une simple référence partagée : c'est la **mutabilité intérieure**. Le verrou d'écriture garantit à l'exécution qu'on est seul à modifier.\n\n**Pas à pas :** `self.noms.write()` prend le verrou d'écriture et rend un garde ; `.unwrap()` sort le garde ; `.push(...)` modifie le `Vec` à travers ce garde ; le garde est détruit à la fin de la ligne.\n\n**Pourquoi les autres réponses sont fausses :** un `Arc` ne donne qu'un accès **partagé** (lecture) : sans verrou, impossible de modifier ; `push` modifie bien le `Vec` ; et le code compile.\n\n**À retenir :** donnée partagée entre threads et méthodes en `&self` → mets-la dans un `RwLock` ou un `Mutex`."
+      },
+      {
+        "intitule": "Un thread tient un garde de `read()`. Un autre thread appelle `write()`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "`write()` attend que tous les lecteurs aient relâché leur garde",
+          "`write()` passe tout de suite, et le lecteur voit la nouvelle valeur",
+          "`write()` renvoie `Err`",
+          "Le lecteur est interrompu pour laisser passer l'écrivain"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :**\n\n| Déjà pris | Nouveau `read()` | Nouveau `write()` |\n|---|---|---|\n| rien | accepté | accepté |\n| un ou plusieurs `read` | accepté | **attend** |\n| un `write` | attend | attend |\n\n**Pas à pas :** un lecteur est là, donc la ligne « un ou plusieurs `read` » s'applique : `write()` attend. Quand le dernier lecteur détruit son garde, l'écrivain obtient le verrou.\n\n**Pourquoi les autres réponses sont fausses :** un écrivain doit être seul, il ne peut pas passer pendant une lecture ; `Err` ne sert qu'à l'empoisonnement ; et personne n'est interrompu, on attend.\n\n**À retenir :** un écrivain attend que tous les lecteurs soient partis."
+      },
+      {
+        "intitule": "Dans quel ordre les trois noms sont-ils rangés dans le `Vec` ?",
+        "type": "choix",
+        "choix": [
+          "Ça dépend de l'ordre dans lequel les threads obtiennent le verrou d'écriture : il peut changer d'un lancement à l'autre",
+          "Toujours `Ada`, `Linus`, `Grace`",
+          "Toujours par ordre alphabétique",
+          "Toujours dans l'ordre inverse du lancement"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le système décide quand chaque thread s'exécute. Le premier à obtenir le verrou d'écriture fait son `push` en premier.\n\n**Pas à pas :** les trois threads sont lancés dans l'ordre `Ada`, `Linus`, `Grace`, mais rien n'oblige le thread d'`Ada` à prendre le verrou avant les autres. Le `Vec` peut valoir `[\"Linus\", \"Ada\", \"Grace\"]` un jour et `[\"Ada\", \"Grace\", \"Linus\"]` le lendemain. Seul le **nombre** (3) est garanti.\n\n**Pourquoi les autres réponses sont fausses :** l'ordre de lancement n'est pas l'ordre d'exécution ; et `push` ne trie rien.\n\n**À retenir :** plusieurs threads qui écrivent = ordre imprévisible ; ne compte que sur ce qui ne dépend pas de l'ordre (nombre, somme, ou liste triée)."
+      }
+    ],
+    "indices": [
+      "Relis le tableau « déjà pris / nouveau `read()` / nouveau `write()` ».",
+      "Le verrou permet de modifier à travers `&self` ; l'ordre des threads, lui, n'est jamais garanti."
+    ],
+    "correction": "- Le bloc affiche **`3 3`** : plusieurs lecteurs en même temps sont permis. Puis `nombre()` affiche `3`.\n- `ajouter` modifie à travers `&self` grâce à la **mutabilité intérieure** du `RwLock` (`write()`).\n- Un `write()` **attend** que tous les lecteurs aient relâché leur garde.\n- L'ordre des noms dans le `Vec` dépend des threads : il n'est pas garanti."
+  },
+  {
+    "id": "atomiques",
+    "titre": "Compter avec un atomique",
+    "difficulte": 3,
+    "enonce": "Quatre threads ajoutent `i * 10` à un total atomique, puis `main` ajoute encore 5.\n\n```rust\nuse std::sync::atomic::{AtomicUsize, Ordering};\nuse std::thread;\n\nfn main() {\n    let total = AtomicUsize::new(0);\n    let total_ref = &total;\n\n    thread::scope(|s| {\n        for i in 1..=4 {\n            s.spawn(move || {\n                total_ref.fetch_add(i * 10, Ordering::Relaxed);\n            });\n        }\n    });\n\n    let ancien = total.fetch_add(5, Ordering::Relaxed);\n    println!(\"ancien : {ancien}\");\n    println!(\"final : {}\", total.into_inner());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Quelle valeur la ligne `ancien : …` affiche-t-elle ?",
+        "type": "nombre",
+        "reponse": 100,
+        "explication": "**Règle :** `fetch_add(n, ordre)` ajoute `n` en une seule opération et **rend l'ancienne valeur** (celle d'avant l'ajout).\n\n**Pas à pas :**\n\n| Thread | `i` | ajoute |\n|---|---|---|\n| 1 | 1 | 10 |\n| 2 | 2 | 20 |\n| 3 | 3 | 30 |\n| 4 | 4 | 40 |\n\nLes ajouts arrivent dans n'importe quel ordre, mais une addition ne dépend pas de l'ordre : 10 + 20 + 30 + 40 = 100. À la sortie du `scope`, les threads sont finis : le total vaut 100. `total.fetch_add(5, ...)` rend **100** (l'ancienne valeur) et fait passer le total à 105.\n\n**Piège :** répondre 105 : c'est la nouvelle valeur, pas celle que rend `fetch_add`.\n\n**À retenir :** `fetch_add` rend la valeur d'**avant** l'ajout."
+      },
+      {
+        "intitule": "Quelle valeur la ligne `final : …` affiche-t-elle ?",
+        "type": "nombre",
+        "reponse": 105,
+        "explication": "**Règle :** `into_inner()` détruit l'atomique et rend son nombre ; c'est permis quand plus personne ne l'emprunte.\n\n**Pas à pas :** 100 après les threads, + 5 ajouté par `main` = 105. Les threads sont finis (sortie du `scope`) et `total_ref` ne sert plus : `total.into_inner()` rend 105.\n\n**À retenir :** à la fin, `into_inner()` sort le nombre d'un atomique."
+      },
+      {
+        "intitule": "Pourquoi passer par `total_ref` au lieu d'écrire `total.fetch_add(...)` dans la closure `move` ?",
+        "type": "choix",
+        "choix": [
+          "`move` déplacerait `total` (un atomique, pas copiable) dans le premier thread, et les suivants ne pourraient plus l'utiliser ; une référence, elle, se copie",
+          "Parce qu'un atomique ne peut pas être lu directement par son nom",
+          "Pour que le total reparte de zéro dans chaque thread",
+          "C'est seulement une question de style : les deux versions compilent"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `move` fait passer dans la closure **toutes** les variables qu'elle utilise. Un `AtomicUsize` n'est pas `Copy` : il serait **déplacé**. Une référence `&AtomicUsize`, elle, est copiable.\n\n**Pas à pas avec `total` directement :**\n\n1. Tour `i = 1` : `move` déplace `total` dans le 1er thread.\n2. Tour `i = 2` : `total` n'est plus là → erreur *use of moved value: `total`*.\n\n**Avec `total_ref` :** `let total_ref = &total;` est fait **avant** la boucle. Chaque `move` copie la référence ; `total` reste à sa place dans `main`, et tous les threads ajoutent au même compteur.\n\n**Pourquoi les autres réponses sont fausses :** on peut tout à fait utiliser `total` par son nom (on le fait après le `scope`) ; le total est partagé, pas recopié ; et la version avec `total` ne compile pas.\n\n**À retenir :** dans un `scope`, `move` + une référence préparée avant la boucle (`let r = &total;`)."
+      },
+      {
+        "intitule": "Et si on enlève `move` (en utilisant `total` directement) ?",
+        "type": "choix",
+        "choix": [
+          "Erreur : la closure emprunte `i`, qui disparaît à la fin de chaque tour de boucle ; il faut `move` pour que chaque thread ait sa copie de `i`",
+          "Ça compile et affiche le même résultat",
+          "Erreur : un atomique ne peut pas être emprunté",
+          "Ça compile, mais le total est faux"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** sans `move`, une closure **emprunte** toutes ses variables. Dans un `scope`, emprunter `total` est permis (il vit plus longtemps que les threads), mais pas `i`.\n\n**Pas à pas :**\n\n1. `i` n'existe que pendant **un tour** de la boucle `for`.\n2. Le thread lancé à ce tour peut tourner encore après la fin du tour (les threads ne sont attendus qu'à la sortie du `scope`).\n3. Il emprunterait donc un `i` déjà disparu : le compilateur refuse (*closure may outlive the current function, but it borrows `i`*) et propose `move`.\n\n**Pourquoi les autres réponses sont fausses :** emprunter l'atomique serait permis, c'est `i` qui pose problème ; et une erreur de compilation empêche tout résultat, juste ou faux.\n\n**À retenir :** une variable de boucle se **copie** dans le thread avec `move` ; la donnée partagée, elle, passe par une référence."
+      },
+      {
+        "intitule": "Dans les threads, on remplace `fetch_add` par `let v = total_ref.load(Ordering::Relaxed); total_ref.store(v + i * 10, Ordering::Relaxed);`. Que devient le résultat ?",
+        "type": "choix",
+        "choix": [
+          "Ça compile, mais un ajout peut être perdu : un autre thread peut passer entre `load` et `store`, le total peut donc être inférieur à 100",
+          "Toujours 100 : chaque opération est atomique",
+          "Erreur de compilation : `store` est interdit dans un thread",
+          "Toujours 0"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `load` et `store` sont chacun atomiques, mais **leur enchaînement ne l'est pas**. `fetch_add` fait lire + ajouter + écrire en **une seule** opération indivisible.\n\n**Pas à pas (un déroulement possible) :**\n\n| Moment | Thread 1 (`+10`) | Thread 2 (`+20`) | Total |\n|---|---|---|---|\n| 1 | `load` → 0 | | 0 |\n| 2 | | `load` → 0 | 0 |\n| 3 | `store(0 + 10)` | | 10 |\n| 4 | | `store(0 + 20)` | 20 |\n\nDeux ajouts, mais l'ajout de 10 est **perdu** : c'est exactement la course de données de la partie 1 du cours. Le compilateur ne voit rien d'interdit, c'est un bug de logique.\n\n**Pourquoi les autres réponses sont fausses :** que chaque opération soit atomique ne protège pas ce qui se passe **entre** les deux ; le code compile ; et le total n'est pas forcément 0.\n\n**À retenir :** jamais `load` puis `store` pour modifier un compteur partagé : `fetch_add`."
+      }
+    ],
+    "indices": [
+      "`fetch_add` rend l'ancienne valeur.",
+      "`move` déplace un atomique (pas `Copy`) mais copie une référence ; sans `move`, `i` serait emprunté."
+    ],
+    "correction": "- Après les threads : 10 + 20 + 30 + 40 = 100. `fetch_add(5)` rend **100** (ancienne valeur) ; `final` affiche **105**.\n- `total_ref` : `move` copie la référence ; avec `total`, l'atomique serait déplacé dans le premier thread (*use of moved value*).\n- Sans `move` : `i` serait emprunté alors qu'il disparaît à chaque tour (*closure may outlive…*).\n- `load` puis `store` : compile, mais des ajouts peuvent être perdus ; seul `fetch_add` est indivisible."
+  },
+  {
+    "id": "send-et-sync",
+    "titre": "Send et Sync : pourquoi le compilateur refuse",
+    "difficulte": 3,
+    "enonce": "On veut ajouter un élément à un panier depuis un autre thread.\n\n```rust\nuse std::cell::RefCell;\nuse std::rc::Rc;\nuse std::thread;\n\nfn main() {\n    let panier = Rc::new(RefCell::new(vec![1, 2]));\n    let copie = Rc::clone(&panier);\n    let h = thread::spawn(move || {\n        copie.borrow_mut().push(3);\n    });\n    h.join().unwrap();\n    println!(\"{:?}\", panier.borrow());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Ce programme compile-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Non : `Rc<RefCell<Vec<i32>>>` ne peut pas être envoyé à un autre thread",
+          "Oui, et il affiche `[1, 2, 3]`",
+          "Non : il manque `mut` devant `panier`",
+          "Oui, mais il panique car le `RefCell` est emprunté deux fois"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `thread::spawn` exige que tout ce qui part dans le thread soit `Send` (« peut être donné à un autre thread »). `Rc` n'est pas `Send`.\n\n**Pas à pas :**\n\n1. `move` met `copie`, un `Rc<RefCell<Vec<i32>>>`, dans la closure.\n2. `thread::spawn` vérifie que la closure est `Send`, donc que `copie` l'est.\n3. `Rc` ne l'est pas : erreur *`Rc<RefCell<Vec<i32>>>` cannot be sent between threads safely*.\n\n**Pourquoi les autres réponses sont fausses :** le refus arrive dès la compilation, rien ne s'exécute ; `mut` n'est pas nécessaire (`borrow_mut` passe par la mutabilité intérieure) ; et il n'y a pas de double emprunt ici.\n\n**À retenir :** « cannot be sent between threads safely » = un type non `Send` (souvent un `Rc`) part dans un thread."
+      },
+      {
+        "intitule": "Quel trait marqueur manque à `Rc` pour être donné à `thread::spawn` ?",
+        "type": "texte",
+        "reponse": [
+          "Send",
+          "std::marker::Send",
+          "marker::Send"
+        ],
+        "explication": "**Règle :**\n\n| Trait | Sens |\n|---|---|\n| `Send` | la valeur peut être **donnée** à un autre thread |\n| `Sync` | une **référence** `&T` peut être partagée entre threads |\n\n**Pas à pas :** ici, on **donne** `copie` (par `move`) au thread : c'est `Send` qui est demandé. Le message complet dit : *the trait `Send` is not implemented for `Rc<RefCell<Vec<i32>>>`*.\n\n**Piège :** répondre `Sync` : il concerne le partage d'une référence, pas le don d'une valeur.\n\n**À retenir :** donner à un thread → `Send` ; partager par référence → `Sync`."
+      },
+      {
+        "intitule": "Pourquoi `Rc` n'est-il pas `Send` ?",
+        "type": "choix",
+        "choix": [
+          "Son compteur de propriétaires est un nombre normal : deux threads qui clonent ou détruisent en même temps pourraient le fausser et libérer la mémoire trop tôt",
+          "Parce que sa donnée est rangée sur le tas",
+          "Parce qu'il ne peut contenir que des types copiables",
+          "Parce qu'il est trop lent pour les threads"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un `Rc` compte ses propriétaires avec un nombre ordinaire. Modifier ce nombre, c'est « lire, ajouter, écrire » : deux threads qui le font en même temps peuvent perdre une modification (partie 1 du cours).\n\n**Pas à pas :** `main` détruit son `Rc` pendant que le thread clone le sien. Les deux lisent 2, l'un écrit 1, l'autre écrit 3… Le compteur devient faux. S'il tombe à 0 trop tôt, la donnée est libérée alors qu'un `Rc` s'en sert encore. Pour l'éviter, Rust déclare `Rc` non `Send`.\n\n**Pourquoi les autres réponses sont fausses :** `Arc` aussi range sa donnée sur le tas, et il est `Send` ; `Rc` peut contenir n'importe quoi ; la vitesse n'a rien à voir, c'est une question de sûreté.\n\n**À retenir :** `Rc` = compteur non atomique = un seul thread ; `Arc` = compteur atomique."
+      },
+      {
+        "intitule": "Quelle correction marche ?",
+        "type": "choix",
+        "choix": [
+          "`Arc<Mutex<Vec<i32>>>`, avec `Arc::clone` et `copie.lock().unwrap().push(3)`",
+          "`Rc<Mutex<Vec<i32>>>`",
+          "`Arc<RefCell<Vec<i32>>>`",
+          "Ajouter `move` devant la closure"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** entre threads, `Arc` remplace `Rc` (partager la propriété) et `Mutex` remplace `RefCell` (modifier malgré le partage).\n\n**Pas à pas :**\n\n| Proposition | Problème |\n|---|---|\n| `Arc<Mutex<Vec<i32>>>` | aucun : compile et affiche `[1, 2, 3]` |\n| `Rc<Mutex<...>>` | le `Rc` n'est toujours pas `Send` |\n| `Arc<RefCell<...>>` | `RefCell` n'est pas `Sync`, donc un `Arc` qui le partage n'est pas `Send` |\n| ajouter `move` | il y est déjà ; le problème est le type, pas l'emprunt |\n\n**À retenir :** `Rc<RefCell<T>>` en mono-thread devient `Arc<Mutex<T>>` entre threads."
+      },
+      {
+        "intitule": "Laquelle de ces phrases est vraie ?",
+        "type": "choix",
+        "choix": [
+          "`Mutex<T>` est `Sync` dès que `T` est `Send` : c'est ce qui permet de le partager entre threads",
+          "`RefCell<T>` est `Sync`",
+          "Il faut écrire `impl Send for MaStructure` pour chaque structure envoyée à un thread",
+          "`Sync` veut dire qu'on peut donner la propriété d'une valeur à un autre thread"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `Send` et `Sync` sont des traits **marqueurs** (sans méthode), attribués **automatiquement** : un type les a si tous ses champs les ont.\n\n**Pas à pas, phrase par phrase :**\n\n- `Mutex<T>` est `Sync` si `T: Send` : **vrai**, le verrou fait passer un seul thread à la fois, donc partager `&Mutex<T>` est sûr.\n- `RefCell` n'est **pas** `Sync` : son compteur d'emprunts n'est pas protégé.\n- On n'écrit presque jamais `Send` à la main : le compilateur le déduit des champs.\n- « Donner la propriété », c'est `Send`, pas `Sync`.\n\n**À retenir :** `Send` = donner, `Sync` = partager par référence ; le compilateur les déduit tout seul."
+      }
+    ],
+    "indices": [
+      "Regarde le type de la valeur déplacée dans la closure du thread.",
+      "Le compteur d'un `Rc` n'est pas atomique ; entre threads, on utilise `Arc` et `Mutex`."
+    ],
+    "correction": "- Le programme **ne compile pas** : `Rc<RefCell<Vec<i32>>>` n'est pas **`Send`**.\n- `Rc` a un compteur non atomique : deux threads pourraient le fausser et libérer trop tôt.\n- Correction : **`Arc<Mutex<Vec<i32>>>`** (`Arc::clone`, puis `lock().unwrap().push(3)`), qui affiche `[1, 2, 3]`.\n- `Mutex<T>` est `Sync` si `T: Send` ; `RefCell` n'est pas `Sync` ; `Send` / `Sync` sont déduits automatiquement."
+  },
+  {
+    "id": "interblocage",
+    "titre": "Repérer et éviter un interblocage",
+    "difficulte": 3,
+    "enonce": "**Programme 1** : deux threads font des virements entre deux comptes.\n\n```rust\nuse std::sync::Mutex;\nuse std::thread;\n\nfn main() {\n    let comptes = [Mutex::new(100), Mutex::new(100)];\n\n    thread::scope(|s| {\n        s.spawn(|| {\n            for _ in 0..1000 {\n                let mut a = comptes[0].lock().unwrap();\n                let mut b = comptes[1].lock().unwrap();\n                *a -= 1;\n                *b += 1;\n            }\n        });\n        s.spawn(|| {\n            for _ in 0..1000 {\n                let mut b = comptes[1].lock().unwrap();\n                let mut a = comptes[0].lock().unwrap();\n                *b -= 1;\n                *a += 1;\n            }\n        });\n    });\n\n    println!(\"{} {}\", comptes[0].lock().unwrap(), comptes[1].lock().unwrap());\n}\n```\n\n**Programme 2** : un seul thread.\n\n```rust\nuse std::sync::Mutex;\n\nfn main() {\n    let m = Mutex::new(5);\n    let premier = m.lock().unwrap();\n    println!(\"premier = {premier}\");\n    let second = m.lock().unwrap(); // B\n    println!(\"second = {second}\");\n}\n```",
+    "questions": [
+      {
+        "intitule": "Que peut-il arriver au programme 1 ?",
+        "type": "choix",
+        "choix": [
+          "Il peut geler pour toujours : le 1er thread tient `comptes[0]` et attend `comptes[1]`, pendant que le 2e tient `comptes[1]` et attend `comptes[0]`",
+          "Il affiche toujours `100 100`",
+          "Il affiche un total faux, par exemple `99 100`",
+          "Erreur de compilation : on ne peut pas prendre deux verrous à la suite"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un **interblocage** (deadlock) est un cycle d'attente : chaque thread tient un verrou et attend celui que tient l'autre. Personne n'avance plus jamais.\n\n**Pas à pas (un déroulement possible) :**\n\n| Moment | Thread 1 | Thread 2 |\n|---|---|---|\n| 1 | prend `comptes[0]` | |\n| 2 | | prend `comptes[1]` |\n| 3 | veut `comptes[1]` → attend le 2 | |\n| 4 | | veut `comptes[0]` → attend le 1 |\n| 5 | attend toujours | attend toujours |\n\nAvec 1 000 tours chacun, ce croisement finit presque sûrement par arriver : le programme gèle et n'affiche rien.\n\n**Pourquoi les autres réponses sont fausses :** il ne finit pas toujours ; s'il finit, les deux `Mutex` empêchent toute perte (chaque virement retire 1 d'un côté et ajoute 1 de l'autre) ; et le compilateur ne détecte pas les interblocages.\n\n**À retenir :** deux threads qui prennent deux verrous dans un ordre **différent** = risque d'interblocage."
+      },
+      {
+        "intitule": "Quelle correction rend l'interblocage impossible ?",
+        "type": "choix",
+        "choix": [
+          "Dans le 2e thread, verrouiller aussi `comptes[0]` puis `comptes[1]` : le même ordre partout",
+          "Ajouter un `thread::sleep` entre les deux `lock()`",
+          "Remplacer `thread::scope` par `thread::spawn`",
+          "Échanger seulement les lignes `*b -= 1;` et `*a += 1;` du 2e thread"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** si tous les threads prennent les verrous **dans le même ordre** (par exemple le plus petit numéro d'abord), aucun cycle d'attente ne peut se former.\n\n**Pas à pas avec l'ordre corrigé :** le thread 2 commence aussi par `comptes[0]`. S'il le trouve pris, il attend **sans rien tenir**. Le thread 1, qui a `comptes[0]`, peut prendre `comptes[1]`, finir son virement et tout relâcher. Pas de cycle.\n\n**Pourquoi les autres réponses sont fausses :** un `sleep` change seulement les chances, pas le risque (et le cours interdit de synchroniser avec `sleep`) ; `thread::spawn` ne change pas l'ordre des verrous ; échanger les opérations ne change pas l'ordre de **verrouillage**.\n\n**À retenir :** plusieurs verrous → toujours dans le même ordre."
+      },
+      {
+        "intitule": "Une fois corrigé, que vaut `comptes[0]` à la fin ?",
+        "type": "nombre",
+        "reponse": 100,
+        "explication": "**Règle :** chaque virement retire 1 d'un compte et ajoute 1 à l'autre, sous verrou : aucun euro n'est créé ni perdu.\n\n**Pas à pas :**\n\n| Thread | Effet sur `comptes[0]` | Effet sur `comptes[1]` |\n|---|---|---|\n| 1 (1 000 tours) | − 1 000 | + 1 000 |\n| 2 (1 000 tours) | + 1 000 | − 1 000 |\n| total | 0 | 0 |\n\n`comptes[0]` = 100 − 1 000 + 1 000 = **100**, et `comptes[1]` aussi : le programme corrigé affiche `100 100`.\n\n**À retenir :** avec des verrous bien pris, le résultat ne dépend pas de l'ordre des threads."
+      },
+      {
+        "intitule": "Que fait le programme 2 à la ligne B ?",
+        "type": "choix",
+        "choix": [
+          "Il ne rend jamais la main : le thread attend un verrou qu'il tient lui-même (il faudrait `drop(premier)` avant)",
+          "Il affiche `second = 5`",
+          "Il affiche `second = 5` après une courte attente",
+          "Erreur de compilation : `m` est déjà emprunté"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un verrou reste pris tant que son garde existe. Reprendre le même `Mutex` sans avoir relâché le premier garde bloque le thread contre lui-même.\n\n**Pas à pas :**\n\n1. `premier = m.lock().unwrap()` : le verrou est pris, le garde `premier` existe encore.\n2. Ligne B : `m.lock()` attend que le verrou soit libre… mais c'est ce même thread qui le tient, et il est bloqué. La documentation de Rust dit seulement que ce second appel **ne rendra jamais la main** (en pratique : blocage).\n3. Correction : `drop(premier);` avant la ligne B.\n\n**Pourquoi les autres réponses sont fausses :** rien ne relâche `premier` avant B ; et `lock()` ne prend que `&self`, le compilateur accepte deux appels.\n\n**À retenir :** avant de reprendre un verrou, détruis le garde précédent (`drop` ou fin de bloc)."
+      },
+      {
+        "intitule": "Avec la règle `let (petit, grand) = (depuis.min(vers), depuis.max(vers));` du cours, quel inventaire est verrouillé en premier pour un déplacement de l'inventaire 3 vers l'inventaire 1 ?",
+        "type": "nombre",
+        "reponse": 1,
+        "explication": "**Règle :** on verrouille toujours le **plus petit numéro** en premier, quel que soit le sens du déplacement.\n\n**Pas à pas :** `depuis = 3`, `vers = 1`. `3.min(1) = 1` et `3.max(1) = 3` : `petit = 1`, `grand = 3`. On verrouille l'inventaire **1**, puis le 3. Le sens de l'échange (de 3 vers 1) sert seulement ensuite, pour choisir la source et la cible.\n\n**Piège :** répondre 3 parce que c'est le compte de départ : verrouiller « le départ d'abord » est justement ce qui crée des interblocages quand deux threads échangent dans des sens opposés.\n\n**À retenir :** ordre de verrouillage = ordre des numéros, jamais le sens de l'opération."
+      }
+    ],
+    "indices": [
+      "Dessine un tableau : qui tient quel verrou, qui attend quoi.",
+      "Même ordre de verrouillage partout ; un garde encore vivant garde le verrou."
+    ],
+    "correction": "- Programme 1 : les deux threads verrouillent dans un ordre **inverse** → risque d'**interblocage** (le programme gèle).\n- Correction : le même ordre partout (`comptes[0]` puis `comptes[1]`). Résultat : `comptes[0]` = **100** (et `100 100` affiché).\n- Programme 2 : le second `lock()` ne rend jamais la main, car `premier` tient encore le verrou ; il faut `drop(premier)` avant.\n- Avec `min` / `max`, un déplacement de 3 vers 1 verrouille d'abord l'inventaire **1**."
+  },
+  {
+    "id": "choisir-son-outil",
+    "titre": "Choisir son outil et rendre la sortie stable",
+    "difficulte": 3,
+    "enonce": "Pour finir, des choix d'outils. D'abord ce programme :\n\n```rust\nuse std::thread;\n\nfn main() {\n    let handles: Vec<_> = (0..3)\n        .map(|id| thread::spawn(move || println!(\"fini {id}\")))\n        .collect();\n    for h in handles {\n        h.join().unwrap();\n    }\n}\n```",
+    "questions": [
+      {
+        "intitule": "Ce programme affiche-t-il toujours `fini 0`, `fini 1`, `fini 2`, dans cet ordre ?",
+        "type": "choix",
+        "choix": [
+          "Non : chaque thread affiche lui-même, et l'ordre dépend du système, même si les `join` sont faits dans l'ordre",
+          "Oui : les `join` sont faits dans l'ordre",
+          "Oui : les threads finissent dans l'ordre où ils sont lancés",
+          "Non : il n'affiche rien, car les threads sont coupés"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** l'ordre d'exécution des threads n'est pas garanti. Un `join` **attend** un thread, il ne choisit pas quand ce thread affiche.\n\n**Pas à pas :** les trois threads sont lancés (première passe) ; chacun fait son `println!` dès qu'il en a l'occasion, **avant** même que `main` n'arrive aux `join`. On peut lire `fini 1`, `fini 0`, `fini 2` un jour et un autre ordre le lendemain. Un test qui compare la sortie échouerait de temps en temps.\n\n**Pourquoi les autres réponses sont fausses :** les `join` arrivent trop tard pour fixer l'ordre ; l'ordre de lancement n'est pas l'ordre d'exécution ; et les `join` empêchent la coupure : les trois lignes s'affichent bien.\n\n**À retenir :** plusieurs threads qui affichent = ordre imprévisible."
+      },
+      {
+        "intitule": "Comment rendre la sortie toujours identique ?",
+        "type": "choix",
+        "choix": [
+          "Chaque thread renvoie `id` ; `main` fait les `join` dans l'ordre et affiche lui-même",
+          "Ajouter un `thread::sleep` dans chaque thread",
+          "Faire les `join` dans l'ordre inverse",
+          "Mettre le `println!` dans un `Mutex`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** les threads **calculent**, le thread principal **attend, met en ordre, puis affiche**.\n\n**Pas à pas :** la closure devient `move || id` ; puis `for h in handles { println!(\"fini {}\", h.join().unwrap()); }`. Les `join` suivent l'ordre du `Vec` : la sortie est toujours `fini 0`, `fini 1`, `fini 2`.\n\n**Pourquoi les autres réponses sont fausses :** un `sleep` ne garantit rien (le cours l'interdit pour synchroniser) ; l'ordre des `join` ne change pas le moment où les threads affichent ; un `Mutex` empêche deux affichages simultanés, mais ne fixe pas qui passe en premier.\n\n**À retenir :** pour une sortie stable, renvoie les résultats et affiche depuis `main`."
+      },
+      {
+        "intitule": "Un serveur veut seulement compter les requêtes traitées par tous ses threads. Quel outil choisir ?",
+        "type": "choix",
+        "choix": [
+          "Un `AtomicUsize` avec `fetch_add`",
+          "Un `Arc<RwLock<usize>>`",
+          "Un `mpsc::channel`",
+          "`thread::scope`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** pour un simple nombre ou un drapeau partagé, un **atomique** suffit : opérations indivisibles, sans verrou.\n\n**Pas à pas :** chaque requête fait `compteur.fetch_add(1, Ordering::Relaxed)`. Pas de verrou à prendre, pas de garde, aucun ajout perdu.\n\n**Pourquoi les autres réponses sont fausses :** un `RwLock` marcherait, mais c'est lourd pour un nombre, et ici on écrit à chaque requête (le `RwLock` sert quand on lit beaucoup et écrit peu) ; un canal sert à envoyer des messages, pas à tenir un total ; `thread::scope` sert à emprunter des variables locales, pas à compter.\n\n**À retenir :** un simple compteur partagé → atomique + `fetch_add`."
+      },
+      {
+        "intitule": "Un thread lit très vite un énorme fichier et envoie chaque ligne à un thread qui les analyse lentement. On ne veut pas remplir la mémoire. Quel outil ?",
+        "type": "choix",
+        "choix": [
+          "`mpsc::sync_channel(n)` : le lecteur attend dès que `n` lignes sont en attente",
+          "`mpsc::channel()`",
+          "`Arc<Mutex<Vec<String>>>`",
+          "`AtomicBool`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `mpsc::channel` n'a **pas de limite** : un producteur rapide peut y empiler des millions de messages. `sync_channel(n)` garde au plus `n` messages et fait attendre le producteur : il le **freine**.\n\n**Pas à pas :** avec `sync_channel(100)`, le lecteur envoie 100 lignes, puis chaque `send` attend que l'analyseur en retire une. En mémoire, jamais plus de 100 lignes en attente, et aucune n'est perdue.\n\n**Pourquoi les autres réponses sont fausses :** `channel()` laisse grossir la file sans fin ; un `Vec` partagé grossirait pareil, en plus d'obliger à verrouiller ; un `AtomicBool` ne transporte pas de lignes.\n\n**À retenir :** freiner un producteur trop rapide → canal borné `sync_channel(n)`."
+      },
+      {
+        "intitule": "rayon (`par_iter()`) accélère-t-il le téléchargement de 50 pages web ?",
+        "type": "choix",
+        "choix": [
+          "Non : rayon n'aide que pour du calcul ; télécharger, c'est surtout attendre le réseau",
+          "Oui, environ 50 fois plus vite",
+          "Oui, environ 7 fois plus vite sur 8 cœurs",
+          "Non, car `par_iter` change l'ordre des résultats"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** rayon répartit un **calcul** (travail du processeur) sur tous les cœurs. Paralléliser des **attentes** (réseau) ne sert à rien avec lui.\n\n**Pas à pas :** télécharger une page, c'est envoyer une demande puis attendre la réponse ; le processeur ne fait presque rien. Le gain « environ 7 fois sur 8 cœurs » du cours vaut pour un calcul lourd (par exemple un écart-type sur de gros tableaux), pas pour des attentes.\n\n**Pourquoi les autres réponses sont fausses :** les gains annoncés supposent du calcul ; et `par_iter().map(...).collect()` garde l'ordre (`collect` remet les morceaux dans l'ordre).\n\n**À retenir :** rayon pour le calcul lourd ; pour des attentes, ce n'est pas le bon outil."
+      }
+    ],
+    "indices": [
+      "Un `join` attend un thread, il ne décide pas quand ce thread affiche.",
+      "Relis le tableau « Besoin / Outil » de la partie 11 du cours."
+    ],
+    "correction": "- L'ordre des `fini …` **n'est pas garanti** : chaque thread affiche quand il peut.\n- Sortie stable : les threads **renvoient** `id`, `main` fait les `join` dans l'ordre et affiche.\n- Compter des requêtes : **`AtomicUsize`** + `fetch_add`.\n- Producteur rapide, consommateur lent : **`sync_channel(n)`**.\n- rayon n'aide **pas** pour du réseau : seulement pour du calcul lourd."
+  }
+]

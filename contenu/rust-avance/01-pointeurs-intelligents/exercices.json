@@ -1,0 +1,713 @@
+[
+  {
+    "id": "box-sur-le-tas",
+    "titre": "Une boîte sur le tas",
+    "difficulte": 1,
+    "enonce": "Lis ce programme, qui range un entier dans une `Box`, puis réponds aux questions.\n\n```rust\nfn ajouter_cinq(valeur: &mut i32) {\n    *valeur += 5;\n}\n\nfn main() {\n    let mut boite = Box::new(10);\n    ajouter_cinq(&mut boite);\n    let double = *boite * 2;\n    println!(\"{boite} {double}\");\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche ce programme ?",
+        "type": "choix",
+        "choix": [
+          "`15 30`",
+          "`10 20`",
+          "`15 20`",
+          "Rien : erreur de compilation, `&mut boite` n'est pas un `&mut i32`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `*boite` ouvre la boîte et donne l'entier rangé dedans. Une fonction qui reçoit un `&mut i32` peut modifier cet entier.\n\n**Pas à pas :**\n\n| Ligne | Ce qui se passe | Entier dans la boîte | `double` |\n|---|---|---|---|\n| `let mut boite = Box::new(10);` | une boîte qui contient 10 | 10 | |\n| `ajouter_cinq(&mut boite);` | la fonction suit la référence et ajoute 5 | 15 | |\n| `let double = *boite * 2;` | `*boite` vaut 15, fois 2 | 15 | 30 |\n| `println!(\"{boite} {double}\")` | `println!` sait afficher le contenu d'une boîte | | |\n\nLe programme affiche `15 30`.\n\n**Pièges :**\n\n- `10 20` : on oublie que `ajouter_cinq` a vraiment modifié l'entier **dans** la boîte (elle a reçu un `&mut`, pas une copie).\n- `15 20` : `double` est calculé **après** l'appel, donc à partir de 15.\n- L'erreur de compilation n'arrive pas : Rust transforme tout seul `&mut Box<i32>` en `&mut i32` (question suivante).\n\n**À retenir :** une fonction qui reçoit `&mut boite` modifie la valeur rangée dans la boîte ; `*boite` relit la valeur à jour."
+      },
+      {
+        "intitule": "Après `let mut boite = Box::new(10);`, où se trouve l'entier `10` ?",
+        "type": "choix",
+        "choix": [
+          "Sur le tas ; la variable `boite`, sur la pile, contient seulement son adresse",
+          "Sur la pile, directement dans la variable `boite`",
+          "Sur le tas, et la variable `boite` est elle aussi sur le tas",
+          "Nulle part : `Box::new` garde juste la valeur 10 en mémoire de façon temporaire"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `Box::new(valeur)` réserve une place sur le **tas**, y écrit la valeur, et renvoie une `Box` qui contient l'**adresse** de cette place. La `Box` elle-même est une petite variable locale : elle est sur la **pile**.\n\n**Pas à pas :**\n\n1. Rust réserve une place sur le tas pour un `i32` et y écrit `10`.\n2. `Box::new` renvoie une `Box<i32>` : à l'intérieur, une seule adresse (taille fixe).\n3. Cette `Box` est rangée dans la variable locale `boite`, donc sur la pile.\n\n| Morceau | Où ? |\n|---|---|\n| la variable `boite` (une adresse) | pile |\n| l'entier `10` | tas |\n\n**Pièges :** « directement dans `boite` » décrit un `let x = 10;` ordinaire, sans boîte. Et la variable `boite` n'est pas sur le tas : seule la valeur pointée l'est.\n\n**À retenir :** une `Box` = une adresse sur la pile qui pointe vers la valeur sur le tas, dont elle est l'unique propriétaire."
+      },
+      {
+        "intitule": "Pourquoi `ajouter_cinq(&mut boite)` compile-t-il alors que la fonction attend un `&mut i32` ?",
+        "type": "choix",
+        "choix": [
+          "Rust « ouvre » la boîte tout seul : `&mut Box<i32>` devient `&mut i32` (coercion deref)",
+          "`Box<i32>` et `i32` sont exactement le même type",
+          "Rust copie l'entier dans la fonction, puis recopie le résultat dans la boîte à la fin",
+          "Ça ne compile pas : il faut obligatoirement écrire `ajouter_cinq(&mut *boite)`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** quand on passe un argument, si le type ne correspond pas, Rust essaie d'appliquer `deref` (« ouvrir » le pointeur) : c'est la **coercion deref**. `Box<T>` implémente `Deref` (et `DerefMut` pour les `&mut`), avec `T` comme cible.\n\n**Pas à pas :**\n\n| Étape | Type |\n|---|---|\n| ce qu'on donne : `&mut boite` | `&mut Box<i32>` |\n| ce qu'attend la fonction | `&mut i32` |\n| Rust ouvre la boîte | `&mut Box<i32>` → `&mut i32` : ça correspond |\n\nLa fonction reçoit donc une référence vers l'entier **qui est dans la boîte** : aucune copie.\n\n**Pièges :**\n\n- `Box<i32>` n'est pas un `i32` : c'est une adresse vers un `i32`.\n- Rien n'est copié puis recopié : la référence pointe directement sur la place du tas.\n- `&mut *boite` marche aussi (on ouvre la boîte à la main, puis on reprend une référence), mais ce n'est pas obligatoire : Rust le fait tout seul.\n\n**À retenir :** `&boite` ou `&mut boite` se passe sans problème là où un `&T` ou `&mut T` est attendu, grâce à la coercion deref."
+      },
+      {
+        "intitule": "Dans `ajouter_cinq`, que se passe-t-il si on écrit `valeur += 5;` (sans `*`) ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : `valeur` est une référence, il faut la suivre avec `*valeur` pour modifier l'entier",
+          "Ça marche pareil : Rust ajoute le `*` tout seul",
+          "Ça compile, mais ça ajoute 5 à l'adresse au lieu de l'entier",
+          "Ça compile, mais le programme panique à l'exécution"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `valeur` est de type `&mut i32` : c'est une **référence**, pas un entier. Pour lire ou modifier l'entier pointé, on la suit avec `*`.\n\n**Pas à pas :**\n\n1. `*valeur += 5` : `*valeur` désigne l'entier pointé (10) ; on lui ajoute 5.\n2. `valeur += 5` : on demanderait d'ajouter 5 à une **référence**. L'opérateur `+=` n'existe pas pour `&mut i32` : le compilateur refuse (« binary assignment operation `+=` cannot be applied to type `&mut i32` »).\n\n**Pièges :**\n\n- La coercion deref ne s'applique qu'en passant un argument ou en appelant une méthode, pas pour `+=`.\n- Rust ne fait jamais de calcul sur les adresses en cachette : ça ne compile pas, tout simplement.\n- Ce n'est pas une panique : l'erreur est trouvée **avant** de lancer le programme.\n\n**À retenir :** pour modifier ce qu'il y a derrière une référence ou une boîte, on écrit `*reference = ...` ou `*reference += ...`."
+      },
+      {
+        "intitule": "Que devient la place réservée sur le tas à la fin de `main` ?",
+        "type": "choix",
+        "choix": [
+          "Elle est rendue automatiquement quand `boite` sort de la portée",
+          "Elle reste occupée tant que le programme tourne, il faut la libérer à la main",
+          "Elle n'est rendue que si on écrit `drop(boite)` avant la fin",
+          "Elle est rendue dès la ligne `let double = ...`, car la valeur a été lue"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un pointeur intelligent **possède** sa valeur et s'occupe de la libérer. Quand la `Box` disparaît (fin de sa portée), elle libère la place du tas.\n\n**Pas à pas :**\n\n1. `boite` est créée au début de `main`.\n2. Lire `*boite` ne change pas le propriétaire : la boîte existe toujours.\n3. À la `}` de `main`, `boite` sort de la portée : la `Box` rend la place du tas.\n\n**Pièges :**\n\n- En Rust, pas de `free` à écrire : c'est le « travail en plus » du pointeur intelligent.\n- `drop(boite)` permettrait de libérer **plus tôt**, mais ce n'est pas nécessaire : la fin de portée suffit.\n- Lire la valeur ne la détruit pas.\n\n**À retenir :** une `Box` libère toute seule sa valeur du tas quand elle sort de la portée."
+      }
+    ],
+    "indices": [
+      "`*boite` donne la valeur rangée dans la boîte ; la boîte elle-même est une adresse.",
+      "`&mut Box<i32>` peut être donné là où `&mut i32` est attendu : Rust ouvre la boîte (coercion deref)."
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| Affichage | `15 30` : `ajouter_cinq` passe l'entier de 10 à 15, puis `double` = 15 × 2 |\n| Où est le 10 ? | sur le tas ; `boite` (sur la pile) contient son adresse |\n| Pourquoi l'appel compile | coercion deref : `&mut Box<i32>` → `&mut i32` |\n| `valeur += 5` sans `*` | erreur de compilation : on ne peut pas ajouter 5 à une référence, il faut `*valeur` |\n| Fin de `main` | la `Box` libère automatiquement la place du tas |\n\n```rust\nfn ajouter_cinq(valeur: &mut i32) {\n    *valeur += 5;\n}\n```\n\nLe `*` suit la référence jusqu'à l'entier rangé dans la boîte."
+  },
+  {
+    "id": "liste-recursive",
+    "titre": "Une liste récursive",
+    "difficulte": 1,
+    "enonce": "Voici une liste chaînée construite avec des `Box`, et une fonction récursive `mystere`.\n\n```rust\nenum Liste {\n    Cons(i32, Box<Liste>),\n    Vide,\n}\n\nuse Liste::{Cons, Vide};\n\nfn mystere(liste: &Liste) -> i32 {\n    match liste {\n        Vide => 0,\n        Cons(valeur, suite) => {\n            let reste = mystere(suite);\n            if *valeur > 2 { valeur + reste } else { reste }\n        }\n    }\n}\n\nfn main() {\n    let liste = Cons(1, Box::new(Cons(5, Box::new(Cons(2, Box::new(Cons(4, Box::new(Vide))))))));\n    println!(\"{}\", mystere(&liste));\n}\n```",
+    "questions": [
+      {
+        "intitule": "Quel nombre ce programme affiche-t-il ?",
+        "type": "nombre",
+        "reponse": 9,
+        "explication": "**Règle :** une fonction sur une liste a deux bras : `Vide` donne la réponse directe, `Cons(valeur, suite)` combine la valeur avec l'appel sur la suite. Ici, on n'ajoute la valeur que si elle est plus grande que 2.\n\n**Pas à pas** sur la liste 1 → 5 → 2 → 4 → Vide (on descend, puis on remonte) :\n\n| Appel | Valeur | `> 2` ? | Résultat |\n|---|---|---|---|\n| `mystere(Vide)` | | | 0 |\n| `mystere(4 → Vide)` | 4 | oui | 4 + 0 = 4 |\n| `mystere(2 → 4 → Vide)` | 2 | non | 4 |\n| `mystere(5 → 2 → 4 → Vide)` | 5 | oui | 5 + 4 = 9 |\n| `mystere(1 → 5 → 2 → 4 → Vide)` | 1 | non | 9 |\n\nLe programme affiche **9** : c'est la somme des valeurs plus grandes que 2 (5 + 4).\n\n**Pièges :** 12 serait la somme de toutes les valeurs ; 11 si on garde aussi le 2 (`> 2` est strict : 2 n'est pas plus grand que 2).\n\n**À retenir :** pour suivre une récursion, descends jusqu'à `Vide`, puis remonte en calculant chaque étape."
+      },
+      {
+        "intitule": "Dans le bras `Cons(valeur, suite)`, quel est le type de `suite` ?",
+        "type": "choix",
+        "choix": [
+          "`&Box<Liste>`",
+          "`Box<Liste>`",
+          "`Liste`",
+          "`&i32`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** quand on fait `match` sur une **référence** (`liste: &Liste`), les morceaux récupérés sont eux aussi des références : on regarde dans la liste sans rien lui prendre.\n\n**Pas à pas :**\n\n1. Dans la définition, le deuxième champ de `Cons` est une `Box<Liste>`.\n2. On fait `match liste` avec `liste: &Liste` : chaque champ est récupéré par référence.\n3. Donc `valeur: &i32` (d'où le `*valeur` dans la comparaison) et `suite: &Box<Liste>`.\n4. `mystere(suite)` attend un `&Liste` : Rust ouvre la boîte tout seul (`&Box<Liste>` → `&Liste`, coercion deref).\n\n**Pièges :**\n\n- `Box<Liste>` sans `&` voudrait dire qu'on **prend** la boîte, ce qui est impossible à travers un `&Liste`.\n- `&i32` est le type de `valeur`, pas de `suite`.\n\n**À retenir :** `match` sur un `&Liste` donne `valeur: &i32` et `suite: &Box<Liste>`, qu'on passe directement là où un `&Liste` est attendu."
+      },
+      {
+        "intitule": "On remplace `Cons(i32, Box<Liste>)` par `Cons(i32, Liste)`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : le type aurait une taille infinie (« recursive type has infinite size »)",
+          "Ça compile : la liste est simplement rangée sur la pile au lieu du tas",
+          "Ça compile, mais le programme plante à l'exécution (pile pleine)",
+          "Ça compile à condition de supprimer la variante `Vide`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le compilateur doit connaître la **taille** de chaque type. La taille d'un `enum` est celle de sa plus grosse variante.\n\n**Pas à pas :**\n\n| Définition | Taille de `Liste` |\n|---|---|\n| `Cons(i32, Liste)` | 4 octets + taille de `Liste` = 4 + (4 + taille de `Liste`) = ... jamais fini |\n| `Cons(i32, Box<Liste>)` | 4 octets + une adresse : nombre fixe |\n\nSans `Box`, le calcul ne s'arrête jamais : le compilateur refuse avec « recursive type `Liste` has infinite size » et propose lui-même d'ajouter une indirection (`Box`).\n\n**Pièges :**\n\n- Le problème est détecté **à la compilation**, pas à l'exécution.\n- Supprimer `Vide` n'aide pas : `Cons` contiendrait toujours une `Liste` entière.\n\n**À retenir :** un type qui se contient lui-même a besoin d'une `Box` (ou d'un `Rc`) à l'endroit où il se répète."
+      },
+      {
+        "intitule": "Pourquoi la `Box` règle-t-elle le problème de taille ?",
+        "type": "choix",
+        "choix": [
+          "Une `Box` a toujours la même taille (une adresse), quelle que soit la longueur de la liste derrière",
+          "Une `Box` compresse la liste pour qu'elle prenne moins de place",
+          "Une `Box` limite la liste à un nombre fixe de maillons",
+          "Une `Box` dit au compilateur de ne pas vérifier la taille du type"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une `Box<T>` ne contient pas la valeur, seulement son **adresse** sur le tas. Une adresse a toujours la même taille.\n\n**Pas à pas :**\n\n1. Un maillon `Cons` contient un `i32` (4 octets) et une `Box<Liste>` (une adresse, 8 octets sur une machine 64 bits).\n2. Ce que l'adresse désigne (le reste de la liste, aussi long soit-il) est rangé **ailleurs**, sur le tas.\n3. La taille d'un `Cons` est donc fixe : le compilateur est content.\n\n**Pièges :** la `Box` ne compresse rien, ne limite pas la longueur, et ne désactive aucune vérification : elle **casse la boucle** du calcul de taille en remplaçant « une liste entière » par « l'adresse d'une liste ».\n\n**À retenir :** la `Box` range le reste de la liste ailleurs ; dans le maillon, il ne reste qu'une adresse de taille fixe."
+      },
+      {
+        "intitule": "On écrit une fonction `produit` sur le même modèle (on multiplie toutes les valeurs). Que doit renvoyer le bras `Vide` ?",
+        "type": "choix",
+        "choix": [
+          "`1`",
+          "`0`",
+          "`None`",
+          "La dernière valeur de la liste"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le cas `Vide` est le point de départ du calcul quand on remonte. Il doit être l'élément « neutre » de l'opération : celui qui ne change pas le résultat.\n\n**Pas à pas** pour `produit` sur 2 → 3 → Vide :\n\n| Bras `Vide` | Calcul | Résultat |\n|---|---|---|\n| `1` | 2 × (3 × 1) | 6 (juste) |\n| `0` | 2 × (3 × 0) | 0 (tout est écrasé) |\n\n**Pièges :**\n\n- `0` convient pour une somme ou un comptage (ajouter 0 ne change rien), pas pour un produit (multiplier par 0 donne toujours 0).\n- `None` n'a pas le type `i32` attendu.\n- `Vide` n'a pas de « dernière valeur » : il n'y a rien dedans.\n\n**À retenir :** cas `Vide` = 0 pour une somme ou un comptage, 1 pour un produit, `false` pour une recherche."
+      }
+    ],
+    "indices": [
+      "Descends la liste jusqu'à `Vide`, puis remonte en calculant chaque appel.",
+      "`match` sur un `&Liste` donne des références : `valeur` est un `&i32`, `suite` un `&Box<Liste>`."
+    ],
+    "correction": "- `mystere` additionne les valeurs **strictement plus grandes que 2** : 5 + 4 = **9**.\n- `suite` est un `&Box<Liste>` (match sur une référence), passé à `mystere` grâce à la coercion deref.\n- Sans `Box`, `Liste` aurait une taille infinie : erreur « recursive type has infinite size ».\n- La `Box` remplace « une liste entière » par « une adresse » de taille fixe.\n- Pour un produit, le cas `Vide` renvoie `1`."
+  },
+  {
+    "id": "construire-une-liste",
+    "titre": "Construire une liste à partir d'une tranche",
+    "difficulte": 2,
+    "enonce": "Deux fonctions construisent une liste à partir de la même tranche `[7, 8, 9]` : l'une avec une boucle, l'autre par récursion.\n\n```rust\nenum Liste {\n    Cons(i32, Box<Liste>),\n    Vide,\n}\n\nuse Liste::{Cons, Vide};\n\nfn depuis_boucle(valeurs: &[i32]) -> Liste {\n    let mut liste = Vide;\n    for v in valeurs {\n        liste = Cons(*v, Box::new(liste));\n    }\n    liste\n}\n\nfn depuis_recursion(valeurs: &[i32]) -> Liste {\n    match valeurs {\n        [] => Vide,\n        [premier, reste @ ..] => Cons(*premier, Box::new(depuis_recursion(reste))),\n    }\n}\n\nfn afficher(liste: &Liste) -> String {\n    match liste {\n        Vide => \"Vide\".to_string(),\n        Cons(valeur, suite) => format!(\"{valeur} -> {}\", afficher(suite)),\n    }\n}\n\nfn main() {\n    println!(\"{}\", afficher(&depuis_boucle(&[7, 8, 9])));\n    println!(\"{}\", afficher(&depuis_recursion(&[7, 8, 9])));\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche la première ligne (`depuis_boucle`) ?",
+        "type": "choix",
+        "choix": [
+          "`9 -> 8 -> 7 -> Vide`",
+          "`7 -> 8 -> 9 -> Vide`",
+          "`Vide -> 7 -> 8 -> 9`",
+          "`9 -> Vide`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `Cons(v, Box::new(liste))` met `v` **devant** la liste déjà construite.\n\n**Pas à pas :**\n\n| Tour | `v` | `liste` après le tour |\n|---|---|---|\n| départ | | `Vide` |\n| 1 | 7 | 7 → Vide |\n| 2 | 8 | 8 → 7 → Vide |\n| 3 | 9 | 9 → 8 → 7 → Vide |\n\nLa boucle lit la tranche dans l'ordre, mais chaque valeur passe **devant** les précédentes : la liste sort à l'envers. Affichage : `9 -> 8 -> 7 -> Vide`.\n\n**Pièges :**\n\n- `7 -> 8 -> 9 -> Vide` serait vrai si on ajoutait à la **fin**, ce que `Cons` ne fait pas.\n- `9 -> Vide` oublierait que l'ancienne `liste` est gardée dans la nouvelle boîte à chaque tour.\n\n**À retenir :** ajouter devant en parcourant dans l'ordre retourne la liste ; il faut partir de la fin."
+      },
+      {
+        "intitule": "Qu'affiche la deuxième ligne (`depuis_recursion`) ?",
+        "type": "choix",
+        "choix": [
+          "`7 -> 8 -> 9 -> Vide`",
+          "`9 -> 8 -> 7 -> Vide`",
+          "`7 -> Vide`",
+          "`7 -> 8 -> 9`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le motif `[premier, reste @ ..]` découpe la tranche : `premier` est le premier élément, `reste` la tranche qui suit. Le premier élément devient la valeur du maillon, et la récursion construit la suite.\n\n**Pas à pas :**\n\n| Appel | `premier` | `reste` | Résultat |\n|---|---|---|---|\n| `depuis_recursion([7, 8, 9])` | 7 | `[8, 9]` | 7 → (appel sur `[8, 9]`) |\n| `depuis_recursion([8, 9])` | 8 | `[9]` | 8 → (appel sur `[9]`) |\n| `depuis_recursion([9])` | 9 | `[]` | 9 → (appel sur `[]`) |\n| `depuis_recursion([])` | | | `Vide` |\n\nOn remonte : 7 → 8 → 9 → Vide. `afficher` écrit chaque valeur suivie de ` -> `, puis `Vide` : `7 -> 8 -> 9 -> Vide`.\n\n**Pièges :**\n\n- L'ordre est conservé : le premier élément de la tranche est mis en tête **avant** de construire la suite.\n- `afficher` écrit bien `Vide` à la fin (bras `Vide => \"Vide\"`), donc `7 -> 8 -> 9` sans `Vide` est faux.\n\n**À retenir :** par récursion, « premier élément = tête, reste = suite » garde l'ordre de la tranche."
+      },
+      {
+        "intitule": "Au premier appel `depuis_recursion(&[7, 8, 9])`, que valent `premier` et `reste` ?",
+        "type": "choix",
+        "choix": [
+          "`premier` désigne `7` et `reste` vaut `[8, 9]`",
+          "`premier` vaut `[7]` et `reste` vaut `[8, 9]`",
+          "`premier` désigne `7` et `reste` désigne `8`",
+          "`premier` désigne `9` et `reste` vaut `[7, 8]`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** dans un motif de tranche, `[premier, reste @ ..]` veut dire « au moins un élément : le premier s'appelle `premier`, et **tous les autres** (`..`) forment une tranche nommée `reste` ».\n\n**Pas à pas sur `[7, 8, 9]` :**\n\n1. `premier` = le premier élément, 7 (une référence `&i32` vers lui, d'où le `*premier`).\n2. `..` attrape tout ce qui reste : `[8, 9]`, nommé `reste` grâce à `reste @`.\n\nC'est exactement ce que montre le cours avec `decrire(&[7, 8, 9])` : `premier : 7, reste : [8, 9]`.\n\n**Pièges :**\n\n- `premier` est un seul élément, pas une tranche `[7]`.\n- `reste` est une tranche (tout ce qui suit), pas seulement l'élément suivant.\n- Le découpage part du **début**, pas de la fin.\n\n**À retenir :** `[premier, reste @ ..]` = premier élément + tranche de tout le reste ; `[]` = tranche vide."
+      },
+      {
+        "intitule": "Combien de fois la fonction `depuis_recursion` est-elle appelée en tout pour construire la liste de `[7, 8, 9]` ?",
+        "type": "nombre",
+        "reponse": 4,
+        "explication": "**Règle :** chaque appel sur une tranche non vide relance la fonction sur le `reste`, plus court d'un élément. On s'arrête sur la tranche vide `[]`, qui compte aussi comme un appel.\n\n**Pas à pas :**\n\n| N° | Appel |\n|---|---|\n| 1 | `depuis_recursion([7, 8, 9])` |\n| 2 | `depuis_recursion([8, 9])` |\n| 3 | `depuis_recursion([9])` |\n| 4 | `depuis_recursion([])` → `Vide` |\n\nTotal : **4** appels (3 éléments + 1 pour la tranche vide).\n\n**Piège :** répondre 3, en oubliant l'appel final sur `[]` qui fabrique le `Vide`.\n\n**À retenir :** une récursion sur n éléments fait n + 1 appels : un par élément, plus le cas vide."
+      },
+      {
+        "intitule": "Quelle modification fait sortir `depuis_boucle` dans le bon ordre (`7 -> 8 -> 9 -> Vide`) ?",
+        "type": "choix",
+        "choix": [
+          "Parcourir la tranche à l'envers : `for v in valeurs.iter().rev()`",
+          "Remplacer `Box::new(liste)` par `Box::new(Vide)`",
+          "Remplacer `let mut liste = Vide;` par `let mut liste = Cons(7, Box::new(Vide));`",
+          "Rien : il suffit d'afficher la liste avec `{:?}`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** pour construire en ajoutant devant, on part de la **fin** : la dernière valeur doit être ajoutée en premier.\n\n**Pas à pas avec `.iter().rev()`** (on lit 9, puis 8, puis 7) :\n\n| Tour | `v` | `liste` |\n|---|---|---|\n| 1 | 9 | 9 → Vide |\n| 2 | 8 | 8 → 9 → Vide |\n| 3 | 7 | 7 → 8 → 9 → Vide |\n\n**Pièges :**\n\n- `Box::new(Vide)` à la place de `Box::new(liste)` jetterait la liste à chaque tour : il ne resterait que `9 -> Vide`.\n- Commencer par `Cons(7, ...)` ajouterait un 7 de trop, et la suite resterait à l'envers.\n- Changer l'affichage ne change pas la liste construite (et `Liste` n'implémente même pas `Debug` ici).\n\n**À retenir :** construire en ajoutant devant = parcourir la tranche de la fin vers le début (`.iter().rev()`), ou utiliser la récursion."
+      }
+    ],
+    "indices": [
+      "`Cons(v, Box::new(liste))` place `v` **devant** ce qui existe déjà.",
+      "`[premier, reste @ ..]` : `premier` est un élément, `reste` une tranche avec tout le reste."
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| Ligne 1 | `9 -> 8 -> 7 -> Vide` : chaque valeur est ajoutée devant les précédentes |\n| Ligne 2 | `7 -> 8 -> 9 -> Vide` : la récursion garde l'ordre |\n| Premier appel | `premier` → 7, `reste` = `[8, 9]` |\n| Nombre d'appels | 4 (`[7, 8, 9]`, `[8, 9]`, `[9]`, `[]`) |\n| Corriger la boucle | `for v in valeurs.iter().rev()` |"
+  },
+  {
+    "id": "arbre-de-recherche",
+    "titre": "Un arbre binaire de recherche",
+    "difficulte": 2,
+    "enonce": "On insère des valeurs une par une dans un arbre binaire de recherche (plus petit à gauche, plus grand à droite, une valeur déjà présente est ignorée).\n\n```rust\nstruct Noeud {\n    valeur: i32,\n    gauche: Option<Box<Noeud>>,\n    droite: Option<Box<Noeud>>,\n}\n\nfn inserer(arbre: Option<Box<Noeud>>, valeur: i32) -> Option<Box<Noeud>> {\n    match arbre {\n        None => Some(Box::new(Noeud { valeur, gauche: None, droite: None })),\n        Some(mut noeud) => {\n            if valeur < noeud.valeur {\n                noeud.gauche = inserer(noeud.gauche.take(), valeur);\n            } else if valeur > noeud.valeur {\n                noeud.droite = inserer(noeud.droite.take(), valeur);\n            }\n            Some(noeud)\n        }\n    }\n}\n\nfn prefixe(arbre: &Option<Box<Noeud>>, sortie: &mut Vec<i32>) {\n    if let Some(noeud) = arbre {\n        sortie.push(noeud.valeur);\n        prefixe(&noeud.gauche, sortie);\n        prefixe(&noeud.droite, sortie);\n    }\n}\n\nfn hauteur(arbre: &Option<Box<Noeud>>) -> usize {\n    match arbre {\n        None => 0,\n        Some(noeud) => 1 + hauteur(&noeud.gauche).max(hauteur(&noeud.droite)),\n    }\n}\n\nfn main() {\n    let mut arbre = None;\n    for v in [6, 2, 9, 4, 1, 6, 7] {\n        arbre = inserer(arbre, v);\n    }\n    let mut valeurs = Vec::new();\n    prefixe(&arbre, &mut valeurs);\n    println!(\"{valeurs:?}\");\n    println!(\"{}\", hauteur(&arbre));\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche la première ligne (parcours préfixe) ?",
+        "type": "choix",
+        "choix": [
+          "`[6, 2, 1, 4, 9, 7]`",
+          "`[1, 2, 4, 6, 7, 9]`",
+          "`[6, 2, 9, 1, 4, 7]`",
+          "`[6, 2, 9, 4, 1, 6, 7]`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** pour insérer, on compare à partir de la racine : plus petit → gauche, plus grand → droite, égal → on ne change rien. Le parcours **préfixe** visite le nœud, puis tout le sous-arbre gauche, puis tout le sous-arbre droit.\n\n**Pas à pas de la construction :**\n\n| Valeur | Chemin | Place |\n|---|---|---|\n| 6 | arbre vide | racine |\n| 2 | 2 < 6 : gauche | gauche de 6 |\n| 9 | 9 > 6 : droite | droite de 6 |\n| 4 | 4 < 6 : gauche ; 4 > 2 : droite | droite de 2 |\n| 1 | 1 < 6 : gauche ; 1 < 2 : gauche | gauche de 2 |\n| 6 | égal à la racine | ignorée |\n| 7 | 7 > 6 : droite ; 7 < 9 : gauche | gauche de 9 |\n\n```text\n        6\n       / \\\n      2   9\n     / \\  /\n    1  4 7\n```\n\n**Préfixe :** 6, puis le sous-arbre de 2 (2, 1, 4), puis celui de 9 (9, 7) → `[6, 2, 1, 4, 9, 7]`.\n\n**Pièges :**\n\n- `[1, 2, 4, 6, 7, 9]` est le parcours **en ordre** (trié), pas le préfixe.\n- `[6, 2, 9, 1, 4, 7]` lit l'arbre niveau par niveau : ce n'est pas un des trois parcours du cours.\n- `[6, 2, 9, 4, 1, 6, 7]` est l'ordre d'insertion, avec le doublon qui n'a jamais été ajouté.\n\n**À retenir :** préfixe = nœud, puis **tout** le côté gauche, puis **tout** le côté droit."
+      },
+      {
+        "intitule": "Quelle hauteur affiche la deuxième ligne ?",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Règle :** hauteur de `None` = 0 ; hauteur d'un nœud = 1 + le **maximum** des hauteurs de ses deux enfants (on cherche le chemin le plus long).\n\n**Pas à pas** sur l'arbre construit (6 ; 2 et 9 ; 1, 4 et 7) :\n\n| Nœud | Hauteur gauche | Hauteur droite | Hauteur |\n|---|---|---|---|\n| 1, 4, 7 (feuilles) | 0 | 0 | 1 |\n| 2 | 1 (nœud 1) | 1 (nœud 4) | 1 + 1 = 2 |\n| 9 | 1 (nœud 7) | 0 | 1 + 1 = 2 |\n| 6 | 2 | 2 | 1 + 2 = **3** |\n\n**Pièges :** 6 serait le nombre de nœuds (on aurait additionné au lieu de prendre le maximum) ; 2 oublie de compter la racine.\n\n**À retenir :** hauteur = nombre de niveaux = 1 + max(gauche, droite)."
+      },
+      {
+        "intitule": "Combien de nœuds l'arbre contient-il à la fin ?",
+        "type": "nombre",
+        "reponse": 6,
+        "explication": "**Règle :** `inserer` ne crée un nœud que lorsqu'elle tombe sur une place vide (`None`). Si la valeur est égale à celle d'un nœud, aucun des deux `if` ne s'applique : on renvoie le nœud tel quel.\n\n**Pas à pas :** on insère 7 valeurs : 6, 2, 9, 4, 1, **6**, 7. Le deuxième 6 arrive sur la racine (6) : ni plus petit, ni plus grand, rien n'est créé. Il reste 6 nœuds : 6, 2, 9, 4, 1, 7.\n\n**Piège :** répondre 7, en comptant le doublon.\n\n**À retenir :** dans un arbre de recherche, une valeur déjà présente n'est pas ajoutée une deuxième fois."
+      },
+      {
+        "intitule": "Quel parcours de cet arbre donnerait `[1, 2, 4, 6, 7, 9]` ?",
+        "type": "choix",
+        "choix": [
+          "Le parcours en ordre (gauche, puis nœud, puis droite)",
+          "Le parcours préfixe (nœud, puis gauche, puis droite)",
+          "Le parcours suffixe (gauche, puis droite, puis nœud)",
+          "Aucun : il faudrait trier le vecteur après coup"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** dans un arbre de recherche, tout ce qui est à gauche est plus petit et tout ce qui est à droite plus grand. Le parcours **en ordre** visite donc les valeurs **triées**.\n\n**Pas à pas** (gauche, nœud, droite) :\n\n1. Sous-arbre de 2 : gauche (1), puis 2, puis droite (4) → 1, 2, 4.\n2. La racine : 6.\n3. Sous-arbre de 9 : gauche (7), puis 9 → 7, 9.\n\nRésultat : `[1, 2, 4, 6, 7, 9]`.\n\n**Pièges :**\n\n- Préfixe donne `[6, 2, 1, 4, 9, 7]` (première ligne du programme).\n- Suffixe donne `[1, 4, 2, 7, 9, 6]` (le nœud **après** ses enfants).\n- Pas besoin de trier : l'arbre est déjà rangé.\n\n**À retenir :** arbre de recherche + parcours en ordre = valeurs triées. Pour l'écrire, il suffit de mettre le `push` entre les deux appels récursifs."
+      },
+      {
+        "intitule": "Que fait `noeud.gauche.take()` dans `inserer` ?",
+        "type": "choix",
+        "choix": [
+          "Il sort l'enfant gauche du nœud pour le donner à `inserer`, et laisse `None` à sa place en attendant",
+          "Il fait une copie de l'enfant gauche, pour ne pas abîmer l'original",
+          "Il supprime définitivement l'enfant gauche de l'arbre",
+          "Il trie les valeurs du sous-arbre gauche avant l'insertion"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `inserer` **prend** son arbre (`Option<Box<Noeud>>`, sans `&`) et le **renvoie**. Pour lui donner l'enfant gauche, on le sort du nœud. `Option::take()` renvoie la valeur et laisse `None` à la place.\n\n**Pas à pas sur `noeud.gauche = inserer(noeud.gauche.take(), valeur);` :**\n\n1. `noeud.gauche.take()` : l'enfant gauche sort du nœud ; `noeud.gauche` vaut maintenant `None`.\n2. `inserer(...)` reçoit cet enfant, y ajoute la valeur et renvoie le sous-arbre modifié.\n3. `noeud.gauche = ...` : on remet le sous-arbre à sa place.\n\nLe nœud reste complet à tout moment : pendant l'appel, son champ vaut simplement `None`.\n\n**Pièges :**\n\n- Rien n'est copié : l'enfant est **déplacé** dehors, puis remis.\n- Il n'est pas supprimé : il revient à sa place à la même ligne.\n- `take()` ne trie rien : c'est l'ordre des comparaisons qui range l'arbre.\n\n**À retenir :** pour modifier un enfant avec une fonction qui prend l'arbre : `take()` l'enfant, le passer à la fonction, remettre le résultat."
+      }
+    ],
+    "indices": [
+      "Dessine l'arbre au fur et à mesure des insertions : plus petit → gauche, plus grand → droite, égal → rien.",
+      "Préfixe = nœud, gauche, droite ; hauteur = 1 + le maximum des deux côtés."
+    ],
+    "correction": "```text\n        6\n       / \\\n      2   9\n     / \\  /\n    1  4 7\n```\n\n| Question | Réponse |\n|---|---|\n| Préfixe | `[6, 2, 1, 4, 9, 7]` |\n| Hauteur | 3 |\n| Nombre de nœuds | 6 (le second 6 est ignoré) |\n| Parcours trié | en ordre (gauche, nœud, droite) |\n| `take()` | sort l'enfant du nœud en laissant `None`, pour le passer à `inserer`, puis on remet le résultat |"
+  },
+  {
+    "id": "box-dyn-trait",
+    "titre": "Des boîtes pour des types différents",
+    "difficulte": 2,
+    "enonce": "On range des formes différentes dans un même vecteur, et on choisit une règle de calcul par son nom.\n\n```rust\ntrait Forme {\n    fn aire(&self) -> u32;\n}\n\nstruct Carre(u32);\nstruct Rectangle(u32, u32);\n\nimpl Forme for Carre {\n    fn aire(&self) -> u32 {\n        self.0 * self.0\n    }\n}\n\nimpl Forme for Rectangle {\n    fn aire(&self) -> u32 {\n        self.0 * self.1\n    }\n}\n\nfn regle(nom: &str) -> Option<Box<dyn Fn(u32) -> u32>> {\n    match nom {\n        \"double\" => Some(Box::new(|x| x * 2)),\n        \"plus_un\" => Some(Box::new(|x| x + 1)),\n        _ => None,\n    }\n}\n\nfn main() {\n    let formes: Vec<Box<dyn Forme>> = vec![Box::new(Carre(3)), Box::new(Rectangle(2, 5))];\n    let total: u32 = formes.iter().map(|f| f.aire()).sum();\n    println!(\"total : {total}\");\n    if let Some(f) = regle(\"double\") {\n        println!(\"{}\", f(total));\n    }\n    println!(\"{}\", regle(\"triple\").is_none());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Quel nombre affiche la ligne `total : ...` ?",
+        "type": "nombre",
+        "reponse": 19,
+        "explication": "**Règle :** pour chaque boîte du vecteur, `f.aire()` appelle la méthode du type **réellement rangé** dans la boîte.\n\n**Pas à pas :**\n\n| Boîte | Type dedans | Calcul | Aire |\n|---|---|---|---|\n| 1 | `Carre(3)` | 3 × 3 | 9 |\n| 2 | `Rectangle(2, 5)` | 2 × 5 | 10 |\n\n`sum()` additionne : 9 + 10 = **19**.\n\n**Piège :** appliquer la même formule aux deux formes (3 × 3 + 2 × 2 = 13, ou 3 × 5 + 2 × 5 = 25) : chaque boîte appelle bien la méthode de **son** type.\n\n**À retenir :** dans un `Vec<Box<dyn Trait>>`, chaque élément répond avec la méthode de son vrai type."
+      },
+      {
+        "intitule": "Pourquoi le vecteur contient-il des `Box<dyn Forme>` et pas directement des `Carre` et des `Rectangle` ?",
+        "type": "choix",
+        "choix": [
+          "Un `Vec` ne range qu'un seul type ; toutes les `Box<dyn Forme>` ont la même taille (une adresse), quel que soit leur contenu",
+          "Pour que les formes soient copiées plus vite quand on parcourt le vecteur",
+          "Parce que `Carre` et `Rectangle` n'implémentent pas `Forme` sans `Box`",
+          "Pour pouvoir modifier les formes à travers le vecteur"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** tous les éléments d'un `Vec` ont **le même type** et donc la même taille. `Carre` et `Rectangle` sont deux types différents (et de tailles différentes). `Box<dyn Forme>` veut dire « une boîte qui contient n'importe quel type qui implémente `Forme` » : c'est un seul type, et chaque boîte n'est qu'une adresse.\n\n**Pas à pas :**\n\n1. `Box::new(Carre(3))` range un `Carre` sur le tas.\n2. `Box::new(Rectangle(2, 5))` range un `Rectangle` sur le tas.\n3. Les deux deviennent des `Box<dyn Forme>` : même type, même taille. Le `Vec` les accepte.\n\nUn `Vec<Carre>` ne pourrait contenir que des carrés.\n\n**Pièges :**\n\n- La `Box` n'accélère rien : elle ajoute même un petit détour (suivre l'adresse).\n- `Carre` implémente `Forme` avec ou sans boîte (le `impl Forme for Carre` est là).\n- La boîte ne sert pas à modifier : `aire` prend `&self`.\n\n**À retenir :** pour ranger ensemble des types différents qui partagent un trait, on utilise `Box<dyn Trait>`."
+      },
+      {
+        "intitule": "Quand Rust choisit-il quelle méthode `aire` appeler dans `f.aire()` ?",
+        "type": "choix",
+        "choix": [
+          "Pendant l'exécution, selon ce qu'il y a vraiment dans chaque boîte",
+          "À la compilation : il prend toujours la méthode de `Carre`, le premier type du vecteur",
+          "À la compilation : il fabrique une version de la boucle par forme",
+          "Jamais : `f.aire()` ne compile pas sur une `Box<dyn Forme>`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** avec `dyn Trait`, le compilateur ne sait pas quel type sera dans la boîte. Le choix de la méthode se fait **à l'exécution**, en regardant le contenu réel de la boîte.\n\n**Pas à pas dans `formes.iter().map(|f| f.aire())` :**\n\n1. 1er élément : la boîte contient un `Carre` → la méthode `aire` de `Carre` est appelée → 9.\n2. 2e élément : la boîte contient un `Rectangle` → celle de `Rectangle` → 10.\n\nLa même ligne de code appelle deux méthodes différentes.\n\n**Pièges :**\n\n- Le compilateur ne « prend pas la première » : chaque boîte est traitée selon son contenu.\n- `f.aire()` compile : on peut appeler une méthode du trait sur une `Box<dyn Forme>` (la boîte s'ouvre toute seule).\n\n**À retenir :** `Box<dyn Trait>` = méthode choisie pendant l'exécution, selon le vrai type rangé."
+      },
+      {
+        "intitule": "Pourquoi `regle` renvoie-t-elle ses fermetures dans des `Box<dyn Fn(u32) -> u32>` ?",
+        "type": "choix",
+        "choix": [
+          "Chaque fermeture a son propre type unique ; les bras du `match` doivent donner le même type, et la boîte les range toutes sous un seul type",
+          "Une fermeture ne peut jamais être rangée ailleurs que dans une `Box`",
+          "La `Box` rend les fermetures plus rapides à appeler",
+          "Sans `Box`, une fermeture ne peut être appelée qu'une seule fois"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** chaque fermeture (`|x| x * 2`, `|x| x + 1`) a son **propre type**, unique, même si elles se ressemblent. Or tous les bras d'un `match` doivent donner le **même** type.\n\n**Pas à pas :**\n\n1. Bras `\"double\"` : une fermeture de type A.\n2. Bras `\"plus_un\"` : une fermeture de type B, différent de A.\n3. Sans boîte, A et B ne peuvent pas être le résultat du même `match` : refusé.\n4. `Box<dyn Fn(u32) -> u32>` = « une boîte avec **n'importe quelle** fonction qui prend un `u32` et renvoie un `u32` » : A et B entrent toutes les deux dans ce type.\n5. Le `_ => None` gère les noms inconnus, d'où l'`Option` autour.\n\n**Pièges :**\n\n- Une fermeture seule peut très bien vivre sur la pile (`let f = |x| x * 2;`) : c'est le **mélange** de plusieurs fermetures qui demande la boîte.\n- La boîte n'accélère rien et ne change pas le nombre d'appels possibles.\n\n**À retenir :** pour renvoyer une fonction choisie à l'exécution parmi plusieurs fermetures : `Box<dyn Fn(...) -> ...>`."
+      },
+      {
+        "intitule": "Qu'affichent les deux dernières lignes du programme ?",
+        "type": "choix",
+        "choix": [
+          "`38` puis `true`",
+          "`20` puis `false`",
+          "`38` puis `false`",
+          "`19` puis `None`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `regle(nom)` renvoie `Some(boîte)` pour un nom connu et `None` sinon ; `is_none()` répond `true` si c'est `None`.\n\n**Pas à pas :**\n\n1. `regle(\"double\")` tombe dans le bras `\"double\"` → `Some(boîte avec |x| x * 2)`.\n2. `if let Some(f)` sort la fonction ; `f(total)` = `f(19)` = 19 × 2 = **38**.\n3. `regle(\"triple\")` ne correspond à aucun nom → `_ => None` → `is_none()` affiche **`true`**.\n\n**Pièges :**\n\n- 20 serait `plus_un` appliqué à 19 : le nom demandé est `\"double\"`.\n- `\"triple\"` n'existe pas dans le `match` : c'est bien `None`, donc `is_none()` vaut `true`.\n- `is_none()` renvoie un booléen, pas un `Option`.\n\n**À retenir :** une fabrique de fonctions renvoie `Option<Box<dyn Fn...>>` : `Some` pour un nom connu, `None` sinon."
+      }
+    ],
+    "indices": [
+      "Dans un `Vec<Box<dyn Forme>>`, chaque boîte appelle la méthode de son vrai type.",
+      "Deux fermetures, même identiques en apparence, n'ont jamais le même type."
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| `total` | 9 (carré 3 × 3) + 10 (rectangle 2 × 5) = 19 |\n| Pourquoi `Box<dyn Forme>` | un `Vec` n'a qu'un type ; toutes ces boîtes ont la même taille (une adresse) |\n| Choix de `aire` | à l'exécution, selon le contenu de la boîte |\n| `Box<dyn Fn>` | chaque fermeture a son propre type ; la boîte les réunit sous un seul type |\n| Dernières lignes | `38` (19 × 2) puis `true` (`\"triple\"` inconnu) |"
+  },
+  {
+    "id": "deref-maison",
+    "titre": "Une enveloppe qui implémente Deref",
+    "difficulte": 2,
+    "enonce": "On fabrique une `Enveloppe` maison qui implémente `Deref`.\n\n```rust\nuse std::ops::Deref;\n\nstruct Enveloppe<T>(T);\n\nimpl<T> Deref for Enveloppe<T> {\n    type Target = T;\n\n    fn deref(&self) -> &T {\n        &self.0\n    }\n}\n\nfn longueur(texte: &str) -> usize {\n    texte.len()\n}\n\nfn main() {\n    let e = Enveloppe(String::from(\"café\"));\n    println!(\"{}\", longueur(&e));\n    println!(\"{}\", e.chars().count());\n    let n = Enveloppe(7);\n    println!(\"{}\", *n + 1);\n}\n```",
+    "questions": [
+      {
+        "intitule": "Quel nombre affiche la première ligne (`longueur(&e)`) ?",
+        "type": "nombre",
+        "reponse": 5,
+        "explication": "**Règle :** `len()` sur un texte compte les **octets**, pas les lettres. En UTF-8, une lettre simple prend 1 octet, une lettre accentuée comme `é` en prend 2.\n\n**Pas à pas sur `\"café\"` :**\n\n| Lettre | Octets |\n|---|---|\n| `c` | 1 |\n| `a` | 1 |\n| `f` | 1 |\n| `é` | 2 |\n| **total** | **5** |\n\n`longueur(&e)` reçoit le `&str` de la chaîne (coercion deref) et renvoie `len()` = **5**.\n\n**Piège :** répondre 4, le nombre de lettres qu'on voit. C'est `chars().count()` qui compte les caractères.\n\n**À retenir :** `len()` = taille en octets ; dès qu'il y a un accent, ce n'est plus le nombre de lettres."
+      },
+      {
+        "intitule": "Quel nombre affiche la deuxième ligne (`e.chars().count()`) ?",
+        "type": "nombre",
+        "reponse": 4,
+        "explication": "**Règle :** `chars().count()` compte les **caractères** (les lettres qu'on voit). Et on peut appeler sur l'enveloppe une méthode du contenu : `Enveloppe` n'a pas de méthode `chars`, alors Rust ouvre l'enveloppe (`deref`) et cherche dans `String`, puis dans `str`.\n\n**Pas à pas :**\n\n1. `e.chars()` : Rust ne trouve pas `chars` sur `Enveloppe<String>` → il suit `deref` jusqu'au texte et la trouve.\n2. Les caractères de `\"café\"` : `c`, `a`, `f`, `é` → **4**.\n\n**Piège :** répondre 5 (les octets, comme `len()`).\n\n**À retenir :** « nombre de lettres » = `chars().count()` ; et grâce à `Deref`, les méthodes du contenu s'appellent directement sur l'enveloppe."
+      },
+      {
+        "intitule": "Par quelles étapes `&e` devient-il le `&str` attendu par `longueur` ?",
+        "type": "choix",
+        "choix": [
+          "`&Enveloppe<String>` → `&String` (notre `Deref`) → `&str` (le `Deref` de `String`)",
+          "`&Enveloppe<String>` → `String` → `&str`, en copiant la chaîne au passage",
+          "Aucune : `&Enveloppe<String>` et `&str` sont le même type",
+          "Ça ne compile pas : il faut écrire `longueur(&e.0)`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** la **coercion deref** applique `deref` autant de fois que nécessaire, au moment de passer un argument, jusqu'à obtenir le type attendu. Elle transforme une **référence** en une autre référence.\n\n**Pas à pas :**\n\n| Étape | Type | Grâce à |\n|---|---|---|\n| départ | `&Enveloppe<String>` | |\n| 1er `deref` | `&String` | notre `impl Deref for Enveloppe<T>` (`Target = T`) |\n| 2e `deref` | `&str` | `String` implémente `Deref<Target = str>` |\n\nLe type attendu est atteint : l'appel compile, sans aucune copie.\n\n**Pièges :**\n\n- On ne passe jamais par une `String` sans `&` : on reste sur des références, rien n'est copié.\n- Les types sont différents : c'est justement la coercion qui les relie.\n- `longueur(&e.0)` marche aussi, mais n'est pas obligatoire.\n\n**À retenir :** `&MonType` → `&Contenu` → ... : Rust enchaîne les `deref` jusqu'au type attendu."
+      },
+      {
+        "intitule": "Que fait Rust en coulisses pour calculer `*n + 1` ?",
+        "type": "choix",
+        "choix": [
+          "Il remplace `*n` par `*(n.deref())` : `deref` donne `&7`, le `*` donne `7`, puis `7 + 1` = `8`",
+          "Il ajoute 1 à l'adresse rangée dans `n`",
+          "Il appelle `n.drop()` pour sortir la valeur de l'enveloppe",
+          "Rien : `*n` ne compile pas sur un type maison"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** sur un type qui implémente `Deref`, l'opérateur `*` est transformé par le compilateur : `*n` devient `*(n.deref())`.\n\n**Pas à pas :**\n\n1. `n.deref()` renvoie `&self.0`, une **référence** vers le 7 rangé (on ne sort pas la valeur de l'enveloppe).\n2. `*(&7)` suit cette référence : 7.\n3. `7 + 1` = **8** : la troisième ligne affiche `8`.\n\n**Pièges :**\n\n- Pas de calcul sur une adresse : `*` donne la valeur.\n- `drop` n'a rien à voir : c'est la fin de vie d'une valeur, pas l'accès à son contenu.\n- `*n` compile **parce que** `Enveloppe` implémente `Deref` ; sans ce trait, il serait refusé.\n\n**À retenir :** implémenter `Deref` (avec `type Target` et `deref` qui renvoie `&` vers le contenu) fait marcher `*` : `*x` = `*(x.deref())`."
+      },
+      {
+        "intitule": "Que se passe-t-il si on écrit `longueur(e)` (sans `&`) ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : la coercion deref transforme une référence en une autre, jamais une valeur en référence",
+          "Ça marche pareil : Rust ajoute le `&` tout seul",
+          "Ça compile, mais `e` est détruite pendant l'appel",
+          "Ça compile, mais le programme panique"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** la coercion deref part d'une **référence** (`&Enveloppe<String>`) pour arriver à une autre référence (`&str`). Elle ne fabrique jamais une référence à partir d'une valeur.\n\n**Pas à pas :**\n\n1. `longueur(e)` donne une `Enveloppe<String>` (une valeur, pas une référence).\n2. La fonction attend un `&str`. Aucune coercion ne relie une valeur à une référence.\n3. Le compilateur refuse (« mismatched types : expected `&str`, found `Enveloppe<String>` ») et propose d'ajouter le `&`.\n\n**Pièges :**\n\n- Rust n'ajoute pas le `&` tout seul pour un argument.\n- Rien n'est détruit ni ne panique : le programme n'est même pas compilé.\n\n**À retenir :** le `&` reste obligatoire à l'appel : `longueur(&e)`, puis la coercion fait le reste."
+      }
+    ],
+    "indices": [
+      "`é` prend 2 octets en UTF-8 ; `len()` compte les octets, `chars().count()` les lettres.",
+      "`*n` devient `*(n.deref())` ; la coercion deref enchaîne `&Enveloppe<String>` → `&String` → `&str`."
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| `longueur(&e)` | 5 octets (`é` en prend 2) |\n| `e.chars().count()` | 4 caractères |\n| Coercion | `&Enveloppe<String>` → `&String` → `&str` |\n| `*n + 1` | `*(n.deref())` = 7, puis 8 |\n| `longueur(e)` | erreur de compilation : il faut une référence |"
+  },
+  {
+    "id": "ordre-de-liberation",
+    "titre": "Dans quel ordre les bougies s'éteignent",
+    "difficulte": 2,
+    "enonce": "Chaque `Bougie` affiche un message quand elle est libérée.\n\n```rust\nstruct Bougie(&'static str);\n\nimpl Drop for Bougie {\n    fn drop(&mut self) {\n        println!(\"{} soufflée\", self.0);\n    }\n}\n\nfn main() {\n    let _a = Bougie(\"a\");\n    let _ = Bougie(\"b\");\n    let c = Box::new(Bougie(\"c\"));\n    {\n        let _d = Bougie(\"d\");\n        println!(\"bloc\");\n    }\n    for nom in [\"e1\", \"e2\"] {\n        let _e = Bougie(nom);\n    }\n    drop(c);\n    let _f = Bougie(\"f\");\n    println!(\"fin\");\n}\n```",
+    "questions": [
+      {
+        "intitule": "Quelle est la toute première ligne affichée ?",
+        "type": "choix",
+        "choix": [
+          "`b soufflée`",
+          "`bloc`",
+          "`a soufflée`",
+          "`d soufflée`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `let _ = valeur;` ne crée **aucune** variable : la valeur n'a pas de propriétaire et elle est libérée tout de suite. Au contraire, `let _a = ...` crée une vraie variable (le nom commence juste par `_`) qui vit jusqu'à la fin du bloc.\n\n**Pas à pas du début de `main` :**\n\n| Ligne | Effet | Affichage |\n|---|---|---|\n| `let _a = Bougie(\"a\");` | `_a` vit jusqu'à la fin de `main` | |\n| `let _ = Bougie(\"b\");` | personne ne garde la bougie : libérée aussitôt | `b soufflée` |\n| `let c = Box::new(...)` | `c` vit | |\n| bloc : `_d` créée, puis `println!` | | `bloc` |\n\nLa première ligne est donc `b soufflée`, avant même `bloc`.\n\n**Pièges :**\n\n- `bloc` vient en deuxième.\n- `_a` et `_` se ressemblent mais n'ont rien à voir : `_a` garde la valeur, `_` la jette.\n\n**À retenir :** `let _ = ...` libère tout de suite ; `let _nom = ...` garde jusqu'à la fin du bloc."
+      },
+      {
+        "intitule": "Quelles sont les deux dernières lignes affichées, dans l'ordre ?",
+        "type": "choix",
+        "choix": [
+          "`f soufflée` puis `a soufflée`",
+          "`a soufflée` puis `f soufflée`",
+          "`c soufflée` puis `a soufflée`",
+          "`fin` puis `a soufflée`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** à la `}` d'un bloc, les variables encore vivantes sont libérées dans l'**ordre inverse** de leur création : la dernière créée meurt la première.\n\n**Pas à pas de tout le programme :**\n\n| Moment | Affichage |\n|---|---|\n| `let _ = Bougie(\"b\")` | `b soufflée` |\n| `println!` du bloc | `bloc` |\n| fin du bloc : `_d` meurt | `d soufflée` |\n| tour 1 : `_e` meurt à la fin du tour | `e1 soufflée` |\n| tour 2 | `e2 soufflée` |\n| `drop(c)` | `c soufflée` |\n| `println!(\"fin\")` | `fin` |\n| `}` de `main` : restent `_a` (créée en 1er) et `_f` (créée en dernier) | `f soufflée` puis `a soufflée` |\n\n**Pièges :**\n\n- `a soufflée` puis `f soufflée` : c'est l'ordre de création, pas l'ordre de libération.\n- `c` a déjà été libérée par `drop(c)` : elle ne meurt pas une deuxième fois.\n- `fin` est affiché **avant** les libérations de la fin de `main`.\n\n**À retenir :** à la même `}`, la dernière variable créée est libérée la première."
+      },
+      {
+        "intitule": "Quel trait `Bougie` implémente-t-elle pour afficher un message quand elle disparaît ?",
+        "type": "texte",
+        "reponse": [
+          "Drop",
+          "std::ops::Drop",
+          "impl Drop"
+        ],
+        "explication": "**Règle :** le trait `Drop` permet d'exécuter du code quand une valeur sort de la portée (ou est libérée par `drop(valeur)`). Il a une seule méthode : `fn drop(&mut self)`.\n\n**Pas à pas :** dans le programme, `impl Drop for Bougie` définit `drop`, qui affiche `\"{} soufflée\"`. Rust appelle cette méthode **tout seul** à chaque libération d'une `Bougie` : on ne l'appelle jamais soi-même.\n\n**Piège :** confondre le trait `Drop` (majuscule, ce qu'on implémente) avec la fonction `drop(valeur)` (minuscule, du prélude, qui libère une valeur plus tôt).\n\n**À retenir :** `Drop` = « code de fin de vie » ; c'est lui qui permet à `Box`, `String` ou `Vec` de libérer leur mémoire."
+      },
+      {
+        "intitule": "Que se passe-t-il si on remplace `drop(c);` par `c.drop();` ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : on n'a pas le droit d'appeler la méthode `drop` soi-même",
+          "Rien ne change, les deux écritures font la même chose",
+          "La bougie est soufflée deux fois : une fois à cet appel, une fois à la fin de `main`",
+          "Ça compile, mais le programme panique à la fin de `main`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** on ne peut **pas** appeler `valeur.drop()` soi-même (erreur « explicit use of destructor method »). Pour libérer plus tôt, on utilise la **fonction** `drop(valeur)` du prélude.\n\n**Pas à pas :**\n\n1. `drop(c)` : la fonction **prend** `c` (elle lui appartient maintenant) ; à la fin de cette petite fonction, la boîte sort de portée et est libérée, ce qui libère la bougie dedans. Ensuite, `c` n'est plus utilisable.\n2. `c.drop()` : appellerait la méthode `drop` de `Bougie` à travers la boîte, mais `c` resterait vivante et serait libérée **encore** à la fin de `main`. Pour empêcher cette double libération, le compilateur interdit tout appel direct.\n\n**Pièges :**\n\n- Les deux écritures ne sont pas équivalentes : seule la fonction `drop(c)` est permise.\n- La double libération ne peut pas arriver : le compilateur bloque avant.\n\n**À retenir :** libérer plus tôt = `drop(valeur)` (fonction), jamais `valeur.drop()` (méthode)."
+      },
+      {
+        "intitule": "Quand la `Bougie(\"c\")` rangée dans la boîte est-elle soufflée ?",
+        "type": "choix",
+        "choix": [
+          "Au moment de `drop(c)` : libérer une `Box` libère ce qu'elle contient",
+          "Jamais : une valeur rangée dans une `Box` n'est pas libérée par `Drop`",
+          "À la fin de `main`, comme toutes les variables",
+          "Dès la ligne `Box::new`, car la bougie est déplacée sur le tas"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une `Box` est **propriétaire** de sa valeur. Quand la boîte est libérée, elle libère d'abord ce qu'elle contient (donc le `drop` de `Bougie` s'exécute), puis rend la place du tas.\n\n**Pas à pas :**\n\n1. `Box::new(Bougie(\"c\"))` **déplace** la bougie sur le tas : c'est un déplacement, pas une libération, rien ne s'affiche.\n2. `drop(c)` : la boîte est libérée à cet endroit → `c soufflée`, juste avant `fin`.\n3. À la fin de `main`, `c` n'existe plus : rien à libérer.\n\n**Pièges :**\n\n- Ce qui est dans une boîte est bien libéré, avec son `Drop`.\n- « À la fin de `main` » serait vrai sans le `drop(c)`.\n- Déplacer une valeur ne la libère pas.\n\n**À retenir :** libérer une `Box` libère son contenu ; `drop(boite)` le fait tout de suite."
+      }
+    ],
+    "indices": [
+      "`let _ = ...` ne crée pas de variable ; `let _a = ...` en crée une.",
+      "Dans un bloc ou un tour de boucle, la valeur meurt à la `}` ; à la fin de `main`, ordre inverse de création."
+    ],
+    "correction": "Le programme affiche :\n\n```text\nb soufflée\nbloc\nd soufflée\ne1 soufflée\ne2 soufflée\nc soufflée\nfin\nf soufflée\na soufflée\n```\n\n- `b` : `let _` ne garde pas la valeur, libérée tout de suite.\n- `d` : fin du bloc ; `e1`, `e2` : fin de chaque tour de boucle.\n- `c` : `drop(c)` libère la boîte et la bougie dedans (`c.drop()` ne compile pas).\n- `f` puis `a` : fin de `main`, ordre inverse de création.\n- Le trait implémenté est `Drop`."
+  },
+  {
+    "id": "drop-compteur-partage",
+    "titre": "Compter les tickets encore actifs",
+    "difficulte": 3,
+    "enonce": "Chaque `Ticket` ajoute 1 au compteur commun en naissant et enlève 1 en mourant.\n\n```rust\nuse std::cell::Cell;\nuse std::rc::Rc;\n\nstruct Ticket {\n    actifs: Rc<Cell<i32>>,\n}\n\nimpl Ticket {\n    fn nouveau(actifs: &Rc<Cell<i32>>) -> Ticket {\n        actifs.set(actifs.get() + 1);\n        Ticket { actifs: Rc::clone(actifs) }\n    }\n}\n\nimpl Drop for Ticket {\n    fn drop(&mut self) {\n        self.actifs.set(self.actifs.get() - 1);\n    }\n}\n\nfn main() {\n    let actifs = Rc::new(Cell::new(0));\n    let t1 = Ticket::nouveau(&actifs);\n    let mut liste = Vec::new();\n    for _ in 0..3 {\n        liste.push(Ticket::nouveau(&actifs));\n    }\n    println!(\"A : {}\", actifs.get());\n    liste.pop();\n    println!(\"B : {}\", actifs.get());\n    drop(liste);\n    println!(\"C : {}\", actifs.get());\n    println!(\"D : {}\", Rc::strong_count(&actifs));\n    drop(t1);\n}\n```",
+    "questions": [
+      {
+        "intitule": "Quel nombre affiche la ligne `A` ?",
+        "type": "nombre",
+        "reponse": 4,
+        "explication": "**Règle :** `Ticket::nouveau` fait `set(get() + 1)` sur la case commune : chaque ticket créé ajoute 1.\n\n**Pas à pas :**\n\n| Moment | Tickets vivants | Case |\n|---|---|---|\n| départ | aucun | 0 |\n| `t1` | t1 | 1 |\n| boucle, 3 tours | t1 + 3 dans `liste` | 4 |\n\nLes tickets rangés dans le `Vec` sont vivants (le `Vec` les possède). La ligne affiche **4**.\n\n**Piège :** répondre 3 en oubliant `t1`.\n\n**À retenir :** un compteur partagé `Rc<Cell<...>>` voit les modifications faites par tous ceux qui le partagent."
+      },
+      {
+        "intitule": "Quel nombre affiche la ligne `B`, juste après `liste.pop();` ?",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Règle :** `pop()` sort le dernier élément du `Vec` et le renvoie (dans un `Some`). Si personne ne garde ce résultat, la valeur n'a plus de propriétaire et meurt à la fin de l'instruction, comme avec `let _ = ...`.\n\n**Pas à pas :**\n\n1. `liste.pop()` sort le troisième ticket : `Some(ticket)`.\n2. Le résultat n'est rangé dans aucune variable : il est libéré au `;`.\n3. Le `drop` du ticket fait `set(get() - 1)` : 4 → **3**.\n\n**Pièges :**\n\n- Répondre 4, en pensant que le ticket « sorti » existe encore quelque part : rien ne le garde.\n- Le `Vec` contient maintenant 2 tickets, plus `t1` : 3 vivants, c'est cohérent.\n\n**À retenir :** une valeur qui n'est rangée nulle part est libérée tout de suite ; son `Drop` s'exécute à ce moment-là."
+      },
+      {
+        "intitule": "Quel nombre affiche la ligne `C`, après `drop(liste);` ?",
+        "type": "nombre",
+        "reponse": 1,
+        "explication": "**Règle :** libérer un `Vec` libère tous les éléments qu'il possède, et le `Drop` de chacun s'exécute.\n\n**Pas à pas :**\n\n| Moment | Case |\n|---|---|\n| ligne B | 3 (t1 + 2 tickets dans `liste`) |\n| `drop(liste)` : 1er ticket libéré | 2 |\n| 2e ticket libéré | 1 |\n\nIl ne reste que `t1` : la ligne affiche **1**.\n\n**Piège :** répondre 0, en croyant que `drop(liste)` libère aussi `t1` : `t1` n'a jamais été dans la liste.\n\n**À retenir :** `drop(conteneur)` libère tout son contenu, chaque élément passant par son propre `Drop`."
+      },
+      {
+        "intitule": "Quel nombre affiche la ligne `D` (`Rc::strong_count(&actifs)`) ?",
+        "type": "nombre",
+        "reponse": 2,
+        "explication": "**Règle :** `Rc::strong_count` compte les **propriétaires** de la case (les `Rc` vivants qui pointent dessus), pas la valeur rangée dedans.\n\n**Pas à pas :**\n\n| Propriétaire | Vivant à la ligne D ? |\n|---|---|\n| la variable `actifs` dans `main` | oui |\n| le champ `actifs` de `t1` (un `Rc::clone`) | oui |\n| les champs des 3 tickets de la boucle | non : tous libérés (`pop` puis `drop(liste)`) |\n\nTotal : **2**.\n\n**Pièges :**\n\n- Ne pas confondre avec la valeur de la case (1) : ici on compte les `Rc`, pas les tickets.\n- Chaque ticket libéré a aussi rendu son `Rc` : le compteur est redescendu.\n\n**À retenir :** `strong_count` = nombre de `Rc` vivants vers la même valeur ; chaque `Rc::clone` ajoute 1, chaque `Rc` libéré enlève 1."
+      },
+      {
+        "intitule": "Pourquoi le ticket garde-t-il un `Rc<Cell<i32>>` au lieu d'un simple `i32` ?",
+        "type": "choix",
+        "choix": [
+          "Tous les tickets et `main` doivent modifier la même case : `Rc` la partage, `Cell` permet de la modifier sans `&mut`",
+          "Parce que `drop` ne peut pas faire de calcul sur un `i32`",
+          "Parce qu'un `i32` serait libéré avant le ticket",
+          "Pour que le compteur soit rangé sur la pile plutôt que sur le tas"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** dans `drop`, on n'a que `&mut self` : on ne peut agir que sur ce que le ticket contient. Pour prévenir le reste du programme, il faut garder un lien vers une case **commune**.\n\n**Pas à pas :**\n\n1. Avec un simple champ `i32`, chaque ticket aurait **sa propre copie** : la modifier ne changerait rien pour `main`.\n2. `Rc` permet à `main` et à tous les tickets de posséder **la même** case.\n3. Mais un `Rc` ne donne que des accès en lecture. `Cell` permet de changer la valeur avec `set`, même à travers une référence non mutable.\n\n**Pièges :**\n\n- `drop` peut faire n'importe quel calcul ; le problème est de toucher une valeur **partagée**.\n- La case partagée est sur le tas (dans le `Rc`), pas sur la pile.\n\n**À retenir :** pour qu'un `drop` agisse sur quelque chose de commun : `Rc<Cell<...>>` et `set(get() ± 1)`."
+      }
+    ],
+    "indices": [
+      "Un ticket qui naît fait +1, un ticket qui meurt fait −1 ; une valeur rangée nulle part meurt tout de suite.",
+      "`strong_count` compte les `Rc`, pas les tickets : `main` en a un, chaque ticket vivant aussi."
+    ],
+    "correction": "| Ligne | Valeur | Raison |\n|---|---|---|\n| A | 4 | `t1` + 3 tickets dans la liste |\n| B | 3 | le ticket renvoyé par `pop()` n'est gardé par personne : libéré tout de suite |\n| C | 1 | `drop(liste)` libère les 2 tickets restants |\n| D | 2 | propriétaires de la case : `actifs` et le `Rc` de `t1` |\n\nLe `Rc<Cell<i32>>` est nécessaire : `Rc` partage la case entre tous, `Cell` permet de la modifier avec `set` depuis `drop`."
+  },
+  {
+    "id": "rc-listes-partagees",
+    "titre": "Des listes qui partagent leur fin",
+    "difficulte": 2,
+    "enonce": "Deux listes partagent la même fin grâce à `Rc`.\n\n```rust\nuse std::rc::Rc;\n\nenum Liste {\n    Cons(i32, Rc<Liste>),\n    Vide,\n}\n\nuse Liste::{Cons, Vide};\n\nfn somme(liste: &Liste) -> i32 {\n    match liste {\n        Vide => 0,\n        Cons(valeur, suite) => valeur + somme(suite),\n    }\n}\n\nfn main() {\n    let fin = Rc::new(Cons(3, Rc::new(Cons(4, Rc::new(Vide)))));\n    let a = Rc::new(Cons(1, Rc::clone(&fin)));\n    let b = Cons(2, Rc::clone(&fin));\n    println!(\"{}\", Rc::strong_count(&fin));\n    {\n        let c = Rc::clone(&a);\n        println!(\"{} {}\", Rc::strong_count(&a), somme(&c));\n    }\n    drop(b);\n    println!(\"{}\", Rc::strong_count(&fin));\n    if let Cons(_, suite) = &*a {\n        println!(\"{}\", Rc::ptr_eq(suite, &fin));\n    }\n}\n```",
+    "questions": [
+      {
+        "intitule": "Quel nombre affiche la première ligne ?",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Règle :** `Rc::strong_count(&x)` donne le nombre de propriétaires (de `Rc`) de la valeur. `Rc::new` crée le premier, chaque `Rc::clone` en ajoute un.\n\n**Pas à pas pour la valeur `fin` (3 → 4 → Vide) :**\n\n| Ligne | Propriétaires de `fin` | Compteur |\n|---|---|---|\n| `let fin = Rc::new(...)` | la variable `fin` | 1 |\n| `let a = Rc::new(Cons(1, Rc::clone(&fin)))` | + le maillon 1 | 2 |\n| `let b = Cons(2, Rc::clone(&fin))` | + le maillon 2 | 3 |\n\nLa ligne affiche **3**.\n\n**Piège :** répondre 1 en pensant que `a` et `b` contiennent une **copie** de la fin : `Rc::clone` ne copie pas la liste, il ajoute un propriétaire.\n\n**À retenir :** chaque `Rc::clone(&fin)` = +1 propriétaire de la **même** valeur."
+      },
+      {
+        "intitule": "Qu'affiche la deuxième ligne (dans le bloc) ?",
+        "type": "choix",
+        "choix": [
+          "`2 8`",
+          "`1 8`",
+          "`2 7`",
+          "`3 10`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `Rc::clone(&a)` ajoute un propriétaire à `a` (pas à `fin`). Et `somme(&c)` marche directement : `&Rc<Liste>` devient `&Liste` grâce à `Deref`.\n\n**Pas à pas :**\n\n1. Propriétaires de la valeur `a` (1 → fin) : la variable `a` et `c` → **2**.\n2. `somme(&c)` parcourt 1 → 3 → 4 → Vide : 1 + 3 + 4 + 0 = **8**.\n\nLa ligne affiche `2 8`.\n\n**Pièges :**\n\n- `1 8` oublie que `c` est un propriétaire de plus.\n- `2 7` ou `3 10` se trompent dans la somme : la liste de `a` est 1, puis la fin partagée 3 et 4 (le 2 appartient à `b`, pas à `a`).\n\n**À retenir :** chaque valeur dans un `Rc` a **son propre** compteur ; `Rc::clone(&a)` change celui de `a`, pas celui de `fin`."
+      },
+      {
+        "intitule": "Quel nombre affiche la troisième ligne, après le bloc et `drop(b)` ?",
+        "type": "nombre",
+        "reponse": 2,
+        "explication": "**Règle :** quand un propriétaire disparaît, le compteur baisse de 1. Libérer un maillon libère aussi le `Rc` qu'il contient.\n\n**Pas à pas pour le compteur de `fin` :**\n\n| Moment | Compteur de `fin` |\n|---|---|\n| avant le bloc | 3 (`fin`, maillon 1, maillon 2) |\n| fin du bloc : `c` disparaît | toujours 3 (`c` était un propriétaire de `a`, pas de `fin`) |\n| `drop(b)` : le maillon 2 est libéré, et son `Rc::clone(&fin)` avec | 2 |\n\nLa ligne affiche **2**.\n\n**Pièges :**\n\n- 3 : on oublie que `b` contenait un `Rc` vers `fin`.\n- 1 : on croit que la disparition de `c` touche aussi `fin`.\n\n**À retenir :** libérer une valeur libère les `Rc` qu'elle contient, et chacun enlève 1 au compteur qu'il visait."
+      },
+      {
+        "intitule": "Que fait `Rc::clone(&fin)` en mémoire ?",
+        "type": "choix",
+        "choix": [
+          "Il ajoute 1 au compteur de `fin` et renvoie un nouveau `Rc` qui pointe vers la même valeur, sans rien copier d'autre",
+          "Il copie toute la liste 3 → 4 → Vide sur le tas",
+          "Il copie seulement le premier maillon (3), la suite reste partagée",
+          "Il déplace `fin` : la variable `fin` n'est plus utilisable ensuite"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `Rc` (*Reference Counted*) garde la valeur **une seule fois** sur le tas, avec un compteur de propriétaires. `Rc::clone` ne touche pas à la valeur : il augmente le compteur et donne une nouvelle « poignée » vers la même case.\n\n**Pas à pas :** la dernière ligne le prouve. `if let Cons(_, suite) = &*a` ouvre le `Rc` de `a` (`&*a` = la `Liste` dedans) et récupère sa suite ; `Rc::ptr_eq(suite, &fin)` répond `true` : la suite de `a` est la **même case mémoire** que `fin`, pas une copie.\n\n**Pièges :**\n\n- Aucune copie de la liste, pas même du premier maillon : c'est pour ça que c'est très rapide.\n- `Rc::clone(&fin)` prend une **référence** : `fin` reste utilisable (d'ailleurs on la relit ensuite).\n\n**À retenir :** `Rc::clone` = +1 au compteur, même valeur ; `Rc::ptr_eq` vérifie que deux `Rc` pointent vers la même case."
+      },
+      {
+        "intitule": "On voudrait que `a` et `b` puissent tous les deux **modifier** la valeur 3 de la fin commune. Que faut-il ?",
+        "type": "choix",
+        "choix": [
+          "Mettre la valeur dans un `RefCell` : `Rc<RefCell<...>>`, puis modifier avec `borrow_mut()`",
+          "Rien : un `Rc` donne déjà un accès en écriture à chaque propriétaire",
+          "Remplacer `Rc` par `Box`, qui permet de modifier",
+          "Faire `Rc::clone` en `mut` : `let mut f = Rc::clone(&fin);`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un `Rc` ne donne que des références **non mutables** vers son contenu (plusieurs propriétaires pourraient sinon modifier en même temps). Pour modifier ce qui est partagé, on combine avec `RefCell<T>`, qui vérifie les emprunts pendant l'exécution.\n\n**Pas à pas :**\n\n1. `Rc<RefCell<T>>` : `Rc` partage, `RefCell` autorise la modification.\n2. `x.borrow_mut()` ouvre un accès en écriture, `x.borrow()` un accès en lecture.\n\n**Pièges :**\n\n- `Box` n'a qu'un seul propriétaire : impossible de partager la fin entre `a` et `b`.\n- `let mut f` rend la **variable** `f` modifiable (on peut la faire pointer ailleurs), pas la valeur partagée derrière le `Rc`.\n\n**À retenir :** `Rc` partage, `RefCell` permet de modifier ce qui est partagé : `Rc<RefCell<T>>`."
+      }
+    ],
+    "indices": [
+      "Chaque valeur placée dans un `Rc` a son propre compteur : suis séparément celui de `fin` et celui de `a`.",
+      "`b` est un maillon qui contient un `Rc::clone(&fin)` : le libérer enlève 1 au compteur de `fin`."
+    ],
+    "correction": "| Ligne | Affichage | Raison |\n|---|---|---|\n| 1 | `3` | `fin`, le maillon 1 et le maillon 2 possèdent `fin` |\n| 2 | `2 8` | `a` et `c` possèdent `a` ; somme 1 + 3 + 4 |\n| 3 | `2` | `drop(b)` libère le maillon 2 et son `Rc` vers `fin` |\n| 4 | `true` | la suite de `a` est la même case que `fin` |\n\n`Rc::clone` n'ajoute qu'un propriétaire, sans rien copier. Pour modifier la valeur partagée : `Rc<RefCell<...>>`."
+  },
+  {
+    "id": "arbre-parent-faible",
+    "titre": "Un dossier, un fichier et un lien faible",
+    "difficulte": 3,
+    "enonce": "Le parent possède ses enfants (`Rc`), l'enfant connaît son parent par un lien faible (`Weak`).\n\n```rust\nuse std::cell::RefCell;\nuse std::rc::{Rc, Weak};\n\nstruct Noeud {\n    nom: String,\n    parent: RefCell<Weak<Noeud>>,\n    enfants: RefCell<Vec<Rc<Noeud>>>,\n}\n\nfn creer(nom: &str) -> Rc<Noeud> {\n    Rc::new(Noeud {\n        nom: nom.to_string(),\n        parent: RefCell::new(Weak::new()),\n        enfants: RefCell::new(Vec::new()),\n    })\n}\n\nfn relier(parent: &Rc<Noeud>, enfant: &Rc<Noeud>) {\n    parent.enfants.borrow_mut().push(Rc::clone(enfant));\n    *enfant.parent.borrow_mut() = Rc::downgrade(parent);\n}\n\nfn main() {\n    let dossier = creer(\"dossier\");\n    let fichier = creer(\"fichier\");\n    relier(&dossier, &fichier);\n    println!(\"A : {} {}\", Rc::strong_count(&dossier), Rc::weak_count(&dossier));\n    println!(\"B : {} {}\", Rc::strong_count(&fichier), Rc::weak_count(&fichier));\n    println!(\"C : {:?}\", fichier.parent.borrow().upgrade().map(|p| p.nom.clone()));\n    drop(dossier);\n    println!(\"D : {:?}\", fichier.parent.borrow().upgrade().map(|p| p.nom.clone()));\n    println!(\"E : {}\", Rc::strong_count(&fichier));\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche la ligne `A` (compteurs fort et faible de `dossier`) ?",
+        "type": "choix",
+        "choix": [
+          "`A : 1 1`",
+          "`A : 2 0`",
+          "`A : 2 1`",
+          "`A : 1 0`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `Rc::strong_count` compte les propriétaires (`Rc`), `Rc::weak_count` les liens faibles (`Weak`). `Rc::downgrade(&rc)` crée un `Weak` : il ajoute 1 au compteur **faible** seulement.\n\n**Pas à pas pour `dossier` :**\n\n| Lien vers `dossier` | Sorte |\n|---|---|\n| la variable `dossier` | fort |\n| `fichier.parent`, rempli par `Rc::downgrade(parent)` | faible |\n\nRésultat : `A : 1 1`.\n\n**Pièges :**\n\n- `2 0` ou `2 1` : le lien du fichier vers son parent n'est **pas** un propriétaire, il ne compte pas dans les forts.\n- `1 0` : on oublie le `downgrade` fait dans `relier`.\n\n**À retenir :** `Rc::clone` → +1 fort ; `Rc::downgrade` → +1 faible."
+      },
+      {
+        "intitule": "Qu'affiche la ligne `B` (compteurs fort et faible de `fichier`) ?",
+        "type": "choix",
+        "choix": [
+          "`B : 2 0`",
+          "`B : 1 0`",
+          "`B : 1 1`",
+          "`B : 2 1`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le parent **possède** ses enfants : `relier` range un `Rc::clone(enfant)` dans la liste du parent, ce qui ajoute un propriétaire au fichier.\n\n**Pas à pas pour `fichier` :**\n\n| Lien vers `fichier` | Sorte |\n|---|---|\n| la variable `fichier` | fort |\n| la liste `dossier.enfants` (`Rc::clone`) | fort |\n| aucun `Weak` ne pointe vers `fichier` | |\n\nRésultat : `B : 2 0`.\n\n**Pièges :**\n\n- `1 0` oublie que la liste d'enfants est un vrai propriétaire.\n- Un `1` faible confondrait les deux sens : le lien faible va du fichier vers le dossier, pas l'inverse.\n\n**À retenir :** lien parent → enfant = `Rc` (fort) ; lien enfant → parent = `Weak` (faible)."
+      },
+      {
+        "intitule": "Qu'affiche la ligne `D`, après `drop(dossier)` ?",
+        "type": "choix",
+        "choix": [
+          "`D : None`",
+          "`D : Some(\"dossier\")`",
+          "Rien : le programme panique, car le parent n'existe plus",
+          "Rien : erreur de compilation, car `dossier` a été déplacée"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une valeur dans un `Rc` est libérée quand son compteur **fort** tombe à 0, même s'il reste des liens faibles. `upgrade()` renvoie alors `None`.\n\n**Pas à pas :**\n\n1. Ligne C : le parent existe, `upgrade()` donne `Some(Rc)`, `.map(|p| p.nom.clone())` donne `Some(\"dossier\")`.\n2. `drop(dossier)` : le compteur fort de `dossier` passe de 1 à 0 → le nœud est libéré (le `Weak` du fichier ne le retient pas).\n3. Ligne D : `upgrade()` ne trouve plus rien → `None` ; `.map(...)` garde le `None`. Affichage : `D : None`.\n\n**Pièges :**\n\n- `Some(\"dossier\")` : le lien faible ne garde **pas** la valeur en vie.\n- Pas de panique : c'est justement pour ça que `upgrade()` renvoie un `Option`.\n- Pas d'erreur de compilation : après `drop(dossier)`, on n'utilise plus la variable `dossier`, seulement le lien du fichier.\n\n**À retenir :** `weak.upgrade()` = `Some(Rc)` si la valeur vit encore, `None` sinon."
+      },
+      {
+        "intitule": "Quel nombre affiche la ligne `E` ?",
+        "type": "nombre",
+        "reponse": 1,
+        "explication": "**Règle :** libérer un nœud libère ses champs, donc sa liste d'enfants, donc les `Rc` qu'elle contient : chaque enfant perd un propriétaire.\n\n**Pas à pas pour le compteur fort de `fichier` :**\n\n| Moment | Propriétaires | Compteur |\n|---|---|---|\n| ligne B | variable `fichier` + liste de `dossier` | 2 |\n| `drop(dossier)` : le dossier est libéré, sa liste aussi | variable `fichier` | 1 |\n\nLa ligne affiche **1**.\n\n**Piège :** répondre 2, en oubliant qu'en mourant, le dossier a rendu le `Rc` de sa liste d'enfants.\n\n**À retenir :** quand un parent meurt, ses enfants perdent le propriétaire qu'il était."
+      },
+      {
+        "intitule": "Explique avec tes mots pourquoi le champ `parent` est un `Weak<Noeud>` et pas un `Rc<Noeud>`.",
+        "type": "auto",
+        "reponse": "Si `parent` était un `Rc`, on aurait un **cycle** : le dossier posséderait le fichier (liste d'enfants) et le fichier posséderait le dossier. À la fin de `main`, les variables disparaîtraient, mais chaque nœud garderait l'autre en vie : les deux compteurs forts resteraient à 1, jamais à 0, et la mémoire ne serait jamais libérée (fuite, sans erreur ni panique).\n\nAvec un `Weak`, l'enfant **connaît** son parent sans le **posséder** : le lien ne compte pas dans le compteur fort, le cycle est cassé, et tout est libéré normalement. La règle : le parent possède ses enfants (`Rc`), l'enfant connaît son parent (`Weak`).",
+        "explication": "**Règle :** un cycle de `Rc` fuit la mémoire. Rust ne l'interdit pas (c'est « sûr » mais pas gratuit) : le programme compile et tourne, la mémoire est juste perdue.\n\n**Pas à pas avec `parent: Rc<Noeud>` :**\n\n| Moment | Fort de `dossier` | Fort de `fichier` |\n|---|---|---|\n| après `relier` | 2 (variable + `fichier.parent`) | 2 (variable + liste du dossier) |\n| fin de `main` : les variables disparaissent | 1 | 1 |\n\nAucun compteur n'atteint 0 : aucun des deux n'est libéré.\n\n**Piège :** croire que le compilateur refuserait le cycle, ou que le programme planterait : non, il fuit en silence.\n\n**À retenir :** demande-toi « si cet objet disparaît, l'autre doit-il disparaître aussi ? ». Si non, le lien est un `Weak`."
+      }
+    ],
+    "indices": [
+      "`Rc::clone` compte dans les forts, `Rc::downgrade` dans les faibles.",
+      "Une valeur meurt quand ses forts tombent à 0, même s'il reste des `Weak` ; et en mourant, elle rend les `Rc` qu'elle contient."
+    ],
+    "correction": "```text\nA : 1 1\nB : 2 0\nC : Some(\"dossier\")\nD : None\nE : 1\n```\n\n- `dossier` : un fort (sa variable), un faible (le parent du fichier).\n- `fichier` : deux forts (sa variable et la liste du dossier), aucun faible.\n- Après `drop(dossier)`, le dossier est libéré (forts à 0) : `upgrade()` donne `None`, et le fichier perd le propriétaire qu'était la liste.\n- Avec un `Rc` pour `parent`, on aurait un cycle : compteurs bloqués à 1, fuite mémoire."
+  },
+  {
+    "id": "arc-et-choix-du-pointeur",
+    "titre": "Arc pour les threads, et quel pointeur choisir",
+    "difficulte": 3,
+    "enonce": "Trois threads lisent le même vecteur grâce à `Arc`.\n\n```rust\nuse std::sync::Arc;\nuse std::thread;\n\nfn main() {\n    let mots = Arc::new(vec![\"un\", \"deux\", \"trois\"]);\n    let mut taches = Vec::new();\n    for i in 0..3 {\n        let copie = Arc::clone(&mots);\n        taches.push(thread::spawn(move || copie[i].len()));\n    }\n    for tache in taches {\n        println!(\"{}\", tache.join().unwrap());\n    }\n}\n```\n\nLes deux dernières questions portent sur le choix d'un pointeur pour d'autres programmes.",
+    "questions": [
+      {
+        "intitule": "Qu'affiche ce programme ?",
+        "type": "choix",
+        "choix": [
+          "`2`, `4` puis `5`, une ligne chacun, toujours dans cet ordre",
+          "`2`, `4` et `5`, mais dans un ordre qui change d'une fois à l'autre",
+          "`un`, `deux` puis `trois`",
+          "Rien : erreur de compilation, le vecteur ne peut pas entrer dans trois threads"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** chaque thread calcule `copie[i].len()` (le nombre d'octets du mot n° `i`). `join()` attend la fin d'un thread et récupère sa valeur. On fait les `join()` dans l'ordre du vecteur `taches`.\n\n**Pas à pas :**\n\n| `i` | Mot | `len()` |\n|---|---|---|\n| 0 | `un` | 2 |\n| 1 | `deux` | 4 |\n| 2 | `trois` | 5 |\n\nLes threads peuvent **finir** dans n'importe quel ordre, mais la seconde boucle les attend un par un dans l'ordre des tâches : l'affichage est toujours `2`, `4`, `5`.\n\n**Pièges :**\n\n- L'ordre d'affichage ne dépend pas de qui finit en premier : il dépend de l'ordre des `join()`.\n- Les threads renvoient des longueurs (`usize`), pas les mots.\n- Ça compile : chaque thread reçoit son propre `Arc`, propriétaire du même vecteur.\n\n**À retenir :** `join()` récupère le résultat d'un thread ; les faire dans l'ordre des tâches donne un affichage dans cet ordre."
+      },
+      {
+        "intitule": "Que se passe-t-il si on remplace `Arc` par `Rc` (et `Arc::clone` par `Rc::clone`) ?",
+        "type": "choix",
+        "choix": [
+          "Erreur de compilation : un `Rc` ne peut pas être envoyé à un autre thread",
+          "Ça compile et affiche la même chose, en un peu plus rapide",
+          "Ça compile, mais le compteur peut se tromper et le programme plante parfois",
+          "Ça compile, mais les threads s'exécutent l'un après l'autre"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le compteur d'un `Rc` n'est pas protégé : deux threads qui le modifieraient en même temps pourraient le fausser. Rust le sait et **refuse à la compilation** d'envoyer un `Rc` dans un autre thread. `Arc` (*Atomic Reference Counted*) a un compteur protégé pour les threads.\n\n**Pas à pas :**\n\n1. `thread::spawn(move || ...)` exige que tout ce qui entre dans le thread puisse être envoyé à un autre thread.\n2. `move` y fait entrer `copie`. Avec `Rc`, cette condition n'est pas remplie.\n3. Le compilateur s'arrête (« `Rc<Vec<&str>>` cannot be sent between threads safely »).\n\n**Pièges :**\n\n- Le risque de compteur faux est exactement ce que le compilateur empêche : le programme ne peut même pas être lancé.\n- `Rc` est un peu plus rapide, mais seulement dans **un seul** thread.\n\n**À retenir :** plusieurs propriétaires dans un seul thread : `Rc` ; entre plusieurs threads : `Arc`."
+      },
+      {
+        "intitule": "Que fait `Arc::clone(&mots)` à chaque tour de boucle ?",
+        "type": "choix",
+        "choix": [
+          "Il ajoute 1 au compteur (protégé pour les threads) et donne au thread un nouveau propriétaire du même vecteur, sans le copier",
+          "Il copie le vecteur, pour que chaque thread ait le sien",
+          "Il déplace `mots` dans le thread : le tour suivant ne peut plus l'utiliser",
+          "Il crée un lien faible qui ne garde pas le vecteur en vie"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `Arc` fonctionne comme `Rc` : une seule valeur sur le tas, un compteur de propriétaires. `Arc::clone` ajoute 1 à ce compteur, rien n'est copié.\n\n**Pas à pas :**\n\n1. Tour `i = 0` : `copie` = nouveau propriétaire du vecteur (compteur à 2) ; `move` le fait entrer dans le thread.\n2. Tours 1 et 2 : pareil. Chaque thread a **son** `Arc`, tous vers **le même** vecteur.\n3. Quand un thread finit, son `Arc` disparaît et le compteur baisse.\n\n**Pièges :**\n\n- Pas de copie du vecteur : c'est tout l'intérêt.\n- `mots` n'est pas déplacée : on clone à partir d'une référence (`&mots`), c'est `copie` qui part dans le thread.\n- Un lien faible se crée avec `downgrade`, pas avec `clone`.\n\n**À retenir :** `Arc::clone` = +1 propriétaire, même valeur, utilisable par un autre thread."
+      },
+      {
+        "intitule": "Un éditeur de texte (un seul thread) a plusieurs onglets qui affichent et **modifient** le même document. Quel type choisir pour le document partagé ?",
+        "type": "choix",
+        "choix": [
+          "`Rc<RefCell<Document>>`",
+          "`Box<Document>`",
+          "`Rc<Document>`",
+          "`Arc<Document>`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** on se pose deux questions : combien de propriétaires ? faut-il modifier ?\n\n**Pas à pas :**\n\n1. Plusieurs onglets possèdent le document → plusieurs propriétaires → `Rc` (un seul thread, donc pas besoin d'`Arc`).\n2. Les onglets le **modifient** → un `Rc` seul ne donne que de la lecture → on ajoute `RefCell`.\n3. Résultat : `Rc<RefCell<Document>>`.\n\n**Pièges :**\n\n- `Box` : un seul propriétaire, impossible de partager.\n- `Rc<Document>` : partagé, mais en lecture seule.\n- `Arc<Document>` : fait pour plusieurs threads, et ne permet pas non plus de modifier seul.\n\n**À retenir :** plusieurs propriétaires qui modifient, dans un seul thread = `Rc<RefCell<T>>`."
+      },
+      {
+        "intitule": "Un menu possède ses sous-menus, et chaque sous-menu doit pouvoir retrouver le menu qui le contient. Quel type pour le champ `parent` d'un sous-menu ?",
+        "type": "choix",
+        "choix": [
+          "`RefCell<Weak<Menu>>`",
+          "`RefCell<Rc<Menu>>`",
+          "`Box<Menu>`",
+          "`Option<Box<Menu>>`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** demande-toi « si le sous-menu disparaît, le menu doit-il disparaître aussi ? ». Non : le lien vers le parent ne doit pas posséder, c'est un `Weak`.\n\n**Pas à pas :**\n\n1. Le menu **possède** ses sous-menus : `enfants: RefCell<Vec<Rc<Menu>>>`.\n2. Si le sous-menu possédait aussi son parent (`Rc`), on aurait un cycle → fuite mémoire.\n3. Le sous-menu **connaît** donc son parent par un `Weak` ; on le relit avec `upgrade()`.\n4. Le `RefCell` permet de remplir ce lien après la création (`*parent.borrow_mut() = Rc::downgrade(&menu)`).\n\n**Pièges :**\n\n- `Rc<Menu>` crée un cycle parent ↔ enfant.\n- `Box<Menu>` voudrait dire que le sous-menu **possède** son parent, seul : impossible, le menu appartient déjà à quelqu'un d'autre.\n\n**À retenir :** lien qui possède = `Rc` ; lien qui connaît (vers le parent) = `Weak`."
+      }
+    ],
+    "indices": [
+      "`join()` dans l'ordre des tâches = affichage dans cet ordre ; `Rc` ne peut pas entrer dans un thread.",
+      "Deux questions pour choisir : combien de propriétaires ? ce lien doit-il garder l'autre en vie ?"
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| Affichage | `2`, `4`, `5` (longueurs de `un`, `deux`, `trois`, récupérées dans l'ordre des `join()`) |\n| `Rc` à la place d'`Arc` | erreur de compilation : `Rc` ne peut pas être envoyé à un autre thread |\n| `Arc::clone` | +1 au compteur protégé, même vecteur, aucune copie |\n| Document partagé et modifié | `Rc<RefCell<Document>>` |\n| Parent d'un sous-menu | `RefCell<Weak<Menu>>` |\n\n| Besoin | Choix |\n|---|---|\n| un propriétaire, tas ou type récursif | `Box<T>` |\n| plusieurs propriétaires, un thread | `Rc<T>` |\n| plusieurs propriétaires, plusieurs threads | `Arc<T>` |\n| modifier à travers un `Rc` | `Rc<RefCell<T>>` |\n| lien vers le parent | `Weak<T>` |"
+  }
+]

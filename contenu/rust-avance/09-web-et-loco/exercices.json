@@ -1,0 +1,669 @@
+[
+  {
+    "id": "axum-ou-loco",
+    "titre": "Axum seul ou Loco ?",
+    "difficulte": 1,
+    "enonce": "Une équipe doit écrire deux applications web en Rust et hésite entre **Axum seul** et **Loco**.\n\n- **Projet A** : un service qui expose un modèle d'IA derrière une seule route `/predict`. Pas de base de données, pas de comptes.\n- **Projet B** : une appli de suivi de capteurs : des capteurs, des mesures, des utilisateurs connectés, plusieurs ressources.\n\nRappel de la pile, de bas en haut :\n\n| Étage | Rôle |\n|---|---|\n| Tokio + Hyper | font tourner le serveur (asynchrone, protocole HTTP) |\n| Axum | routes, extracteurs, réponses |\n| Loco | config, base (SeaORM), auth, tâches de fond, tests, générateurs |\n| ton code | la logique métier |",
+    "questions": [
+      {
+        "intitule": "Pour le **projet A**, que choisir ?",
+        "type": "choix",
+        "choix": [
+          "Axum seul",
+          "Loco",
+          "Hyper seul, sans Axum",
+          "Une base SQLite, puis Loco pour la lire"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** on se pose trois questions : « il me faut une base ? des comptes utilisateurs ? plusieurs ressources ? ». Si c'est non partout, Axum seul suffit.\n\n**Pas à pas pour le projet A :**\n\n| Question | Réponse |\n|---|---|\n| Une base ? | non |\n| Des comptes ? | non |\n| Plusieurs ressources ? | non, une seule route `/predict` |\n\nRien de ce que Loco ajoute (base, auth, migrations, générateurs) ne servirait : **Axum seul** est le bon choix. Le cours cite justement cet exemple (« exposer un modèle d'IA derrière une route `/predict` »).\n\n**Pourquoi pas les autres :**\n\n- **Loco** marcherait, mais on embarquerait toute une structure (config, ORM, auth) pour une seule route.\n- **Hyper seul** : Hyper ne s'occupe que du protocole HTTP, il n'a pas de routes ni d'extracteurs. C'est justement le travail d'Axum.\n- **Une base SQLite** : le projet n'en a pas besoin.\n\n**À retenir :** petit service sans base ni comptes → Axum seul ; vraie appli avec base, utilisateurs et plusieurs ressources → Loco."
+      },
+      {
+        "intitule": "Pour le **projet B**, quel est le **vrai** argument en faveur de Loco ?",
+        "type": "choix",
+        "choix": [
+          "Il fournit déjà la config, la base, l'auth, les migrations et les tests : beaucoup moins de code répétitif à écrire",
+          "Il répond plus vite aux requêtes qu'Axum seul",
+          "Il remplace Tokio par son propre exécuteur, plus rapide",
+          "Il évite d'écrire des gestionnaires de routes"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** Loco est « le Rails de Rust » : Axum + SeaORM + des **conventions** et des **générateurs**. Il te donne tout ce qui est répétitif (config, base, auth, tests), et toi tu écris la logique métier.\n\n**Pas à pas pour le projet B :**\n\n| Question | Réponse |\n|---|---|\n| Une base ? | oui (capteurs, mesures) |\n| Des comptes ? | oui (utilisateurs connectés) |\n| Plusieurs ressources ? | oui |\n\nAvec Axum seul, il faudrait choisir un ORM, écrire les migrations, coder l'inscription et la connexion, les tests… Loco les a déjà.\n\n**Pourquoi pas les autres :**\n\n- « **Plus vite** » : faux. Loco tourne **sur** Axum, donc à la même vitesse. Le cours insiste : ce n'est pas la vitesse qui fait pencher vers Loco.\n- « **Remplace Tokio** » : faux, Loco **utilise** Tokio, il ne le remplace pas.\n- « **Pas de gestionnaires** » : faux, tu écris toujours tes gestionnaires (ce sont des gestionnaires Axum).\n\n**À retenir :** Loco ne va pas plus vite qu'Axum ; il t'évite d'écrire le code répétitif (config, base, auth, tests)."
+      },
+      {
+        "intitule": "Tout en bas de la pile, avec Hyper, quelle bibliothèque est l'**exécuteur asynchrone** ? (un nom)",
+        "type": "texte",
+        "reponse": [
+          "Tokio"
+        ],
+        "explication": "**Règle :** Axum repose sur deux bibliothèques : **Tokio**, l'exécuteur asynchrone (il fait avancer les tâches `async`), et **Hyper**, qui parle le protocole HTTP.\n\n**Pas à pas** dans le tableau de l'énoncé, de bas en haut :\n\n1. **Tokio** fait tourner les tâches asynchrones (une par requête) ;\n2. **Hyper** lit et écrit les messages HTTP ;\n3. **Axum** choisit la route et extrait les données ;\n4. **Loco** ajoute config, base, auth, tests.\n\n**Piège :** répondre « Hyper ». Hyper est bien tout en bas, mais il s'occupe du **protocole HTTP**, pas de l'exécution asynchrone.\n\n**À retenir :** Tokio = exécuteur asynchrone, Hyper = HTTP, Axum = routes et extracteurs, Loco = tout le reste."
+      },
+      {
+        "intitule": "Que fait Loco de tes routes quand tu tapes `cargo loco start` ?",
+        "type": "choix",
+        "choix": [
+          "Il construit un `Router` Axum avec elles, ajoute autour les middlewares du YAML, puis lance `axum::serve`",
+          "Il les traduit dans son propre serveur HTTP, sans Axum",
+          "Il les relit dans un fichier texte à chaque requête",
+          "Il les donne à SeaORM, qui répond aux requêtes"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** les gestionnaires Loco **sont** des gestionnaires Axum. Loco construit un `Router` Axum au démarrage et le lance.\n\n**Pas à pas** de `cargo loco start` (cours, section 2) :\n\n1. Loco lit `config/development.yaml` (port, base, middlewares) ;\n2. il se connecte à la base avec SeaORM ;\n3. il appelle tes fonctions `routes()` et construit **un `Router` Axum** ;\n4. il ajoute autour les middlewares activés dans le YAML (CORS, délai maximal…) ;\n5. il lance `axum::serve`, qui utilise Tokio et Hyper.\n\n**Pourquoi pas les autres :**\n\n- « **Son propre serveur** » : non, Loco n'a pas de serveur à lui, il **utilise** Axum.\n- « **Relit un fichier à chaque requête** » : non, le routeur est construit une fois, au démarrage, en Rust compilé.\n- « **SeaORM répond** » : SeaORM est l'ORM (le lien avec la base), il ne reçoit pas les requêtes HTTP.\n\n**À retenir :** `cargo loco start` = lire la config, se connecter à la base, construire un `Router` Axum, ajouter les middlewares, `axum::serve`."
+      },
+      {
+        "intitule": "Tu as besoin d'une route ou d'une couche Axum que Loco ne propose pas. Que fais-tu ?",
+        "type": "choix",
+        "choix": [
+          "Tu l'ajoutes dans `after_routes` de `src/app.rs`",
+          "C'est impossible : Loco cache complètement Axum",
+          "Tu l'écris dans `src/models/_entities/`",
+          "Tu l'écris en Rust dans `config/development.yaml`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** Loco ne t'enferme pas. Comme il construit un `Router` Axum, tu peux y ajouter n'importe quelle route ou couche Axum, dans `after_routes` de `src/app.rs` (cours, encart « Redescendre d'un étage »).\n\n**Pourquoi pas les autres :**\n\n- « **Impossible** » : faux, c'est tout l'intérêt d'être construit sur Axum.\n- « **`_entities/`** » : ce dossier est **généré** depuis le schéma de la base, on n'y écrit jamais (ce serait écrasé), et ce n'est pas du routage.\n- « **Le YAML** » : la config **active** des middlewares déjà prévus (CORS, délai) mais ne contient pas de code Rust.\n\n**À retenir :** besoin d'un morceau d'Axum pur dans Loco → `after_routes` dans `src/app.rs`."
+      }
+    ],
+    "indices": [
+      "Demande-toi pour chaque projet : base ? comptes ? plusieurs ressources ?",
+      "Loco tourne sur Axum, qui tourne sur Tokio et Hyper : il ne remplace rien, il ajoute."
+    ],
+    "correction": "| Question | Réponse | Raison |\n|---|---|---|\n| Projet A | **Axum seul** | une route, ni base ni comptes |\n| Argument pour Loco | **moins de code répétitif** | config, base, auth, migrations, tests déjà prêts ; même vitesse qu'Axum |\n| Exécuteur asynchrone | **Tokio** | Hyper fait le HTTP |\n| `cargo loco start` | **`Router` Axum + middlewares du YAML + `axum::serve`** | Loco utilise Axum |\n| Route Axum en plus | **`after_routes` dans `src/app.rs`** | Loco ne t'enferme pas |"
+  },
+  {
+    "id": "projet-et-config",
+    "titre": "Où ranger chaque chose dans un projet Loco",
+    "difficulte": 1,
+    "enonce": "Un projet Loco créé avec `loco new --name capteurs-api --db sqlite --bg async --assets none` :\n\n```text\ncapteurs-api/\n├── config/            development.yaml, test.yaml, production.yaml\n├── migration/src/     migrations SeaORM, écrites en Rust\n├── src/app.rs         routes, workers, tâches, données de départ\n├── src/controllers/   gestionnaires\n├── src/models/        logique métier des modèles\n├── src/models/_entities/  généré depuis le schéma\n├── src/views/         forme du JSON renvoyé\n├── src/workers/       jobs de fond\n└── tests/\n```\n\nUn extrait de `config/production.yaml` :\n\n```yaml\nserver:\n  port: 5150\ndatabase:\n  uri: {{ get_env(name=\"DATABASE_URL\", default=\"sqlite://capteurs-api_development.sqlite?mode=rwc\") }}\n```",
+    "questions": [
+      {
+        "intitule": "Tu veux changer le port **en production**. Où ?",
+        "type": "choix",
+        "choix": [
+          "Dans `config/production.yaml`",
+          "Dans `config/development.yaml`",
+          "Dans `src/app.rs`",
+          "Dans `src/controllers/`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** Loco a **un fichier YAML par environnement** dans `config/` : `development.yaml` en local, `test.yaml` pendant `cargo test`, `production.yaml` en production. Port, base, CORS et délais s'y règlent.\n\n**Pas à pas :** « le port » → c'est de la configuration → dossier `config/`. « En production » → le fichier de cet environnement : `config/production.yaml`.\n\n**Pourquoi pas les autres :**\n\n- `development.yaml` : ce serait le port **en local**, pas en production.\n- `src/app.rs` : on y déclare routes, workers et tâches, pas le port.\n- `src/controllers/` : c'est le HTTP (extraire, appeler, traduire), pas la configuration.\n\n**À retenir :** tout réglage (port, base, middlewares) va dans `config/<environnement>.yaml`, pas dans le code Rust."
+      },
+      {
+        "intitule": "Un collègue corrige à la main un fichier de `src/models/_entities/`. Que va-t-il se passer ?",
+        "type": "choix",
+        "choix": [
+          "Sa modification sera écrasée la prochaine fois que ce code sera régénéré depuis le schéma",
+          "Rien de spécial : c'est le dossier prévu pour la logique métier",
+          "Le serveur refusera de démarrer tant que le fichier est modifié",
+          "La table de la base change tout de suite"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `src/models/_entities/` est **généré** depuis le schéma de la base. Le cours le dit : « ne pas éditer ».\n\n**Pas à pas :** quand le schéma change (nouvelle migration), Loco régénère ces fichiers. Tout ce qu'on y a écrit à la main est remplacé par la nouvelle version : la modification est **perdue**.\n\n**Pourquoi pas les autres :**\n\n- « **Dossier de la logique métier** » : non, la logique métier va dans `src/models/` (à côté, pas dans `_entities/`).\n- « **Le serveur refuse de démarrer** » : rien ne surveille ce fichier ; le vrai problème est qu'il sera écrasé.\n- « **La table change** » : c'est l'inverse. La table vient des **migrations** ; `_entities/` est fabriqué **à partir** du schéma.\n\n**À retenir :** ne touche jamais à `_entities/` (code généré) ; écris ta logique dans `src/models/`, et change le schéma par une migration."
+      },
+      {
+        "intitule": "Dans quel dossier de `src/` choisis-tu les champs envoyés dans le JSON de la réponse ? (un nom de dossier)",
+        "type": "texte",
+        "reponse": [
+          "views",
+          "src/views",
+          "src/views/",
+          "views/"
+        ],
+        "explication": "**Règle :** chaque dossier a un rôle. `src/views/` décide de la **forme du JSON** renvoyé au client.\n\n**Pas à pas** dans l'arborescence :\n\n| Dossier | Rôle |\n|---|---|\n| `src/controllers/` | HTTP : extraire, appeler, traduire |\n| `src/models/` | logique métier |\n| `src/views/` | **forme du JSON** |\n\n**Piège :** répondre `controllers`. Le contrôleur **renvoie** la réponse, mais le choix des champs (ce qu'on montre, ce qu'on cache) est rangé dans `views/`.\n\n**À retenir :** config dans `config/`, schéma dans les migrations, logique dans `models/`, HTTP dans `controllers/`, JSON dans `views/`."
+      },
+      {
+        "intitule": "Sur le serveur de production, la variable d'environnement `DATABASE_URL=postgres://serveur/capteurs` existe. Quelle base Loco utilise-t-il ?",
+        "type": "choix",
+        "choix": [
+          "`postgres://serveur/capteurs` : la variable d'environnement l'emporte",
+          "Le fichier SQLite écrit dans `default`",
+          "Les deux à la fois",
+          "Aucune : `get_env` provoque une erreur dès que la variable existe"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `get_env(name=\"DATABASE_URL\", default=\"…\")` veut dire : « prends la variable `DATABASE_URL` si elle existe, sinon la valeur `default` ». Une variable d'environnement passe **avant** la valeur écrite dans le fichier.\n\n**Pas à pas :**\n\n| Situation | Valeur utilisée |\n|---|---|\n| `DATABASE_URL` n'existe pas | `default` : le fichier SQLite local |\n| `DATABASE_URL=postgres://serveur/capteurs` | **l'adresse PostgreSQL** |\n\nIci la variable existe, donc c'est PostgreSQL.\n\n**Pourquoi pas les autres :** `default` ne sert que si la variable **manque** ; une seule base est utilisée ; et `get_env` est fait justement pour lire la variable, pas pour échouer.\n\n**Intérêt :** le même code part en production sans changer une ligne de Rust ni écrire de mot de passe dans le dépôt.\n\n**À retenir :** variable d'environnement présente → elle gagne ; absente → valeur `default`."
+      },
+      {
+        "intitule": "Pendant `cargo test`, quel fichier de configuration Loco lit-il ?",
+        "type": "choix",
+        "choix": [
+          "`config/test.yaml`",
+          "`config/development.yaml`",
+          "`config/production.yaml`",
+          "Aucun : les tests n'ont pas de configuration"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** Loco choisit le fichier d'après l'**environnement** : `development.yaml` en local (par défaut), `test.yaml` pendant `cargo test`, `production.yaml` en production.\n\n**Pas à pas :** `cargo test` → environnement de test → `config/test.yaml`. C'est ce qui permet aux tests de tourner sur une **base de test**, sans toucher aux données de développement.\n\n**Piège :** croire que `development.yaml` sert partout parce que c'est le défaut. Il ne sert qu'en local, quand on lance l'appli normalement.\n\n**À retenir :** un YAML par environnement : `development` (local), `test` (`cargo test`), `production`."
+      }
+    ],
+    "indices": [
+      "Les réglages sont dans `config/`, un fichier par environnement.",
+      "`_entities/` est du code généré ; `views/` décide de la forme du JSON."
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| Port en production | `config/production.yaml` |\n| Modifier `_entities/` | modification **écrasée** à la régénération : ne jamais éditer |\n| Champs du JSON | `src/views/` |\n| `DATABASE_URL` défini | la variable l'emporte : PostgreSQL |\n| `cargo test` | `config/test.yaml` |"
+  },
+  {
+    "id": "scaffold-et-seaorm",
+    "titre": "Générateurs, migrations et requêtes typées",
+    "difficulte": 2,
+    "enonce": "On lance :\n\n```bash\ncargo loco generate scaffold capteur nom:string! unite:string!\ncargo loco generate model mesure capteur:references valeur:double!\ncargo loco db migrate\n```\n\nPuis on écrit, dans le code, une requête SeaORM :\n\n```text\nmesures::Entity::find()\n    .filter(mesures::Column::CapteurId.eq(id))\n    .all(db)\n    .await?\n```\n\nEnfin, pour comprendre ce que fait un générateur, voici un mini-générateur en Rust standard :\n\n```rust\nfn majuscule(mot: &str) -> String {\n    let mut lettres = mot.chars();\n    match lettres.next() {\n        Some(premiere) => premiere.to_uppercase().collect::<String>() + lettres.as_str(),\n        None => String::new(),\n    }\n}\n\nfn type_rust(genre: &str) -> &str {\n    match genre {\n        \"string\" => \"String\",\n        \"double\" => \"f64\",\n        _ => \"String\",\n    }\n}\n\nfn structure(nom: &str, champs: &[(&str, &str)]) -> String {\n    let mut lignes = vec![format!(\"struct {} {{\", majuscule(nom)), \"    id: i64,\".to_string()];\n    for (champ, genre) in champs {\n        lignes.push(format!(\"    {}: {},\", champ, type_rust(genre)));\n    }\n    lignes.push(\"}\".to_string());\n    lignes.join(\"\\n\")\n}\n\nfn main() {\n    println!(\"{}\", structure(\"mesure\", &[(\"valeur\", \"double\"), (\"unite\", \"texte\")]));\n}\n```",
+    "questions": [
+      {
+        "intitule": "Comment s'appelle la table créée par `generate model mesure …` ? (un mot)",
+        "type": "texte",
+        "reponse": [
+          "mesures"
+        ],
+        "explication": "**Règle :** le nom donné au générateur est celui de la **ressource** (au singulier) ; la table prend le **pluriel**.\n\n**Pas à pas :** `mesure` → table `mesures`. C'est pour cela que la requête de l'énoncé écrit `mesures::Entity` et `mesures::Column`.\n\n**Piège :** répondre `mesure`, le nom tapé dans la commande. Le cours le précise : « la table s'appelle `mesures` (au pluriel) ».\n\n**À retenir :** ressource au singulier dans la commande, table au pluriel dans la base."
+      },
+      {
+        "intitule": "Que donne le morceau `capteur:references` ?",
+        "type": "choix",
+        "choix": [
+          "Une colonne `capteur_id`, clé étrangère vers la table `capteurs` : chaque mesure appartient à un capteur",
+          "Une copie de toutes les colonnes de `capteurs` dans la table `mesures`",
+          "Un contrôleur `capteurs` en plus du modèle",
+          "Une colonne texte obligatoire nommée `capteur`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** dans `nom:type`, le type `references` crée une **clé étrangère** : une colonne qui contient l'`id` d'une ligne d'une autre table.\n\n**Pas à pas** de `cargo loco generate model mesure capteur:references valeur:double!` :\n\n| Morceau | Sens |\n|---|---|\n| `generate model` | table + modèle, sans contrôleur |\n| `mesure` | ressource, table `mesures` |\n| `capteur:references` | colonne **`capteur_id`**, clé étrangère vers `capteurs` |\n| `valeur:double!` | colonne `valeur` de type `f64`, obligatoire (`!`) |\n\nLa requête de l'énoncé filtre justement sur `mesures::Column::CapteurId` : la colonne `capteur_id`.\n\n**Pourquoi pas les autres :** on ne recopie pas les colonnes (on garde seulement l'`id` du capteur) ; `model` ne crée aucun contrôleur ; et ce n'est pas une colonne texte (`string`) mais une référence.\n\n**À retenir :** `x:references` = colonne `x_id`, clé étrangère vers la table des `x`."
+      },
+      {
+        "intitule": "Quelle est la différence entre `generate scaffold` et `generate model` ?",
+        "type": "choix",
+        "choix": [
+          "`scaffold` écrit migration + modèle + contrôleur CRUD + test ; `model` seulement migration + modèle",
+          "`model` écrit le contrôleur, `scaffold` seulement la table",
+          "Aucune, ce sont deux noms pour la même commande",
+          "`model` écrit aussi les routes CRUD, seul le test manque"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un **scaffold** (« échafaudage ») écrit d'un coup la migration (la table), le modèle, le **contrôleur** avec les routes CRUD (créer, lire, modifier, supprimer) et un **test**. `generate model` s'arrête à la table et au modèle.\n\n**Pas à pas** sur l'énoncé :\n\n| Commande | Table | Modèle | Contrôleur CRUD | Test |\n|---|---|---|---|---|\n| `scaffold capteur …` | oui | oui | **oui** | **oui** |\n| `model mesure …` | oui | oui | non | non |\n\nC'est logique : on veut des routes pour gérer les capteurs, alors que les mesures sont lues à travers d'autres routes.\n\n**Pièges :** croire que les deux commandes sont identiques, ou que `model` donne déjà des routes : sans contrôleur, aucune route n'est créée pour les mesures.\n\n**À retenir :** `scaffold` = tout le CRUD d'une ressource (table, modèle, contrôleur, test) ; `model` = seulement la table et le modèle."
+      },
+      {
+        "intitule": "Dans la requête SeaORM, on écrit par erreur `mesures::Column::CapteurID` au lieu de `CapteurId`. Quand l'erreur est-elle détectée ?",
+        "type": "choix",
+        "choix": [
+          "À la compilation : la colonne n'existe pas dans le type généré",
+          "À l'exécution, quand la requête part vers la base",
+          "Jamais : la requête renvoie simplement une liste vide",
+          "Seulement en production, avec PostgreSQL"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** avec SeaORM, les colonnes sont des **valeurs Rust** (`mesures::Column::CapteurId`), générées depuis le schéma. Une faute de nom est donc une erreur **à la compilation**.\n\n**Pas à pas :** `mesures::Column` est un type qui contient une valeur par colonne : `Id`, `CapteurId`, `Valeur`… `CapteurID` n'en fait pas partie, exactement comme une variante d'`enum` qui n'existe pas : le compilateur refuse.\n\n**Pourquoi pas les autres :** avec du SQL écrit dans une **chaîne** (`\"SELECT … WHERE capteurID = …\"`), la faute ne serait vue qu'à l'exécution, par la base. C'est précisément ce que les requêtes typées évitent.\n\n**À retenir :** requêtes typées SeaORM = une faute dans un nom de colonne est une erreur de compilation, pas une surprise à l'exécution."
+      },
+      {
+        "intitule": "Le programme Rust affiche le texte de `structure(\"mesure\", …)`. Combien de lignes ce texte contient-il ?",
+        "type": "nombre",
+        "reponse": 5,
+        "explication": "**Règle :** un générateur fabrique du texte ligne par ligne dans un `Vec<String>`, puis l'assemble avec `join(\"\\n\")`, qui met le séparateur **entre** les éléments, jamais après le dernier.\n\n**Pas à pas :**\n\n| Étape | Ligne ajoutée |\n|---|---|\n| départ : `majuscule(\"mesure\")` donne `\"Mesure\"` | `struct Mesure {` |\n| départ | `    id: i64,` |\n| `(\"valeur\", \"double\")` : `\"double\"` donne `f64` | `    valeur: f64,` |\n| `(\"unite\", \"texte\")` : `\"texte\"` n'est ni `string` ni `double`, il tombe dans `_` | `    unite: String,` |\n| fin | `}` |\n\nLe `Vec` contient **5** éléments, `join(\"\\n\")` en fait 5 lignes (4 retours à la ligne entre elles). Le programme affiche :\n\n```text\nstruct Mesure {\n    id: i64,\n    valeur: f64,\n    unite: String,\n}\n```\n\n**Pièges :** oublier la ligne `id` (toujours ajoutée en premier, comme l'`id` des tables Loco) ; croire que `\"texte\"` provoque une erreur (le cas `_` attrape tout le reste).\n\n**À retenir :** pour générer du code : `Vec<String>` de lignes, `match` avec un cas `_`, puis `join(\"\\n\")`."
+      }
+    ],
+    "indices": [
+      "Une table porte le nom de la ressource au pluriel ; `references` crée une colonne `…_id`.",
+      "Pour compter les lignes, liste les éléments du `Vec` dans l'ordre : la ligne `struct`, l'`id`, chaque champ, l'accolade."
+    ],
+    "correction": "- Table : **`mesures`** (pluriel de la ressource).\n- `capteur:references` : colonne **`capteur_id`**, clé étrangère vers `capteurs`.\n- `scaffold` = migration + modèle + **contrôleur CRUD + test** ; `model` = migration + modèle ; `cargo loco db migrate` applique.\n- Faute de colonne dans une requête SeaORM : erreur **à la compilation**.\n- Le mini-générateur affiche **5 lignes** :\n\n```text\nstruct Mesure {\n    id: i64,\n    valeur: f64,\n    unite: String,\n}\n```"
+  },
+  {
+    "id": "trajet-en-couches",
+    "titre": "Le trajet d'une requête à travers les couches",
+    "difficulte": 2,
+    "enonce": "Les routes et un contrôleur d'une appli Loco (ce code utilise Loco, il n'est pas lancé ici) :\n\n```rust\npub fn routes() -> Routes {\n    Routes::new()\n        .prefix(\"/api\")\n        .add(\"/capteurs/{id}/mesures\", post(ajouter))\n        .add(\"/capteurs/{id}/stats\", get(stats_capteur))\n        .add(\"/stats\", get(stats_globales))\n}\n\nasync fn create(\n    State(ctx): State<AppContext>,\n    Json(params): Json<CreateCapteur>,\n) -> Result<Response> {\n    let item = ActiveModel { nom: Set(params.nom), ..Default::default() };\n    let item = item.insert(&ctx.db).await?;\n    Ok((StatusCode::CREATED, Json(CapteurDto::from(item))).into_response())\n}\n```\n\nL'appli suit l'architecture en couches du cours : **routes** → **contrôleur** (HTTP seulement) → **service** (la logique, ni HTTP ni SQL) → **repository** (l'accès aux données, derrière un trait).",
+    "questions": [
+      {
+        "intitule": "Quel gestionnaire reçoit `GET /api/capteurs/3/stats` ?",
+        "type": "choix",
+        "choix": [
+          "`stats_capteur`, avec `id = 3`",
+          "`stats_globales`",
+          "`ajouter`, avec `id = 3`",
+          "Aucun : réponse 404"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `.prefix(\"/api\")` est collé **devant** chaque route ajoutée ensuite. Une route est choisie si la **méthode** et le **modèle de chemin** correspondent ; `{id}` est un segment dynamique.\n\n**Pas à pas :**\n\n| Route | Modèle complet | Méthode | Correspond à `GET /api/capteurs/3/stats` ? |\n|---|---|---|---|\n| `ajouter` | `/api/capteurs/{id}/mesures` | `POST` | non (méthode et fin du chemin) |\n| `stats_capteur` | `/api/capteurs/{id}/stats` | `GET` | **oui**, avec `id = 3` |\n| `stats_globales` | `/api/stats` | `GET` | non (pas le même chemin) |\n\n**Pièges :** `stats_globales` a bien la méthode `GET` et finit par `stats`, mais son chemin complet est `/api/stats`, sans `capteurs/3`. `ajouter` a le bon début mais c'est un `POST` vers `…/mesures`.\n\n**À retenir :** chemin complet = préfixe + chemin de la route ; il faut la même méthode **et** le même modèle."
+      },
+      {
+        "intitule": "Et `GET /api/capteurs/abc/stats` ?",
+        "type": "choix",
+        "choix": [
+          "L'extracteur `Path(id)` n'arrive pas à lire `abc` comme un nombre : réponse 400, le service n'est jamais appelé",
+          "Le service reçoit `abc`, ne trouve rien et renvoie `None` : réponse 404",
+          "Réponse 200 avec des statistiques vides",
+          "Le serveur plante sur cette requête"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un **extracteur** (`Path`, `Json`, `State`…) transforme une partie de la requête en valeur typée **avant** d'appeler le gestionnaire. S'il échoue, la requête est refusée et le gestionnaire ne tourne pas.\n\n**Pas à pas :**\n\n1. Routes : le modèle `/api/capteurs/{id}/stats` correspond, avec `{id}` = `\"abc\"`.\n2. Contrôleur : `Path(id)` doit fabriquer un **nombre** à partir de `\"abc\"` : impossible, l'extraction échoue.\n3. Réponse **400** (requête mal formée). Le service et le repository ne sont **jamais** appelés.\n\n**Pourquoi pas les autres :** le 404 voudrait dire « capteur inconnu », mais on n'arrive même pas jusqu'au service ; aucun 200 n'est possible ; et un échec d'extraction est une réponse normale, pas un plantage.\n\n**À retenir :** extracteur qui échoue → 400, avant même d'appeler ton code. Le 404 sert pour une valeur **valide** mais **inconnue**."
+      },
+      {
+        "intitule": "`GET /api/capteurs/42/stats` : le capteur 42 n'existe pas et le service renvoie `None`. Quelle couche transforme ça en réponse 404 ?",
+        "type": "choix",
+        "choix": [
+          "Le contrôleur",
+          "Le service",
+          "Le repository",
+          "La table des routes"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** dans l'architecture en couches, **seul le contrôleur** parle HTTP : il extrait, appelle le service, puis **traduit** le résultat en code HTTP et en JSON.\n\n**Pas à pas :**\n\n| Couche | Rôle sur cette requête |\n|---|---|\n| routes | choisit `stats_capteur` |\n| contrôleur | extrait `id = 42`, appelle le service |\n| service | demande les mesures au repository, renvoie `None` (capteur inconnu) |\n| repository | dit que le capteur 42 n'existe pas |\n| contrôleur | **`None` → 404**, `Some(stats)` → 200 + JSON |\n\n**Pourquoi pas les autres :** le service « ne sait rien du HTTP » (il rend juste `None`) ; le repository lit les données ; la table des routes a déjà fait son travail (la route existe).\n\n**À retenir :** un code HTTP (200, 400, 404) ne se décide que dans le contrôleur ; le service rend un `Option` ou un `Result`."
+      },
+      {
+        "intitule": "Dans `create`, que sont `State(ctx)` et `Json(params)` ?",
+        "type": "choix",
+        "choix": [
+          "Des extracteurs : `State` donne le contexte partagé (dont la base `ctx.db`), `Json` lit le corps de la requête dans un `CreateCapteur`",
+          "Des middlewares activés dans le YAML",
+          "Des colonnes de la table `capteurs`",
+          "Des réponses HTTP prêtes à renvoyer"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** les **arguments** d'un gestionnaire Loco (donc Axum) sont des **extracteurs** : chacun lit une partie de la requête ou de l'appli et la donne déjà typée.\n\n**Pas à pas** dans `create` :\n\n| Argument | Ce qu'il donne |\n|---|---|\n| `State(ctx): State<AppContext>` | le contexte partagé de l'appli ; `ctx.db` sert à `insert(&ctx.db)` |\n| `Json(params): Json<CreateCapteur>` | le corps JSON, transformé en `CreateCapteur` (sinon la requête est refusée) |\n\nLe reste du corps : `insert(...).await?` propage l'erreur avec `?`, `CapteurDto::from(item)` utilise le trait `From`, et `StatusCode::CREATED` (201) est choisi ici, dans le contrôleur.\n\n**Pourquoi pas les autres :** un middleware **enveloppe** le gestionnaire, ce n'est pas un argument ; les colonnes sont dans le modèle ; la réponse est ce que la fonction **renvoie**, pas ce qu'elle reçoit.\n\n**À retenir :** arguments d'un gestionnaire = extracteurs (`State`, `Path`, `Json`, `auth::JWT`) ; valeur renvoyée = la réponse."
+      },
+      {
+        "intitule": "Pourquoi le repository est-il un **trait**, et qu'est-ce que ça change pour les tests ?",
+        "type": "auto",
+        "reponse": "Le service ne dépend que du trait (`fn stats<R: Repository>(repo: &R, …)`), pas d'une base précise. On peut donc écrire **deux implémentations** : une qui parle à SQLite via SeaORM en production, et une simple `BTreeMap` en mémoire dans les tests. Le service se teste alors en quelques millisecondes, sans serveur ni base. Dans Loco, le trait demande en plus `Clone + Send + Sync + 'static`, car chaque requête est une tâche tokio qui peut changer de thread.",
+        "explication": "**Règle :** un trait dit **ce dont le service a besoin** (« donne-moi les valeurs d'un capteur »), sans dire **comment** c'est fait. Le service est générique sur ce trait.\n\n**Pas à pas :**\n\n| Où | Implémentation du trait |\n|---|---|\n| production | SQLite / PostgreSQL via SeaORM |\n| tests | une `BTreeMap` en mémoire |\n\nLe même service marche avec les deux, sans changer une ligne. Les tests deviennent rapides et ne dépendent d'aucune base.\n\n**Points à avoir cités :** le service ne connaît que le trait ; deux implémentations (vraie base / mémoire) ; test sans base ni serveur. Bonus : `Clone + Send + Sync + 'static`, parce que les requêtes sont des tâches tokio qui peuvent changer de thread.\n\n**À retenir :** repository = trait ; service générique `<R: Trait>` ; une implémentation par usage (base en production, mémoire en test)."
+      }
+    ],
+    "indices": [
+      "`.prefix(\"/api\")` s'ajoute devant chaque route ; un extracteur qui échoue empêche d'appeler le gestionnaire.",
+      "Seul le contrôleur connaît les codes HTTP ; le service rend `Option` ou `Result`."
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| `GET /api/capteurs/3/stats` | `stats_capteur`, `id = 3` |\n| `GET /api/capteurs/abc/stats` | `Path(id)` échoue : **400**, service jamais appelé |\n| `None` → 404 | le **contrôleur** |\n| `State(ctx)`, `Json(params)` | des **extracteurs** (contexte avec la base ; corps JSON typé) |\n| Repository en trait | le service ne dépend que du trait : SQLite en production, `BTreeMap` en test |\n\nTrajet : routes (choisit) → contrôleur (extrait, appelle, traduit) → service (calcule) → repository (lit)."
+  },
+  {
+    "id": "jwt-workers-taches",
+    "titre": "JWT, workers et tâches",
+    "difficulte": 2,
+    "enonce": "Une route protégée de l'appli (code Loco, il n'est pas lancé ici) :\n\n```rust\nasync fn current(\n    auth: auth::JWT,\n    State(ctx): State<AppContext>,\n) -> Result<Response> { /* ... */ }\n```\n\nOn l'appelle trois fois : `GET /api/auth/current` sans en-tête d'authentification, puis avec `Bearer abc123` (un jeton inventé), puis avec le jeton reçu à `/api/auth/login`.\n\nL'équipe a aussi deux besoins : envoyer un e-mail de bienvenue après l'inscription, et supprimer chaque nuit les mesures de plus d'un an (lancé par l'administrateur).",
+    "questions": [
+      {
+        "intitule": "Dans quel en-tête HTTP le client envoie-t-il son jeton ? (le nom de l'en-tête)",
+        "type": "texte",
+        "reponse": [
+          "Authorization",
+          "Authorization: Bearer"
+        ],
+        "explication": "**Règle :** le client renvoie son JWT à **chaque** requête, dans l'en-tête `Authorization: Bearer <jeton>`.\n\n**Pas à pas :**\n\n1. Le client appelle `/api/auth/login` et reçoit un jeton.\n2. À chaque appel suivant, il ajoute l'en-tête `Authorization: Bearer <jeton>`.\n3. L'extracteur `auth::JWT` lit cet en-tête et vérifie le jeton.\n\n**Piège :** répondre `Bearer`. `Bearer` est le **mot placé devant** le jeton, dans la valeur ; le nom de l'en-tête est `Authorization`.\n\n**À retenir :** `Authorization: Bearer <jeton>`."
+      },
+      {
+        "intitule": "Avec `Bearer abc123` (jeton inventé), le corps de `current` s'exécute-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Non : l'extracteur `auth::JWT` échoue avant (la signature ne correspond pas), réponse 401",
+          "Oui, puis `current` renvoie lui-même un 401",
+          "Oui, avec un utilisateur vide",
+          "Non, et la réponse est un 404"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `auth::JWT` est un **extracteur** : il est lu **avant** le corps du gestionnaire. Si l'extraction échoue, le gestionnaire n'est jamais appelé et la réponse est **401**.\n\n**Pas à pas** sur les trois appels :\n\n| Requête | Extracteur `auth::JWT` | Réponse |\n|---|---|---|\n| sans `Authorization` | aucun jeton : échec | 401, `current` pas appelé |\n| `Bearer abc123` | signature fausse : échec | **401**, `current` pas appelé |\n| jeton reçu à `/login` | signature valide, pas expiré | 200 + JSON de l'utilisateur |\n\n**Pourquoi pas les autres :** ce n'est pas `current` qui vérifie (il ne contient aucun test du jeton) ; on n'invente jamais d'utilisateur vide ; et 404 voudrait dire « route introuvable », alors que la route existe.\n\n**À retenir :** protéger une route Loco = ajouter l'argument `auth: auth::JWT` ; sans jeton valide → 401 et ton code ne tourne pas."
+      },
+      {
+        "intitule": "Le client peut lire le contenu de son jeton. Pourquoi ne peut-il pas le modifier pour se faire passer pour un autre ?",
+        "type": "choix",
+        "choix": [
+          "Le jeton est signé avec une clé que seul le serveur connaît : une fois modifié, la signature devient fausse",
+          "Le jeton est chiffré, le client ne peut même pas le lire",
+          "Le serveur garde une copie de chaque jeton dans la table des routes",
+          "Tokio vérifie que le jeton n'a pas changé depuis la dernière requête"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un JWT est **signé** par le serveur avec une clé secrète. Le cours : « le client peut le lire, mais pas le modifier sans que la signature devienne fausse ».\n\n**Pas à pas :**\n\n1. À `/login`, le serveur fabrique le jeton et calcule sa signature avec la clé secrète.\n2. Le client change une information du jeton (par exemple l'utilisateur).\n3. À la requête suivante, le serveur recalcule la signature : elle ne correspond plus → l'extracteur échoue → 401.\n\nLe client ne connaît pas la clé : il ne peut pas recalculer une signature valide.\n\n**Pourquoi pas les autres :** l'énoncé dit justement que le client **peut** le lire (signé, pas chiffré) ; la table des routes ne stocke pas de jetons ; Tokio est l'exécuteur asynchrone, il ne vérifie rien.\n\n**À retenir :** JWT = lisible par le client, mais signé : toute modification casse la signature."
+      },
+      {
+        "intitule": "Envoyer l'e-mail de bienvenue après l'inscription, sans faire attendre la réponse : que choisir ?",
+        "type": "choix",
+        "choix": [
+          "Un worker (job de fond dans `src/workers/`)",
+          "Une tâche (`cargo loco task …`)",
+          "Une route de plus, que le client appelle après l'inscription",
+          "Un middleware sur toutes les requêtes"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un **worker** est un job de fond **lancé par l'appli** : la réponse part tout de suite, le travail long continue à côté.\n\n**Pas à pas :**\n\n1. Le client appelle `/api/auth/register`.\n2. Le contrôleur crée l'utilisateur et **lance** un worker « envoyer l'e-mail ».\n3. La réponse part immédiatement ; l'e-mail (qui peut prendre plusieurs secondes) part en fond.\n\n**Pourquoi pas les autres :** une **tâche** est une commande lancée **à la main** en ligne de commande, pas après chaque inscription ; une route de plus obligerait le client à attendre ; un middleware passe sur **chaque** requête, pas seulement l'inscription.\n\n**À retenir :** travail long déclenché par l'appli → worker."
+      },
+      {
+        "intitule": "Supprimer chaque nuit les mesures de plus d'un an, lancé par l'administrateur : que choisir ?",
+        "type": "choix",
+        "choix": [
+          "Une tâche, lancée avec `cargo loco task purger`",
+          "Un worker lancé à chaque requête",
+          "Une route `GET /purger` appelée par les clients",
+          "Une migration"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une **tâche** est une **commande en ligne de commande** (`cargo loco task …`), rangée dans `src/tasks/`.\n\n**Pas à pas :** « lancé par l'administrateur » → ce n'est pas une requête HTTP d'un client → c'est une commande → **tâche** `cargo loco task purger`.\n\n**Pourquoi pas les autres :** un worker est lancé **par l'appli** (par exemple après une inscription) ; une route serait ouverte aux clients, pour une opération d'administration dangereuse ; une **migration** change le **schéma** (les tables), pas les données de tous les jours.\n\n**À retenir :** worker = travail long lancé en fond par l'appli ; tâche = commande lancée à la main ; route = réponse rapide attendue par le client."
+      }
+    ],
+    "indices": [
+      "`auth::JWT` est un argument du gestionnaire : c'est un extracteur.",
+      "Qui lance le travail ? L'appli (après un événement) ou une personne en ligne de commande ?"
+    ],
+    "correction": "| Question | Réponse |\n|---|---|\n| En-tête du jeton | `Authorization: Bearer <jeton>` |\n| `Bearer abc123` | l'extracteur `auth::JWT` échoue : **401**, `current` jamais appelé |\n| Modifier son jeton | impossible : il est **signé** avec la clé secrète du serveur |\n| E-mail de bienvenue | **worker** |\n| Purge nocturne | **tâche** `cargo loco task purger` |"
+  },
+  {
+    "id": "lire-et-router",
+    "titre": "Lire une ligne de requête et comparer des chemins",
+    "difficulte": 2,
+    "enonce": "Deux fonctions en Rust standard : `analyser` lit une ligne `<méthode> <chemin>`, `correspond` compare un chemin à un modèle comme `/livres/:id`.\n\n```rust\nfn analyser(ligne: &str) -> Option<(String, String)> {\n    let mut mots = ligne.split_whitespace();\n    let methode = mots.next()?;\n    let chemin = mots.next()?;\n    if mots.next().is_some() || !chemin.starts_with('/') {\n        return None;\n    }\n    Some((methode.to_string(), chemin.to_string()))\n}\n\nfn correspond(modele: &str, chemin: &str) -> Option<Vec<(String, String)>> {\n    let m: Vec<&str> = modele.trim_matches('/').split('/').collect();\n    let c: Vec<&str> = chemin.trim_matches('/').split('/').collect();\n    if m.len() != c.len() {\n        return None;\n    }\n    let mut params = Vec::new();\n    for (a, b) in m.iter().zip(c.iter()) {\n        if let Some(nom) = a.strip_prefix(':') {\n            params.push((nom.to_string(), b.to_string()));\n        } else if a != b {\n            return None;\n        }\n    }\n    Some(params)\n}\n\nfn main() {\n    println!(\"{:?}\", analyser(\"GET    /livres/12\"));\n    println!(\"{:?}\", analyser(\"GET livres\"));\n    println!(\"{:?}\", correspond(\"/livres/:id\", \"/livres/12/\"));\n    println!(\"{:?}\", correspond(\"/livres/:id/avis\", \"/livres/12\"));\n    println!(\"{:?}\", correspond(\"/:a/:b\", \"/x/y\"));\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche la ligne `analyser(\"GET    /livres/12\")` (plusieurs espaces) ?",
+        "type": "choix",
+        "choix": [
+          "`Some((\"GET\", \"/livres/12\"))`",
+          "`None`",
+          "`Some((\"GET\", \"\"))`",
+          "`Some((\"GET\", \"   /livres/12\"))`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `split_whitespace()` coupe aux espaces, et **plusieurs espaces de suite comptent pour un seul** : il ne donne jamais de mot vide.\n\n**Pas à pas :**\n\n| Appel | Résultat |\n|---|---|\n| `mots.next()?` | `\"GET\"` → `methode` |\n| `mots.next()?` | `\"/livres/12\"` → `chemin` |\n| `mots.next().is_some()` | `false` : pas de mot en trop |\n| `!chemin.starts_with('/')` | `false` : le chemin commence bien par `/` |\n\nAucune condition de refus : `Some((\"GET\", \"/livres/12\"))`.\n\n**Pièges :** croire que les espaces en trop donnent un mot vide `\"\"` (ce serait le cas avec `split(' ')`, pas avec `split_whitespace()`), ou qu'ils restent collés au chemin.\n\n**À retenir :** `split_whitespace()` ignore les espaces en trop ; `next()?` lit chaque mot attendu."
+      },
+      {
+        "intitule": "Qu'affiche `analyser(\"GET livres\")` ?",
+        "type": "choix",
+        "choix": [
+          "`None`, car le chemin ne commence pas par `/`",
+          "`Some((\"GET\", \"livres\"))`",
+          "`Some((\"GET\", \"/livres\"))`",
+          "Le programme panique"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `analyser` fait trois vérifications : il **manque** un mot (`next()?`), il y en a **trop** (`next().is_some()`), et la **forme** du chemin (`starts_with('/')`).\n\n**Pas à pas :**\n\n| Vérification | Résultat |\n|---|---|\n| `methode` | `\"GET\"` |\n| `chemin` | `\"livres\"` |\n| mot en trop ? | non |\n| `\"livres\".starts_with('/')` ? | **non** → `return None` |\n\n**Pourquoi pas les autres :** la fonction n'ajoute jamais de `/` toute seule ; elle ne garde pas un chemin mal formé ; et elle ne panique pas, elle rend `None` (c'est le rôle de l'`Option`).\n\n**À retenir :** après les `next()?`, refuse les mots en trop **et** vérifie la forme de chaque mot."
+      },
+      {
+        "intitule": "Qu'affiche `correspond(\"/livres/:id\", \"/livres/12/\")` (avec un `/` final) ?",
+        "type": "choix",
+        "choix": [
+          "`Some([(\"id\", \"12\")])`",
+          "`None`",
+          "`Some([(\"id\", \"12/\")])`",
+          "`Some([])`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `trim_matches('/')` enlève les `/` **au début et à la fin** avant de découper. Un `/` final ne change donc rien.\n\n**Pas à pas :**\n\n| Étape | Modèle | Chemin |\n|---|---|---|\n| `trim_matches('/')` | `\"livres/:id\"` | `\"livres/12\"` |\n| `split('/')` | `[\"livres\", \":id\"]` | `[\"livres\", \"12\"]` |\n| longueurs | 2 | 2 : on continue |\n\nSegment par segment : `livres` = `livres` (fixe, identique) ; `:id` commence par `:` → on capture `(\"id\", \"12\")`. Résultat : `Some([(\"id\", \"12\")])`.\n\n**Pièges :** croire que le `/` final ajoute un segment vide (c'est ce qui arriverait **sans** `trim_matches`) ou qu'il reste collé à `12`.\n\n**À retenir :** `trim_matches('/')` puis `split('/')` : les `/` du bord ne comptent pas."
+      },
+      {
+        "intitule": "Qu'affiche `correspond(\"/livres/:id/avis\", \"/livres/12\")` ?",
+        "type": "choix",
+        "choix": [
+          "`None`",
+          "`Some([(\"id\", \"12\")])`",
+          "`Some([])`",
+          "`Some([(\"id\", \"12\"), (\"avis\", \"\")])`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** avant de comparer segment par segment, `correspond` vérifie que les deux chemins ont **le même nombre de segments**.\n\n**Pas à pas :**\n\n| | Segments | Nombre |\n|---|---|---|\n| modèle | `[\"livres\", \":id\", \"avis\"]` | 3 |\n| chemin | `[\"livres\", \"12\"]` | 2 |\n\n3 ≠ 2 → `return None` tout de suite, sans rien capturer.\n\n**Piège :** penser que `zip` comparerait les deux premiers segments et réussirait. C'est vrai que `zip` s'arrête à la liste la plus courte : c'est justement pour cela qu'on teste la longueur **avant**.\n\n**À retenir :** pas le même nombre de segments → pas de correspondance."
+      },
+      {
+        "intitule": "Combien de paramètres capture `correspond(\"/:a/:b\", \"/x/y\")` ?",
+        "type": "nombre",
+        "reponse": 2,
+        "explication": "**Règle :** chaque segment du modèle qui commence par `:` capture le segment du chemin à la même place, **dans l'ordre du modèle**.\n\n**Pas à pas :**\n\n| Segment du modèle | Segment du chemin | Commence par `:` ? | Action |\n|---|---|---|---|\n| `:a` | `x` | oui | capture `(\"a\", \"x\")` |\n| `:b` | `y` | oui | capture `(\"b\", \"y\")` |\n\nRésultat : `Some([(\"a\", \"x\"), (\"b\", \"y\")])`, soit **2** paramètres.\n\n**À retenir :** `:nom` capture, un segment fixe doit être identique ; le nombre de paramètres = le nombre de segments `:…` du modèle (si le chemin correspond)."
+      }
+    ],
+    "indices": [
+      "`split_whitespace` ne donne jamais de mot vide ; `trim_matches('/')` enlève les `/` des deux bords.",
+      "Pour `correspond`, compare d'abord les longueurs, puis chaque paire de segments."
+    ],
+    "correction": "Le programme affiche :\n\n```text\nSome((\"GET\", \"/livres/12\"))\nNone\nSome([(\"id\", \"12\")])\nNone\nSome([(\"a\", \"x\"), (\"b\", \"y\")])\n```\n\n- Ligne 1 : les espaces en trop sont ignorés par `split_whitespace`.\n- Ligne 2 : `livres` ne commence pas par `/`.\n- Ligne 3 : `trim_matches('/')` enlève le `/` final.\n- Ligne 4 : 3 segments contre 2.\n- Ligne 5 : deux segments dynamiques, **2** paramètres."
+  },
+  {
+    "id": "registre-de-gestionnaires",
+    "titre": "Ranger des gestionnaires derrière Box<dyn Fn>",
+    "difficulte": 3,
+    "enonce": "Un registre de commandes, comme une table de routes : un nom → une action.\n\n```rust\ntype Action = Box<dyn Fn(u32) -> String>;\n\n#[derive(Default)]\nstruct Registre {\n    actions: Vec<(String, Action)>,\n}\n\nimpl Registre {\n    fn ajouter<F>(&mut self, nom: &str, action: F)\n    where\n        F: Fn(u32) -> String + 'static,\n    {\n        self.actions.push((nom.to_string(), Box::new(action)));\n    }\n\n    fn lancer(&self, nom: &str, x: u32) -> String {\n        for (n, action) in &self.actions {\n            if n == nom {\n                return action(x);\n            }\n        }\n        format!(\"inconnue : {nom}\")\n    }\n}\n\nfn main() {\n    let prefixe = String::from(\"n°\");\n    let mut registre = Registre::default();\n    registre.ajouter(\"carre\", |x| format!(\"{}\", x * x));\n    registre.ajouter(\"etiquette\", move |x| format!(\"{prefixe}{x}\"));\n    registre.ajouter(\"carre\", |x| format!(\"{}\", x * x * x));\n    println!(\"{}\", registre.lancer(\"carre\", 3));\n    println!(\"{}\", registre.lancer(\"etiquette\", 7));\n    println!(\"{}\", registre.lancer(\"cube\", 2));\n    println!(\"{}\", registre.actions.len());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche la première ligne, `registre.lancer(\"carre\", 3)` ?",
+        "type": "choix",
+        "choix": [
+          "`9`",
+          "`27`",
+          "`9` puis `27`",
+          "`inconnue : carre`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `lancer` parcourt la liste dans l'ordre d'ajout et fait `return` sur la **première** entrée dont le nom correspond. Les suivantes ne sont jamais regardées.\n\n**Pas à pas :**\n\n| Entrée | Nom | Même nom que `\"carre\"` ? | Action |\n|---|---|---|---|\n| 1 | `carre` (x × x) | **oui** | `return action(3)` → `\"9\"` |\n| 2 | `etiquette` | jamais regardée | |\n| 3 | `carre` (x × x × x) | jamais regardée | |\n\n**Pièges :** croire que la 2e entrée `carre` **remplace** la première (un `Vec` garde tout, rien n'est remplacé) ; ou que les deux s'exécutent (le `return` sort de la fonction).\n\n**À retenir :** une table parcourue avec `return` sur la première correspondance : c'est la **première** route ajoutée qui gagne."
+      },
+      {
+        "intitule": "Qu'affiche la troisième ligne, `registre.lancer(\"cube\", 2)` ?",
+        "type": "choix",
+        "choix": [
+          "`inconnue : cube`",
+          "`8`",
+          "`4`",
+          "Le programme panique"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** si aucune entrée ne correspond, la boucle se termine sans `return`, et la fonction rend la **réponse par défaut** écrite après la boucle.\n\n**Pas à pas :** `carre` ≠ `cube`, `etiquette` ≠ `cube`, `carre` ≠ `cube`. Fin de la boucle → `format!(\"inconnue : {nom}\")` → `inconnue : cube`.\n\n**Pourquoi pas les autres :** aucune action « cube » n'existe, donc pas de `8` ; la fonction ne prend pas la première action au hasard (pas de `4`) ; et elle ne panique pas puisqu'elle a une réponse par défaut (comme le 404 d'un routeur).\n\n**À retenir :** après la boucle de recherche, une réponse par défaut (« inconnue », 404)."
+      },
+      {
+        "intitule": "Qu'affiche la dernière ligne, `registre.actions.len()` ?",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Règle :** `ajouter` fait un `push` dans un `Vec` : chaque appel ajoute **une** entrée, même si le nom existe déjà.\n\n**Pas à pas :**\n\n| Appel | Entrées après |\n|---|---|\n| `ajouter(\"carre\", …)` | 1 |\n| `ajouter(\"etiquette\", …)` | 2 |\n| `ajouter(\"carre\", …)` | **3** |\n\n`lancer` ne retire rien : il ne fait que lire (`&self`).\n\n**Piège :** répondre 2 en pensant que le second `carre` remplace le premier. Ce serait vrai avec une `HashMap` et `insert`, pas avec un `Vec` et `push`.\n\n**À retenir :** `Vec` + `push` = on garde tout, dans l'ordre ; c'est la recherche qui choisit la première."
+      },
+      {
+        "intitule": "Pourquoi les actions sont-elles rangées comme des `Box<dyn Fn(u32) -> String>` ?",
+        "type": "choix",
+        "choix": [
+          "Chaque closure a son propre type, alors qu'un `Vec` ne contient qu'un seul type ; `dyn Fn` les réunit, et comme sa taille est inconnue, on le met sur le tas dans une `Box`",
+          "Parce qu'une closure ne peut pas être appelée sans `Box`",
+          "Pour que les closures s'exécutent sur un autre thread",
+          "Parce que `Box` copie la closure à chaque appel"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** deux closures n'ont **jamais** le même type, même avec la même signature. Pour les ranger ensemble, on les cache derrière un **objet-trait** `dyn Fn(u32) -> String` (« n'importe quoi qu'on appelle avec un `u32` et qui rend un `String` »).\n\n**Pas à pas :**\n\n1. `|x| format!(\"{}\", x * x)`, `move |x| format!(\"{prefixe}{x}\")` et `|x| format!(\"{}\", x * x * x)` ont trois types différents (la 2e emporte même un `String`, elle est plus grosse).\n2. Un `Vec` exige un seul type d'élément → on les voit toutes comme `dyn Fn(u32) -> String`.\n3. La taille de `dyn Fn` n'est pas connue à la compilation → on la met sur le **tas** derrière une `Box` (un pointeur de taille fixe).\n4. Une `Box<dyn Fn…>` s'appelle comme une fonction : `action(x)`.\n\n**Pourquoi pas les autres :** une closure s'appelle très bien sans `Box` ; `Box` ne crée aucun thread ; et elle ne copie rien à chaque appel.\n\n**À retenir :** pour stocker des gestionnaires différents dans une liste : `Vec<(clé, Box<dyn Fn…>)>`. C'est ce que fait Axum avec `get(list)`."
+      },
+      {
+        "intitule": "On enlève le `move` devant la closure `etiquette`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Ça ne compile plus : la closure emprunterait `prefixe`, alors que la borne `'static` exige qu'elle ne garde aucun emprunt d'une variable locale",
+          "Ça compile et affiche toujours `n°7`",
+          "Ça compile, mais la ligne `etiquette` affiche `7` sans préfixe",
+          "Ça compile, mais `prefixe` est vidé après le premier appel"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** la méthode `ajouter` exige `F: Fn(u32) -> String + 'static` : la closure sera gardée dans le registre aussi longtemps qu'on veut, elle ne doit donc **emprunter** aucune variable qui pourrait disparaître avant. `move` lui fait **prendre possession** de ce qu'elle utilise.\n\n**Pas à pas :**\n\n| Version | Ce que la closure garde | `'static` respecté ? |\n|---|---|---|\n| `move \\|x\\| …` | le `String` `prefixe` lui-même | oui |\n| `\\|x\\| …` | une **référence** `&prefixe` vers une variable de `main` | **non** |\n\nLe compilateur refuse (erreur E0373 : « closure may outlive the current function, but it borrows `prefixe` »), en précisant que la fonction demande un type qui vit `'static`.\n\n**Pourquoi pas les autres :** ce n'est pas une différence d'affichage, c'est un **refus de compiler** ; et rien ne « vide » `prefixe`.\n\n**À retenir :** stocker une closure (borne `'static`) qui utilise une variable locale → `move` obligatoire."
+      }
+    ],
+    "indices": [
+      "La recherche s'arrête à la première entrée qui a le bon nom ; un `Vec` ne remplace jamais rien.",
+      "`'static` veut dire : la closure ne doit garder aucune référence vers une variable de `main`."
+    ],
+    "correction": "Le programme affiche :\n\n```text\n9\nn°7\ninconnue : cube\n3\n```\n\n- `carre` : la **première** entrée gagne (`return`), donc `9`.\n- `etiquette` : la closure a emporté `prefixe` grâce à `move` : `n°7`.\n- `cube` : aucune entrée, réponse par défaut.\n- `len()` : 3 entrées, le second `carre` n'a rien remplacé.\n- `Box<dyn Fn>` : chaque closure a son propre type ; `dyn Fn` les réunit, la `Box` les met sur le tas.\n- Sans `move` : erreur E0373, la closure emprunterait `prefixe` alors que `'static` est exigé."
+  },
+  {
+    "id": "middlewares-en-poupees",
+    "titre": "L'ordre des middlewares",
+    "difficulte": 3,
+    "enonce": "Deux middlewares enveloppent une page. Attention à l'ordre : ici, `avec_jeton` est à l'**extérieur**.\n\n```rust\nuse std::cell::RefCell;\nuse std::rc::Rc;\n\nstruct Requete {\n    chemin: String,\n    jeton: Option<String>,\n}\n\ntype Gestionnaire = Box<dyn Fn(&Requete) -> u16>;\n\nfn avec_jeton(suivant: Gestionnaire) -> Gestionnaire {\n    Box::new(move |r: &Requete| if r.jeton.is_some() { suivant(r) } else { 401 })\n}\n\nfn avec_journal(suivant: Gestionnaire, journal: Rc<RefCell<Vec<String>>>) -> Gestionnaire {\n    Box::new(move |r: &Requete| {\n        journal.borrow_mut().push(format!(\"début {}\", r.chemin));\n        let statut = suivant(r);\n        journal.borrow_mut().push(format!(\"fin {statut}\"));\n        statut\n    })\n}\n\nfn main() {\n    let journal = Rc::new(RefCell::new(Vec::new()));\n    let page: Gestionnaire = Box::new(|_| 200);\n    let appli = avec_jeton(avec_journal(page, Rc::clone(&journal)));\n    let a = appli(&Requete { chemin: \"/a\".to_string(), jeton: None });\n    let b = appli(&Requete { chemin: \"/b\".to_string(), jeton: Some(\"x\".to_string()) });\n    println!(\"{a} {b}\");\n    println!(\"{:?}\", journal.borrow());\n    println!(\"{}\", Rc::strong_count(&journal));\n}\n```",
+    "questions": [
+      {
+        "intitule": "Quel middleware voit chaque requête en **premier** ?",
+        "type": "choix",
+        "choix": [
+          "`avec_jeton`, car c'est la couche extérieure",
+          "`avec_journal`, car c'est lui qui écrit le journal",
+          "`page`, puis les middlewares au retour",
+          "Les deux en même temps"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un middleware est une fonction qui **reçoit un gestionnaire et en rend un autre**. Les appels s'emboîtent comme des poupées russes : la fonction appelée **en dernier** (la plus à l'extérieur dans l'écriture) est la première à voir la requête.\n\n**Pas à pas** sur `avec_jeton(avec_journal(page, …))` :\n\n1. `avec_journal(page, …)` enveloppe `page` (poupée du milieu) ;\n2. `avec_jeton(...)` enveloppe le tout (poupée **extérieure**) ;\n3. un appel `appli(&r)` entre donc d'abord dans `avec_jeton`, qui décide d'appeler (ou non) `avec_journal`, qui appelle `page`.\n\n**Pourquoi pas les autres :** `page` est au centre, elle est appelée en dernier ; et rien n'est simultané, chaque couche appelle la suivante.\n\n**À retenir :** le dernier middleware ajouté (le plus à l'extérieur) voit la requête en premier."
+      },
+      {
+        "intitule": "Qu'affiche `println!(\"{a} {b}\")` ?",
+        "type": "choix",
+        "choix": [
+          "`401 200`",
+          "`200 200`",
+          "`401 401`",
+          "`200 401`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** pour refuser, un middleware rend sa propre réponse **sans appeler** `suivant`.\n\n**Pas à pas :**\n\n| Requête | `avec_jeton` | `avec_journal` | `page` | Statut |\n|---|---|---|---|---|\n| `/a`, `jeton: None` | `is_some()` faux → rend **401** | jamais appelé | jamais appelée | 401 |\n| `/b`, `jeton: Some(\"x\")` | appelle `suivant` | appelle `page` | rend 200 | 200 |\n\nDonc `a = 401`, `b = 200` : `401 200`.\n\n**Piège :** `avec_jeton` ne vérifie que la **présence** d'un jeton (`is_some()`), pas sa valeur : `Some(\"x\")` passe.\n\n**À retenir :** un middleware qui refuse court-circuite tout ce qui est à l'intérieur."
+      },
+      {
+        "intitule": "Qu'affiche `println!(\"{:?}\", journal.borrow())` ?",
+        "type": "choix",
+        "choix": [
+          "`[\"début /b\", \"fin 200\"]`",
+          "`[\"début /a\", \"fin 401\", \"début /b\", \"fin 200\"]`",
+          "`[]`",
+          "`[\"début /a\", \"début /b\", \"fin 200\"]`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un middleware ne voit que les requêtes qui **arrivent jusqu'à lui**. Ici le journal est à l'**intérieur** de `avec_jeton`.\n\n**Pas à pas :**\n\n| Requête | Arrive à `avec_journal` ? | Lignes ajoutées |\n|---|---|---|\n| `/a` sans jeton | non, refusée avant par `avec_jeton` | aucune |\n| `/b` avec jeton | oui | `début /b`, puis (après `page`) `fin 200` |\n\nRésultat : `[\"début /b\", \"fin 200\"]`.\n\n**Piège :** la version avec quatre lignes serait juste avec l'ordre **inverse**, `avec_journal(avec_jeton(page), …)` : le journal, à l'extérieur, verrait aussi la requête refusée (`début /a`, `fin 401`).\n\n**À retenir :** pour journaliser **toutes** les requêtes, même refusées, le journal doit être la couche extérieure."
+      },
+      {
+        "intitule": "Qu'affiche la dernière ligne, `Rc::strong_count(&journal)` ?",
+        "type": "nombre",
+        "reponse": 2,
+        "explication": "**Règle :** `Rc::strong_count` compte les **propriétaires** d'une même valeur partagée. `Rc::clone` n'en copie pas le contenu : il ajoute un propriétaire et augmente le compteur.\n\n**Pas à pas :**\n\n| Moment | Propriétaires du `Vec` partagé | Compteur |\n|---|---|---|\n| `let journal = Rc::new(…)` | `journal` dans `main` | 1 |\n| `Rc::clone(&journal)` donné à `avec_journal` | + celui emporté (par `move`) dans la closure, rangée dans `appli` | **2** |\n\n`appli` existe encore au moment du `println!`, donc sa copie de l'`Rc` aussi : **2**.\n\n**Pièges :** répondre 1 en oubliant le clone gardé dans la closure ; répondre 3 en comptant les deux requêtes (appeler `appli` ne crée aucun nouveau propriétaire, `borrow_mut()` ne fait qu'emprunter).\n\n**À retenir :** état partagé d'un middleware = `Rc<RefCell<…>>` ; on donne `Rc::clone(&journal)` pour que `main` puisse encore le relire."
+      },
+      {
+        "intitule": "On enlève le `move` dans `avec_jeton`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Ça ne compile plus : la closure emprunterait `suivant`, qui disparaît à la fin de `avec_jeton`",
+          "Ça compile, mais chaque requête répond 401",
+          "Ça compile et le résultat est le même",
+          "Ça compile, mais `suivant` n'est plus jamais appelé"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `move` fait **prendre possession** de `suivant` par la closure. Sans lui, la closure ne garde qu'une **référence** vers `suivant`, une variable locale de `avec_jeton`.\n\n**Pas à pas :**\n\n1. `avec_jeton` reçoit `suivant` (il lui appartient).\n2. Elle renvoie une `Box<dyn Fn…>` qui va vivre bien après la fin de `avec_jeton`.\n3. Sans `move`, la closure contiendrait `&suivant`… mais `suivant` est détruit à la fin de `avec_jeton` : la référence pointerait dans le vide.\n4. Le compilateur refuse : erreur E0373 « closure may outlive the current function, but it borrows `suivant` ».\n\n**Pourquoi pas les autres :** ce n'est jamais un changement de comportement à l'exécution, le programme ne se construit même pas.\n\n**À retenir :** un middleware renvoie `Box::new(move |r| …)` : le `move` emporte `suivant` dans la closure."
+      }
+    ],
+    "indices": [
+      "Écris les poupées : laquelle est à l'extérieur ? Une requête refusée n'entre pas plus loin.",
+      "`Rc::clone` ajoute un propriétaire ; la closure rangée dans `appli` en garde un."
+    ],
+    "correction": "Le programme affiche :\n\n```text\n401 200\n[\"début /b\", \"fin 200\"]\n2\n```\n\n- `avec_jeton` est à l'extérieur : il voit tout en premier et refuse `/a` (401) sans appeler le journal.\n- Le journal ne voit que `/b` : `début /b`, `fin 200`.\n- 2 propriétaires de l'`Rc` : `journal` dans `main` et le clone emporté dans la closure.\n- Sans `move` : erreur E0373, la closure emprunterait `suivant`."
+  },
+  {
+    "id": "erreurs-et-extracteurs",
+    "titre": "Extracteurs, From, TryFrom et ?",
+    "difficulte": 3,
+    "enonce": "Un contrôleur lit un identifiant dans l'URL, cherche l'utilisateur, et répond toujours par une `Reponse`.\n\n```rust\nuse std::num::ParseIntError;\n\n#[derive(Debug)]\nstruct Reponse {\n    code: u16,\n    corps: String,\n}\n\n#[derive(Debug)]\nenum ErreurWeb {\n    Introuvable,\n    Invalide(String),\n}\n\nimpl From<ParseIntError> for ErreurWeb {\n    fn from(_: ParseIntError) -> Self {\n        ErreurWeb::Invalide(\"identifiant invalide\".to_string())\n    }\n}\n\nimpl From<ErreurWeb> for Reponse {\n    fn from(erreur: ErreurWeb) -> Self {\n        match erreur {\n            ErreurWeb::Introuvable => Reponse { code: 404, corps: \"introuvable\".to_string() },\n            ErreurWeb::Invalide(message) => Reponse { code: 400, corps: message },\n        }\n    }\n}\n\nstruct Identifiant(u32);\n\nimpl TryFrom<&str> for Identifiant {\n    type Error = ErreurWeb;\n\n    fn try_from(texte: &str) -> Result<Self, ErreurWeb> {\n        let n: u32 = texte.parse()?;\n        Ok(Identifiant(n))\n    }\n}\n\nfn afficher(texte: &str, base: &[(u32, &str)]) -> Result<Reponse, ErreurWeb> {\n    let id = Identifiant::try_from(texte)?;\n    let (_, nom) = base.iter().find(|(i, _)| *i == id.0).ok_or(ErreurWeb::Introuvable)?;\n    Ok(Reponse { code: 200, corps: format!(\"utilisateur {nom}\") })\n}\n\nfn repondre(resultat: Result<Reponse, ErreurWeb>) -> Reponse {\n    resultat.unwrap_or_else(Reponse::from)\n}\n\nfn main() {\n    let base = [(1, \"Alice\"), (2, \"Bob\")];\n    for texte in [\"2\", \"7\", \"-1\", \"abc\"] {\n        let rep = repondre(afficher(texte, &base));\n        println!(\"{} {}\", rep.code, rep.corps);\n    }\n}\n```",
+    "questions": [
+      {
+        "intitule": "Que s'affiche-t-il pour `\"7\"` ?",
+        "type": "choix",
+        "choix": [
+          "`404 introuvable`",
+          "`400 identifiant invalide`",
+          "`200 utilisateur 7`",
+          "Le programme panique"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le `?` sort de la fonction à la **première** erreur ; `ok_or` transforme une `Option` en `Result` (`None` devient l'erreur donnée).\n\n**Pas à pas** pour `\"7\"` :\n\n| Étape | Résultat |\n|---|---|\n| `Identifiant::try_from(\"7\")` | `\"7\".parse::<u32>()` = `Ok(7)` → `Ok(Identifiant(7))`, le `?` continue |\n| `find(…)` dans la base | aucun `id` 7 → `None` |\n| `.ok_or(ErreurWeb::Introuvable)` | `Err(Introuvable)`, le `?` sort |\n| `repondre` | `Reponse::from(Introuvable)` → `404 introuvable` |\n\n**Pourquoi pas les autres :** `7` est un nombre valide (pas de 400) ; il n'existe pas dans la base (pas de 200) ; et rien ne panique : l'absence est gérée par `ok_or` + `?`.\n\n**À retenir :** valeur bien formée mais inconnue → 404 ; `ok_or` + `?` transforment l'absence en erreur."
+      },
+      {
+        "intitule": "Que s'affiche-t-il pour `\"-1\"` ?",
+        "type": "choix",
+        "choix": [
+          "`400 identifiant invalide`",
+          "`404 introuvable`",
+          "`200 utilisateur Alice`",
+          "Le programme panique"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `TryFrom` est une conversion **qui peut refuser**, comme un extracteur. Ici on lit un `u32` (entier **sans signe**) : un nombre négatif est refusé.\n\n**Pas à pas** pour `\"-1\"` :\n\n| Étape | Résultat |\n|---|---|\n| `\"-1\".parse()` vers `u32` (à cause de `let n: u32`) | `Err(ParseIntError)` : un `u32` ne peut pas être négatif |\n| le `?` dans `try_from` | appelle `ErreurWeb::from(ParseIntError)` → `Invalide(\"identifiant invalide\")`, et sort |\n| le `?` dans `afficher` | l'erreur est déjà une `ErreurWeb`, il sort tout de suite (la base n'est pas lue) |\n| `repondre` | `400 identifiant invalide` |\n\n**Piège :** croire que `-1` est « un nombre, mais inconnu » (404). Pour un `u32`, ce n'est même pas un identifiant valide.\n\n**À retenir :** l'extracteur (`TryFrom`) refuse les valeurs mal formées → 400, avant toute recherche."
+      },
+      {
+        "intitule": "Sur les quatre lignes affichées, combien commencent par `400` ?",
+        "type": "nombre",
+        "reponse": 2,
+        "explication": "**Règle :** `Invalide` donne 400, `Introuvable` donne 404, un succès donne 200 (voir `impl From<ErreurWeb> for Reponse`).\n\n**Pas à pas :**\n\n| Texte | `try_from` | Recherche | Ligne affichée |\n|---|---|---|---|\n| `\"2\"` | `Ok(Identifiant(2))` | Bob trouvé | `200 utilisateur Bob` |\n| `\"7\"` | `Ok(Identifiant(7))` | rien | `404 introuvable` |\n| `\"-1\"` | `Err(Invalide)` | pas faite | **`400 identifiant invalide`** |\n| `\"abc\"` | `Err(Invalide)` | pas faite | **`400 identifiant invalide`** |\n\n**2** lignes commencent par `400`.\n\n**À retenir :** le `?` arrête à la première erreur : pour un texte mal formé, la base n'est même pas consultée."
+      },
+      {
+        "intitule": "On supprime `impl From<ParseIntError> for ErreurWeb`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Ça ne compile plus : le `?` de `texte.parse()?` ne sait plus transformer une `ParseIntError` en `ErreurWeb`",
+          "Ça compile, et `\"abc\"` fait paniquer le programme",
+          "Ça compile, et le `?` renvoie directement la `ParseIntError`",
+          "Ça compile, mais `\"abc\"` donne `404 introuvable`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le `?` fait deux choses : il sort si c'est une erreur, et il **convertit** l'erreur avec `From` vers le type d'erreur de la fonction.\n\n**Pas à pas :**\n\n1. `try_from` renvoie `Result<Self, ErreurWeb>` : toute erreur qui en sort doit être une `ErreurWeb`.\n2. `texte.parse()` produit une `ParseIntError` en cas d'échec.\n3. Le `?` cherche `From<ParseIntError> for ErreurWeb` pour convertir. Sans ce `impl`, il n'y a aucun chemin de conversion → **erreur de compilation** sur cette ligne.\n\n**Pourquoi pas les autres :** Rust ne repousse pas ce problème à l'exécution (pas de panique, pas de 404 surprise) ; et le `?` ne peut pas rendre une `ParseIntError` dans une fonction qui promet une `ErreurWeb`.\n\n**À retenir :** `impl From<ErreurDeBase> for MonErreur` = ce qui permet au `?` de convertir l'erreur tout seul."
+      },
+      {
+        "intitule": "Une fois `TryFrom<&str>` écrit pour `Identifiant`, quelle méthode peut-on appeler gratuitement sur un `&str`, comme dans `let id: Identifiant = \"42\".…()?;` ? (le nom de la méthode)",
+        "type": "texte",
+        "reponse": [
+          "try_into",
+          "try_into()"
+        ],
+        "explication": "**Règle :** quand on écrit `impl TryFrom<A> for B`, Rust fournit **gratuitement** l'inverse : `A` gagne la méthode `try_into()` vers `B`. (Pareil pour `From` et `into()`.)\n\n**Pas à pas :** `let id: Identifiant = \"42\".try_into()?;`\n\n1. Le type attendu est `Identifiant` (annotation).\n2. `try_into()` appelle en réalité `Identifiant::try_from(\"42\")`.\n3. Le `?` sort si c'est une erreur.\n\n**Piège :** répondre `try_from` : elle s'appelle sur le **type cible** (`Identifiant::try_from(texte)`), pas sur le texte.\n\n**À retenir :** `From` donne `into()`, `TryFrom` donne `try_into()`."
+      }
+    ],
+    "indices": [
+      "Suis le `?` : il sort à la première erreur, en la convertissant avec `From`.",
+      "Un `u32` ne peut pas être négatif ; `ok_or` change `None` en erreur."
+    ],
+    "correction": "Le programme affiche :\n\n```text\n200 utilisateur Bob\n404 introuvable\n400 identifiant invalide\n400 identifiant invalide\n```\n\n- `\"7\"` : nombre valide mais inconnu → `ok_or(Introuvable)` → **404**.\n- `\"-1\"` et `\"abc\"` : `parse` vers `u32` échoue → `From<ParseIntError>` → `Invalide` → **400** (2 lignes).\n- Sans `impl From<ParseIntError> for ErreurWeb` : le `?` de `try_from` ne compile plus.\n- `TryFrom` fournit gratuitement **`try_into()`**.\n- `unwrap_or_else(Reponse::from)` : un seul endroit transforme toute erreur en réponse."
+  },
+  {
+    "id": "service-et-repository",
+    "titre": "Un service générique sur un repository",
+    "difficulte": 3,
+    "enonce": "Le repository est un trait, le service `moyenne` est générique sur ce trait.\n\n```rust\nuse std::collections::BTreeMap;\n\ntrait Mesures {\n    fn existe(&self, capteur: u32) -> bool;\n    fn valeurs_de(&self, capteur: u32) -> Vec<f64>;\n    fn inserer(&mut self, capteur: u32, valeurs: &[f64]) -> usize;\n}\n\n#[derive(Default)]\nstruct EnMemoire {\n    donnees: BTreeMap<u32, Vec<f64>>,\n}\n\nimpl Mesures for EnMemoire {\n    fn existe(&self, capteur: u32) -> bool {\n        self.donnees.contains_key(&capteur)\n    }\n\n    fn valeurs_de(&self, capteur: u32) -> Vec<f64> {\n        self.donnees.get(&capteur).cloned().unwrap_or_default()\n    }\n\n    fn inserer(&mut self, capteur: u32, valeurs: &[f64]) -> usize {\n        match self.donnees.get_mut(&capteur) {\n            Some(liste) => {\n                liste.extend_from_slice(valeurs);\n                valeurs.len()\n            }\n            None => 0,\n        }\n    }\n}\n\nfn moyenne<R: Mesures>(repo: &R, capteur: u32) -> Option<f64> {\n    if !repo.existe(capteur) {\n        return None;\n    }\n    let valeurs = repo.valeurs_de(capteur);\n    if valeurs.is_empty() {\n        return None;\n    }\n    Some(valeurs.iter().sum::<f64>() / valeurs.len() as f64)\n}\n\nfn main() {\n    let mut repo = EnMemoire::default();\n    repo.donnees.insert(1, vec![20.0, 22.0]);\n    repo.donnees.insert(2, Vec::new());\n    println!(\"{}\", repo.inserer(1, &[24.0, 26.0]));\n    println!(\"{}\", repo.inserer(5, &[10.0]));\n    println!(\"{:?} {:?} {:?}\", moyenne(&repo, 1), moyenne(&repo, 2), moyenne(&repo, 5));\n    println!(\"{}\", repo.donnees.len());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche la deuxième ligne, `repo.inserer(5, &[10.0])` ?",
+        "type": "nombre",
+        "reponse": 0,
+        "explication": "**Règle :** `get_mut(&cle)` rend `Some(&mut valeur)` si la clé existe, `None` sinon. Contrairement à `entry(…).or_default()`, il ne **crée** rien.\n\n**Pas à pas :**\n\n| Appel | `get_mut` | Ce qui change | Rendu |\n|---|---|---|---|\n| `inserer(1, &[24.0, 26.0])` | `Some(&mut [20.0, 22.0])` | `extend_from_slice` → `[20.0, 22.0, 24.0, 26.0]` | `2` |\n| `inserer(5, &[10.0])` | `None` (capteur 5 inconnu) | rien | **`0`** |\n\n**Piège :** répondre 1 en pensant que le capteur 5 est créé avec `[10.0]`. Ce serait le cas avec `entry(5).or_default()`, pas avec `get_mut`.\n\n**À retenir :** `get_mut` modifie une entrée **existante** et ne crée jamais la clé."
+      },
+      {
+        "intitule": "Qu'affiche la troisième ligne ?",
+        "type": "choix",
+        "choix": [
+          "`Some(23.0) None None`",
+          "`Some(21.0) None None`",
+          "`Some(23.0) Some(0.0) None`",
+          "`Some(23.0) None Some(10.0)`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `moyenne` rend `None` si le capteur n'existe pas, `None` s'il n'a aucune mesure, sinon `Some(somme / nombre)`.\n\n**Pas à pas :**\n\n| Appel | `existe` ? | `valeurs_de` | Résultat |\n|---|---|---|---|\n| `moyenne(&repo, 1)` | oui | `[20.0, 22.0, 24.0, 26.0]` (après l'insertion) | 92.0 / 4 = **`Some(23.0)`** |\n| `moyenne(&repo, 2)` | oui | `[]` | liste vide → **`None`** |\n| `moyenne(&repo, 5)` | non (jamais créé) | pas appelé | **`None`** |\n\n**Pièges :**\n\n- `Some(21.0)` : la moyenne **avant** l'insertion ; or `inserer(1, …)` a eu lieu juste avant.\n- `Some(0.0)` pour le capteur 2 : ce serait la version du cours qui rend `Some(0.0)` pour une liste vide ; ici le code rend `None` (« pas de moyenne »), ce qui est moins trompeur.\n- `Some(10.0)` pour le capteur 5 : il n'a jamais été créé (`get_mut`).\n\n**À retenir :** suis l'état du repository **dans l'ordre** des lignes ; liste vide → `None`, pas « 0 »."
+      },
+      {
+        "intitule": "Qu'affiche la dernière ligne, `repo.donnees.len()` ?",
+        "type": "nombre",
+        "reponse": 2,
+        "explication": "**Règle :** `len()` d'une `BTreeMap` compte ses **clés**.\n\n**Pas à pas :**\n\n| Ligne | Clés présentes |\n|---|---|\n| `insert(1, …)` | 1 |\n| `insert(2, Vec::new())` | 1, 2 |\n| `inserer(1, …)` | 1, 2 (la clé 1 existait, on ajoute des valeurs, pas de clé) |\n| `inserer(5, …)` | 1, 2 (`get_mut` ne crée pas la clé 5) |\n| `moyenne(…)` × 3 | 1, 2 (`&self` : lecture seule) |\n\n**2** clés.\n\n**Pièges :** compter la clé 5 (jamais créée), ou compter les valeurs (4 pour le capteur 1) au lieu des clés.\n\n**À retenir :** lire = `&self` (rien ne change) ; modifier = `&mut self` + `get_mut` (ne crée rien)."
+      },
+      {
+        "intitule": "On remplace `valeurs.iter().sum::<f64>()` par `valeurs.iter().sum()`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Ça ne compile plus : Rust ne sait pas en quel type faire la somme (« type annotations needed »)",
+          "Ça compile, Rust devine `f64` tout seul",
+          "Ça compile, mais la somme est arrondie à un entier",
+          "Ça compile, mais la moyenne vaut toujours 0"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `sum()` peut fabriquer plusieurs types de résultat. Il faut lui dire lequel : `sum::<f64>()`, ou une variable annotée (`let total: f64 = …sum();`).\n\n**Pas à pas :** dans `valeurs.iter().sum() / valeurs.len() as f64`, le résultat de `sum()` est utilisé tout de suite dans une division. Rien n'oblige Rust à choisir un type précis, donc il refuse : erreur E0283 « type annotations needed » (le type doit implémenter `Sum<&f64>`).\n\n**Pourquoi pas les autres :** Rust ne devine pas ici ; et il n'y a jamais d'arrondi ou de 0 surprise : soit le type est connu, soit ça ne compile pas.\n\n**Autre détail de la même ligne :** `len()` est un `usize`, d'où `as f64` pour diviser un `f64`.\n\n**À retenir :** `sum::<f64>()` (ou une annotation de type) et `len() as f64` pour une moyenne."
+      },
+      {
+        "intitule": "On écrit plus tard `struct EnSqlite` qui implémente aussi `Mesures`. Que faut-il changer dans `moyenne` pour l'utiliser ?",
+        "type": "choix",
+        "choix": [
+          "Rien : `moyenne<R: Mesures>` marche avec n'importe quel type qui implémente `Mesures`",
+          "Il faut écrire une seconde fonction `moyenne_sqlite`",
+          "Il faut remplacer `R` par `EnSqlite` dans la signature",
+          "Il faut transformer `EnSqlite` en `EnMemoire` avant l'appel"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `<R: Mesures>` veut dire « pour **n'importe quel** type `R` qui implémente `Mesures` ». Le service ne sait pas d'où viennent les données.\n\n**Pas à pas :**\n\n| Appel | `R` vaut |\n|---|---|\n| `moyenne(&repo_memoire, 1)` | `EnMemoire` (tests) |\n| `moyenne(&repo_sqlite, 1)` | `EnSqlite` (production) |\n\nLe même code sert aux deux, sans modification. C'est l'architecture en couches : le service est générique, le repository a plusieurs implémentations derrière le même trait.\n\n**Pourquoi pas les autres :** dupliquer la fonction ou figer le type casserait justement l'intérêt du trait ; et on ne convertit jamais un repository en un autre.\n\n**À retenir :** service générique `<R: Trait>` = une seule logique, testable en mémoire, utilisée en production avec la vraie base. (Dans Loco, le trait demande en plus `Clone + Send + Sync + 'static`.)"
+      }
+    ],
+    "indices": [
+      "`get_mut` ne crée jamais de clé ; suis l'état du repository ligne par ligne.",
+      "`len()` d'une map compte les clés, pas les valeurs."
+    ],
+    "correction": "Le programme affiche :\n\n```text\n2\n0\nSome(23.0) None None\n2\n```\n\n- `inserer(1, …)` : la clé existe, 2 valeurs ajoutées.\n- `inserer(5, …)` : `get_mut` rend `None`, rien n'est créé → `0`.\n- Moyennes : capteur 1 = 92 / 4 = 23 ; capteur 2 sans mesure → `None` ; capteur 5 inconnu → `None`.\n- 2 clés dans la map.\n- Sans `::<f64>` : erreur « type annotations needed ».\n- `moyenne<R: Mesures>` marche avec toute implémentation du trait (mémoire, SQLite)."
+  }
+]

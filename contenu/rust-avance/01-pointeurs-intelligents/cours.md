@@ -325,7 +325,7 @@ fn main() {
 }
 ```
 
-**Pas à pas de `ajouter_dix` :** sur `Some(mut noeud)`, on change la valeur (8 devient 18), on **sort** l'enfant gauche avec `take()`, on lui applique la fonction, on le **remet** ; pareil à droite ; puis on renvoie `Some(noeud)`. Le programme affiche `avant : [8, 3, 10]` puis `après : [18, 13, 20]`. Sans `take()`, on ne pourrait pas donner `noeud.gauche` à la fonction (qui le prend) tout en gardant `noeud`.
+**Pas à pas de `ajouter_dix` :** sur `Some(mut noeud)`, on change la valeur (8 devient 18), on **sort** l'enfant gauche avec `take()`, on lui applique la fonction, on le **remet** ; pareil à droite ; puis on renvoie `Some(noeud)`. Le programme affiche `avant : [8, 3, 10]` puis `après : [18, 13, 20]`. Ici, `noeud` nous appartient (c'est une `Box` qu'on possède) : on pourrait aussi écrire `noeud.gauche = ajouter_dix(noeud.gauche);`, Rust accepte de déplacer un champ puis de le remplir aussitôt. `take()` rend le geste explicite (« je sors l'enfant, je laisse `None` ») et devient **obligatoire** dès qu'on n'a qu'un `&mut` vers le nœud, car on ne peut pas déplacer un champ hors d'un emprunt.
 
 **Les trois parcours** d'un arbre, sur l'arbre 8 / 3 / 10 / 1 / 6 dessiné plus haut :
 

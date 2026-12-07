@@ -74,6 +74,20 @@ describe('contenu des exercices de code', () => {
     await fs.rm(path.join(dossierContenu, '01-bases', 'fiche.md'));
   });
 
+  it('prend les exercices à réponses d’un chapitre de code qui a un exercices.json', async () => {
+    const dossierChapitre = path.join(dossierContenu, '03-questions');
+    const questions = [{ id: 'box', titre: 'Box', difficulte: 1, enonce: 'e', questions: [], correction: 'c' }];
+    await fs.mkdir(path.join(dossierChapitre, 'exercices', '01-ignore'), { recursive: true });
+    await fs.writeFile(path.join(dossierChapitre, 'chapitre.json'), JSON.stringify({ titre: 'Questions', source: 'cours' }));
+    await fs.writeFile(path.join(dossierChapitre, 'exercices.json'), JSON.stringify(questions));
+    const { chapitres } = await contenu.sommaireDomaineCode(dossierContenu, 'rust');
+    const chapitre = chapitres.find((candidat) => candidat.id === '03-questions');
+    assert.equal(chapitre.exercicesAReponses, true);
+    assert.deepEqual(chapitre.exercices, questions);
+    assert.equal('exercicesAReponses' in chapitres[0], false);
+    await fs.rm(dossierChapitre, { recursive: true });
+  });
+
   it('refuse un domaine inconnu', async () => {
     await assert.rejects(contenu.sommaireDomaine(path.join(racine, 'contenu'), 'cobol'), contenu.ContenuIntrouvable);
     await assert.rejects(contenu.sommaireDomaine(path.join(racine, 'contenu'), '__proto__'), contenu.ContenuIntrouvable);

@@ -1,0 +1,593 @@
+[
+  {
+    "id": "origines-et-typage",
+    "titre": "D'où vient la PF, et pourquoi le typage statique",
+    "difficulte": 1,
+    "enonce": "Un peu d'histoire, puis une comparaison. La même fonction écrite en Python et en Rust, appelée **par erreur** avec un texte :\n\n```python\ndef ajouter_tva(prix):\n    return prix * 1.2\n\nprint(ajouter_tva(\"100\"))\n```\n\n```rust\nfn ajouter_tva(prix: f64) -> f64 {\n    prix * 1.2\n}\n\nfn main() {\n    println!(\"{}\", ajouter_tva(\"100\"));\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qui a inventé le **calcul lambda**, la base théorique de la programmation fonctionnelle ? (un nom)",
+        "type": "texte",
+        "reponse": [
+          "Church",
+          "Alonzo Church"
+        ],
+        "explication": "**Règle :** le calcul lambda est une façon de calculer **uniquement avec des fonctions**, sans état qui change. Il a été inventé par **Alonzo Church** dans les années 1930.\n\n**Piège :** répondre « Turing ». Alan Turing a inventé à la même époque (1936) un **autre** modèle de calcul : la **machine de Turing**, à base d'un ruban qu'on modifie (c'est l'idée de l'impératif). Les deux modèles savent calculer les mêmes choses, mais ce ne sont pas les mêmes inventeurs.\n\n**À retenir :** calcul lambda = Church (fonctions) ; machine de Turing = Turing (ruban modifié)."
+      },
+      {
+        "intitule": "Dans quel ordre ces étapes sont-elles apparues ?",
+        "type": "choix",
+        "choix": [
+          "Calcul lambda, puis LISP, puis ML, puis Haskell",
+          "LISP, puis calcul lambda, puis Haskell, puis ML",
+          "Haskell, puis ML, puis LISP, puis calcul lambda",
+          "ML, puis LISP, puis calcul lambda, puis Haskell"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** la frise du cours.\n\n| Date | Étape |\n|---|---|\n| années 1930 | calcul lambda (Church) |\n| 1958 | LISP, un des premiers langages à utiliser ces idées |\n| 1973 | ML, qui apporte le typage fort |\n| 1990 | Haskell, langage purement fonctionnel |\n\n**Piège :** croire que la théorie est venue après les langages. C'est l'inverse : le calcul lambda (des maths) existait bien avant le premier ordinateur programmable ; les langages ont repris ses idées ensuite.\n\n**À retenir :** calcul lambda (1930) → LISP (1958) → ML (1973) → Haskell (1990)."
+      },
+      {
+        "intitule": "Qu'a apporté le langage ML (1973) ?",
+        "type": "choix",
+        "choix": [
+          "Le typage fort",
+          "Le calcul avec un ruban qu'on modifie",
+          "Le fait d'être le premier langage purement fonctionnel",
+          "Les boucles `for`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** dans la frise du cours, ML est le langage qui **apporte le typage fort** aux idées fonctionnelles.\n\n**Pourquoi pas les autres :**\n\n- le **ruban qu'on modifie**, c'est la machine de Turing, le modèle de l'impératif ;\n- le langage **purement** fonctionnel de la frise, c'est **Haskell** (1990), pas ML ;\n- les boucles `for` sont un outil impératif, pas un apport de ML.\n\nRust emprunte beaucoup à ML et à Haskell : un typage fort et des outils fonctionnels.\n\n**À retenir :** ML = typage fort ; Haskell = pur ; LISP = premier à utiliser les idées du calcul lambda."
+      },
+      {
+        "intitule": "Pour l'appel fautif `ajouter_tva(\"100\")`, quand chaque langage signale-t-il l'erreur ?",
+        "type": "choix",
+        "choix": [
+          "Python à l'exécution, seulement si la ligne est atteinte ; Rust à la compilation, le programme n'est même pas construit",
+          "Les deux à la compilation",
+          "Les deux à l'exécution",
+          "Python à la compilation, Rust à l'exécution"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** en typage **dynamique** (Python, JavaScript…), les types sont vérifiés **à l'exécution** ; en typage **statique** (Rust, Java…), **à la compilation**.\n\n**Pas à pas :**\n\n| | Python | Rust |\n|---|---|---|\n| Ce que dit la signature | rien sur le type de `prix` | `prix: f64`, résultat `f64` |\n| Appel avec `\"100\"` | accepté tant qu'on ne l'exécute pas | refusé par le compilateur |\n| Quand l'erreur apparaît | à l'**exécution**, quand la ligne est atteinte (peut-être en production) : `TypeError` | à la **compilation** : erreur E0308 « mismatched types », `f64` attendu, `&str` trouvé |\n\nLe programme Rust de l'énoncé **ne compile donc pas** : il ne peut pas partir en production avec ce bug.\n\n**Piège :** croire que Python « compile » aussi le type. Il lit le programme, mais ne vérifie le type de `prix` qu'au moment du calcul `prix * 1.2`.\n\n**À retenir :** typage statique = erreurs de type trouvées avant de lancer, et une signature qui dit exactement ce qui entre et ce qui sort."
+      },
+      {
+        "intitule": "Rust est un langage…",
+        "type": "choix",
+        "choix": [
+          "multi-paradigme, qui emprunte beaucoup à la PF",
+          "purement fonctionnel, comme Haskell",
+          "uniquement impératif, sans rien de fonctionnel",
+          "à typage dynamique, comme Python"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le cours range les langages en deux familles :\n\n| Famille | Exemples |\n|---|---|\n| **purement** fonctionnels | Haskell, Elm, Idris, PureScript |\n| **multi-paradigmes** qui prennent beaucoup à la PF | Scala, F#, OCaml, Clojure, Elixir, **Rust** |\n\nRust permet d'écrire des boucles et des variables `mut` (impératif), mais aussi des closures, `map` / `filter`, `Option`, du pattern matching (fonctionnel).\n\n**Pourquoi pas les autres :** Rust n'est pas pur (on peut modifier des variables) ; il n'est pas seulement impératif (closures, itérateurs) ; et son typage est **statique**.\n\n**À retenir :** la PF est un ensemble de pratiques applicable partout ; Rust, multi-paradigme, la rend agréable."
+      }
+    ],
+    "indices": [
+      "Ne confonds pas Church (calcul lambda) et Turing (machine à ruban).",
+      "Statique = vérifié avant de lancer ; dynamique = vérifié pendant l'exécution."
+    ],
+    "correction": "- Calcul lambda : **Alonzo Church**, années 1930 (Turing, lui, a inventé la machine de Turing).\n- Frise : calcul lambda → LISP (1958) → ML (1973, **typage fort**) → Haskell (1990, pur).\n- `ajouter_tva(\"100\")` : Python échoue **à l'exécution** (si la ligne est atteinte) ; Rust refuse **à la compilation** (E0308, `f64` attendu, `&str` trouvé), le programme n'est pas construit.\n- Rust est **multi-paradigme**.\n- Pourquoi la PF n'est pas la norme : abstraction élevée, courbe d'apprentissage, héritage des langages impératifs, peu de formations. Ce qu'elle apporte : robustesse et vélocité."
+  },
+  {
+    "id": "de-la-boucle-au-pipeline",
+    "titre": "De la boucle au pipeline",
+    "difficulte": 1,
+    "enonce": "Un programmeur impératif écrirait :\n\n```text\nlet mut longs = Vec::new();\nlet mut total = 0;\nfor mot in phrase.split_whitespace() {\n    if mot.len() >= 5 {\n        longs.push(mot.to_uppercase());\n        total += mot.len();\n    }\n}\n```\n\nLa version en pipeline :\n\n```rust\nfn mots_longs(phrase: &str) -> Vec<String> {\n    phrase\n        .split_whitespace()\n        .filter(|mot| mot.len() >= 5)\n        .map(str::to_uppercase)\n        .collect()\n}\n\nfn total_lettres(phrase: &str) -> usize {\n    phrase\n        .split_whitespace()\n        .filter(|mot| mot.len() >= 5)\n        .map(str::len)\n        .sum()\n}\n\nfn main() {\n    let phrase = \"le grand chat noir dort sous la table\";\n    println!(\"{:?}\", mots_longs(phrase));\n    println!(\"{}\", total_lettres(phrase));\n    println!(\"{}\", total_lettres(\"été chaud\"));\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche la première ligne ?",
+        "type": "choix",
+        "choix": [
+          "`[\"GRAND\", \"TABLE\"]`",
+          "`[\"GRAND\", \"CHAT\", \"NOIR\", \"DORT\", \"SOUS\", \"TABLE\"]`",
+          "`[\"grand\", \"table\"]`",
+          "`[\"TABLE\", \"GRAND\"]`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un pipeline enchaîne des étapes : `filter` garde les éléments qui valident la condition, `map` transforme chacun, `collect` range le tout dans un `Vec`, **dans l'ordre**.\n\n**Pas à pas :**\n\n| Mot | `len()` | `>= 5` ? | `to_uppercase` |\n|---|---|---|---|\n| `le` | 2 | non | |\n| `grand` | 5 | **oui** | `GRAND` |\n| `chat`, `noir`, `dort`, `sous` | 4 | non | |\n| `la` | 2 | non | |\n| `table` | 5 | **oui** | `TABLE` |\n\nRésultat : `[\"GRAND\", \"TABLE\"]`.\n\n**Pièges :** `>= 5` garde aussi les mots de **exactement** 5 lettres, et exclut ceux de 4 ; `map(str::to_uppercase)` met bien en majuscules ; l'ordre de la phrase est conservé.\n\n**À retenir :** `filter` (condition) → `map` (transformation) → `collect` (on range), dans l'ordre d'origine."
+      },
+      {
+        "intitule": "Qu'affiche la deuxième ligne, `total_lettres(phrase)` ?",
+        "type": "nombre",
+        "reponse": 10,
+        "explication": "**Règle :** `.map(str::len)` remplace chaque mot par sa longueur, `.sum()` les additionne : c'est l'équivalent de `total += mot.len()` dans la boucle.\n\n**Pas à pas :** les mots gardés sont `grand` (5) et `table` (5) : 5 + 5 = **10**.\n\n**À retenir :** `let mut total = 0; … total += …` devient `.map(…).sum()`."
+      },
+      {
+        "intitule": "Qu'affiche la dernière ligne, `total_lettres(\"été chaud\")` ?",
+        "type": "nombre",
+        "reponse": 10,
+        "explication": "**Règle :** `str::len` compte les **octets**, pas les lettres. Une lettre accentuée comme `é` prend **2 octets** en UTF-8.\n\n**Pas à pas :**\n\n| Mot | Lettres | `len()` (octets) | `>= 5` ? |\n|---|---|---|---|\n| `été` | 3 | é (2) + t (1) + é (2) = **5** | **oui** |\n| `chaud` | 5 | 5 | oui |\n\nTotal : 5 + 5 = **10**.\n\n**Pièges :** répondre 5 (en pensant que `été` est éliminé, car il n'a que 3 lettres) ou 8 (3 + 5 lettres). Le filtre **et** la somme travaillent sur des octets.\n\n**À retenir :** `len()` = octets ; pour compter des caractères, `mot.chars().count()`."
+      },
+      {
+        "intitule": "Dans la boucle impérative, `longs.push(…)` sur un `Vec` vide devient quelle étape du pipeline ?",
+        "type": "choix",
+        "choix": [
+          "`.collect()`",
+          "`.sum()`",
+          "`.filter(…)`",
+          "`.for_each(…)`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** pour traduire une boucle, on remplace chaque morceau par la méthode qui fait la même chose.\n\n| Dans la boucle | Dans le pipeline |\n|---|---|\n| `for mot in phrase.split_whitespace()` | `phrase.split_whitespace()` |\n| `if mot.len() >= 5 { … }` | `.filter(\\|mot\\| mot.len() >= 5)` |\n| `mot.to_uppercase()` | `.map(str::to_uppercase)` |\n| `let mut longs = Vec::new(); … longs.push(…)` | **`.collect()`** |\n| `let mut total = 0; … total += …` | `.sum()` |\n\n**Pourquoi pas les autres :** `sum` additionne (c'est le `total +=`) ; `filter` correspond au `if` ; `for_each` exécute un effet sans rien fabriquer.\n\n**Piège associé :** `collect()` doit connaître le type à fabriquer. Ici il le lit dans le type de retour `Vec<String>` ; ailleurs, on écrit `let v: Vec<String> = … .collect();`.\n\n**À retenir :** remplir un `Vec` → `collect` ; additionner → `sum` ; `if` → `filter` ; transformer → `map`."
+      },
+      {
+        "intitule": "Quelle phrase décrit bien la différence entre les deux versions ?",
+        "type": "choix",
+        "choix": [
+          "L'impérative décrit le **comment** (boucle, variables `mut`) ; le pipeline décrit le **quoi**, le comment est caché dans `filter`, `map`, `sum`",
+          "Le pipeline est plus rapide car il ne parcourt pas tous les mots",
+          "L'impérative ne marche pas avec des mots accentués",
+          "Le pipeline modifie la phrase d'origine"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :**\n\n- **impératif** : on décrit le **comment** (boucles, variables qu'on modifie, étapes dans l'ordre) ;\n- **déclaratif** : on décrit le **quoi** ; le « comment » est caché dans des fonctions réutilisables.\n\n**Pas à pas :** la version pipeline se lit comme la consigne : « coupe en mots, garde ceux d'au moins 5 octets, mets-les en majuscules, range-les ». Aucun `mut`, aucune boucle écrite à la main.\n\n**Pourquoi pas les autres :** les deux versions font **exactement le même travail** (elles parcourent tous les mots) ; les deux comptent les octets de la même façon ; et rien ne modifie la phrase (on lit `&str`).\n\n**À retenir :** impératif = comment ; déclaratif = quoi."
+      }
+    ],
+    "indices": [
+      "Liste chaque mot avec sa longueur, puis applique le filtre.",
+      "`len()` compte des octets : `é` en vaut 2."
+    ],
+    "correction": "Le programme affiche :\n\n```text\n[\"GRAND\", \"TABLE\"]\n10\n10\n```\n\n- Seuls `grand` et `table` ont au moins 5 octets : `[\"GRAND\", \"TABLE\"]`, total 10.\n- `été` fait 5 **octets** (chaque `é` en vaut 2) : il passe le filtre, total 5 + 5 = 10.\n- `push` → `collect`, `total +=` → `sum`, `if` → `filter`.\n- Impératif = le **comment**, déclaratif = le **quoi**."
+  },
+  {
+    "id": "closures-et-etat",
+    "titre": "Une closure qui garde son état",
+    "difficulte": 2,
+    "enonce": "Une fonction qui fabrique des compteurs :\n\n```rust\nfn compteur(depart: i32, pas: i32) -> impl FnMut() -> i32 {\n    let mut valeur = depart;\n    move || {\n        let actuelle = valeur;\n        valeur += pas;\n        actuelle\n    }\n}\n\nfn main() {\n    let mut a = compteur(10, 5);\n    let mut b = compteur(0, 1);\n    println!(\"{}\", a());\n    println!(\"{}\", a());\n    println!(\"{}\", b());\n    println!(\"{}\", a());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche le programme (4 lignes) ?",
+        "type": "choix",
+        "choix": [
+          "`10`, `15`, `0`, `20`",
+          "`15`, `20`, `1`, `25`",
+          "`10`, `15`, `0`, `15`",
+          "`10`, `15`, `16`, `21`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** chaque appel à `compteur(…)` crée une **nouvelle** variable `valeur` et une nouvelle closure qui l'emporte (`move`). Les compteurs ne se mélangent jamais. Ici la closure **met de côté** la valeur actuelle, **avance**, puis rend ce qu'elle a mis de côté.\n\n**Pas à pas :**\n\n| Appel | `actuelle` | `valeur` de `a` après | `valeur` de `b` après | Affiché |\n|---|---|---|---|---|\n| `a()` | 10 | 15 | 0 | **10** |\n| `a()` | 15 | 20 | 0 | **15** |\n| `b()` | 0 | 20 | 1 | **0** |\n| `a()` | 20 | 25 | 1 | **20** |\n\n**Pièges :**\n\n- `15, 20, 1, 25` : ce serait le cas si la closure avançait **avant** de rendre.\n- `10, 15, 0, 15` : croire que l'appel à `b` a « remis » quelque chose à zéro chez `a`.\n- `…, 16, 21` : croire que `a` et `b` partagent la même variable.\n\n**À retenir :** une fonction fabrique + `move` = un état privé par closure créée."
+      },
+      {
+        "intitule": "La closure modifie ce qu'elle a capturé. Quel trait de closure implémente-t-elle ? (`Fn`, `FnMut` ou `FnOnce`)",
+        "type": "texte",
+        "reponse": [
+          "FnMut"
+        ],
+        "explication": "**Règle :**\n\n| Trait | Ce que fait la closure avec ce qu'elle capture |\n|---|---|\n| `Fn` | elle le **lit** seulement |\n| `FnMut` | elle le **modifie** |\n| `FnOnce` | elle le **consomme** (un seul appel possible) |\n\n**Pas à pas :** la closure fait `valeur += pas` : elle **modifie** `valeur`, à chaque appel, et peut être appelée autant de fois qu'on veut. C'est donc une **`FnMut`**, ce que dit le type de retour `impl FnMut() -> i32`.\n\n**Pièges :** `Fn` refuserait la modification ; `FnOnce` voudrait dire un seul appel, alors qu'on appelle `a()` trois fois.\n\n**À retenir :** lire → `Fn`, modifier → `FnMut`, consommer → `FnOnce`."
+      },
+      {
+        "intitule": "On écrit `let a = compteur(10, 5);` (sans `mut`). Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Ça ne compile plus : appeler une `FnMut` la modifie, il faut donc une variable `mut`",
+          "Ça compile et affiche la même chose",
+          "Ça compile, mais `a()` rend toujours 10",
+          "Ça compile, mais le premier appel panique"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une `FnMut` **change son état** quand on l'appelle. L'appeler demande donc un accès modifiable (`&mut`) à la variable qui la contient : cette variable doit être déclarée `mut`.\n\n**Pas à pas :** `a()` veut modifier la `valeur` rangée **dans** la closure `a`. Avec `let a` (sans `mut`), Rust refuse : erreur E0596 « cannot borrow `a` as mutable, as it is not declared as mutable ».\n\n**Pourquoi pas les autres :** Rust ne « fige » pas la valeur à 10 en silence et ne repousse rien à l'exécution : c'est une erreur de compilation.\n\n**À retenir :** une closure `FnMut` se range dans une variable `let mut`."
+      },
+      {
+        "intitule": "On enlève le `move` devant la closure. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Ça ne compile plus : la closure emprunterait `valeur` et `pas`, qui disparaissent à la fin de `compteur`",
+          "Ça compile, mais les deux compteurs partagent la même `valeur`",
+          "Ça compile et affiche la même chose",
+          "Ça compile, mais chaque appel repart de `depart`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `move` **donne** à la closure les variables qu'elle utilise. Sans `move`, elle les **emprunte**.\n\n**Pas à pas :**\n\n1. `valeur` et `pas` sont des variables locales de `compteur`.\n2. La closure est **renvoyée** : elle vit après la fin de `compteur`.\n3. Sans `move`, elle garderait des références vers `valeur` et `pas`… qui sont détruites à la fin de `compteur`.\n4. Le compilateur refuse : erreur E0373 « closure may outlive the current function, but it borrows `valeur` » (et pareil pour `pas`).\n\n**Pourquoi pas les autres :** il n'y a jamais de partage caché ni de remise à zéro : le programme ne se construit simplement pas.\n\n**À retenir :** une closure **renvoyée** qui utilise des variables locales → `move` obligatoire."
+      },
+      {
+        "intitule": "On inverse les deux premières lignes de la closure : d'abord `valeur += pas;`, puis `let actuelle = valeur;`. Que rend alors le **premier** appel `a()` ?",
+        "type": "nombre",
+        "reponse": 15,
+        "explication": "**Règle :** pour rendre la valeur de départ au premier appel, il faut la **mettre de côté avant** d'avancer. Si on avance d'abord, on perd la valeur de départ.\n\n**Pas à pas** avec `compteur(10, 5)` et les lignes inversées :\n\n| Ligne | `valeur` | `actuelle` |\n|---|---|---|\n| `valeur += pas;` | 10 → 15 | |\n| `let actuelle = valeur;` | 15 | 15 |\n| rendu | | **15** |\n\n**Piège :** répondre 10. Avec cet ordre, la suite commence à 15 au lieu de 10 : c'est le piège « avancer avant de mettre de côté » du cours.\n\n**À retenir :** « rendre puis avancer » = `let actuelle = valeur;` **avant** `valeur += pas;`."
+      }
+    ],
+    "indices": [
+      "Chaque appel à `compteur` crée sa propre variable `valeur` ; `a` et `b` ne partagent rien.",
+      "La closure met la valeur de côté, avance, puis rend ce qu'elle a mis de côté."
+    ],
+    "correction": "Le programme affiche `10`, `15`, `0`, `20` (une valeur par ligne).\n\n- Chaque compteur a **sa propre** `valeur`, emportée par `move`.\n- La closure modifie son état : c'est une **`FnMut`**, rangée dans une variable `let mut` (sinon E0596).\n- Sans `move` : E0373, la closure emprunterait `valeur` et `pas`, détruites à la fin de `compteur`.\n- En avançant avant de mettre de côté, le premier appel rendrait **15**."
+  },
+  {
+    "id": "outils-des-iterateurs",
+    "titre": "find, position, any, all et la paresse",
+    "difficulte": 2,
+    "enonce": "```rust\nfn main() {\n    let notes = [12, 7, 15, 9, 18];\n    println!(\"{:?}\", notes.iter().find(|n| **n < 10));\n    println!(\"{:?}\", notes.iter().position(|n| *n < 10));\n    println!(\"{}\", notes.iter().any(|n| *n == 20));\n    println!(\"{}\", notes.iter().all(|n| *n > 5));\n    let mut testes = 0;\n    let premier_grand = notes.iter().find(|n| {\n        testes += 1;\n        **n > 14\n    });\n    println!(\"{premier_grand:?} {testes}\");\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affichent les deux premières lignes ?",
+        "type": "choix",
+        "choix": [
+          "`Some(7)` puis `Some(1)`",
+          "`Some(1)` puis `Some(7)`",
+          "`Some(7)` puis `Some(7)`",
+          "`Some(7)` puis `Some(3)`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `find` rend le **premier élément** qui valide la condition (`Option<&T>`) ; `position` rend son **index** (`Option<usize>`), en comptant à partir de 0.\n\n**Pas à pas** sur `[12, 7, 15, 9, 18]` (index 0 à 4), condition « < 10 » :\n\n| Index | Élément | < 10 ? |\n|---|---|---|\n| 0 | 12 | non |\n| 1 | 7 | **oui** : on s'arrête |\n\n`find` → l'élément : `Some(7)` (c'est un `Some(&7)`, que `{:?}` affiche `Some(7)`). `position` → l'index : `Some(1)`.\n\n**Pièges :** inverser les deux ; compter les index à partir de 1 ; ou continuer jusqu'à `9` (index 3) alors que les deux méthodes s'arrêtent au **premier** élément qui convient.\n\n**À retenir :** `find` → la valeur, `position` → l'index, tous deux au premier élément qui valide."
+      },
+      {
+        "intitule": "Qu'affichent les lignes de `any(… == 20)` et `all(… > 5)` ?",
+        "type": "choix",
+        "choix": [
+          "`false` puis `true`",
+          "`true` puis `true`",
+          "`false` puis `false`",
+          "`true` puis `false`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `any(p)` : « **au moins un** élément valide `p` ? » ; `all(p)` : « **tous** valident `p` ? ». Les deux rendent un `bool` et s'arrêtent dès qu'ils connaissent la réponse.\n\n**Pas à pas :**\n\n| Appel | Éléments testés | Résultat |\n|---|---|---|\n| `any(n == 20)` | 12, 7, 15, 9, 18 : aucun ne vaut 20 | **`false`** (il a fallu tout regarder) |\n| `all(n > 5)` | 12, 7, 15, 9, 18 : tous > 5 | **`true`** |\n\n**Piège :** `7 > 5` est vrai : la plus petite note (7) dépasse 5, donc `all` est vrai.\n\n**À retenir :** `any` cherche un exemple, `all` cherche un contre-exemple ; les deux rendent un `bool`."
+      },
+      {
+        "intitule": "Dans la dernière ligne, quelle valeur de `testes` est affichée (combien d'éléments `find` a-t-il testés) ?",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Règle :** `find` s'arrête **dès** qu'il trouve un élément qui valide la condition : les suivants ne sont jamais testés.\n\n**Pas à pas** avec la condition « > 14 » :\n\n| Test | Élément | `testes` après | > 14 ? |\n|---|---|---|---|\n| 1 | 12 | 1 | non |\n| 2 | 7 | 2 | non |\n| 3 | 15 | **3** | **oui** : on s'arrête |\n\n`9` et `18` ne sont jamais regardés. La ligne affiche `Some(15) 3`.\n\n**Piège :** répondre 5 (la taille du tableau). `find`, `position`, `any` et `all` s'arrêtent au premier élément qui tranche.\n\n**À retenir :** les recherches s'arrêtent dès qu'elles ont la réponse."
+      },
+      {
+        "intitule": "Pourquoi écrit-on `**n` dans `find` mais `*n` dans `position` ?",
+        "type": "choix",
+        "choix": [
+          "`iter()` donne des `&i32` ; `find` passe une référence **vers** l'élément (`&&i32`), `position` passe l'élément lui-même (`&i32`)",
+          "`find` travaille sur des copies, `position` sur des références",
+          "`**n` veut dire « puissance 2 »",
+          "C'est une préférence de style : `*n` marcherait partout"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `notes.iter()` donne des `&i32`. Ensuite :\n\n| Méthode | Ce que reçoit la closure | Pour revenir au nombre |\n|---|---|---|\n| `find` | une référence **vers** l'élément : `&&i32` | deux `*` : `**n` |\n| `position` | l'élément lui-même : `&i32` | un `*` : `*n` |\n\n`find` doit pouvoir **rendre** l'élément à la fin, donc il ne le donne à la condition que par référence.\n\n**Pourquoi pas les autres :** ce n'est pas une puissance (Rust n'a pas d'opérateur `**`) ; ce n'est pas un choix de style : le nombre de `*` suit le type reçu.\n\n**À retenir :** avec `iter()`, `find` reçoit `&&T` (`**n`), `position`, `any`, `all` reçoivent `&T` (`*n`)."
+      },
+      {
+        "intitule": "On ajoute à la fin de `main` la ligne `notes.iter().map(|n| println!(\"vu {n}\"));`. Qu'affiche-t-elle ?",
+        "type": "choix",
+        "choix": [
+          "Rien : `map` est paresseux et aucun consommateur ne réclame les valeurs (le compilateur avertit même que le `Map` n'est pas utilisé)",
+          "`vu 12` à `vu 18`, une ligne par note",
+          "Seulement `vu 12`",
+          "Ça ne compile pas"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `map` et `filter` sont **paresseux** : ils ne calculent rien tant qu'un **consommateur** (`collect`, `sum`, `fold`, `for_each`…) ne réclame pas les valeurs.\n\n**Pas à pas :**\n\n1. `notes.iter().map(…)` fabrique un itérateur `Map`… et c'est tout.\n2. Personne ne le parcourt : la closure n'est **jamais** appelée, rien ne s'affiche.\n3. Le programme compile, mais avec un avertissement : « unused `Map` that must be used ».\n\n**Pourquoi pas les autres :** pour afficher chaque note, il faut un consommateur, par exemple `notes.iter().for_each(|n| println!(\"vu {n}\"));` ; et ce n'est pas une erreur, seulement un avertissement.\n\n**À retenir :** pas de consommateur, pas de calcul ; pour un effet sur chaque élément, `for_each`."
+      }
+    ],
+    "indices": [
+      "`find` et `position` s'arrêtent au premier élément qui valide ; les index commencent à 0.",
+      "`map` seul ne fait rien tant qu'on ne consomme pas l'itérateur."
+    ],
+    "correction": "Le programme affiche :\n\n```text\nSome(7)\nSome(1)\nfalse\ntrue\nSome(15) 3\n```\n\n- `find` rend l'élément (`Some(7)`), `position` l'index (`Some(1)`).\n- `any(== 20)` faux, `all(> 5)` vrai.\n- `find(> 14)` teste 12, 7, 15 puis s'arrête : `testes = 3`.\n- `**n` dans `find` (`&&i32`), `*n` dans `position` (`&i32`).\n- `notes.iter().map(…)` seul n'affiche rien : paresse (avertissement « unused `Map` »)."
+  },
+  {
+    "id": "curryfication-et-application-partielle",
+    "titre": "Curryfication et application partielle",
+    "difficulte": 2,
+    "enonce": "```rust\nfn multiplier(x: i32) -> impl Fn(i32) -> i32 {\n    move |y| x * y\n}\n\nfn fixer_second<A, B: Clone, C>(f: impl Fn(A, B) -> C, b: B) -> impl Fn(A) -> C {\n    move |a| f(a, b.clone())\n}\n\nfn main() {\n    let triple = multiplier(3);\n    println!(\"{}\", triple(7));\n    println!(\"{}\", multiplier(2)(multiplier(5)(1)));\n    let soustraire = |a: i32, b: i32| a - b;\n    let moins_dix = fixer_second(soustraire, 10);\n    println!(\"{}\", moins_dix(25));\n    let coller = |debut: String, fin: String| debut + &fin;\n    let avec_point = fixer_second(coller, String::from(\".\"));\n    println!(\"{}\", avec_point(String::from(\"fin\")));\n    println!(\"{}\", avec_point(String::from(\"ok\")));\n}\n```",
+    "questions": [
+      {
+        "intitule": "Que fait l'appel `multiplier(3)` à lui seul ?",
+        "type": "choix",
+        "choix": [
+          "Il ne calcule aucune multiplication : il fabrique et renvoie une closure qui a emporté `x = 3`",
+          "Il calcule `3 * 3` et renvoie `9`",
+          "Il renvoie `3`, qu'on multipliera plus tard",
+          "Il ne compile pas, car il manque le second argument"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une fonction **curryfiée** prend un argument à la fois : `f(a)(b)`. Rust la simule avec une fonction qui **renvoie une closure**.\n\n**Pas à pas :**\n\n1. `multiplier(3)` s'exécute avec `x = 3`.\n2. Elle fabrique la closure `move |y| 3 * y` (le `move` emporte `x = 3`) et la renvoie.\n3. Aucune multiplication n'a encore eu lieu : elle attend `y`. `triple(7)` calcule enfin `3 * 7 = 21`.\n\nLe type de retour `impl Fn(i32) -> i32` veut dire « quelque chose qu'on appelle avec un `i32` et qui rend un `i32` » : on ne peut pas écrire le vrai type d'une closure (il n'a pas de nom).\n\n**Pourquoi pas les autres :** rien n'est calculé avant d'avoir `y` ; et `multiplier` ne prend qu'**un** argument, c'est voulu.\n\n**À retenir :** `multiplier(x)` fabrique une fonction ; c'est l'appel suivant qui calcule."
+      },
+      {
+        "intitule": "Qu'affiche la deuxième ligne, `multiplier(2)(multiplier(5)(1))` ?",
+        "type": "nombre",
+        "reponse": 10,
+        "explication": "**Règle :** `multiplier(x)(y)` vaut `x * y`. On calcule d'abord ce qui est **entre parenthèses**, l'argument.\n\n**Pas à pas :**\n\n| Étape | Calcul | Valeur |\n|---|---|---|\n| `multiplier(5)` | fabrique `\\|y\\| 5 * y` | une closure |\n| `(1)` | `5 * 1` | 5 |\n| `multiplier(2)` | fabrique `\\|y\\| 2 * y` | une closure |\n| `(5)` | `2 * 5` | **10** |\n\n**Piège :** multiplier tous les nombres (2 × 5 × 1 = 10 aussi ici, mais par chance) ou confondre l'ordre : chaque `multiplier(x)` attend **un seul** nombre.\n\n**À retenir :** `f(a)(b)` = appliquer `f` à `a`, puis appliquer le résultat (une fonction) à `b`."
+      },
+      {
+        "intitule": "Qu'affiche la troisième ligne, `moins_dix(25)` ?",
+        "type": "nombre",
+        "reponse": 15,
+        "explication": "**Règle :** `fixer_second(f, b)` rend une fonction qui n'attend plus que le **premier** argument : `move |a| f(a, b.clone())`. Le second argument est **fixé**.\n\n**Pas à pas :**\n\n1. `fixer_second(soustraire, 10)` fixe `b = 10` : `moins_dix` vaut `|a| soustraire(a, 10)`, c'est-à-dire `a - 10`.\n2. `moins_dix(25)` = `soustraire(25, 10)` = 25 − 10 = **15**.\n\n**Piège :** répondre −15. Ce serait le cas si on fixait le **premier** argument : `|b| soustraire(10, b)` = 10 − 25. L'ordre compte : `fixer_second(soustraire, 10)` donne `a - 10`.\n\n**À retenir :** fixer le second argument de `a - b` donne « moins 10 » ; fixer le premier donnerait « 10 moins »."
+      },
+      {
+        "intitule": "Comment s'appelle le fait de fixer un argument d'une fonction pour obtenir une fonction plus simple, comme `moins_dix` ? (deux mots)",
+        "type": "texte",
+        "reponse": [
+          "application partielle",
+          "l'application partielle"
+        ],
+        "explication": "**Règle :** fixer un argument pour obtenir une fonction qui en attend moins s'appelle l'**application partielle**. `triple` est `multiplier` appliquée partiellement avec 3 ; `moins_dix` est `soustraire` appliquée partiellement avec `b = 10`.\n\n**Piège :** répondre « curryfication ». La curryfication est la **forme** d'une fonction qui prend ses arguments un par un (`f(a)(b)`) ; l'application partielle est l'**acte** de fixer un argument. Les deux vont souvent ensemble.\n\n**À retenir :** curryfication = `f(a)(b)` ; application partielle = fixer un argument."
+      },
+      {
+        "intitule": "Dans `fixer_second`, pourquoi `b.clone()` et la borne `B: Clone` ?",
+        "type": "choix",
+        "choix": [
+          "`f` reçoit `b` par valeur : sans copie, `b` serait consommé au premier appel et la closure ne pourrait plus être une `Fn` (ça ne compile pas)",
+          "Pour que `avec_point` affiche deux fois le point",
+          "Parce que les `String` ne peuvent pas être capturées par une closure",
+          "Pour rendre la closure plus rapide"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `f: impl Fn(A, B) -> C` reçoit son second argument **par valeur** : elle le **possède**. Une valeur possédée ne peut être donnée qu'une fois.\n\n**Pas à pas** avec `avec_point` (`b = String::from(\".\")`) :\n\n| Version | 1er appel | 2e appel |\n|---|---|---|\n| `f(a, b.clone())` | donne une **copie** de `\".\"` → `fin.` | donne une autre copie → `ok.` |\n| `f(a, b)` | donnerait `b` lui-même… | … plus rien à donner |\n\nSans le clone, la closure consommerait `b` : elle ne serait qu'une `FnOnce`, alors qu'on promet une `Fn`. Le compilateur refuse : erreur E0507 « cannot move out of `b`, a captured variable in an `Fn` closure ».\n\n**Pourquoi pas les autres :** le point n'est collé qu'une fois par appel (`fin.`, `ok.`) ; une closure peut très bien capturer un `String` (avec `move`) ; et `clone` coûte plutôt du temps.\n\n**À retenir :** une valeur fixée qui doit servir à chaque appel est clonée à chaque appel (`B: Clone`)."
+      }
+    ],
+    "indices": [
+      "Une fonction qui renvoie une closure ne calcule rien tant qu'on n'appelle pas la closure.",
+      "`fixer_second(f, b)` donne `|a| f(a, b)` : `b` est le **second** argument."
+    ],
+    "correction": "Le programme affiche :\n\n```text\n21\n10\n15\nfin.\nok.\n```\n\n- `multiplier(3)` fabrique `|y| 3 * y` : rien n'est calculé avant l'appel suivant.\n- `multiplier(5)(1)` = 5, puis `multiplier(2)(5)` = 10.\n- `fixer_second(soustraire, 10)` donne `a - 10` : 25 − 10 = 15 (et non 10 − 25).\n- Fixer un argument = **application partielle** (curryfication = `f(a)(b)`).\n- `b.clone()` : `f` consomme son argument ; sans copie, la closure ne serait qu'une `FnOnce` (E0507)."
+  },
+  {
+    "id": "point-free-et-composition",
+    "titre": "Point-free et composition",
+    "difficulte": 2,
+    "enonce": "```rust\nfn double(x: i32) -> i32 {\n    x * 2\n}\n\nfn composer<A, B, C>(f: impl Fn(A) -> B, g: impl Fn(B) -> C) -> impl Fn(A) -> C {\n    move |x| g(f(x))\n}\n\nfn main() {\n    let nombres = [-3, 1, -2];\n    let a: Vec<i32> = nombres.iter().copied().map(i32::abs).map(double).collect();\n    println!(\"{a:?}\");\n    let plus_un = |x: i32| x + 1;\n    let fois_trois = |x: i32| x * 3;\n    println!(\"{}\", composer(plus_un, fois_trois)(4));\n    println!(\"{}\", composer(fois_trois, plus_un)(4));\n    let longueur_doublee = composer(str::len, |n: usize| n * 2);\n    println!(\"{}\", longueur_doublee(\"rust\"));\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche la première ligne ?",
+        "type": "choix",
+        "choix": [
+          "`[6, 2, 4]`",
+          "`[-6, 2, -4]`",
+          "`[3, 1, 2]`",
+          "`[6, 2, 4, -6, 2, -4]`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** les `map` s'appliquent l'un après l'autre à chaque élément, dans l'ordre écrit.\n\n**Pas à pas :**\n\n| Élément | `copied()` | `map(i32::abs)` | `map(double)` |\n|---|---|---|---|\n| `&-3` | `-3` | `3` | `6` |\n| `&1` | `1` | `1` | `2` |\n| `&-2` | `-2` | `2` | `4` |\n\nRésultat : `[6, 2, 4]`.\n\n**Pièges :** oublier la valeur absolue (`[-6, 2, -4]`) ou oublier le doublement (`[3, 1, 2]`). Et `collect` fabrique un **seul** `Vec` de même longueur que l'entrée.\n\n**À retenir :** une chaîne de `map` applique chaque fonction à chaque élément, de gauche à droite."
+      },
+      {
+        "intitule": "Laquelle de ces écritures est en style **point-free** ?",
+        "type": "choix",
+        "choix": [
+          "`.map(i32::abs)`",
+          "`.map(|x| x.abs())`",
+          "`.map(|x| double(*x))`",
+          "`.map(|x| x * 2)`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un code est **point-free** quand on ne nomme pas l'argument : on passe la **fonction elle-même** au lieu d'une closure qui l'appelle.\n\n**Pas à pas :**\n\n| Écriture | Argument nommé ? | Point-free ? |\n|---|---|---|\n| `.map(i32::abs)` | non, on passe la méthode par son chemin `Type::methode` | **oui** |\n| `.map(\\|x\\| x.abs())` | oui, `x` | non |\n| `.map(\\|x\\| double(*x))` | oui, `x` | non |\n| `.map(\\|x\\| x * 2)` | oui, `x` (même pour un simple calcul) | non |\n\n**Piège :** croire qu'une closure très courte est point-free. Dès qu'on écrit `|x|`, l'argument est nommé.\n\n**À retenir :** point-free = `fonction` au lieu de `|x| fonction(x)` ; ça marche aussi avec les méthodes (`str::len`, `i32::abs`, `String::from`)."
+      },
+      {
+        "intitule": "On enlève `.copied()` : `nombres.iter().map(i32::abs).map(double)`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Ça ne compile plus : `iter()` donne des `&i32`, alors que `i32::abs` attend un `i32` (type des arguments incompatible)",
+          "Ça compile et donne le même résultat",
+          "Ça compile, mais les nombres négatifs restent négatifs",
+          "Ça compile, mais le résultat contient des références"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** en point-free, il n'y a pas d'endroit où écrire `*` : le type des éléments doit être **exactement** celui que la fonction attend.\n\n**Pas à pas :**\n\n1. `nombres.iter()` donne des `&i32`.\n2. `i32::abs` (comme `double`) attend un `i32`, pas un `&i32`.\n3. Le compilateur refuse : erreur E0631 « type mismatch in function arguments » (il attendait une fonction qui reçoit `&i32`).\n4. `.copied()` transforme d'abord chaque `&i32` en `i32` : alors `map(i32::abs)` reçoit le bon type.\n\nAvec une closure, on aurait pu écrire `.map(|x| x.abs())` ou `.map(|x| double(*x))` : c'est le `*` à la main.\n\n**Pourquoi pas les autres :** ce n'est jamais une différence de résultat à l'exécution, c'est un refus de compiler.\n\n**À retenir :** point-free → ajuste d'abord le type des éléments (`.copied()`), puis passe la fonction."
+      },
+      {
+        "intitule": "Qu'affichent les lignes `composer(plus_un, fois_trois)(4)` et `composer(fois_trois, plus_un)(4)` ?",
+        "type": "choix",
+        "choix": [
+          "`15` puis `13`",
+          "`13` puis `15`",
+          "`15` puis `15`",
+          "`12` puis `13`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `composer(f, g)` rend `move |x| g(f(x))` : **d'abord `f`, ensuite `g`**. L'ordre compte.\n\n**Pas à pas** sur 4 :\n\n| Composition | Calcul | Résultat |\n|---|---|---|\n| `composer(plus_un, fois_trois)` | 4 + 1 = 5, puis 5 × 3 | **15** |\n| `composer(fois_trois, plus_un)` | 4 × 3 = 12, puis 12 + 1 | **13** |\n\n**Pièges :** lire `g(f(x))` à l'envers (de gauche à droite comme un texte) et appliquer `g` d'abord ; ou croire que l'ordre ne change rien (il change tout dès qu'on mélange `+` et `×`).\n\n**À retenir :** `composer(f, g)` = « d'abord `f`, ensuite `g` » = `g(f(x))`."
+      },
+      {
+        "intitule": "Qu'affiche la dernière ligne, `longueur_doublee(\"rust\")` ?",
+        "type": "nombre",
+        "reponse": 8,
+        "explication": "**Règle :** pour composer deux fonctions **de types différents**, il faut trois types génériques : `f : A → B`, `g : B → C`. La sortie de `f` doit être l'entrée de `g`.\n\n**Pas à pas :**\n\n| Étape | Fonction | Type | Valeur |\n|---|---|---|---|\n| entrée | | `A = &str` | `\"rust\"` |\n| `f` | `str::len` | `&str → usize` (`B = usize`) | 4 |\n| `g` | `\\|n: usize\\| n * 2` | `usize → usize` (`C = usize`) | **8** |\n\n`str::len` est passée en point-free.\n\n**À retenir :** composer `f` puis `g` marche si le type de sortie de `f` est le type d'entrée de `g`."
+      }
+    ],
+    "indices": [
+      "Point-free : aucun `|x|` dans l'écriture.",
+      "`composer(f, g)(x)` = `g(f(x))` : d'abord `f`."
+    ],
+    "correction": "Le programme affiche :\n\n```text\n[6, 2, 4]\n15\n13\n8\n```\n\n- `copied()` → `abs` → `double` : `[6, 2, 4]`.\n- Point-free : `.map(i32::abs)` (aucun argument nommé).\n- Sans `.copied()` : E0631, `iter()` donne des `&i32` et `i32::abs` attend un `i32`.\n- `composer(plus_un, fois_trois)(4)` = (4 + 1) × 3 = 15 ; dans l'autre ordre, 4 × 3 + 1 = 13.\n- `composer(str::len, |n| n * 2)(\"rust\")` = 4 × 2 = 8."
+  },
+  {
+    "id": "trait-pipe",
+    "titre": "Le trait Pipe",
+    "difficulte": 3,
+    "enonce": "Un trait d'extension qui offre `pipe` à toutes les valeurs :\n\n```rust\ntrait Pipe: Sized {\n    fn pipe<R>(self, f: impl FnOnce(Self) -> R) -> R {\n        f(self)\n    }\n}\n\nimpl<T> Pipe for T {}\n\nfn main() {\n    let n = \"  Bonjour Rust \".pipe(str::trim).pipe(str::len).pipe(|n| n + 1);\n    println!(\"{n}\");\n    let x = 4.pipe(|x| x * x).pipe(|x| x - 6);\n    println!(\"{x}\");\n    let y = 4.pipe(|x| x - 6).pipe(|x| x * x);\n    println!(\"{y}\");\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche la première ligne ?",
+        "type": "nombre",
+        "reponse": 13,
+        "explication": "**Règle :** `valeur.pipe(f)` vaut `f(valeur)` : la sortie d'une étape est l'entrée de la suivante, dans l'ordre de lecture.\n\n**Pas à pas :**\n\n| Étape | Entrée | Fonction | Sortie |\n|---|---|---|---|\n| 1 | `\"  Bonjour Rust \"` | `str::trim` | `\"Bonjour Rust\"` (espaces du bord enlevés) |\n| 2 | `\"Bonjour Rust\"` | `str::len` | 12 (7 + 1 espace + 4) |\n| 3 | 12 | `\\|n\\| n + 1` | **13** |\n\n**Pièges :** oublier que `trim` n'enlève que les espaces **des bords** (l'espace du milieu compte) ; ou compter les espaces de départ (16 + 1 = 17).\n\n**À retenir :** lis un `pipe` de gauche à droite, une étape à la fois."
+      },
+      {
+        "intitule": "Que valent `x` et `y` ?",
+        "type": "choix",
+        "choix": [
+          "`x = 10` et `y = 4`",
+          "`x = 10` et `y = 10`",
+          "`x = 4` et `y = 10`",
+          "`x = -4` et `y = 4`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `x.pipe(f).pipe(g)` revient à `g(f(x))` : les fonctions s'appliquent **dans l'ordre écrit**. Changer l'ordre change le résultat.\n\n**Pas à pas :**\n\n| | 1re étape | 2e étape | Résultat |\n|---|---|---|---|\n| `x` | 4 × 4 = 16 | 16 − 6 | **10** |\n| `y` | 4 − 6 = −2 | (−2) × (−2) | **4** |\n\n**Pièges :** croire que l'ordre ne compte pas (`y = 10`) ; ou se tromper de signe : `(−2) × (−2) = 4`, positif.\n\n**À retenir :** `pipe` applique les fonctions dans l'ordre où on les lit."
+      },
+      {
+        "intitule": "Pourquoi le trait est-il déclaré `trait Pipe: Sized` ?",
+        "type": "choix",
+        "choix": [
+          "`pipe` prend `self` **par valeur**, ce qui n'est possible que pour un type dont la taille est connue à la compilation",
+          "Pour que `pipe` ne marche qu'avec les nombres",
+          "Pour interdire d'appeler `pipe` deux fois de suite",
+          "Parce que `FnOnce` l'exige pour toutes les closures"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** prendre `self` **par valeur** (et le donner à `f`) demande de connaître la **taille** de la valeur à la compilation : c'est ce que garantit `Sized`.\n\n**Pas à pas :** `fn pipe<R>(self, f: impl FnOnce(Self) -> R) -> R { f(self) }` déplace `self` dans `f`. Pour déplacer une valeur, Rust doit savoir combien d'octets copier. `trait Pipe: Sized` le promet pour tout type qui implémente `Pipe`.\n\n**Pourquoi pas les autres :** la première ligne utilise `pipe` sur un `&str` (une référence, de taille connue) : ça ne se limite pas aux nombres ; on enchaîne bien plusieurs `pipe` ; et `Sized` concerne `Self`, pas les closures.\n\n**À retenir :** méthode qui prend `self` par valeur dans un trait par défaut → `trait …: Sized`."
+      },
+      {
+        "intitule": "Que fait la ligne `impl<T> Pipe for T {}` ?",
+        "type": "choix",
+        "choix": [
+          "Elle implémente `Pipe` pour **tous** les types d'un coup ; les accolades sont vides car `pipe` a déjà un corps par défaut dans le trait",
+          "Elle déclare un nouveau type `T`",
+          "Elle implémente `Pipe` seulement pour les types qui s'appellent `T`",
+          "Elle n'a aucun effet : il faudrait écrire le corps de `pipe` entre les accolades"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un **trait d'extension** s'implémente pour **n'importe quel type** avec `impl<T> MonTrait for T {}`. Si la méthode a un **corps par défaut** dans le trait, il n'y a rien à écrire dans l'`impl`.\n\n**Pas à pas :**\n\n1. `trait Pipe` contient `pipe` **avec son corps** : `f(self)`.\n2. `impl<T> Pipe for T {}` : « pour tout type `T`, `T` implémente `Pipe` », en gardant le corps par défaut.\n3. Résultat : `\"  Bonjour Rust \"` (un `&str`), `4` (un `i32`) et même `12` (un `usize`) ont la méthode `pipe`.\n\nAu passage, `f` est une `FnOnce` : c'est suffisant, car elle n'est appelée qu'une seule fois.\n\n**Pourquoi pas les autres :** `<T>` est un paramètre générique, pas un nouveau type ; il vaut **n'importe quel** type ; et le corps n'a pas à être répété puisqu'il est dans le trait.\n\n**À retenir :** `impl<T> Pipe for T {}` + méthode par défaut = `pipe` disponible sur toutes les valeurs."
+      },
+      {
+        "intitule": "À quelle écriture `v.pipe(f).pipe(g)` est-elle équivalente ?",
+        "type": "choix",
+        "choix": [
+          "`g(f(v))`",
+          "`f(g(v))`",
+          "`f(v) + g(v)`",
+          "`(f, g)(v)`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** chaque `pipe(f)` vaut `f(valeur)`.\n\n**Pas à pas :**\n\n1. `v.pipe(f)` = `f(v)`.\n2. `f(v).pipe(g)` = `g(f(v))`.\n\nLe pipe permet de **lire** les fonctions dans l'ordre où elles s'appliquent (`f` puis `g`), alors que l'écriture imbriquée `g(f(v))` se lit à l'envers.\n\n**Pièges :** `f(g(v))` applique `g` d'abord : c'est l'ordre inverse ; et rien n'additionne les deux résultats.\n\n**À retenir :** `v.pipe(f).pipe(g)` = `g(f(v))` = « d'abord `f`, ensuite `g` »."
+      }
+    ],
+    "indices": [
+      "`pipe(f)` = `f(valeur)` : avance étape par étape.",
+      "`trim` n'enlève que les espaces des bords ; `Sized` concerne `self` pris par valeur."
+    ],
+    "correction": "Le programme affiche :\n\n```text\n13\n10\n4\n```\n\n- `\"  Bonjour Rust \"` → `trim` → `\"Bonjour Rust\"` → `len` = 12 → + 1 = 13.\n- `x` = 4 × 4 − 6 = 10 ; `y` = (4 − 6)² = 4 : l'ordre compte.\n- `trait Pipe: Sized` : `self` est pris par valeur.\n- `impl<T> Pipe for T {}` : implémenté pour tous les types, corps par défaut dans le trait ; `FnOnce` suffit (un seul appel).\n- `v.pipe(f).pipe(g)` = `g(f(v))`."
+  },
+  {
+    "id": "motifs-de-slices",
+    "titre": "Pattern matching sur des slices",
+    "difficulte": 3,
+    "enonce": "```rust\nfn decrire(liste: &[i32]) -> String {\n    match liste {\n        [] => \"vide\".to_string(),\n        [seul] => format!(\"un seul : {seul}\"),\n        [a, b] => format!(\"deux : {a} et {b}\"),\n        [premier, .., dernier] => format!(\"de {premier} à {dernier}\"),\n    }\n}\n\nfn somme(liste: &[i32]) -> i32 {\n    match liste {\n        [] => 0,\n        [premier, reste @ ..] => premier + somme(reste),\n    }\n}\n\nfn minimum(liste: &[i32]) -> Option<i32> {\n    match liste {\n        [] => None,\n        [premier, reste @ ..] => match minimum(reste) {\n            Some(m) if m < *premier => Some(m),\n            _ => Some(*premier),\n        },\n    }\n}\n\nfn main() {\n    println!(\"{}\", decrire(&[9, 8, 7]));\n    println!(\"{}\", decrire(&[5]));\n    println!(\"{}\", somme(&[4, 5, 6]));\n    println!(\"{:?} {:?}\", minimum(&[5, 2, 9]), minimum(&[]));\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche `decrire(&[9, 8, 7])` ?",
+        "type": "choix",
+        "choix": [
+          "`de 9 à 7`",
+          "`deux : 9 et 8`",
+          "`de 9 à 8`",
+          "`un seul : 9`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un `match` sur une slice teste les motifs **dans l'ordre** et prend le premier qui correspond à la **forme** (le nombre d'éléments). `..` ignore le milieu.\n\n**Pas à pas** pour `[9, 8, 7]` (3 éléments) :\n\n| Motif | Accepte | Correspond ? |\n|---|---|---|\n| `[]` | 0 élément | non |\n| `[seul]` | 1 élément | non |\n| `[a, b]` | exactement 2 | non |\n| `[premier, .., dernier]` | au moins 2 | **oui** : `premier = 9`, `dernier = 7`, `..` ignore `8` |\n\nRésultat : `de 9 à 7`.\n\n**Pièges :** `[a, b]` ne prend pas « les deux premiers » d'une liste plus longue : il exige **exactement** 2 éléments ; et `dernier` est bien le dernier (7), pas le deuxième.\n\n**À retenir :** un motif de slice décrit une forme exacte ; `..` permet « n'importe combien au milieu »."
+      },
+      {
+        "intitule": "Combien de fois la fonction `somme` est-elle appelée en tout pour `somme(&[4, 5, 6])` (le premier appel compris) ?",
+        "type": "nombre",
+        "reponse": 4,
+        "explication": "**Règle :** récursion sur slice = un cas de base `[]` + un cas « premier + reste » qui se rappelle sur le reste, jusqu'à la slice vide.\n\n**Pas à pas :**\n\n| Appel n° | Slice | Motif | Calcul |\n|---|---|---|---|\n| 1 | `[4, 5, 6]` | `[premier, reste @ ..]` | `4 + somme([5, 6])` |\n| 2 | `[5, 6]` | idem | `5 + somme([6])` |\n| 3 | `[6]` | idem (avec `reste` vide) | `6 + somme([])` |\n| 4 | `[]` | `[]` : cas de base | `0` |\n\n**4** appels. On remonte : 6 + 0 = 6, 5 + 6 = 11, 4 + 11 = 15 (ce qu'affiche la 3e ligne).\n\n**Piège :** répondre 3 en oubliant l'appel sur la slice **vide**. Pour 3 éléments, il y a 3 appels « premier + reste » **plus** le cas de base.\n\n**À retenir :** une liste de n éléments → n + 1 appels (le dernier sur `[]`) ; le cas de base vaut 0 pour une somme, 1 pour un produit."
+      },
+      {
+        "intitule": "Dans `decrire`, on échange les deux dernières branches : `[premier, .., dernier]` passe **avant** `[a, b]`. Qu'affiche alors `decrire(&[4, 5])` ?",
+        "type": "choix",
+        "choix": [
+          "`de 4 à 5` (et le compilateur avertit que la branche `[a, b]` ne sera jamais atteinte)",
+          "`deux : 4 et 5`",
+          "Ça ne compile plus",
+          "`un seul : 4`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** l'**ordre des branches compte** : le `match` prend la **première** qui correspond.\n\n**Pas à pas** pour `[4, 5]` avec le nouvel ordre :\n\n| Branche (nouvel ordre) | Correspond à `[4, 5]` ? |\n|---|---|\n| `[]` | non |\n| `[seul]` | non |\n| `[premier, .., dernier]` | **oui** (au moins 2 éléments, `..` peut être vide) |\n| `[a, b]` | jamais testée |\n\nRésultat : `de 4 à 5`. Comme `[premier, .., dernier]` accepte déjà **toutes** les slices de 2 éléments, la branche `[a, b]` ne peut plus jamais servir : Rust compile, mais affiche l'avertissement « unreachable pattern ».\n\n**Pourquoi pas les autres :** `deux : 4 et 5` était le résultat **avant** l'échange ; une branche inatteignable n'est qu'un avertissement, pas une erreur.\n\n**À retenir :** mets les motifs les plus précis (`[a, b]`, `[seul]`) **avant** les plus généraux (`[premier, .., dernier]`, `[premier, reste @ ..]`)."
+      },
+      {
+        "intitule": "On supprime la branche `[] => 0` de `somme`. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Ça ne compile plus : le `match` ne couvre pas le cas de la slice vide",
+          "Ça compile, et `somme(&[])` vaut 0 par défaut",
+          "Ça compile, mais la récursion ne s'arrête jamais",
+          "Ça compile, mais `somme(&[4, 5, 6])` vaut 15 quand même"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un `match` en Rust doit être **exhaustif** : le compilateur vérifie que **tous** les cas possibles sont couverts.\n\n**Pas à pas :**\n\n1. Il ne reste que `[premier, reste @ ..]`, qui exige **au moins un** élément.\n2. La slice vide `[]` n'est couverte par aucune branche.\n3. Erreur de compilation E0004 : « non-exhaustive patterns: `&[]` not covered ».\n\nC'est une vraie protection : sans cas de base, la récursion tomberait forcément sur une slice vide (le dernier `reste`) et n'aurait rien à faire.\n\n**Pourquoi pas les autres :** Rust n'invente pas de valeur par défaut ; et il ne laisse pas passer un `match` incomplet, donc rien ne tourne.\n\n**À retenir :** récursion sur slice = toujours un cas de base `[]` ; le compilateur le réclame."
+      },
+      {
+        "intitule": "Pourquoi `minimum` renvoie-t-elle une `Option<i32>`, et que vaut `minimum(&[])` ?",
+        "type": "choix",
+        "choix": [
+          "Une liste vide n'a pas de plus petit élément : on rend `None` au lieu de paniquer ou d'inventer une valeur",
+          "Pour que `minimum(&[])` vaille `Some(0)`",
+          "Parce que `match` ne peut pas renvoyer un `i32`",
+          "Pour pouvoir renvoyer plusieurs minimums"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** certaines questions **n'ont pas de réponse** pour une liste vide (le plus grand, le plus petit, le dernier…). On renvoie alors une `Option` : `None` pour « pas de réponse ».\n\n**Pas à pas** de `minimum(&[5, 2, 9])` (on part du bout) :\n\n| Appel | Réponse du reste | Combinaison | Rendu |\n|---|---|---|---|\n| `minimum(&[])` | | cas de base | `None` |\n| `minimum(&[9])` | `None` | branche `_` | `Some(9)` |\n| `minimum(&[2, 9])` | `Some(9)` | 9 < 2 ? non | `Some(2)` |\n| `minimum(&[5, 2, 9])` | `Some(2)` | 2 < 5 ? oui | `Some(2)` |\n\nLa dernière ligne affiche donc `Some(2) None`.\n\n**Pourquoi pas les autres :** `Some(0)` serait un mensonge (0 n'est pas dans la liste) ; un `match` peut très bien rendre un `i32` (voir `somme`) ; et `Option` contient **au plus une** valeur.\n\n**À retenir :** pas de réponse pour la liste vide → `Option`, avec `None` dans le cas `[]`."
+      }
+    ],
+    "indices": [
+      "Teste les branches dans l'ordre et compte les éléments de la slice.",
+      "Chaque appel récursif enlève le premier élément, jusqu'à `[]`."
+    ],
+    "correction": "Le programme affiche :\n\n```text\nde 9 à 7\nun seul : 5\n15\nSome(2) None\n```\n\n- `[9, 8, 7]` : seule la branche `[premier, .., dernier]` accepte 3 éléments.\n- `somme(&[4, 5, 6])` : 4 appels (le dernier sur `[]`), résultat 15.\n- Branche générale avant `[a, b]` : `de 4 à 5`, avertissement « unreachable pattern ».\n- Sans `[]` : erreur E0004, `&[]` not covered.\n- `minimum` rend `None` pour une liste vide : pas de réponse, pas de panique."
+  },
+  {
+    "id": "option-maybe",
+    "titre": "Option, la monade « Maybe »",
+    "difficulte": 3,
+    "enonce": "```rust\nfn diviser(a: f64, b: f64) -> Option<f64> {\n    if b == 0.0 { None } else { Some(a / b) }\n}\n\nfn initiale(mots: &[&str], i: usize) -> String {\n    mots.get(i)\n        .and_then(|mot| mot.chars().next())\n        .map(|c| c.to_uppercase().to_string())\n        .unwrap_or_else(|| \"?\".to_string())\n}\n\nfn main() {\n    let a = diviser(12.0, 4.0).and_then(|x| diviser(x, 3.0)).map(|x| x + 1.0);\n    let b = diviser(12.0, 0.0).map(|x| x * 100.0).unwrap_or(-1.0);\n    let c = diviser(12.0, 4.0).map(|x| diviser(x, 0.0));\n    println!(\"{a:?} {b} {c:?}\");\n    let mots = [\"rust\", \"\", \"cargo\"];\n    println!(\"{} {} {}\", initiale(&mots, 2), initiale(&mots, 1), initiale(&mots, 7));\n}\n```",
+    "questions": [
+      {
+        "intitule": "Que vaut `a` ?",
+        "type": "choix",
+        "choix": [
+          "`Some(2.0)`",
+          "`Some(1.0)`",
+          "`Some(4.0)`",
+          "`None`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `and_then` enchaîne une étape **qui peut échouer** (elle rend une `Option`) ; `map` applique une étape **qui réussit toujours** à la valeur, si elle existe.\n\n**Pas à pas :**\n\n| Étape | Valeur |\n|---|---|\n| `diviser(12.0, 4.0)` | `Some(3.0)` |\n| `.and_then(\\|x\\| diviser(x, 3.0))` | `diviser(3.0, 3.0)` = `Some(1.0)` |\n| `.map(\\|x\\| x + 1.0)` | `Some(2.0)` |\n\n**Pièges :** s'arrêter avant le `map` (`Some(1.0)`) ; ou répondre `None` alors qu'aucun diviseur n'est nul.\n\n**À retenir :** suis la boîte étape par étape : tant qu'elle contient `Some`, chaque étape s'applique."
+      },
+      {
+        "intitule": "Que vaut `b` ?",
+        "type": "choix",
+        "choix": [
+          "`-1.0`",
+          "`1200.0`",
+          "`None`",
+          "Le programme panique (division par zéro)"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `map` sur `None` ne fait **rien** (la closure n'est pas appelée) ; `unwrap_or(d)` rend la valeur si elle existe, sinon la valeur par défaut `d`.\n\n**Pas à pas :**\n\n| Étape | Valeur |\n|---|---|\n| `diviser(12.0, 0.0)` | `None` (diviseur nul) |\n| `.map(\\|x\\| x * 100.0)` | `None` : la closure n'est pas appelée |\n| `.unwrap_or(-1.0)` | **`-1.0`** |\n\n(`println!` l'affiche `-1`.)\n\n**Pourquoi pas les autres :** `1200.0` supposerait que la division a réussi ; `b` n'est pas une `Option` (on a fini par `unwrap_or`) ; et rien ne panique : c'est tout l'intérêt de `diviser` qui rend `None` au lieu d'un `panic!`.\n\n**À retenir :** `None` traverse tous les `map` sans les exécuter ; `unwrap_or` donne la valeur de secours."
+      },
+      {
+        "intitule": "Que vaut `c`, et pourquoi aurait-il fallu `and_then` ?",
+        "type": "choix",
+        "choix": [
+          "`Some(None)`, de type `Option<Option<f64>>` : `map` emballe l'`Option` rendue par `diviser` dans une deuxième boîte, alors que `and_then` aplatit",
+          "`None`, exactement comme avec `and_then`",
+          "`Some(3.0)`, car `map` ignore la deuxième division",
+          "Ça ne compile pas, `map` refuse une fonction qui rend une `Option`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :**\n\n| Méthode | Sur `Some(v)` | La fonction rend |\n|---|---|---|\n| `map(f)` | `Some(f(v))` | une valeur simple |\n| `and_then(f)` | `f(v)` (directement) | une `Option` |\n\n**Pas à pas :**\n\n1. `diviser(12.0, 4.0)` = `Some(3.0)`.\n2. `.map(|x| diviser(x, 0.0))` : `diviser(3.0, 0.0)` = `None`, et `map` le range **dans** un `Some` → `Some(None)`.\n3. Le type de `c` est donc `Option<Option<f64>>` : une boîte dans une boîte. `println!` affiche `Some(None)`.\n\nAvec `.and_then(|x| diviser(x, 0.0))`, on aurait obtenu directement `None` : `and_then` « aplatit ».\n\n**Pourquoi pas les autres :** `map` accepte n'importe quelle fonction (elle compile), mais emballe toujours le résultat ; et la deuxième division a bien lieu.\n\n**À retenir :** étape qui rend déjà une `Option` → `and_then`, sinon on obtient `Option<Option<…>>`."
+      },
+      {
+        "intitule": "Qu'affiche la dernière ligne ?",
+        "type": "choix",
+        "choix": [
+          "`C ? ?`",
+          "`C R ?`",
+          "`C ? C`",
+          "Le programme panique sur l'index 7"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `get(i)` rend `Some(&élément)` ou `None` si l'index n'existe pas (là où `mots[i]` paniquerait) ; `chars().next()` rend le premier caractère ou `None` si le texte est vide.\n\n**Pas à pas :**\n\n| Appel | `get(i)` | `chars().next()` | `map` | Résultat |\n|---|---|---|---|---|\n| `initiale(&mots, 2)` | `Some(\"cargo\")` | `Some('c')` | `Some(\"C\")` | `C` |\n| `initiale(&mots, 1)` | `Some(\"\")` | `None` (texte vide) | `None` | `?` |\n| `initiale(&mots, 7)` | `None` (pas d'index 7) | pas appelé | `None` | `?` |\n\n**Pièges :** l'index 1 est le texte **vide** `\"\"` (pas `\"rust\"`, qui est à l'index 0) ; et l'index 7 ne panique pas grâce à `get`.\n\n**À retenir :** `get(i)` au lieu de `[i]`, `chars().next()` au lieu d'un index sur le texte, `unwrap_or_else` pour finir : aucun `panic!` possible."
+      },
+      {
+        "intitule": "Dans le vocabulaire du cours, comment appelle-t-on un type « boîte » qui sait enchaîner des calculs avec `and_then` (comme `Option` ou `Result`) ? (un mot)",
+        "type": "texte",
+        "reponse": [
+          "monade",
+          "une monade",
+          "monad"
+        ],
+        "explication": "**Règle :** les mots viennent de la théorie des catégories, mais on peut les lire comme des **interfaces** :\n\n| Mot | Ce qu'il promet | En Rust |\n|---|---|---|\n| **foncteur** | appliquer une fonction au contenu (`map`) | `Option::map`, `Iterator::map` |\n| **monade** | enchaîner des calculs qui rendent la même boîte (`and_then`) | `Option::and_then`, `Result::and_then` |\n\n`Option` est la monade **Maybe** : la boîte contient une valeur (`Some`) ou rien (`None`), et elle gère l'absence à ta place.\n\n**Piège :** répondre « foncteur ». Un foncteur sait faire `map` ; la monade va plus loin avec `and_then`. Toute monade est aussi un foncteur (`Option` a les deux).\n\n**À retenir :** foncteur = `map` ; monade = `and_then`."
+      }
+    ],
+    "indices": [
+      "`map` emballe toujours le résultat dans un `Some` ; `and_then` rend directement l'`Option` de l'étape.",
+      "L'index 1 du tableau `mots` est le texte vide."
+    ],
+    "correction": "Le programme affiche :\n\n```text\nSome(2.0) -1 Some(None)\nC ? ?\n```\n\n- `a` : 12 / 4 = 3, puis 3 / 3 = 1 (`and_then`), puis + 1 (`map`) → `Some(2.0)`.\n- `b` : division par 0 → `None`, le `map` ne fait rien, `unwrap_or(-1.0)` → `-1.0`.\n- `c` : `map` avec une fonction qui rend une `Option` → `Some(None)`, type `Option<Option<f64>>` ; `and_then` aurait aplati en `None`.\n- `initiale` : `C` (« cargo »), `?` (texte vide), `?` (index 7 absent), sans aucun `panic!`.\n- Un type qui sait faire `and_then` = une **monade** (`map` seul = foncteur)."
+  }
+]
