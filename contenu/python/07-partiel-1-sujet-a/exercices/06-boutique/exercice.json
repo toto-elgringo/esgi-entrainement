@@ -1,0 +1,12 @@
+{
+  "titre": "Exercice 6 : boutique (classes et héritage)",
+  "difficulte": 3,
+  "type": "tests",
+  "indices": [
+    "Propriété : `@property def prix(self): return self._prix`, puis `@prix.setter def prix(self, valeur):` qui vérifie la valeur avant `self._prix = valeur`. Dans `__init__`, écris `self.prix = prix` : le setter est alors appelé dès la création.",
+    "`__str__` utilise `self.prix_final()` et non `self.prix` : la classe fille n'aura qu'à redéfinir `prix_final` pour que l'affichage suive. Format : `f\"{self.nom} : {self.prix_final():.2f} €\"`. Pour `__repr__`, `{self.nom!r}` ajoute les guillemets.",
+    "`class ProduitSolde(Produit):` ; dans son `__init__`, appelle `super().__init__(nom, prix)` puis vérifie la remise. Son `__str__` : `f\"{super().__str__()} (-{self.remise} %)\"`.",
+    "`__eq__` : `isinstance(autre, Produit) and self.nom == autre.nom and self.prix_final() == autre.prix_final()`.",
+    "`Panier` : une liste `self.produits`. `ajouter` finit par `return self`. `__iter__` peut renvoyer `iter(self.produits)`. Pour `__add__`, crée un `Panier()` et donne-lui `self.produits + autre.produits` (une nouvelle liste)."
+  ]
+}

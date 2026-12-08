@@ -1,0 +1,10 @@
+{
+  "titre": "Partie 3 : code 2, tri par tas, à l'envers",
+  "difficulte": 3,
+  "type": "tests",
+  "indices": [
+    "C'est le tri par tas du cours avec toutes les comparaisons retournées : dans un tas **min**, chaque parent est **plus petit** que ses enfants, donc la racine `t[0]` est le minimum.",
+    "`descendreMin` : tant que `2 * i + 1 < taille`, choisis le **plus petit** des enfants qui existent (le droit `2 * i + 2` seulement s'il est `< taille`). S'il est plus petit que `t[i]`, échange et continue depuis lui ; sinon, arrête.",
+    "`triDecroissant` : construis le tas avec `for (int i = n / 2 - 1; i >= 0; i--) descendreMin(t, n, i);` puis `for (int fin = n - 1; fin > 0; fin--) { echanger(t, 0, fin); descendreMin(t, fin, 0); }`. Le minimum part au fond à chaque tour."
+  ]
+}

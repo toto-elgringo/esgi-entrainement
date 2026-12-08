@@ -1,0 +1,12 @@
+{
+  "titre": "Exercice 2 : résultats d'une course",
+  "difficulte": 2,
+  "type": "tests",
+  "indices": [
+    "`convertir_temps` : `[float(texte.replace(\",\", \".\")) for texte in textes]`. `float` accepte les espaces autour du nombre.",
+    "`zip(noms, temps)` donne les couples `(nom, temps)`. Pour trier par temps puis par nom : `sorted(zip(noms, temps), key=lambda couple: (couple[1], couple[0]))`. `sorted` renvoie une nouvelle liste et ne touche pas à l'ancienne.",
+    "`podium` : prends les 3 premiers couples triés (`[:3]`, qui marche même s'il y en a moins) et numérote-les avec `enumerate(..., start=1)`. Le format : `f\"{rang}. {nom} : {t:.2f} s\"`.",
+    "`sous_la_limite` : un dictionnaire en compréhension `{nom: t for nom, t in zip(noms, temps) if t <= limite}`.",
+    "`all(t <= limite for t in temps)` et `any(t < record for t in temps)`. Pour `ecarts`, calcule `min(temps)` une seule fois (seulement si la liste n'est pas vide), puis `round(t - meilleur, 2)`."
+  ]
+}

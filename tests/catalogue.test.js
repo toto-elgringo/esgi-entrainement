@@ -27,7 +27,10 @@ describe('catalogue', () => {
   it('charge chaque domaine en un seul appel au serveur', async () => {
     fichiers = {
       'api/sommaire/rust': {
-        chapitres: [{ id: '01-bases', titre: 'Bases', source: 'cours', exercices: [{ id: '01-double', titre: 'Le double', difficulte: 1, type: 'tests', indices: [] }], nombreQuestions: 3 }],
+        chapitres: [
+          { id: '01-bases', titre: 'Bases', source: 'cours', exercices: [{ id: '01-double', titre: 'Le double', difficulte: 1, type: 'tests', indices: [] }], nombreQuestions: 3 },
+          { id: '02-partiel', titre: 'Partiel', source: 'cours', matieres: ['examens-blancs'], examen: 'Partiel 1', duree: 120, exercices: [] },
+        ],
       },
       'api/sommaire/maths': {
         matieres: [{ id: 'informatique', titre: 'Maths pour l’informatique' }],
@@ -43,6 +46,9 @@ describe('catalogue', () => {
     assert.deepEqual(rust.matieres, ['rust']);
     assert.equal(rust.nombreQuestions, 3);
     assert.equal(rust.quiz, undefined);
+    const partiel = catalogue.chapitres.find((chapitre) => chapitre.cle === 'rust/02-partiel');
+    assert.deepEqual(partiel.matieres, ['examens-blancs']);
+    assert.equal(partiel.examen, 'Partiel 1');
     const maths = catalogue.chapitres.find((chapitre) => chapitre.cle === 'maths/01-ensembles');
     assert.deepEqual(maths.matieres, ['informatique']);
     assert.equal(maths.exercices.length, 1);

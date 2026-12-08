@@ -77,7 +77,7 @@ describe('contenu des exercices de code', () => {
   it('prend les exercices à réponses d’un chapitre de code qui a un exercices.json', async () => {
     const dossierChapitre = path.join(dossierContenu, '03-questions');
     const questions = [{ id: 'box', titre: 'Box', difficulte: 1, enonce: 'e', questions: [], correction: 'c' }];
-    await fs.mkdir(path.join(dossierChapitre, 'exercices', '01-ignore'), { recursive: true });
+    await fs.mkdir(dossierChapitre, { recursive: true });
     await fs.writeFile(path.join(dossierChapitre, 'chapitre.json'), JSON.stringify({ titre: 'Questions', source: 'cours' }));
     await fs.writeFile(path.join(dossierChapitre, 'exercices.json'), JSON.stringify(questions));
     const { chapitres } = await contenu.sommaireDomaineCode(dossierContenu, 'rust');
@@ -85,6 +85,25 @@ describe('contenu des exercices de code', () => {
     assert.equal(chapitre.exercicesAReponses, true);
     assert.deepEqual(chapitre.exercices, questions);
     assert.equal('exercicesAReponses' in chapitres[0], false);
+    await fs.rm(dossierChapitre, { recursive: true });
+  });
+
+  it('met les questions puis les exercices de code dans un sujet mixte, avec ses matières, sa durée et son examen', async () => {
+    const dossierChapitre = path.join(dossierContenu, '03-partiel');
+    const dossierExercice = path.join(dossierChapitre, 'exercices', '02-code');
+    const questions = [{ id: '01-qcm', titre: 'QCM', difficulte: 1, enonce: 'e', questions: [], correction: 'c' }];
+    await fs.mkdir(dossierExercice, { recursive: true });
+    await fs.writeFile(path.join(dossierChapitre, 'chapitre.json'), JSON.stringify({ titre: 'Partiel', source: 'cours', duree: 120, matieres: ['examens-blancs'], examen: 'Partiel 1' }));
+    await fs.writeFile(path.join(dossierChapitre, 'exercices.json'), JSON.stringify(questions));
+    await fs.writeFile(path.join(dossierExercice, 'exercice.json'), JSON.stringify({ titre: 'Code', difficulte: 2, type: 'tests', indices: [] }));
+    const { chapitres } = await contenu.sommaireDomaineCode(dossierContenu, 'rust');
+    const chapitre = chapitres.find((candidat) => candidat.id === '03-partiel');
+    assert.deepEqual(chapitre.exercices.map((exercice) => exercice.id), ['01-qcm', '02-code']);
+    assert.equal('questions' in chapitre.exercices[1], false);
+    assert.deepEqual(chapitre.matieres, ['examens-blancs']);
+    assert.equal(chapitre.duree, 120);
+    assert.equal(chapitre.examen, 'Partiel 1');
+    assert.equal('examen' in chapitres[0], false);
     await fs.rm(dossierChapitre, { recursive: true });
   });
 

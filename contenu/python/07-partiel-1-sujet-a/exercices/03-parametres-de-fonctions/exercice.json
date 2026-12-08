@@ -1,0 +1,11 @@
+{
+  "titre": "Exercice 3 : paramètres de fonctions",
+  "difficulte": 2,
+  "type": "tests",
+  "indices": [
+    "Ordre des paramètres : `def fiche(nom, *competences, separateur=\", \", **infos)`. Un paramètre placé après `*competences` ne peut être donné que par son nom.",
+    "`competences` est un tuple de textes : `separateur.join(competences)`. `infos` est un dictionnaire : `for cle in sorted(infos):` puis `f\" {cle}={infos[cle]}\"`.",
+    "Une valeur par défaut `[]` est créée **une seule fois**, quand Python lit le `def` : tous les appels partagent alors la même liste. Écris `taches=None`, puis `if taches is None: taches = []` dans la fonction.",
+    "`def appliquer(fonction, *valeurs, **options)` puis `[fonction(valeur, **options) for valeur in valeurs]` : l'étoile double « déballe » le dictionnaire en paramètres nommés."
+  ]
+}

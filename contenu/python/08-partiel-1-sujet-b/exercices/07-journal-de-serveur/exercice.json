@@ -1,0 +1,12 @@
+{
+  "titre": "Exercice 7 : journal de serveur (texte, CSV, JSON)",
+  "difficulte": 3,
+  "type": "tests",
+  "indices": [
+    "Ouvre toujours avec `encoding=\"utf-8\"`. Pour chaque ligne : `morceaux = ligne.strip().split(maxsplit=3)` ; la ligne est valide si `len(morceaux) == 4 and morceaux[2] in (\"INFO\", \"WARNING\", \"ERROR\")`.",
+    "Écris une petite fonction qui analyse **une** ligne et renvoie le tuple, ou `None` si la ligne n'est pas valide : les quatre fonctions s'en servent.",
+    "`extrait_numerote` : `for numero, ligne in enumerate(f, start=1):` donne directement le vrai numéro de chaque ligne, sans `range(len(...))`. Enlève seulement le retour à la ligne avec `ligne.rstrip(\"\\n\")`, puis écris `f\"{numero}: {texte}\\n\"` : la dernière ligne, qui n'avait pas de `\\n`, en reçoit un comme les autres.",
+    "CSV : ouvre la sortie avec `open(chemin_csv, \"w\", encoding=\"utf-8\", newline=\"\")`, puis `ecrivain = csv.writer(f, delimiter=\";\")`, `ecrivain.writerow([\"date\", \"heure\", \"message\"])`.",
+    "JSON : pars de `{\"INFO\": 0, \"WARNING\": 0, \"ERROR\": 0}`, puis `json.dump(resume, f, indent=2, ensure_ascii=False)`."
+  ]
+}

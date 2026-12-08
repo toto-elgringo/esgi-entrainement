@@ -24,6 +24,15 @@ describe('validation', () => {
     assert.equal(validerMetaChapitre({ titre: '', source: 'autre' }).length, 2);
   });
 
+  it('accepte un sujet d’examen et refuse ses champs mal formés', () => {
+    const sujet = { titre: 'Partiel', source: 'cours', duree: 120, matieres: ['examens-blancs'], examen: 'Partiel 1' };
+    assert.deepEqual(validerMetaChapitre(sujet), []);
+    assert.equal(validerMetaChapitre({ ...sujet, matieres: [] }).length, 1);
+    assert.equal(validerMetaChapitre({ ...sujet, matieres: ['../x'] }).length, 1);
+    assert.equal(validerMetaChapitre({ ...sujet, duree: 0 }).length, 1);
+    assert.equal(validerMetaChapitre({ ...sujet, examen: ' ' }).length, 1);
+  });
+
   it('vérifie l’indice de la bonne réponse du quiz', () => {
     const quiz = [{ question: 'Q ?', choix: ['a', 'b'], reponse: 2, explication: 'E' }];
     assert.match(validerQuiz(quiz)[0], /reponse/);

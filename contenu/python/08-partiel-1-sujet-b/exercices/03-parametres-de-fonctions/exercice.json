@@ -1,0 +1,11 @@
+{
+  "titre": "Exercice 3 : paramètres de fonctions",
+  "difficulte": 2,
+  "type": "tests",
+  "indices": [
+    "`def composer(*fonctions):` puis, à l'intérieur, `def composee(valeur):` qui fait `for f in fonctions: valeur = f(valeur)` et `return valeur`. `composer` finit par `return composee` (sans parenthèses : on renvoie la fonction, on ne l'appelle pas).",
+    "`def construire_url(base, *chemins, **parametres):`. `base.rstrip(\"/\")` enlève les `/` de fin, `morceau.strip(\"/\")` ceux des deux côtés. Recolle avec `\"/\".join(...)`.",
+    "Un dictionnaire `**parametres` garde l'ordre dans lequel les paramètres ont été donnés : `\"&\".join(f\"{cle}={valeur}\" for cle, valeur in parametres.items())`.",
+    "`def statistiques(*valeurs, arrondi=2):` : `arrondi`, placé après `*valeurs`, ne peut être donné que par son nom. `valeurs` est un tuple : `if not valeurs: raise ValueError(...)`."
+  ]
+}

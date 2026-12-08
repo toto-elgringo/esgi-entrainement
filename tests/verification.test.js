@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { decouperListe, lireSaisie, normaliserTexte, verifierQuestion } from '../js/maths/verification.js';
+import { decouperListe, lireSaisie, nombreDeTrous, normaliserTexte, verifierQuestion } from '../js/maths/verification.js';
 
 const juste = (question, saisie) => verifierQuestion(question, saisie).juste;
 
@@ -60,6 +60,17 @@ describe('vérification des réponses', () => {
     assert.equal(juste({ type: 'choix', choix: ['a', 'b'], reponse: 1 }, '1'), true);
     assert.equal(juste({ type: 'texte', reponse: ['Intersect'] }, '  INTERSECT '), true);
     assert.equal(juste({ type: 'auto', reponse: 'modèle' }, 'peu importe'), null);
+  });
+
+  it('corrige chaque case d’un texte à trous', () => {
+    const question = { type: 'trous', trous: 'while (p ___ NULL) p = p->___;', reponse: [['!='], ['next', 'suivant']] };
+    assert.equal(nombreDeTrous(question.trous), 2);
+    assert.deepEqual(verifierQuestion(question, [' != ', 'Suivant']), { juste: true, trous: [true, true] });
+    assert.deepEqual(verifierQuestion(question, ['==', 'next']), { juste: false, trous: [false, true] });
+    assert.deepEqual(verifierQuestion(question, ['!=', '']), { juste: false, trous: [true, false] });
+    assert.deepEqual(verifierQuestion({ type: 'trous', reponse: [['O(n log n)']] }, ['o(nlogn)']), { juste: true, trous: [true] });
+    assert.deepEqual(verifierQuestion(question, ['', ' ']), { juste: false, erreur: 'Réponse vide' });
+    assert.deepEqual(verifierQuestion(question, 'pas une liste'), { juste: false, erreur: 'Réponse vide' });
   });
 
   it('signale une réponse vide', () => {

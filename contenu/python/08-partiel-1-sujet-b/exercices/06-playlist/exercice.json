@@ -1,0 +1,12 @@
+{
+  "titre": "Exercice 6 : playlists (classes et héritage)",
+  "difficulte": 3,
+  "type": "tests",
+  "indices": [
+    "Propriété avec vérification : `@property def secondes(self): return self._secondes`, puis `@secondes.setter` qui teste `isinstance(valeur, int) and valeur > 0` avant `self._secondes = valeur`. Dans `__init__`, écris `self.secondes = secondes` pour passer par le setter.",
+    "Une propriété sans setter est en lecture seule : `@property def duree(self):` qui renvoie `f\"{self.secondes // 60}:{self.secondes % 60:02d}\"`.",
+    "Dans `Playlist`, garde une liste `self.morceaux`. `__len__`, `__iter__`, `__getitem__` et `__contains__` peuvent tous s'appuyer sur cette liste (`morceau in self.morceaux` utilise `__eq__`).",
+    "`__add__` : crée `Playlist(f\"{self.nom} + {autre.nom}\")`, puis appelle `ajouter` pour chaque morceau des deux listes : `ajouter` élimine les doublons tout seul.",
+    "`class PlaylistLimitee(Playlist):` : son `__init__` appelle `super().__init__(nom)`. Son `ajouter` vérifie `morceau not in self and self.duree_totale + morceau.secondes > self.duree_max`, puis appelle `super().ajouter(morceau)`."
+  ]
+}

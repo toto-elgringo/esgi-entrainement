@@ -7,16 +7,28 @@ function rangSection(domaine) {
   return rang === -1 ? ORDRE_SECTIONS.length : rang;
 }
 
+function comparerExamens(a, b) {
+  if (!a.examen || !b.examen) return Number(Boolean(a.examen)) - Number(Boolean(b.examen));
+  return a.examen.localeCompare(b.examen, 'fr', { numeric: true });
+}
+
 export function trierParSection(chapitres) {
-  return [...chapitres].sort((a, b) => rangSection(a.domaine) - rangSection(b.domaine));
+  return [...chapitres].sort((a, b) => rangSection(a.domaine) - rangSection(b.domaine) || comparerExamens(a, b));
 }
 
 export function sectionsDeChapitres(chapitres) {
   const sections = [];
   for (const chapitre of chapitres) {
-    const derniere = sections.at(-1);
-    if (derniere?.domaine === chapitre.domaine) derniere.chapitres.push(chapitre);
-    else sections.push({ domaine: chapitre.domaine, titre: titreSection(chapitre.domaine), chapitres: [chapitre] });
+    let section = sections.at(-1);
+    if (section?.domaine !== chapitre.domaine) {
+      section = { domaine: chapitre.domaine, titre: titreSection(chapitre.domaine), chapitres: [], parties: [] };
+      sections.push(section);
+    }
+    section.chapitres.push(chapitre);
+    const examen = chapitre.examen ?? null;
+    const partie = section.parties.at(-1);
+    if (partie && partie.titre === examen) partie.chapitres.push(chapitre);
+    else section.parties.push({ titre: examen, chapitres: [chapitre] });
   }
   return sections;
 }

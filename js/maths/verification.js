@@ -1,6 +1,8 @@
 import { analyser, ErreurExpression, evaluer } from './expression.js';
 
-export const TYPES_QUESTION = ['nombre', 'expression', 'ensemble', 'vecteur', 'choix', 'texte', 'auto'];
+export const TYPES_QUESTION = ['nombre', 'expression', 'ensemble', 'vecteur', 'choix', 'texte', 'trous', 'auto'];
+
+export const MARQUE_TROU = /_{3}/g;
 
 const POINTS_REELS = [0.37, 0.81, 1.29, 1.93, 2.47, 3.61];
 const POINTS_ENTIERS = [1, 2, 3, 4, 7, 10];
@@ -115,6 +117,22 @@ function verifierTexte(question, saisie) {
   return { juste: acceptes.includes(normaliserTexte(saisie)) };
 }
 
+export function nombreDeTrous(texte) {
+  return (String(texte ?? '').match(MARQUE_TROU) ?? []).length;
+}
+
+function normaliserTrou(texte) {
+  return normaliserTexte(texte).replace(/\s+/g, '');
+}
+
+function verifierTrous(question, saisies) {
+  const trous = question.reponse.map((acceptes, position) => {
+    const saisie = normaliserTrou(saisies[position] ?? '');
+    return saisie !== '' && acceptes.map(normaliserTrou).includes(saisie);
+  });
+  return { juste: trous.every(Boolean), trous };
+}
+
 const VERIFICATEURS = {
   nombre: verifierNombre,
   expression: verifierExpression,
@@ -126,6 +144,11 @@ const VERIFICATEURS = {
 
 export function verifierQuestion(question, saisie) {
   if (question.type === 'auto') return { juste: null };
+  if (question.type === 'trous') {
+    const saisies = Array.isArray(saisie) ? saisie : [];
+    if (saisies.every((valeur) => String(valeur ?? '').trim() === '')) return { juste: false, erreur: 'Réponse vide' };
+    return verifierTrous(question, saisies);
+  }
   if (saisie === undefined || saisie === null || String(saisie).trim() === '') {
     return { juste: false, erreur: 'Réponse vide' };
   }

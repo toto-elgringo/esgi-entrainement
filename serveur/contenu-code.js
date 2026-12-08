@@ -130,29 +130,36 @@ export async function lireExercicesAReponses(dossierContenu, chapitreId) {
   return lireJson(path.join(dossierChapitre(dossierContenu, chapitreId), 'exercices.json'));
 }
 
+async function exercicesDeCode(dossierContenu, langage, chapitreId) {
+  return Promise.all(
+    (await listerIdsExercices(dossierContenu, chapitreId)).map(async (exerciceId) => {
+      const exercice = await lireExercice(dossierContenu, langage, chapitreId, exerciceId);
+      return {
+        id: exerciceId,
+        titre: exercice.titre,
+        difficulte: exercice.difficulte,
+        type: exercice.type,
+        indices: exercice.indices,
+        ...(exercice.entree === null ? {} : { avecEntree: true }),
+      };
+    }),
+  );
+}
+
 async function chapitresCode(dossierContenu, langage) {
   const chapitres = [];
   for (const id of await listerIdsChapitres(dossierContenu)) {
     const meta = await lireMetaChapitre(dossierContenu, id);
     const exercicesAReponses = await lireExercicesAReponses(dossierContenu, id);
-    const exercices = exercicesAReponses ?? await Promise.all(
-      (await listerIdsExercices(dossierContenu, id)).map(async (exerciceId) => {
-        const exercice = await lireExercice(dossierContenu, langage, id, exerciceId);
-        return {
-          id: exerciceId,
-          titre: exercice.titre,
-          difficulte: exercice.difficulte,
-          type: exercice.type,
-          indices: exercice.indices,
-          ...(exercice.entree === null ? {} : { avecEntree: true }),
-        };
-      }),
-    );
+    const exercices = [...(exercicesAReponses ?? []), ...(await exercicesDeCode(dossierContenu, langage, id))];
     chapitres.push({
       id,
       titre: meta.titre,
       description: meta.description ?? '',
       source: meta.source ?? 'fondamentaux',
+      ...(meta.matieres ? { matieres: meta.matieres } : {}),
+      ...(meta.duree ? { duree: meta.duree } : {}),
+      ...(meta.examen ? { examen: meta.examen } : {}),
       ...(meta.supports ? { supports: meta.supports } : {}),
       ...(meta.videos ? { videos: meta.videos } : {}),
       ...(exercicesAReponses ? { exercicesAReponses: true } : {}),

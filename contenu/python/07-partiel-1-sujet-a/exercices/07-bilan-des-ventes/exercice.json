@@ -1,0 +1,12 @@
+{
+  "titre": "Exercice 7 : bilan des ventes (CSV et JSON)",
+  "difficulte": 3,
+  "type": "tests",
+  "indices": [
+    "Ouvre le CSV avec `open(chemin, encoding=\"utf-8\", newline=\"\")` dans un `with`. `csv.DictReader(f)` lit la première ligne comme noms de colonnes, ignore les lignes vides et gère les guillemets.",
+    "`csv.DictReader` donne des **textes** : convertis avec `int(ligne[\"quantite\"])` et `float(ligne[\"prix_unitaire\"])`.",
+    "`chiffre_par_produit` : additionne d'abord sans arrondir (`totaux[produit] = totaux.get(produit, 0) + quantite * prix`), puis arrondis chaque total à la fin avec un dictionnaire en compréhension.",
+    "`meilleur` : `max(par_produit, key=par_produit.get)` (le premier maximum rencontré gagne), seulement si le dictionnaire n'est pas vide.",
+    "Écriture : `with open(chemin_json, \"w\", encoding=\"utf-8\") as f:` puis `json.dump(bilan, f, indent=2, ensure_ascii=False)`."
+  ]
+}

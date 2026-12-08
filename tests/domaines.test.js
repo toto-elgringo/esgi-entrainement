@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { aDesExercicesDeCode, avecFormules, DOMAINES_CODE, estDomaineCode, langageDe, LANGAGES, langueDe, PRESENTATIONS_MATIERES, presentationMatiere, trierMatieres } from '../js/domaines.js';
+import { aDesExercicesDeCode, avecFormules, estExerciceDeCode, DOMAINES_CODE, estDomaineCode, langageDe, LANGAGES, langueDe, PRESENTATIONS_MATIERES, presentationMatiere, trierMatieres } from '../js/domaines.js';
 
 describe('domaines', () => {
   it('chaque domaine de code a un langage', () => {
@@ -17,6 +17,11 @@ describe('domaines', () => {
     assert.equal(aDesExercicesDeCode({ domaine: 'rust' }), true);
     assert.equal(aDesExercicesDeCode({ domaine: 'rust-avance', exercicesAReponses: true }), false);
     assert.equal(aDesExercicesDeCode({ domaine: 'maths' }), false);
+    const mixte = { domaine: 'c', exercicesAReponses: true, exercices: [{ id: '01-qcm', questions: [] }, { id: '04-code' }] };
+    assert.equal(aDesExercicesDeCode(mixte), true);
+    assert.equal(estExerciceDeCode(mixte, mixte.exercices[0]), false);
+    assert.equal(estExerciceDeCode(mixte, mixte.exercices[1]), true);
+    assert.equal(estExerciceDeCode({ domaine: 'maths' }, { id: 'a' }), false);
   });
 
   it('active les formules seulement là où il y a des maths', () => {

@@ -3,7 +3,7 @@ import { CONFIRMATION_RECOMMENCER, creerBascule, creerIndices, etoiles, navigati
 import { versLatex } from './expression.js';
 import { colorerCode, echapper, rendreLatex, rendreMarkdown, rendreMarkdownEnLigne } from '../outils.js';
 import { cleExercice, estReussi, lienExercice, voisins } from '../parcours.js';
-import { lireSaisie, variableDe, verifierQuestion } from './verification.js';
+import { lireSaisie, MARQUE_TROU, variableDe, verifierQuestion } from './verification.js';
 
 const LETTRES = 'abcdefghijklmnopqrstuvwxyz';
 
@@ -20,6 +20,46 @@ export function aideSaisie(question, { formules = true } = {}) {
 }
 
 const LETTRE_EN_TETE = /^[a-z]\) /;
+const JETON_TROU = /(ZZTROU\d+ZZ)/;
+
+export function texteAvecJetons(texte) {
+  let position = 0;
+  return String(texte ?? '').replace(MARQUE_TROU, () => `ZZTROU${position++}ZZ`);
+}
+
+export function tailleCase(acceptes = []) {
+  return Math.max(4, ...acceptes.map((texte) => String(texte).length + 2));
+}
+
+function placerCases(zone, index, question, valeurs) {
+  const marcheur = document.createTreeWalker(zone, NodeFilter.SHOW_TEXT);
+  const noeuds = [];
+  while (marcheur.nextNode()) if (JETON_TROU.test(marcheur.currentNode.nodeValue)) noeuds.push(marcheur.currentNode);
+  for (const noeud of noeuds) {
+    const fragment = document.createDocumentFragment();
+    for (const morceau of noeud.nodeValue.split(JETON_TROU)) {
+      const jeton = morceau.match(/^ZZTROU(\d+)ZZ$/);
+      if (!jeton) {
+        if (morceau) fragment.append(morceau);
+        continue;
+      }
+      const position = Number(jeton[1]);
+      const champ = document.createElement('input');
+      champ.type = 'text';
+      champ.className = 'saisie case-trou';
+      champ.dataset.trou = String(index);
+      champ.dataset.case = String(position);
+      champ.size = tailleCase(question.reponse[position]);
+      champ.autocomplete = 'off';
+      champ.spellcheck = false;
+      champ.setAttribute('autocapitalize', 'off');
+      champ.setAttribute('aria-label', `Case ${position + 1}`);
+      champ.value = valeurs?.[position] ?? '';
+      fragment.append(champ);
+    }
+    noeud.replaceWith(fragment);
+  }
+}
 
 export function reperesQuestions(questions) {
   const lettresDansIntitules = questions.every((question) => LETTRE_EN_TETE.test(question.intitule ?? ''));
@@ -42,6 +82,9 @@ function champ(question, index, saisie, rendu, etiquettes) {
         </label>`)
       .join('');
     return `<div class="options" role="radiogroup" ${etiquettes}>${options}</div>`;
+  }
+  if (question.type === 'trous') {
+    return `<div class="texte-trous markdown" role="group" data-trous="${index}" ${etiquettes}>${rendreMarkdown(texteAvecJetons(question.trous), rendu)}</div>`;
   }
   if (question.type === 'auto') {
     return `
@@ -109,6 +152,12 @@ export function afficherExerciceMaths(ctx, chapitre, exercice) {
   const boutonCorrection = trouver('[data-action="correction"]');
   const zoneCorrection = trouver('[data-correction]');
   colorerCode(trouver('.enonce'), surligneur);
+  exercice.questions.forEach((question, index) => {
+    if (question.type !== 'trous') return;
+    const zone = trouver(`[data-trous="${index}"]`);
+    colorerCode(zone, surligneur);
+    placerCases(zone, index, question, saisies[index]);
+  });
 
   function enregistrer() {
     ctx.enregistrerSaisies(cle, saisies);
@@ -136,6 +185,20 @@ export function afficherExerciceMaths(ctx, chapitre, exercice) {
     }
   }
 
+  function marquerCases(index, cases) {
+    for (const champ of trouver(`[data-question="${index}"]`).querySelectorAll('[data-trou]')) {
+      const juste = cases?.[Number(champ.dataset.case)];
+      if (juste === undefined) {
+        delete champ.dataset.etat;
+        champ.removeAttribute('aria-invalid');
+      } else {
+        champ.dataset.etat = juste ? 'juste' : 'faux';
+        if (juste) champ.removeAttribute('aria-invalid');
+        else champ.setAttribute('aria-invalid', 'true');
+      }
+    }
+  }
+
   function marquer(index, etat, message) {
     const bloc = trouver(`[data-question="${index}"]`);
     bloc.dataset.etat = etat;
@@ -158,6 +221,7 @@ export function afficherExerciceMaths(ctx, chapitre, exercice) {
     const bloc = trouver(`[data-question="${index}"]`);
     delete bloc.dataset.etat;
     marquerChamps(index, false);
+    marquerCases(index, null);
     trouver(`[data-retour="${index}"]`).textContent = '';
     montrerExplication(index, false);
   }
@@ -221,7 +285,12 @@ export function afficherExerciceMaths(ctx, chapitre, exercice) {
         return;
       }
       const resultat = verifierQuestion(question, reponses[index]);
-      if (resultat.juste) {
+      if (resultat.trous) {
+        const bonnes = resultat.trous.filter(Boolean).length;
+        if (resultat.juste) justes++;
+        marquer(index, resultat.juste ? 'juste' : 'faux', resultat.juste ? 'Juste !' : `Pas encore : ${bonnes} / ${resultat.trous.length} cases justes.`);
+        marquerCases(index, resultat.trous);
+      } else if (resultat.juste) {
         justes++;
         marquer(index, 'juste', 'Juste !');
       } else if (resultat.erreur === 'Réponse vide') {
@@ -286,7 +355,13 @@ export function afficherExerciceMaths(ctx, chapitre, exercice) {
 
   formulaire.addEventListener('input', (evenement) => {
     const cible = evenement.target;
-    if (cible.dataset.saisie !== undefined) {
+    if (cible.dataset.trou !== undefined) {
+      const index = Number(cible.dataset.trou);
+      const valeurs = Array.isArray(saisies[index]) ? [...saisies[index]] : [];
+      valeurs[Number(cible.dataset.case)] = cible.value;
+      saisies[index] = Array.from(valeurs, (valeur) => valeur ?? '');
+      effacerMarque(index);
+    } else if (cible.dataset.saisie !== undefined) {
       const index = Number(cible.dataset.saisie);
       saisies[index] = cible.value;
       if (exercice.questions[index].type === 'auto') delete saisies[`evaluation-${index}`];

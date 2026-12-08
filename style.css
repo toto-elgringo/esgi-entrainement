@@ -1506,6 +1506,34 @@ pre code.hljs {
   box-shadow: 0 0 0 3px var(--accent-doux);
 }
 
+.texte-trous {
+  line-height: 2;
+}
+
+.texte-trous pre {
+  line-height: 2;
+}
+
+.case-trou {
+  display: inline-block;
+  width: auto;
+  min-width: 4ch;
+  margin: 0 2px;
+  padding: 1px 6px;
+  vertical-align: baseline;
+  font-size: 0.95em;
+  line-height: 1.4;
+}
+
+.case-trou[data-etat="juste"] {
+  border-color: var(--succes);
+}
+
+.case-trou[data-etat="faux"] {
+  border-color: var(--erreur);
+  border-width: 2px;
+}
+
 .saisie-longue {
   font-family: var(--police);
   line-height: 1.5;
@@ -3307,6 +3335,20 @@ body[data-domaine="electif"] {
 
 .section-menu:first-child {
   margin-top: 4px;
+}
+
+.sous-section-menu {
+  margin: 8px 10px 4px 18px;
+  color: var(--texte-doux);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sous-titre-section {
+  margin: 14px 0 0;
+  color: var(--texte-doux);
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .section-sujets + .section-sujets {

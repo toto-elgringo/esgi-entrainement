@@ -1,0 +1,10 @@
+{
+  "titre": "Partie 3 : code 3, compter une valeur par dichotomie",
+  "difficulte": 3,
+  "type": "tests",
+  "indices": [
+    "La dichotomie classique s'arrête dès qu'elle trouve la valeur. Ici, quand `t[milieu] == valeur`, on **retient** `milieu` comme réponse possible, puis on **continue** à chercher du bon côté.",
+    "`premiereOccurrence` : si `t[milieu] == valeur`, `reponse = milieu; fin = milieu - 1;` (il y en a peut-être une plus à gauche). `derniereOccurrence` : `reponse = milieu; debut = milieu + 1;`.",
+    "`compterOccurrences` : `int p = premiereOccurrence(t, n, valeur); if (p == -1) return 0; return derniereOccurrence(t, n, valeur) - p + 1;`"
+  ]
+}

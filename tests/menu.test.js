@@ -44,4 +44,25 @@ describe('sections des examens blancs', () => {
     dessinerMenu(conteneur, sujets, progression, new Set(), '', 'examens-blancs');
     assert.doesNotMatch(conteneur.innerHTML, /section-menu/);
   });
+
+  it('range les sujets d’un même examen dans une sous-section, après les sujets sans examen', () => {
+    const avecExamens = [
+      { cle: 'python/08-b', domaine: 'python', titre: 'Python B', examen: 'Partiel 1', matieres: ['examens-blancs'], exercices: [], nombreQuestions: 0 },
+      { cle: 'maths/17-a', domaine: 'maths', titre: 'Maths 1', examen: 'Partiel 1', matieres: ['examens-blancs'], exercices: [], nombreQuestions: 0 },
+      { cle: 'maths/30-c', domaine: 'maths', titre: 'Maths 3', examen: 'Partiel 10', matieres: ['examens-blancs'], exercices: [], nombreQuestions: 0 },
+      { cle: 'maths/20-d', domaine: 'maths', titre: 'Maths 4', examen: 'Partiel 2', matieres: ['examens-blancs'], exercices: [], nombreQuestions: 0 },
+      { cle: 'maths/01-x', domaine: 'maths', titre: 'Maths 0', matieres: ['examens-blancs'], exercices: [], nombreQuestions: 0 },
+    ];
+    const tries = trierParSection(avecExamens);
+    assert.deepEqual(tries.map((sujet) => sujet.cle), ['maths/01-x', 'maths/17-a', 'maths/20-d', 'maths/30-c', 'python/08-b']);
+    const sections = sectionsDeChapitres(tries);
+    assert.deepEqual(sections.map((section) => [section.titre, section.parties.map((partie) => [partie.titre, partie.chapitres.length])]), [
+      ['Maths', [[null, 1], ['Partiel 1', 1], ['Partiel 2', 1], ['Partiel 10', 1]]],
+      ['Scripting Python', [['Partiel 1', 1]]],
+    ]);
+    const conteneur = { innerHTML: '' };
+    dessinerMenu(conteneur, tries, { exercices: {}, quiz: {} }, new Set(), '', 'examens-blancs', { sections: true });
+    assert.match(conteneur.innerHTML, /<p class="section-menu">Scripting Python<\/p><p class="sous-section-menu">Partiel 1<\/p>[\s\S]*Python B/);
+    assert.equal((conteneur.innerHTML.match(/sous-section-menu/g) ?? []).length, 4);
+  });
 });

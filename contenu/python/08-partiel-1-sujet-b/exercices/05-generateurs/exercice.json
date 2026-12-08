@@ -1,0 +1,11 @@
+{
+  "titre": "Exercice 5 : générateurs",
+  "difficulte": 2,
+  "type": "tests",
+  "indices": [
+    "`premiers` : une boucle `while True:` sur `n` à partir de 2. `n` est premier si aucun nombre de 2 à `n - 1` ne le divise : `all(n % d != 0 for d in range(2, n))`. Plus rapide : ne tester que les premiers déjà trouvés.",
+    "`differences` : `iterateur = iter(iterable)`, puis lis le premier élément à part. L'itérable peut être vide : `try: precedent = next(iterateur)` et `except StopIteration: return` (dans un générateur, `return` arrête simplement la production).",
+    "Ensuite, `for valeur in iterateur:` continue là où `next` s'est arrêté : `yield valeur - precedent` puis `precedent = valeur`.",
+    "`sans_doublons_consecutifs` : ne pars pas de `precedent = None`, car `None` peut être un vrai élément. Utilise un objet unique `rien = object()` comme valeur de départ, et compare avec `!=`."
+  ]
+}
