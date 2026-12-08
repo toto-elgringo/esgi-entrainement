@@ -21,7 +21,7 @@ try {
 }
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const port = Number(process.env.PORT) || 3000;
+const port = Number(process.env.PORT) || 3001;
 
 function ouvrirNavigateur(adresse) {
   const commandes = { win32: `start "" "${adresse}"`, darwin: `open "${adresse}"` };

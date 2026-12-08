@@ -1,0 +1,11 @@
+{
+  "titre": "Fichiers : les pièges de mon code Schooding",
+  "difficulte": 2,
+  "type": "tests",
+  "indices": [
+    "Essaie chaque fonction sur un fichier dont la dernière ligne n'a **pas** de `\"\\n\"` (`\"un\\ndeux\"`) : c'est là que `numeroter_texte` se trompe.",
+    "Enlève d'abord le retour à la ligne avec `ligne.rstrip(\"\\n\")`, puis remets-en un toi-même à la fin de **chaque** ligne : toutes les lignes deviennent pareilles, la dernière comprise.",
+    "`enumerate(f)` compte à partir de 0. `enumerate(f, start=1)` donne directement le numéro de ligne, sans `i + 1` ni `range(len(...))`.",
+    "Pour `recoder_en_utf8` : `open(source, encoding=encodage)` pour lire, `open(cible, \"w\", encoding=\"utf-8\")` pour écrire. `f.write(...)` renvoie le nombre de caractères écrits."
+  ]
+}
