@@ -1,0 +1,10 @@
+{
+  "titre": "Partie 3 : code 1, supprimer toutes les occurrences",
+  "difficulte": 2,
+  "type": "tests",
+  "indices": [
+    "Deux cas différents : les maillons à retirer **au début** de la liste (le début change, il faut modifier `*start`) et ceux plus loin (il faut le maillon d'avant).",
+    "Commence par une boucle `while (*start != NULL && (*start)->value == valeur)` qui retire le premier maillon. Ensuite, avance un pointeur `prev` et regarde toujours `prev->next`.",
+    "Si `prev->next` contient la valeur : `Cell *cible = prev->next; prev->next = cible->next; free(cible);` et surtout **n'avance pas** `prev` (le nouveau suivant peut lui aussi contenir la valeur). Sinon : `prev = prev->next;`."
+  ]
+}

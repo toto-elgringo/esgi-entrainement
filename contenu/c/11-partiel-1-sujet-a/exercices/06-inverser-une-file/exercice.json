@@ -1,0 +1,10 @@
+{
+  "titre": "Partie 3 : code 3, retourner une file avec une pile",
+  "difficulte": 2,
+  "type": "tests",
+  "indices": [
+    "`enfiler` écrit dans la case `(start + size) % capacity`, `defiler` lit la case `start` puis fait avancer `start` **en tournant** (`% capacity`). Chacune commence par son garde-fou (file pleine, file vide).",
+    "Pour `defiler`, la valeur sort par le pointeur : `*valeur = q->tab[q->start];` puis `return 1;`.",
+    "`inverserFile` : `while (defiler(q, &v)) { empiler(s, v); }` puis `while (depiler(s, &v)) { enfiler(q, v); }`. La pile met les valeurs à l'envers : la dernière entrée sort la première."
+  ]
+}

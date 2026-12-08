@@ -1,0 +1,12 @@
+{
+  "titre": "Exercice 2 : les notes de la promo",
+  "difficulte": 2,
+  "type": "tests",
+  "indices": [
+    "`moyennes` : un dictionnaire en compréhension `{e[\"nom\"]: ... for e in promo}`. Attention à la division par zéro : `round(sum(n) / len(n), 2) if n else 0.0`.",
+    "`par_groupe` : l'ensemble des groupes `{e[\"groupe\"] for e in promo}`, puis pour chaque groupe `sorted(e[\"nom\"] for e in promo if e[\"groupe\"] == groupe)`.",
+    "`classement` : `sorted(promo, key=lambda e: (-moyenne(e), e[\"nom\"]))` : le signe `-` met les grandes moyennes en premier, le nom départage. Puis `enumerate(..., start=1)` et `f\"{rang}. {nom} ({moyenne:.2f})\"`.",
+    "`all([])` vaut `True` : un étudiant sans note passerait le test de `valides`. Ajoute la condition `e[\"notes\"] and all(n >= seuil for n in e[\"notes\"])`.",
+    "`en_alerte` : un ensemble en compréhension `{e[\"nom\"] for e in promo if any(n < seuil for n in e[\"notes\"])}`."
+  ]
+}

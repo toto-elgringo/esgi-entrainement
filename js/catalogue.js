@@ -27,7 +27,7 @@ function preparerDomaine(domaine, sommaire) {
         ...chapitre,
         cle: `${domaine}/${chapitre.id}`,
         domaine,
-        matieres: [matiere.id],
+        matieres: chapitre.matieres ?? [matiere.id],
         exercices: chapitre.exercices ?? [],
         nombreQuestions: chapitre.nombreQuestions ?? 0,
       })),

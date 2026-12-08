@@ -136,6 +136,8 @@ Les noms de dossiers : minuscules, chiffres et tirets uniquement (`04-tarif`, pa
 
 `source` vaut `"cours"` (vu en cours à l'ESGI) ou `"fondamentaux"` (pas encore vu en cours).
 
+Sujet d'examen blanc dans un domaine de code (ex. `contenu/python/07-partiel-1-sujet-a/`) : ajouter `"matieres": ["examens-blancs"]` (sans ce champ, le chapitre va dans la matière du domaine), `"duree"` (minutes) et `"examen": "Partiel 1"` (voir « Examens blancs » plus bas). Pas de `matieres` = la matière du domaine (`python`, `algo-avancee`…).
+
 ### Supports originaux (`supports`, facultatif)
 
 Les PDF et pages HTML entiers des profs restent hors du dépôt (seules des captures d'illustrations y sont, voir plus haut) : le serveur les lit dans le dossier des cours (`DOSSIER_SUPPORTS`, par défaut `~/Obsidian/Claude Note/Cours - ESGI`) et les sert sous `/supports/…`. Chaque chapitre liste les siens, avec un chemin relatif à ce dossier (des `/`, uniquement `.pdf` ou `.html`) :
@@ -287,10 +289,12 @@ int main(void) {
 
 ### Questions de cours dans un domaine de code (`exercices.json`)
 
-Un chapitre de code peut remplacer ses exercices de programmation par des **questions de cours** : lire un bout de code et expliquer ce qui se passe derrière. Il suffit d'un fichier `exercices.json` dans le dossier du chapitre (à côté de `cours.md`) : il a **exactement le format des domaines à réponses** (voir plus bas) et le dossier `exercices/` est alors ignoré. C'est le cas de tout `rust-avance` (pas de code à écrire à l'examen).
+Un chapitre de code peut remplacer ses exercices de programmation par des **questions de cours** : lire un bout de code et expliquer ce qui se passe derrière. Il suffit d'un fichier `exercices.json` dans le dossier du chapitre (à côté de `cours.md`) : il a **exactement le format des domaines à réponses** (voir plus bas). C'est le cas de tout `rust-avance` (pas de code à écrire à l'examen).
+
+**Sujet mixte** (ex. partiels d'Algo : QCM, textes à trous et code) : un chapitre peut avoir à la fois `exercices.json` et un dossier `exercices/`. Les exercices à réponses s'affichent d'abord, puis les exercices de code du dossier ; leurs `id` doivent être différents (contrôlé par `verifier-contenu`).
 
 - Le code à lire va dans l'`enonce` (bloc ```` ```rust ````), coloré comme le cours ; `intitule` et `choix` restent en Markdown en ligne.
-- Types conseillés : `choix` (sortie d'un programme, compile ou pas, quel outil choisir), `nombre` (valeur d'un compteur), `texte` (nom d'un trait ou d'une méthode), `auto` (« explique avec tes mots »).
+- Types conseillés : `choix` (sortie d'un programme, compile ou pas, quel outil choisir), `nombre` (valeur d'un compteur), `texte` (nom d'un trait ou d'une méthode), `trous` (code à compléter), `auto` (« explique avec tes mots »).
 - Les boutons « Essayer » du cours et l'état des outils restent ceux du langage.
 - `npm run sommaire` puis `npm run verifier-contenu -- rust-avance` contrôlent le format et que chaque réponse de référence est acceptée.
 
@@ -361,7 +365,7 @@ Un nouveau chapitre doit être ajouté dans la liste `chapitres` de `programme.j
 
 `source` est le nom de la séance ou du cours d'origine. `matieres` liste les matières concernées (un chapitre peut être dans plusieurs). `duree` (facultatif, minutes entières) : durée conseillée d'un sujet d'examen blanc, affichée par le chrono.
 
-**Examens blancs** : un sujet d'entraînement aux examens est un chapitre avec la matière `examens-blancs` (à déclarer aussi dans le `programme.json` du domaine si ce n'est pas `maths` ; les sujets sont rangés par grande matière : Maths, Combinatoire, Anglais…) (en plus de sa matière d'origine si besoin) et une `duree`. Dans cette matière, la page du cours affiche le panneau du chrono (lancer, pause, terminer, historique des essais) et l'entête garde le chrono visible sur toutes les pages du sujet. Le `cours.md` explique les méthodes du sujet avec d'autres exemples que ceux des exercices, et chaque exercice du PDF devient un exercice (énoncé recopié, une ou plusieurs questions par sous-question, `auto` pour les démonstrations). `supports` : voir « Supports originaux » plus haut. `videos` : voir « Vidéos complémentaires » plus haut.
+**Examens blancs** : un sujet d'entraînement aux examens est un chapitre avec la matière `examens-blancs` (à déclarer aussi dans le `programme.json` du domaine si ce n'est pas `maths` ; les sujets sont rangés par grande matière : Maths, Combinatoire, Anglais…) (en plus de sa matière d'origine si besoin) et une `duree`. `examen` (facultatif, ex. `"Partiel 1"`) range le sujet dans une sous-section de sa grande matière (menu et accueil) ; les sujets sans `examen` passent avant, puis les examens dans l'ordre (« Partiel 2 » avant « Partiel 10 »). Les domaines de code ajoutent ces champs dans leur `chapitre.json` (voir plus haut), sans `programme.json`. Dans cette matière, la page du cours affiche le panneau du chrono (lancer, pause, terminer, historique des essais) et l'entête garde le chrono visible sur toutes les pages du sujet. Le `cours.md` explique les méthodes du sujet avec d'autres exemples que ceux des exercices, et chaque exercice du PDF devient un exercice (énoncé recopié, une ou plusieurs questions par sous-question, `auto` pour les démonstrations). `supports` : voir « Supports originaux » plus haut. `videos` : voir « Vidéos complémentaires » plus haut.
 
 ### Les formules (maths et combinatoire)
 
@@ -437,6 +441,7 @@ Une liste d'exercices. Chaque exercice a un énoncé commun et une ou plusieurs 
 | `vecteur` | `(2, 3, -5)` (ordre important) | une liste : `[2, 3, -5]` | |
 | `choix` | clique sur une option | l'indice de la bonne option | `choix` : la liste des options |
 | `texte` | un mot court | la liste des réponses acceptées : `["INTERSECT"]` | majuscules, accents et espaces ignorés |
+| `trous` | remplit chaque case du texte | une liste par case, dans l'ordre : `[["!="], ["next", "suivant"]]` | `trous` : le texte Markdown (phrase ou bloc de code) avec `___` (3 tirets bas) à chaque case ; majuscules, accents et espaces ignorés dans chaque case |
 | `auto` | texte libre (preuve, requête SQL, rédaction) | la réponse modèle (Markdown) | l'élève compare et dit s'il avait bon |
 
 Une expression est comparée en calculant les deux versions en plusieurs points : toutes les écritures équivalentes sont acceptées (`x(15x-4)+1` = `15x^2-4x+1`). Avec `aUneConstantePres`, `2x^3 + 5` est accepté pour une primitive `2x^3`.
@@ -444,6 +449,25 @@ Une expression est comparée en calculant les deux versions en plusieurs points 
 Par défaut, les points de test sont positifs (`0.37` à `3.61`), donc `ln(x)` marche. Avec `"variable": "n"` ou `"k"`, ce sont des entiers (1 à 10).
 
 Écriture des expressions : `*` facultatif (`3x`, `2(x+1)`), puissance `^`, fonctions `sqrt`, `ln`, `log` (base 10), `log2`, `exp`, `sin`, `cos`, `tan`, `abs`, constantes `e` et `pi`, factorielle `5!`. Pour une liste, on sépare par des virgules (point pour les décimales) ou par des points-virgules.
+
+Exemple de texte à trous (le bloc de code est coloré et les cases sont dans le code) :
+
+```json
+{
+  "intitule": "Complète la fonction qui compte les maillons.",
+  "type": "trous",
+  "trous": "```c
+while (tete ___ NULL) {
+    n++;
+    tete = tete->___;
+}
+```",
+  "reponse": [["!="], ["next"]],
+  "explication": "On avance tant qu'il reste un maillon : `!= NULL`, puis on passe au suivant avec `next`."
+}
+```
+
+Pour `acceptes` / `refuses` d'un texte à trous, chaque exemple est une liste (une valeur par case) : `"refuses": [["==", "next"]]`.
 
 #### Tester ses questions
 

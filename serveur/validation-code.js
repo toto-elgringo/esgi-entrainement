@@ -1,7 +1,7 @@
 import { validerQuiz as validerQuizCommun } from '../js/maths/validation.js';
 import { validerSupports } from '../js/supports.js';
 import { validerVideos } from '../js/videos.js';
-import { fichiersExercice } from './contenu-code.js';
+import { fichiersExercice, idValide } from './contenu-code.js';
 
 const TYPES = ['tests', 'sortie'];
 const SOURCES = ['cours', 'fondamentaux'];
@@ -20,6 +20,9 @@ export function validerMetaChapitre(meta) {
   const problemes = [];
   if (!texteRempli(meta.titre)) problemes.push('chapitre.json : « titre » manquant');
   if (!SOURCES.includes(meta.source)) problemes.push(`chapitre.json : « source » doit valoir ${SOURCES.join(' ou ')}`);
+  if (meta.matieres !== undefined && !(Array.isArray(meta.matieres) && meta.matieres.length > 0 && meta.matieres.every(idValide))) problemes.push('chapitre.json : « matieres » doit être une liste d’identifiants de matières');
+  if (meta.duree !== undefined && !(Number.isInteger(meta.duree) && meta.duree > 0)) problemes.push('chapitre.json : « duree » doit être un nombre entier de minutes');
+  if (meta.examen !== undefined && !texteRempli(meta.examen)) problemes.push('chapitre.json : « examen » doit être un texte (ex. « Partiel 1 »)');
   problemes.push(...validerSupports(meta.supports));
   problemes.push(...validerVideos(meta.videos));
   return problemes;

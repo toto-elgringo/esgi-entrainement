@@ -1,0 +1,349 @@
+[
+  {
+    "id": "01-qcm",
+    "titre": "Partie 1 : QCM",
+    "difficulte": 2,
+    "enonce": "**QCM** : une seule bonne réponse par question. Compte environ **2 minutes** par question.\n\nLes questions 10 et 11 portent sur ces deux morceaux de code.\n\n**Programme 1**\n\n```c\nint t[] = {10, 20, 30, 40};\nint *p = t + 1;\n*p = *p + 5;\np++;\nprintf(\"%d %d %d\\n\", t[1], *p, p[1]);\n```\n\n**Programme 2** : une fonction censée libérer toute une liste (`Cell` est le maillon du cours : `value` et `next`)\n\n```c\nvoid vider(Cell *liste) {\n    while (liste != NULL) {\n        free(liste);\n        liste = liste->next;\n    }\n}\n```",
+    "questions": [
+      {
+        "intitule": "Un tableau de N cases a encore de la place à la fin. Quelle est la complexité de l'insertion d'une valeur **au début** (case 0), en gardant l'ordre des autres ?",
+        "type": "choix",
+        "choix": [
+          "O(N)",
+          "O(1)",
+          "O(log N)",
+          "O(N²)"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** dans un tableau, les valeurs sont collées les unes aux autres. Pour libérer la case 0, il faut **décaler** toutes les valeurs d'une case vers la droite.\n\n**Pas à pas** avec `4 7 2` et l'insertion de 9 : on copie `t[2]` en `t[3]`, `t[1]` en `t[2]`, `t[0]` en `t[1]` (3 décalages pour 3 valeurs), puis `t[0] = 9` : `9 4 7 2`. Pour N valeurs : N décalages, donc O(N).\n\n**Pièges :** O(1) est le coût de l'insertion au début d'une **liste chaînée** (ou de l'ajout à la **fin** du tableau). O(N²) supposerait un décalage complet pour chaque valeur.\n\n**À retenir :** tableau = insertion ou suppression au début en O(N) ; liste chaînée = O(1)."
+      },
+      {
+        "intitule": "Le tri fusion découpe un tableau de **16** valeurs en deux, puis chaque moitié en deux, etc., jusqu'à des morceaux d'une case. Combien y a-t-il de **niveaux** de découpage ?",
+        "type": "choix",
+        "choix": [
+          "4",
+          "8",
+          "16",
+          "15"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** chaque niveau divise la taille des morceaux par 2. Le nombre de niveaux est log₂(N).\n\n**Pas à pas :** 16 → 8 → 4 → 2 → 1. On compte les flèches : **4** niveaux, et log₂(16) = 4 car 2⁴ = 16.\n\n**Pièges :**\n\n- 8 est la taille des morceaux après **un** seul découpage.\n- 15 est le nombre total de **découpages** (1 + 2 + 4 + 8 morceaux coupés), pas de niveaux.\n- 16 est le nombre de morceaux d'une case à la fin.\n\n**À retenir :** log₂(N) niveaux, N opérations par niveau : O(N log N)."
+      },
+      {
+        "intitule": "Lequel de ces tris se prête le mieux à la **parallélisation** (plusieurs processeurs qui travaillent en même temps) ?",
+        "type": "choix",
+        "choix": [
+          "Le tri fusion",
+          "Le tri par tas",
+          "Le tri par sélection",
+          "Le tri à bulles"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** on peut paralléliser quand le travail se coupe en morceaux **indépendants**.\n\n**Pas à pas :** le tri fusion coupe le tableau en deux moitiés qui ne partagent aucune case. Un processeur trie la moitié gauche, un autre la droite, en même temps ; on fusionne à la fin.\n\n**Pourquoi pas les autres :** dans le tri par tas, chaque retrait de la racine dépend du tas laissé par le retrait précédent. Dans la sélection et les bulles, chaque passage dépend du passage d'avant.\n\n**À retenir :** « diviser pour régner » avec des moitiés indépendantes (tri fusion) = parallélisable."
+      },
+      {
+        "intitule": "Quelle est la complexité du tri **par insertion** sur un tableau de N valeurs **déjà trié** ?",
+        "type": "choix",
+        "choix": [
+          "O(N)",
+          "O(N²)",
+          "O(N log N)",
+          "O(1)"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le tri par insertion fait glisser chaque valeur vers la gauche **tant que** sa voisine de gauche est plus grande.\n\n**Pas à pas avec `2 4 6 8` :** pour 4, la voisine 2 est plus petite : 1 comparaison, on s'arrête. Pareil pour 6 et pour 8. Total : 3 comparaisons, aucun décalage. Pour N valeurs : N - 1 comparaisons, donc O(N).\n\n**Pièges :** O(N²) est le pire cas (tableau à l'envers) et le cas moyen. O(1) est impossible : il faut au moins regarder chaque valeur une fois.\n\n**À retenir :** insertion = O(N) sur un tableau déjà (presque) trié : c'est son meilleur cas."
+      },
+      {
+        "intitule": "Quel tri fait **le même nombre de comparaisons**, que le tableau soit déjà trié ou complètement mélangé ?",
+        "type": "choix",
+        "choix": [
+          "Le tri par sélection",
+          "Le tri par insertion",
+          "Le tri à bulles qui s'arrête quand un passage ne fait aucun échange",
+          "Aucun : tous les tris vont plus vite sur un tableau déjà trié"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le tri par sélection cherche, à chaque tour, le minimum de **toute** la partie non triée. Pour être sûr que c'est le minimum, il doit regarder chaque case, même si le tableau est déjà dans l'ordre.\n\n**Pas à pas pour N = 4 :** 3 comparaisons au tour 1, 2 au tour 2, 1 au tour 3 : 6 comparaisons, toujours. En général N(N - 1)/2 : O(N²) dans tous les cas.\n\n**Pourquoi pas les autres :** l'insertion s'arrête tout de suite pour chaque valeur bien placée (O(N) sur un tableau trié) ; les bulles avec arrêt font un seul passage sans échange puis s'arrêtent (O(N)). La dernière réponse est donc fausse.\n\n**À retenir :** sélection = O(N²) même au meilleur cas."
+      },
+      {
+        "intitule": "On partitionne le tableau `7 2 9 4 1 6` autour du pivot **6**. À quel indice finit le pivot ?",
+        "type": "choix",
+        "choix": [
+          "3",
+          "5",
+          "2",
+          "0"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** après la partition, toutes les valeurs plus petites que le pivot sont à sa gauche. Le pivot finit donc à l'indice égal au **nombre de valeurs plus petites** que lui.\n\n**Pas à pas :** les valeurs plus petites que 6 sont 2, 4 et 1 : il y en a **3**. Elles occupent les indices 0, 1, 2, et le pivot va en **3**. Par exemple : `2 4 1 6 9 7` (l'ordre à l'intérieur de chaque côté peut changer).\n\n**Pièges :** 5 est l'indice de départ du pivot (dernière case). 2 compte les valeurs plus **grandes** (7 et 9). 0 serait le cas d'un pivot minimum.\n\n**À retenir :** position finale du pivot = nombre de valeurs strictement plus petites que lui."
+      },
+      {
+        "intitule": "Que vaut l'expression en notation polonaise inverse `3 4 + 2 *`, calculée avec une pile ?",
+        "type": "choix",
+        "choix": [
+          "14",
+          "11",
+          "24",
+          "10"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** on lit de gauche à droite. Un nombre est **empilé**. Un opérateur **dépile** deux valeurs, calcule, et **empile** le résultat.\n\n**Pas à pas :**\n\n| Lu | Action | Pile (sommet à droite) |\n|---|---|---|\n| 3 | empiler | `3` |\n| 4 | empiler | `3 4` |\n| + | dépiler 4 et 3, empiler 3 + 4 | `7` |\n| 2 | empiler | `7 2` |\n| * | dépiler 2 et 7, empiler 7 × 2 | `14` |\n\nRésultat : le seul nombre restant, **14**.\n\n**Pièges :** 11 = `3 + 4 × 2`, la lecture « normale » avec la priorité de `*`. En notation polonaise inverse, il n'y a pas de priorité : l'ordre est donné par la position des opérateurs.\n\n**À retenir :** nombre → empiler ; opérateur → dépiler deux, calculer, empiler."
+      },
+      {
+        "intitule": "On part d'une file vide. On enfile 1, puis 2, puis 3 ; on défile une fois ; on enfile 4 ; on défile deux fois. Quelles valeurs sont sorties, dans l'ordre ?",
+        "type": "choix",
+        "choix": [
+          "1, 2, 3",
+          "3, 4, 2",
+          "1, 4, 2",
+          "3, 2, 1"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une file est FIFO (*First In, First Out*) : on retire toujours la valeur la plus **ancienne**, en tête.\n\n**Pas à pas** (tête à gauche) :\n\n| Opération | File | Sortie |\n|---|---|---|\n| enfiler 1, 2, 3 | `1 2 3` | |\n| défiler | `2 3` | **1** |\n| enfiler 4 | `2 3 4` | |\n| défiler | `3 4` | **2** |\n| défiler | `4` | **3** |\n\n**Pièges :** « 3, 4, 2 » est le comportement d'une **pile** (LIFO). « 1, 4, 2 » fait passer 4 devant alors qu'il est arrivé en dernier.\n\n**À retenir :** file = on ajoute à la fin, on retire en tête, l'ordre d'arrivée est gardé."
+      },
+      {
+        "intitule": "Lequel de ces tableaux est un **tas max** (chaque case est plus grande ou égale à ses enfants `2i + 1` et `2i + 2`) ?",
+        "type": "choix",
+        "choix": [
+          "`9 7 8 3 7 1 2`",
+          "`9 8 7 9 1 2 3`",
+          "`1 2 3 4 5 6 7`",
+          "`9 3 8 4 1 7 2`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** on vérifie chaque parent avec ses deux enfants. Dans un tableau de 7 cases, les parents sont les cases 0, 1 et 2.\n\n**Pas à pas pour `9 7 8 3 7 1 2` :**\n\n| Parent | Enfants | OK ? |\n|---|---|---|\n| case 0 : 9 | cases 1 et 2 : 7, 8 | oui |\n| case 1 : 7 | cases 3 et 4 : 3, 7 | oui (7 ≥ 7) |\n| case 2 : 8 | cases 5 et 6 : 1, 2 | oui |\n\n**Pourquoi les autres ne le sont pas :**\n\n- `9 8 7 9 1 2 3` : la case 1 (8) a l'enfant 9 en case 3.\n- `1 2 3 4 5 6 7` : c'est un tas **min**, la racine 1 est plus petite que ses enfants.\n- `9 3 8 4 1 7 2` : la case 1 (3) a l'enfant 4 en case 3.\n\n**À retenir :** un tas n'est pas un tableau trié ; on vérifie seulement parent ≥ enfants, et l'égalité est permise."
+      },
+      {
+        "intitule": "Qu'affiche le **programme 1** ?",
+        "type": "choix",
+        "choix": [
+          "`25 30 40`",
+          "`20 30 40`",
+          "`25 25 30`",
+          "`15 30 40`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `t + 1` est l'adresse de la case 1. `*p` est la case pointée par `p`, `p++` fait avancer `p` d'**une case** (pas d'un octet), et `p[1]` est la case juste après celle pointée par `p`.\n\n**Pas à pas :**\n\n| Ligne | `p` pointe sur | Tableau |\n|---|---|---|\n| `int *p = t + 1;` | case 1 | `10 20 30 40` |\n| `*p = *p + 5;` | case 1 | `10 25 30 40` |\n| `p++;` | case 2 | `10 25 30 40` |\n\nDonc `t[1] = 25`, `*p = t[2] = 30` et `p[1] = t[3] = 40` : le programme affiche `25 30 40`.\n\n**Pièges :** « 20 30 40 » oublie que `*p = …` modifie vraiment `t[1]`. « 25 25 30 » oublie le `p++`. « 15 30 40 » croit que `p` pointe sur `t[0]`.\n\n**À retenir :** `p + k`, `p++` et `p[k]` comptent en **cases**, et écrire dans `*p` modifie le tableau."
+      },
+      {
+        "intitule": "Que faut-il reprocher à la fonction `vider` du **programme 2** ?",
+        "type": "choix",
+        "choix": [
+          "Elle lit `liste->next` alors que le maillon vient d'être libéré : il faut sauvegarder le suivant **avant** le `free`",
+          "Elle ne libère pas le dernier maillon de la liste",
+          "Elle libère deux fois le premier maillon",
+          "Rien : elle libère bien toute la liste"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** après `free(liste)`, la mémoire du maillon est rendue au système. Lire `liste->next` ensuite est un **comportement indéfini** : le programme peut marcher par chance, lire n'importe quoi ou planter.\n\n**Pas à pas :** au premier tour, `free(liste)` rend le premier maillon, puis `liste = liste->next` va lire **dans ce maillon libéré**. La bonne version :\n\n```c\nwhile (liste != NULL) {\n    Cell *suivant = liste->next;\n    free(liste);\n    liste = suivant;\n}\n```\n\n**Pourquoi pas les autres :** la boucle passe bien sur chaque maillon (dernier compris) et chacun n'est libéré qu'une fois ; le seul problème est l'ordre « libérer puis lire ».\n\n**À retenir :** sauvegarder `next`, **puis** `free`, puis avancer."
+      }
+    ],
+    "indices": [
+      "Pour une complexité, demande-toi combien de cases il faut **toucher** : une seule (O(1)), la moitié à chaque tour (O(log N)), toutes (O(N)), toutes pour chacune (O(N²)).",
+      "Pour la pile, la file et la notation polonaise, dessine la structure après chaque opération."
+    ],
+    "correction": "| Question | Réponse | Idée clé |\n|---|---|---|\n| 1 | O(N) | il faut décaler toutes les valeurs |\n| 2 | 4 | log₂(16) = 4 |\n| 3 | tri fusion | deux moitiés indépendantes |\n| 4 | O(N) | meilleur cas de l'insertion |\n| 5 | sélection | cherche toujours le minimum partout |\n| 6 | 3 | trois valeurs plus petites que 6 |\n| 7 | 14 | (3 + 4) × 2 |\n| 8 | 1, 2, 3 | file = FIFO |\n| 9 | `9 7 8 3 7 1 2` | parent ≥ enfants partout |\n| 10 | `25 30 40` | `p` avance d'une case |\n| 11 | `next` lu après `free` | sauvegarder le suivant avant |"
+  },
+  {
+    "id": "02-trous-cours",
+    "titre": "Partie 2 : textes à trous (cours)",
+    "difficulte": 1,
+    "enonce": "**Textes à trous** : complète chaque case avec un mot, un symbole ou une complexité (écris les complexités comme `O(n log n)` ou `O(n^2)`). Les majuscules, les accents et les espaces ne comptent pas.",
+    "questions": [
+      {
+        "intitule": "Le tri rapide.",
+        "type": "trous",
+        "trous": "Le tri rapide choisit un ___, puis range à sa gauche les valeurs plus petites et à sa droite les plus grandes, et recommence de chaque côté. Il coûte ___ en moyenne, mais ___ dans le pire cas.",
+        "reponse": [
+          [
+            "pivot"
+          ],
+          [
+            "O(n log n)",
+            "O(nlogn)",
+            "n log n"
+          ],
+          [
+            "O(n²)",
+            "O(n^2)",
+            "O(n2)",
+            "O(n*n)",
+            "n²",
+            "n^2"
+          ]
+        ],
+        "explication": "**Rappel :** la partition place le **pivot** à sa position définitive : les plus petits à gauche, les autres à droite. On trie ensuite les deux côtés de la même façon.\n\n**Pas à pas :** si le pivot coupe à peu près au milieu, on a log₂(N) niveaux de N comparaisons : O(N log N). S'il est toujours le minimum ou le maximum (tableau déjà trié avec le pivot en dernière case), un côté est vide et l'autre fait N - 1 cases : N + (N - 1) + … + 1 ≈ N²/2 comparaisons, donc O(N²).\n\n**Piège :** le tri rapide est le plus rapide **en moyenne**, mais il n'a pas de garantie (contrairement à la fusion et au tas).\n\n**À retenir :** rapide = O(N log N) en moyenne, O(N²) au pire, en place, pas stable."
+      },
+      {
+        "intitule": "Les tris simples.",
+        "type": "trous",
+        "trous": "Le tri par ___ cherche le minimum de la partie non triée et l'échange avec la première case de cette partie. Le tri par ___ prend chaque valeur et la fait glisser dans la partie déjà triée, en décalant les plus grandes. Le tri à ___ échange deux voisines dans le désordre et fait remonter la plus grande à la fin à chaque passage.",
+        "reponse": [
+          [
+            "sélection",
+            "selection"
+          ],
+          [
+            "insertion"
+          ],
+          [
+            "bulles",
+            "bulle"
+          ]
+        ],
+        "explication": "**Rappel des trois tris simples, tous en O(N²) :**\n\n| Tri | Une étape |\n|---|---|\n| sélection | chercher le minimum, l'échanger avec la première case non triée |\n| insertion | glisser la valeur suivante à sa place dans la partie triée |\n| bulles | comparer chaque couple de voisines, échanger si elles sont dans le désordre |\n\n**Pas à pas sur `5 3 8 1`, première étape :** sélection → minimum 1, échangé avec 5 : `1 3 8 5`. Insertion → 3 glisse avant 5 : `3 5 8 1`. Bulles → 5/3 échangés, 5/8 rien, 8/1 échangés : `3 5 1 8` (8 est arrivé au bout).\n\n**Piège :** ne pas confondre sélection (on **choisit** le minimum) et insertion (on **insère** la valeur suivante).\n\n**À retenir :** sélection = choisir le minimum ; insertion = glisser à sa place ; bulles = échanger les voisines."
+      },
+      {
+        "intitule": "Pointeurs et double pointeur.",
+        "type": "trous",
+        "trous": "Si `x` est un `int`, `&x` donne l'___ de `x`. Si `int *p = &x;`, alors `*p` donne la ___ de `x`. Pour qu'une fonction puisse changer le premier maillon d'une liste, on lui passe un paramètre de type `Cell ___`.",
+        "reponse": [
+          [
+            "adresse"
+          ],
+          [
+            "valeur",
+            "contenu"
+          ],
+          [
+            "**"
+          ]
+        ],
+        "explication": "**Rappel :** `&` donne l'**adresse** d'une variable (où elle est rangée en mémoire), `*` suit une adresse pour lire ou écrire la **valeur** qui s'y trouve.\n\n**Pas à pas :** la variable `liste` (de type `Cell *`) contient l'adresse du premier maillon. Pour que la fonction modifie **cette variable** (par exemple quand on insère au début), il lui faut l'adresse de la variable : `&liste`, de type `Cell **`. Dans la fonction, `*start = nouveau;` change alors la variable `liste` de l'appelant.\n\n**Piège :** avec un simple `Cell *start`, la fonction reçoit une **copie** de l'adresse ; `start = nouveau;` ne change que cette copie, et l'appelant garde l'ancien début.\n\n**À retenir :** pour modifier une variable de type `T` dans une fonction, on passe un `T *` ; pour un `Cell *`, c'est un `Cell **`."
+      },
+      {
+        "intitule": "La mémoire.",
+        "type": "trous",
+        "trous": "Chaque appel à `malloc` doit avoir son ___ ; sinon le programme a une ___ de mémoire. Avant de libérer un maillon, on sauvegarde son champ ___ pour pouvoir continuer le parcours.",
+        "reponse": [
+          [
+            "free"
+          ],
+          [
+            "fuite"
+          ],
+          [
+            "next",
+            "suivant"
+          ]
+        ],
+        "explication": "**Rappel :** `malloc` réserve de la mémoire sur le tas, qui reste réservée jusqu'au `free` correspondant. Une mémoire jamais libérée est une **fuite** : le programme consomme de plus en plus de mémoire.\n\n**Pas à pas pour libérer `4 -> 9 -> NULL` :** `suivant = 4->next` (le maillon 9), `free(4)`, on passe à 9 ; `suivant = NULL`, `free(9)`, fini. Deux `malloc`, deux `free`.\n\n**Piège :** lire `cur->next` **après** `free(cur)` : le maillon n'existe plus.\n\n**À retenir :** un `malloc` = un `free`, et on garde `next` de côté avant de libérer."
+      },
+      {
+        "intitule": "La file dans un tableau circulaire.",
+        "type": "trous",
+        "trous": "Dans une file, on enfile à la ___ et on défile en ___. Dans un tableau circulaire, la tête avance avec `start = (start + 1) % ___;`, ce qui la ramène en case 0 après la dernière case.",
+        "reponse": [
+          [
+            "fin",
+            "queue"
+          ],
+          [
+            "tête",
+            "tete",
+            "début",
+            "debut"
+          ],
+          [
+            "capacity",
+            "capacité",
+            "capacite"
+          ]
+        ],
+        "explication": "**Rappel :** une file est FIFO : les valeurs entrent par la fin et sortent par la tête, comme une file d'attente.\n\n**Pas à pas avec `capacity = 4` :** si `start = 3`, après un défilement `start = (3 + 1) % 4 = 0`. Sans le `% capacity`, `start` vaudrait 4 et sortirait du tableau. Le reste de la division par la capacité fait « tourner » les indices : 0, 1, 2, 3, 0, 1…\n\n**Piège :** utiliser `% size` (le nombre de valeurs) au lieu de `% capacity` (le nombre de cases) : `size` change sans arrêt, les indices seraient faux.\n\n**À retenir :** tout indice de file circulaire se calcule `% capacity`."
+      },
+      {
+        "intitule": "Les tableaux triés.",
+        "type": "trous",
+        "trous": "Dans un tableau trié par ordre croissant, le minimum est dans la case d'indice ___. La recherche dichotomique y trouve une valeur en ___. Pour passer de 1 024 cases à une seule en coupant en deux à chaque fois, il faut ___ coupes.",
+        "reponse": [
+          [
+            "0"
+          ],
+          [
+            "O(log n)",
+            "O(logn)",
+            "log n"
+          ],
+          [
+            "10",
+            "dix"
+          ]
+        ],
+        "explication": "**Rappel :** trié par ordre croissant = la plus petite valeur en premier (case 0), la plus grande en dernier (case N - 1). La dichotomie regarde la case du milieu et jette la moitié qui ne peut pas contenir la valeur.\n\n**Pas à pas :** 1 024 → 512 → 256 → 128 → 64 → 32 → 16 → 8 → 4 → 2 → 1 : on compte **10** flèches, car 2¹⁰ = 1 024. C'est log₂(1 024) = 10 : la dichotomie est en O(log N).\n\n**Piège :** le minimum est en case 0, pas en case 1 (les indices commencent à 0 en C).\n\n**À retenir :** tableau trié = minimum et maximum en O(1), recherche en O(log N)."
+      }
+    ],
+    "indices": [
+      "Pense au vocabulaire exact du cours : pivot, sélection, insertion, bulles, adresse, valeur, fuite.",
+      "Pour la dernière phrase, compte combien de fois on peut diviser 1 024 par 2."
+    ],
+    "correction": "1. pivot, O(n log n), O(n²).\n2. sélection, insertion, bulles.\n3. adresse, valeur, `**`.\n4. free, fuite, next.\n5. fin, tête, capacity.\n6. 0, O(log n), 10."
+  },
+  {
+    "id": "03-trous-code",
+    "titre": "Partie 2 : textes à trous (code C)",
+    "difficulte": 2,
+    "enonce": "**Code à trous** : complète chaque case `___` avec le morceau de code C qui manque (une variable, un champ, un opérateur). Les espaces ne comptent pas.\n\nRappels : `echanger(t, i, j)` échange les cases `i` et `j` de `t` ; un maillon `Cell` a les champs `value` et `next` ; une file `Queue` a les champs `tab`, `start`, `size` et `capacity`.",
+    "questions": [
+      {
+        "intitule": "Complète le tri par sélection (ordre croissant).",
+        "type": "trous",
+        "trous": "```c\nvoid triSelection(int *t, int n) {\n    for (int i = 0; i < n - 1; i++) {\n        int iMin = ___;\n        for (int j = i + 1; j < n; j++) {\n            if (t[j] < t[___]) {\n                iMin = j;\n            }\n        }\n        echanger(t, i, ___);\n    }\n}\n```",
+        "reponse": [
+          [
+            "i"
+          ],
+          [
+            "iMin"
+          ],
+          [
+            "iMin"
+          ]
+        ],
+        "explication": "**Rappel :** au tour `i`, les cases `0` à `i - 1` sont déjà triées. On cherche l'**indice** du minimum de la partie `[i, n)`, puis on l'échange avec la case `i`.\n\n**Pas à pas avec `5 3 8 1`, tour `i = 0` :**\n\n| `j` | `t[j]` | `t[iMin]` | `t[j] < t[iMin]` ? | `iMin` |\n|---|---|---|---|---|\n| départ | | 5 | | 0 |\n| 1 | 3 | 5 | oui | 1 |\n| 2 | 8 | 3 | non | 1 |\n| 3 | 1 | 3 | oui | 3 |\n\nPuis `echanger(t, 0, 3)` : `1 3 8 5`.\n\n**Pièges :** `iMin = 0` au lieu de `i` irait chercher le minimum dans la partie déjà triée. Comparer avec `t[i]` au lieu de `t[iMin]` garde le dernier élément plus petit que `t[i]`, pas le plus petit de tous.\n\n**À retenir :** on retient l'**indice** du minimum (pas sa valeur), en partant de `i`."
+      },
+      {
+        "intitule": "Complète l'inversion d'une liste chaînée (la fonction renvoie le nouveau premier maillon).",
+        "type": "trous",
+        "trous": "```c\nCell *inverser(Cell *tete) {\n    Cell *precedent = NULL;\n    while (tete != NULL) {\n        Cell *suivant = tete->___;\n        tete->next = ___;\n        precedent = ___;\n        tete = ___;\n    }\n    return precedent;\n}\n```",
+        "reponse": [
+          [
+            "next"
+          ],
+          [
+            "precedent"
+          ],
+          [
+            "tete"
+          ],
+          [
+            "suivant"
+          ]
+        ],
+        "explication": "**Rappel :** inverser une liste, c'est retourner chaque flèche : chaque maillon doit pointer sur celui d'**avant**. On garde trois pointeurs : `precedent` (déjà retourné), `tete` (en cours) et `suivant` (sauvegardé avant de casser le lien).\n\n**Pas à pas avec `1 -> 2 -> 3` :**\n\n| Tour | `suivant` | Lien retourné | `precedent` | `tete` |\n|---|---|---|---|---|\n| 1 | 2 | `1 -> NULL` | 1 | 2 |\n| 2 | 3 | `2 -> 1` | 2 | 3 |\n| 3 | NULL | `3 -> 2` | 3 | NULL |\n\nLa boucle s'arrête, on renvoie `precedent` : `3 -> 2 -> 1 -> NULL`.\n\n**Pièges :** sans `suivant`, `tete->next = precedent` ferait perdre le reste de la liste. Échanger les deux dernières lignes (`tete = suivant` avant `precedent = tete`) mettrait `precedent` sur le mauvais maillon.\n\n**À retenir :** sauvegarder le suivant, retourner la flèche, avancer les deux pointeurs (dans cet ordre)."
+      },
+      {
+        "intitule": "Complète l'ajout dans une file circulaire (renvoie 0 si la file est pleine, 1 sinon).",
+        "type": "trous",
+        "trous": "```c\nint enfiler(Queue *q, int valeur) {\n    if (q->size == ___) {\n        return 0;\n    }\n    int fin = (q->start + q->size) ___ q->capacity;\n    q->tab[fin] = valeur;\n    q->___++;\n    return 1;\n}\n```",
+        "reponse": [
+          [
+            "q->capacity"
+          ],
+          [
+            "%"
+          ],
+          [
+            "size"
+          ]
+        ],
+        "explication": "**Rappel :** `start` est la case de tête, `size` le nombre de valeurs, `capacity` le nombre de cases. La file est pleine quand `size == capacity`, et la première case libre est `(start + size) % capacity`.\n\n**Pas à pas avec `capacity = 4`, `start = 2`, `size = 3` :** la file n'est pas pleine (3 ≠ 4). Les valeurs sont en cases 2, 3, 0, donc `fin = (2 + 3) % 4 = 1`. On écrit en case 1, puis `size` passe à 4 : la file est pleine.\n\n**Pièges :** tester `q->size == q->capacity - 1` laisserait une case toujours vide. Oublier le `%` écrirait en case 5, hors du tableau. Augmenter `start` au lieu de `size` déplacerait la tête : c'est le rôle de `defiler`.\n\n**À retenir :** pleine si `size == capacity` ; on écrit en `(start + size) % capacity` ; enfiler change `size`, défiler change `start` et `size`."
+      }
+    ],
+    "indices": [
+      "Déroule chaque fonction à la main sur un tout petit exemple (3 ou 4 valeurs).",
+      "Inversion : à la fin de chaque tour, `precedent` doit être le maillon qu'on vient de retourner, et `tete` le suivant à traiter."
+    ],
+    "correction": "**Sélection :** `int iMin = i;`, `t[j] < t[iMin]`, `echanger(t, i, iMin);`.\n\n**Inversion :** `tete->next`, `tete->next = precedent;`, `precedent = tete;`, `tete = suivant;`.\n\n**Enfiler :** `q->size == q->capacity`, `(q->start + q->size) % q->capacity`, `q->size++;`."
+  }
+]

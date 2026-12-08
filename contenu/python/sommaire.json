@@ -2566,6 +2566,211 @@
           "explication": "**Règle :** le séparateur de colonnes se donne à `csv.reader` avec le paramètre nommé `delimiter`.\n\n**Pas à pas :**\n\n```python\nimport csv\n\nwith open(\"v.csv\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"Lyon;24\\n\")\nwith open(\"v.csv\", encoding=\"utf-8\", newline=\"\") as f:\n    for ligne in csv.reader(f, delimiter=\";\"):\n        print(ligne)\n```\n\nOn obtient `['Lyon', '24']`. Sans `delimiter=\";\"`, le séparateur par défaut est la virgule, et la ligne entière resterait en une seule valeur : `['Lyon;24']`.\n\n**Les autres réponses :** `sep=\";\"` est le nom utilisé par la bibliothèque pandas (`read_csv`), le module `csv` ne le connaît pas (`TypeError`) ; `csv.read` n'existe pas ; un fichier n'a pas de méthode `csv`.\n\n**À retenir :** `csv.reader(f, delimiter=\";\")` et `csv.writer(f, delimiter=\";\")`."
         }
       ]
+    },
+    {
+      "id": "07-partiel-1-sujet-a",
+      "titre": "Partiel 1 : sujet A",
+      "description": "Partiel blanc de 2 h sur tout le module : chaînes, dictionnaires et ensembles, compréhensions, map / sorted / zip / enumerate / any / all, paramètres (*args, **kwargs, valeurs par défaut), décorateurs, générateurs, classes et héritage, fichiers CSV et JSON.",
+      "source": "cours",
+      "matieres": [
+        "examens-blancs"
+      ],
+      "duree": 120,
+      "examen": "Partiel 1",
+      "exercices": [
+        {
+          "id": "01-analyse-de-texte",
+          "titre": "Exercice 1 : analyse de texte",
+          "difficulte": 1,
+          "type": "tests",
+          "indices": [
+            "`nettoyer` : remplace chaque signe de `\".,;:!?\"` par une espace avec une boucle et `texte.replace(signe, \" \")`, puis `texte.lower().split()`. `split()` sans argument coupe sur tous les espaces et ne garde aucun mot vide.",
+            "`frequences` : un dictionnaire vide, puis pour chaque mot `compteur[mot] = compteur.get(mot, 0) + 1`.",
+            "`plus_frequent` : renvoie `None` si le dictionnaire est vide. Sinon, cherche le plus grand nombre d'apparitions, puis garde le plus petit mot (ordre alphabétique) parmi ceux qui l'atteignent : `min(mot for mot in compteur if compteur[mot] == maximum)`.",
+            "`mots_communs` et `mots_exclusifs` : transforme les deux listes de mots en ensembles, puis `&` (dans les deux) ou `^` (dans un seul des deux), et `sorted(...)` pour obtenir une liste triée."
+          ]
+        },
+        {
+          "id": "02-resultats-de-course",
+          "titre": "Exercice 2 : résultats d'une course",
+          "difficulte": 2,
+          "type": "tests",
+          "indices": [
+            "`convertir_temps` : `[float(texte.replace(\",\", \".\")) for texte in textes]`. `float` accepte les espaces autour du nombre.",
+            "`zip(noms, temps)` donne les couples `(nom, temps)`. Pour trier par temps puis par nom : `sorted(zip(noms, temps), key=lambda couple: (couple[1], couple[0]))`. `sorted` renvoie une nouvelle liste et ne touche pas à l'ancienne.",
+            "`podium` : prends les 3 premiers couples triés (`[:3]`, qui marche même s'il y en a moins) et numérote-les avec `enumerate(..., start=1)`. Le format : `f\"{rang}. {nom} : {t:.2f} s\"`.",
+            "`sous_la_limite` : un dictionnaire en compréhension `{nom: t for nom, t in zip(noms, temps) if t <= limite}`.",
+            "`all(t <= limite for t in temps)` et `any(t < record for t in temps)`. Pour `ecarts`, calcule `min(temps)` une seule fois (seulement si la liste n'est pas vide), puis `round(t - meilleur, 2)`."
+          ]
+        },
+        {
+          "id": "03-parametres-de-fonctions",
+          "titre": "Exercice 3 : paramètres de fonctions",
+          "difficulte": 2,
+          "type": "tests",
+          "indices": [
+            "Ordre des paramètres : `def fiche(nom, *competences, separateur=\", \", **infos)`. Un paramètre placé après `*competences` ne peut être donné que par son nom.",
+            "`competences` est un tuple de textes : `separateur.join(competences)`. `infos` est un dictionnaire : `for cle in sorted(infos):` puis `f\" {cle}={infos[cle]}\"`.",
+            "Une valeur par défaut `[]` est créée **une seule fois**, quand Python lit le `def` : tous les appels partagent alors la même liste. Écris `taches=None`, puis `if taches is None: taches = []` dans la fonction.",
+            "`def appliquer(fonction, *valeurs, **options)` puis `[fonction(valeur, **options) for valeur in valeurs]` : l'étoile double « déballe » le dictionnaire en paramètres nommés."
+          ]
+        },
+        {
+          "id": "04-decorateurs",
+          "titre": "Exercice 4 : décorateurs",
+          "difficulte": 3,
+          "type": "tests",
+          "indices": [
+            "Un décorateur reçoit `func`, définit `wrapper(*args, **kwargs)` et renvoie `wrapper`. Ajoute `@functools.wraps(func)` au-dessus de `def wrapper` pour garder le nom et la documentation.",
+            "Pour `memoriser`, la clé doit être hachable : `cle = (args, tuple(sorted(kwargs.items())))`. Crée le dictionnaire avec `wrapper.cache = {}` juste avant `return wrapper`.",
+            "Dans le wrapper : `if cle not in wrapper.cache: wrapper.cache[cle] = func(*args, **kwargs)`, puis `return wrapper.cache[cle]`. Les appels récursifs de `fib` passent par le nom `fib`, donc par le wrapper.",
+            "`bornes(minimum, maximum)` est une fonction qui **renvoie** un décorateur : trois niveaux de `def`. Le test `if minimum > maximum: raise ValueError(...)` se place au premier niveau, avant de définir le décorateur.",
+            "Pour ramener le résultat dans l'intervalle : `max(minimum, min(maximum, resultat))`."
+          ]
+        },
+        {
+          "id": "05-generateurs",
+          "titre": "Exercice 5 : générateurs",
+          "difficulte": 2,
+          "type": "tests",
+          "indices": [
+            "`compte_a_rebours` : `while depart >= 0:` avec `yield depart` puis `depart -= pas`.",
+            "`par_paquets` : remplis une liste `paquet` élément par élément ; dès qu'elle a `taille` éléments, `yield paquet` puis repars d'une **nouvelle** liste vide. Après la boucle, fournis le dernier paquet seulement s'il n'est pas vide.",
+            "Ne fais jamais `list(iterable)` dans `par_paquets` : tout l'itérable serait lu d'un coup.",
+            "`alterner` : transforme les deux en itérateurs avec `iter(...)`, puis appelle `next(...)` sur chacun à tour de rôle. `next(iterateur, fin)` renvoie `fin` (un objet `fin = object()` créé exprès) au lieu de lever `StopIteration` quand c'est épuisé.",
+            "Une autre idée pour `alterner` : `itertools.zip_longest(premier, second, fillvalue=fin)`, puis ne fournir que les valeurs différentes de `fin` (comparer avec `is not fin`)."
+          ]
+        },
+        {
+          "id": "06-boutique",
+          "titre": "Exercice 6 : boutique (classes et héritage)",
+          "difficulte": 3,
+          "type": "tests",
+          "indices": [
+            "Propriété : `@property def prix(self): return self._prix`, puis `@prix.setter def prix(self, valeur):` qui vérifie la valeur avant `self._prix = valeur`. Dans `__init__`, écris `self.prix = prix` : le setter est alors appelé dès la création.",
+            "`__str__` utilise `self.prix_final()` et non `self.prix` : la classe fille n'aura qu'à redéfinir `prix_final` pour que l'affichage suive. Format : `f\"{self.nom} : {self.prix_final():.2f} €\"`. Pour `__repr__`, `{self.nom!r}` ajoute les guillemets.",
+            "`class ProduitSolde(Produit):` ; dans son `__init__`, appelle `super().__init__(nom, prix)` puis vérifie la remise. Son `__str__` : `f\"{super().__str__()} (-{self.remise} %)\"`.",
+            "`__eq__` : `isinstance(autre, Produit) and self.nom == autre.nom and self.prix_final() == autre.prix_final()`.",
+            "`Panier` : une liste `self.produits`. `ajouter` finit par `return self`. `__iter__` peut renvoyer `iter(self.produits)`. Pour `__add__`, crée un `Panier()` et donne-lui `self.produits + autre.produits` (une nouvelle liste)."
+          ]
+        },
+        {
+          "id": "07-bilan-des-ventes",
+          "titre": "Exercice 7 : bilan des ventes (CSV et JSON)",
+          "difficulte": 3,
+          "type": "tests",
+          "indices": [
+            "Ouvre le CSV avec `open(chemin, encoding=\"utf-8\", newline=\"\")` dans un `with`. `csv.DictReader(f)` lit la première ligne comme noms de colonnes, ignore les lignes vides et gère les guillemets.",
+            "`csv.DictReader` donne des **textes** : convertis avec `int(ligne[\"quantite\"])` et `float(ligne[\"prix_unitaire\"])`.",
+            "`chiffre_par_produit` : additionne d'abord sans arrondir (`totaux[produit] = totaux.get(produit, 0) + quantite * prix`), puis arrondis chaque total à la fin avec un dictionnaire en compréhension.",
+            "`meilleur` : `max(par_produit, key=par_produit.get)` (le premier maximum rencontré gagne), seulement si le dictionnaire n'est pas vide.",
+            "Écriture : `with open(chemin_json, \"w\", encoding=\"utf-8\") as f:` puis `json.dump(bilan, f, indent=2, ensure_ascii=False)`."
+          ]
+        }
+      ],
+      "quiz": []
+    },
+    {
+      "id": "08-partiel-1-sujet-b",
+      "titre": "Partiel 1 : sujet B",
+      "description": "Partiel blanc de 2 h sur tout le module : chaînes et f-strings, dictionnaires et ensembles, compréhensions, sorted / enumerate / any / all, paramètres (*args, **kwargs), décorateurs, générateurs, classes, propriétés et héritage, fichiers texte, CSV et JSON.",
+      "source": "cours",
+      "matieres": [
+        "examens-blancs"
+      ],
+      "duree": 120,
+      "examen": "Partiel 1",
+      "exercices": [
+        {
+          "id": "01-chaines-et-f-strings",
+          "titre": "Exercice 1 : chaînes et f-strings",
+          "difficulte": 1,
+          "type": "tests",
+          "indices": [
+            "`texte.split()` (sans argument) découpe sur tous les espaces et ignore ceux en trop. `mot.capitalize()` met la première lettre en majuscule et le reste en minuscules. Recolle avec `\" \".join(...)`.",
+            "Dans une f-string, `{x:<12}` cale à gauche sur 12 caractères, `{x:>4}` à droite sur 4, `{x:>8.2f}` à droite sur 8 avec 2 décimales. Pour couper : `article[:12]`.",
+            "`masquer_carte` : `chiffres = numero.replace(\" \", \"\")`, puis vérifie `len(chiffres) == 16 and chiffres.isdigit()`. Construis `\"*\" * 12 + chiffres[-4:]` puis découpe-le en tranches de 4 : `[masque[i:i + 4] for i in range(0, 16, 4)]`.",
+            "`compter_categories` : pars de `{\"lettres\": 0, \"chiffres\": 0, \"espaces\": 0, \"autres\": 0}` et teste chaque caractère avec `isalpha()`, `isdigit()`, `isspace()`, dans cet ordre, avec `elif`."
+          ]
+        },
+        {
+          "id": "02-notes-de-la-promo",
+          "titre": "Exercice 2 : les notes de la promo",
+          "difficulte": 2,
+          "type": "tests",
+          "indices": [
+            "`moyennes` : un dictionnaire en compréhension `{e[\"nom\"]: ... for e in promo}`. Attention à la division par zéro : `round(sum(n) / len(n), 2) if n else 0.0`.",
+            "`par_groupe` : l'ensemble des groupes `{e[\"groupe\"] for e in promo}`, puis pour chaque groupe `sorted(e[\"nom\"] for e in promo if e[\"groupe\"] == groupe)`.",
+            "`classement` : `sorted(promo, key=lambda e: (-moyenne(e), e[\"nom\"]))` : le signe `-` met les grandes moyennes en premier, le nom départage. Puis `enumerate(..., start=1)` et `f\"{rang}. {nom} ({moyenne:.2f})\"`.",
+            "`all([])` vaut `True` : un étudiant sans note passerait le test de `valides`. Ajoute la condition `e[\"notes\"] and all(n >= seuil for n in e[\"notes\"])`.",
+            "`en_alerte` : un ensemble en compréhension `{e[\"nom\"] for e in promo if any(n < seuil for n in e[\"notes\"])}`."
+          ]
+        },
+        {
+          "id": "03-parametres-de-fonctions",
+          "titre": "Exercice 3 : paramètres de fonctions",
+          "difficulte": 2,
+          "type": "tests",
+          "indices": [
+            "`def composer(*fonctions):` puis, à l'intérieur, `def composee(valeur):` qui fait `for f in fonctions: valeur = f(valeur)` et `return valeur`. `composer` finit par `return composee` (sans parenthèses : on renvoie la fonction, on ne l'appelle pas).",
+            "`def construire_url(base, *chemins, **parametres):`. `base.rstrip(\"/\")` enlève les `/` de fin, `morceau.strip(\"/\")` ceux des deux côtés. Recolle avec `\"/\".join(...)`.",
+            "Un dictionnaire `**parametres` garde l'ordre dans lequel les paramètres ont été donnés : `\"&\".join(f\"{cle}={valeur}\" for cle, valeur in parametres.items())`.",
+            "`def statistiques(*valeurs, arrondi=2):` : `arrondi`, placé après `*valeurs`, ne peut être donné que par son nom. `valeurs` est un tuple : `if not valeurs: raise ValueError(...)`."
+          ]
+        },
+        {
+          "id": "04-decorateurs",
+          "titre": "Exercice 4 : décorateurs",
+          "difficulte": 3,
+          "type": "tests",
+          "indices": [
+            "Structure d'un décorateur : `def journaliser(func):`, dedans `@functools.wraps(func)` puis `def wrapper(*args, **kwargs):`, et à la fin `wrapper.journal = []` puis `return wrapper`.",
+            "Le texte des arguments : `morceaux = [repr(a) for a in args] + [f\"{cle}={valeur!r}\" for cle, valeur in kwargs.items()]`, puis `f\"{func.__name__}({', '.join(morceaux)})\"`.",
+            "Appelle `func` dans un `try`. Dans `except Exception as erreur:`, ajoute la ligne avec `type(erreur).__name__`, puis écris `raise` tout seul : il relance l'exception en cours.",
+            "`reessayer(fois)` a trois niveaux de `def` : `reessayer` renvoie le décorateur, qui renvoie le wrapper. Dans le wrapper : `for essai in range(fois):` avec `try: return func(*args, **kwargs)`.",
+            "Dans le `except` de `reessayer`, relance seulement au dernier essai : `if essai == fois - 1: raise`. Sinon, la boucle continue et retente."
+          ]
+        },
+        {
+          "id": "05-generateurs",
+          "titre": "Exercice 5 : générateurs",
+          "difficulte": 2,
+          "type": "tests",
+          "indices": [
+            "`premiers` : une boucle `while True:` sur `n` à partir de 2. `n` est premier si aucun nombre de 2 à `n - 1` ne le divise : `all(n % d != 0 for d in range(2, n))`. Plus rapide : ne tester que les premiers déjà trouvés.",
+            "`differences` : `iterateur = iter(iterable)`, puis lis le premier élément à part. L'itérable peut être vide : `try: precedent = next(iterateur)` et `except StopIteration: return` (dans un générateur, `return` arrête simplement la production).",
+            "Ensuite, `for valeur in iterateur:` continue là où `next` s'est arrêté : `yield valeur - precedent` puis `precedent = valeur`.",
+            "`sans_doublons_consecutifs` : ne pars pas de `precedent = None`, car `None` peut être un vrai élément. Utilise un objet unique `rien = object()` comme valeur de départ, et compare avec `!=`."
+          ]
+        },
+        {
+          "id": "06-playlist",
+          "titre": "Exercice 6 : playlists (classes et héritage)",
+          "difficulte": 3,
+          "type": "tests",
+          "indices": [
+            "Propriété avec vérification : `@property def secondes(self): return self._secondes`, puis `@secondes.setter` qui teste `isinstance(valeur, int) and valeur > 0` avant `self._secondes = valeur`. Dans `__init__`, écris `self.secondes = secondes` pour passer par le setter.",
+            "Une propriété sans setter est en lecture seule : `@property def duree(self):` qui renvoie `f\"{self.secondes // 60}:{self.secondes % 60:02d}\"`.",
+            "Dans `Playlist`, garde une liste `self.morceaux`. `__len__`, `__iter__`, `__getitem__` et `__contains__` peuvent tous s'appuyer sur cette liste (`morceau in self.morceaux` utilise `__eq__`).",
+            "`__add__` : crée `Playlist(f\"{self.nom} + {autre.nom}\")`, puis appelle `ajouter` pour chaque morceau des deux listes : `ajouter` élimine les doublons tout seul.",
+            "`class PlaylistLimitee(Playlist):` : son `__init__` appelle `super().__init__(nom)`. Son `ajouter` vérifie `morceau not in self and self.duree_totale + morceau.secondes > self.duree_max`, puis appelle `super().ajouter(morceau)`."
+          ]
+        },
+        {
+          "id": "07-journal-de-serveur",
+          "titre": "Exercice 7 : journal de serveur (texte, CSV, JSON)",
+          "difficulte": 3,
+          "type": "tests",
+          "indices": [
+            "Ouvre toujours avec `encoding=\"utf-8\"`. Pour chaque ligne : `morceaux = ligne.strip().split(maxsplit=3)` ; la ligne est valide si `len(morceaux) == 4 and morceaux[2] in (\"INFO\", \"WARNING\", \"ERROR\")`.",
+            "Écris une petite fonction qui analyse **une** ligne et renvoie le tuple, ou `None` si la ligne n'est pas valide : les quatre fonctions s'en servent.",
+            "`extrait_numerote` : `for numero, ligne in enumerate(f, start=1):` donne directement le vrai numéro de chaque ligne, sans `range(len(...))`. Enlève seulement le retour à la ligne avec `ligne.rstrip(\"\\n\")`, puis écris `f\"{numero}: {texte}\\n\"` : la dernière ligne, qui n'avait pas de `\\n`, en reçoit un comme les autres.",
+            "CSV : ouvre la sortie avec `open(chemin_csv, \"w\", encoding=\"utf-8\", newline=\"\")`, puis `ecrivain = csv.writer(f, delimiter=\";\")`, `ecrivain.writerow([\"date\", \"heure\", \"message\"])`.",
+            "JSON : pars de `{\"INFO\": 0, \"WARNING\": 0, \"ERROR\": 0}`, puis `json.dump(resume, f, indent=2, ensure_ascii=False)`."
+          ]
+        }
+      ],
+      "quiz": []
     }
   ]
 }

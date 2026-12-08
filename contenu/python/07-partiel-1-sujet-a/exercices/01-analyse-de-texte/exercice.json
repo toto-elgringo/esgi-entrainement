@@ -1,0 +1,11 @@
+{
+  "titre": "Exercice 1 : analyse de texte",
+  "difficulte": 1,
+  "type": "tests",
+  "indices": [
+    "`nettoyer` : remplace chaque signe de `\".,;:!?\"` par une espace avec une boucle et `texte.replace(signe, \" \")`, puis `texte.lower().split()`. `split()` sans argument coupe sur tous les espaces et ne garde aucun mot vide.",
+    "`frequences` : un dictionnaire vide, puis pour chaque mot `compteur[mot] = compteur.get(mot, 0) + 1`.",
+    "`plus_frequent` : renvoie `None` si le dictionnaire est vide. Sinon, cherche le plus grand nombre d'apparitions, puis garde le plus petit mot (ordre alphabétique) parmi ceux qui l'atteignent : `min(mot for mot in compteur if compteur[mot] == maximum)`.",
+    "`mots_communs` et `mots_exclusifs` : transforme les deux listes de mots en ensembles, puis `&` (dans les deux) ou `^` (dans un seul des deux), et `sorted(...)` pour obtenir une liste triée."
+  ]
+}

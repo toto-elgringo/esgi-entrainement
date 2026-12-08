@@ -66,7 +66,7 @@ function grilleChapitres(liste, chapitres, progression, matiere) {
 export function listeChapitres(chapitres, progression, matiere) {
   if (!avecSections(matiere)) return `<h2>Chapitres</h2>${grilleChapitres(chapitres, chapitres, progression, matiere)}`;
   const sections = sectionsDeChapitres(chapitres)
-    .map((section) => `<section class="section-sujets"><h3 class="titre-section">${echapper(section.titre)}</h3>${grilleChapitres(section.chapitres, chapitres, progression, matiere)}</section>`)
+    .map((section) => `<section class="section-sujets"><h3 class="titre-section">${echapper(section.titre)}</h3>${section.parties.map((partie) => `${partie.titre ? `<h4 class="sous-titre-section">${echapper(partie.titre)}</h4>` : ''}${grilleChapitres(partie.chapitres, chapitres, progression, matiere)}`).join('')}</section>`)
     .join('');
   return `<h2>Sujets</h2>${sections}`;
 }

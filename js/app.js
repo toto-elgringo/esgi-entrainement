@@ -2,7 +2,7 @@ import { chargerCatalogue } from './catalogue.js';
 import { afficherExerciceCode } from './code/exercice.js';
 import { installerCopieFormules } from './copie-formules.js';
 import { abandonner, demarrer, etatChrono, formaterDuree, mettreEnPause, tempsEcoule, terminer } from './chrono.js';
-import { aDesExercicesDeCode, avecChrono, avecFormules, avecSections } from './domaines.js';
+import { avecChrono, avecFormules, avecSections, estExerciceDeCode } from './domaines.js';
 import { afficherExerciceMaths } from './maths/exercice.js';
 import { compterFiches, estMatiereFiches, MATIERE_FICHES, sectionDeFiche, sectionsFiches } from './fiches.js';
 import { dessinerMenu, dessinerProgressionGlobale } from './menu.js';
@@ -260,7 +260,7 @@ function afficherVue(ctx, route) {
   if (route.vue === 'exercice') {
     const exercice = chapitre.exercices.find((candidat) => candidat.id === route.exerciceId);
     if (!exercice) throw new Error('Exercice introuvable');
-    return aDesExercicesDeCode(chapitre)
+    return estExerciceDeCode(chapitre, exercice)
       ? afficherExerciceCode(ctx, chapitre, exercice)
       : afficherExerciceMaths(ctx, chapitre, exercice);
   }

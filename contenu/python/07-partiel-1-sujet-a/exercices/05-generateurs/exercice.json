@@ -1,0 +1,12 @@
+{
+  "titre": "Exercice 5 : générateurs",
+  "difficulte": 2,
+  "type": "tests",
+  "indices": [
+    "`compte_a_rebours` : `while depart >= 0:` avec `yield depart` puis `depart -= pas`.",
+    "`par_paquets` : remplis une liste `paquet` élément par élément ; dès qu'elle a `taille` éléments, `yield paquet` puis repars d'une **nouvelle** liste vide. Après la boucle, fournis le dernier paquet seulement s'il n'est pas vide.",
+    "Ne fais jamais `list(iterable)` dans `par_paquets` : tout l'itérable serait lu d'un coup.",
+    "`alterner` : transforme les deux en itérateurs avec `iter(...)`, puis appelle `next(...)` sur chacun à tour de rôle. `next(iterateur, fin)` renvoie `fin` (un objet `fin = object()` créé exprès) au lieu de lever `StopIteration` quand c'est épuisé.",
+    "Une autre idée pour `alterner` : `itertools.zip_longest(premier, second, fillvalue=fin)`, puis ne fournir que les valeurs différentes de `fin` (comparer avec `is not fin`)."
+  ]
+}

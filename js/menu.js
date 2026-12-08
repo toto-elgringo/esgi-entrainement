@@ -61,7 +61,7 @@ export function dessinerMenu(conteneur, chapitres, progression, ouverts, actif, 
   }
   const dessiner = (chapitre) => dessinerChapitre(chapitre, chapitres.indexOf(chapitre) + 1, progression, ouverts.has(chapitre.cle), actif, matiere);
   conteneur.innerHTML = sections
-    ? sectionsDeChapitres(chapitres).map((section) => `<p class="section-menu">${echapper(section.titre)}</p>${section.chapitres.map(dessiner).join('')}`).join('')
+    ? sectionsDeChapitres(chapitres).map((section) => `<p class="section-menu">${echapper(section.titre)}</p>${section.parties.map((partie) => `${partie.titre ? `<p class="sous-section-menu">${echapper(partie.titre)}</p>` : ''}${partie.chapitres.map(dessiner).join('')}`).join('')}`).join('')
     : chapitres.map(dessiner).join('');
 }
 

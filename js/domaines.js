@@ -63,8 +63,13 @@ export function estDomaineCode(domaine) {
   return Object.hasOwn(DOMAINES_CODE, domaine);
 }
 
+export function estExerciceDeCode(chapitre, exercice) {
+  return estDomaineCode(chapitre.domaine) && !Array.isArray(exercice?.questions);
+}
+
 export function aDesExercicesDeCode(chapitre) {
-  return estDomaineCode(chapitre.domaine) && !chapitre.exercicesAReponses;
+  if (!estDomaineCode(chapitre.domaine)) return false;
+  return !chapitre.exercicesAReponses || (chapitre.exercices ?? []).some((exercice) => estExerciceDeCode(chapitre, exercice));
 }
 
 export function langageDe(domaine) {

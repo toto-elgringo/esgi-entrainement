@@ -41,6 +41,17 @@ describe('validation du contenu', () => {
     assert.match(validerExercices([sansExplication])[0], /explication/);
   });
 
+  it('vérifie les textes à trous', () => {
+    const trous = { ...exercice, questions: [{ type: 'trous', trous: 'Le tri fusion est en ___ et ___.', reponse: [['O(n log n)'], ['stable']], acceptes: [['o(nlogn)', 'Stable']], refuses: [['O(n)', 'stable']], explication: 'E' }] };
+    assert.deepEqual(validerExercices([trous]), []);
+    const casesEnTrop = { ...trous, questions: [{ ...trous.questions[0], reponse: [['O(n log n)']] }] };
+    assert.match(validerExercices([casesEnTrop])[0], /par case \(2 cases\)/);
+    const sansCase = { ...trous, questions: [{ ...trous.questions[0], trous: 'Rien à compléter', reponse: [] }] };
+    assert.match(validerExercices([sansCase])[0], /au moins une case/);
+    const caseVide = { ...trous, questions: [{ ...trous.questions[0], reponse: [['O(n log n)'], []] }] };
+    assert.match(validerExercices([caseVide])[0], /chaque case/);
+  });
+
   it('détecte les identifiants en double', () => {
     assert.match(validerExercices([exercice, exercice])[0], /double/);
   });

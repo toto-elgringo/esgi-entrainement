@@ -1,6 +1,6 @@
 import { validerSupports } from '../supports.js';
 import { validerVideos } from '../videos.js';
-import { TYPES_QUESTION, valeurNumerique, verifierQuestion } from './verification.js';
+import { nombreDeTrous, TYPES_QUESTION, valeurNumerique, verifierQuestion } from './verification.js';
 
 const FORMAT_ID = /^[a-z0-9][a-z0-9-]*$/;
 const DIFFICULTES = [1, 2, 3];
@@ -52,6 +52,7 @@ export function validerChapitre(meta, idsMatieres) {
   if (!Array.isArray(meta.matieres) || meta.matieres.length === 0) problemes.push('chapitre.json : « matieres » manquant');
   else if (!meta.matieres.every((id) => idsMatieres.includes(id))) problemes.push(`chapitre.json : matière inconnue (connues : ${idsMatieres.join(', ')})`);
   if (meta.duree !== undefined && !(Number.isInteger(meta.duree) && meta.duree > 0)) problemes.push('chapitre.json : « duree » doit être un nombre entier de minutes');
+  if (meta.examen !== undefined && !texteRempli(meta.examen)) problemes.push('chapitre.json : « examen » doit être un texte (ex. « Partiel 1 »)');
   problemes.push(...validerSupports(meta.supports));
   problemes.push(...validerVideos(meta.videos));
   return problemes;
@@ -79,6 +80,7 @@ export function ecritureDeReference(question) {
   if (question.type === 'ensemble') return `{${question.reponse.join(', ')}}`;
   if (question.type === 'vecteur') return `(${question.reponse.join(', ')})`;
   if (question.type === 'texte') return question.reponse[0];
+  if (question.type === 'trous') return question.reponse.map((acceptes) => acceptes[0]);
   return String(question.reponse);
 }
 
@@ -105,6 +107,15 @@ function validerFormeReponse(question) {
       return Array.isArray(question.reponse) && question.reponse.length > 0 && question.reponse.every(texteRempli)
         ? []
         : ['« reponse » doit être une liste de textes acceptés'];
+    case 'trous': {
+      if (!texteRempli(question.trous)) return ['« trous » doit contenir le texte à compléter'];
+      const nombre = nombreDeTrous(question.trous);
+      if (nombre === 0) return ['« trous » doit contenir au moins une case « ___ »'];
+      if (!Array.isArray(question.reponse) || question.reponse.length !== nombre) return [`« reponse » doit donner une liste de réponses acceptées par case (${nombre} case${nombre > 1 ? 's' : ''})`];
+      return question.reponse.every((acceptes) => Array.isArray(acceptes) && acceptes.length > 0 && acceptes.every(texteRempli))
+        ? []
+        : ['chaque case de « reponse » doit être une liste de textes acceptés'];
+    }
     case 'auto':
       return texteRempli(question.reponse) ? [] : ['« reponse » doit contenir la réponse modèle'];
     default:
@@ -153,7 +164,7 @@ export function validerExercices(exercices, { formules = true } = {}) {
     } else {
       exercice.questions.forEach((question, position) => {
         problemes.push(...validerQuestion(question, `${nom}, question ${position + 1}`));
-        textes.push(question.intitule ?? '', question.explication ?? '', ...(question.choix ?? []), question.type === 'auto' ? question.reponse : '');
+        textes.push(question.intitule ?? '', question.explication ?? '', question.trous ?? '', ...(question.choix ?? []), question.type === 'auto' ? question.reponse : '');
       });
     }
     if (formules && !textesCorrects(textes)) problemes.push(`${nom} : formule cassée (« $ » non fermé ou « \\ » non doublé dans le JSON)`);

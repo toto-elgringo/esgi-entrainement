@@ -1,0 +1,12 @@
+{
+  "titre": "Exercice 4 : décorateurs",
+  "difficulte": 3,
+  "type": "tests",
+  "indices": [
+    "Structure d'un décorateur : `def journaliser(func):`, dedans `@functools.wraps(func)` puis `def wrapper(*args, **kwargs):`, et à la fin `wrapper.journal = []` puis `return wrapper`.",
+    "Le texte des arguments : `morceaux = [repr(a) for a in args] + [f\"{cle}={valeur!r}\" for cle, valeur in kwargs.items()]`, puis `f\"{func.__name__}({', '.join(morceaux)})\"`.",
+    "Appelle `func` dans un `try`. Dans `except Exception as erreur:`, ajoute la ligne avec `type(erreur).__name__`, puis écris `raise` tout seul : il relance l'exception en cours.",
+    "`reessayer(fois)` a trois niveaux de `def` : `reessayer` renvoie le décorateur, qui renvoie le wrapper. Dans le wrapper : `for essai in range(fois):` avec `try: return func(*args, **kwargs)`.",
+    "Dans le `except` de `reessayer`, relance seulement au dernier essai : `if essai == fois - 1: raise`. Sinon, la boucle continue et retente."
+  ]
+}

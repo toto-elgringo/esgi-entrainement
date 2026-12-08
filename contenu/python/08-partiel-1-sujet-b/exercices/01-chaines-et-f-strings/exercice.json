@@ -1,0 +1,11 @@
+{
+  "titre": "Exercice 1 : chaînes et f-strings",
+  "difficulte": 1,
+  "type": "tests",
+  "indices": [
+    "`texte.split()` (sans argument) découpe sur tous les espaces et ignore ceux en trop. `mot.capitalize()` met la première lettre en majuscule et le reste en minuscules. Recolle avec `\" \".join(...)`.",
+    "Dans une f-string, `{x:<12}` cale à gauche sur 12 caractères, `{x:>4}` à droite sur 4, `{x:>8.2f}` à droite sur 8 avec 2 décimales. Pour couper : `article[:12]`.",
+    "`masquer_carte` : `chiffres = numero.replace(\" \", \"\")`, puis vérifie `len(chiffres) == 16 and chiffres.isdigit()`. Construis `\"*\" * 12 + chiffres[-4:]` puis découpe-le en tranches de 4 : `[masque[i:i + 4] for i in range(0, 16, 4)]`.",
+    "`compter_categories` : pars de `{\"lettres\": 0, \"chiffres\": 0, \"espaces\": 0, \"autres\": 0}` et teste chaque caractère avec `isalpha()`, `isdigit()`, `isspace()`, dans cet ordre, avec `elif`."
+  ]
+}

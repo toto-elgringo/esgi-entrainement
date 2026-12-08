@@ -1,0 +1,12 @@
+{
+  "titre": "Exercice 4 : décorateurs",
+  "difficulte": 3,
+  "type": "tests",
+  "indices": [
+    "Un décorateur reçoit `func`, définit `wrapper(*args, **kwargs)` et renvoie `wrapper`. Ajoute `@functools.wraps(func)` au-dessus de `def wrapper` pour garder le nom et la documentation.",
+    "Pour `memoriser`, la clé doit être hachable : `cle = (args, tuple(sorted(kwargs.items())))`. Crée le dictionnaire avec `wrapper.cache = {}` juste avant `return wrapper`.",
+    "Dans le wrapper : `if cle not in wrapper.cache: wrapper.cache[cle] = func(*args, **kwargs)`, puis `return wrapper.cache[cle]`. Les appels récursifs de `fib` passent par le nom `fib`, donc par le wrapper.",
+    "`bornes(minimum, maximum)` est une fonction qui **renvoie** un décorateur : trois niveaux de `def`. Le test `if minimum > maximum: raise ValueError(...)` se place au premier niveau, avant de définir le décorateur.",
+    "Pour ramener le résultat dans l'intervalle : `max(minimum, min(maximum, resultat))`."
+  ]
+}

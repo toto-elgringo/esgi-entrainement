@@ -1,0 +1,10 @@
+{
+  "titre": "Partie 3 : code 2, classement par tri fusion",
+  "difficulte": 3,
+  "type": "tests",
+  "indices": [
+    "Découpe en deux fonctions : une **fusion** de deux moitiés déjà classées, et un tri **récursif** qui coupe en deux, trie chaque moitié, puis fusionne.",
+    "Fusion de `[debut, milieu)` et `[milieu, fin)` dans `aux` : deux indices `i` et `j`, on copie le meilleur des deux, puis le reste de la moitié non vide, puis on recopie `aux[debut..fin)` dans `t`.",
+    "Pour la stabilité, en cas d'égalité de note on prend **à gauche** : la condition est `t[i].note >= t[j].note` (et non `>`). `aux` est réservé une seule fois dans `classer` : `malloc(n * sizeof(Eleve))`, puis `free` à la fin."
+  ]
+}

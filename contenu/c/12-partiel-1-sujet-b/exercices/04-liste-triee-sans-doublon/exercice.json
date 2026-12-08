@@ -1,0 +1,10 @@
+{
+  "titre": "Partie 3 : code 1, une liste triée sans doublon",
+  "difficulte": 2,
+  "type": "tests",
+  "indices": [
+    "`retirerDoublons` : la liste est triée, donc les doublons sont **côte à côte**. Compare chaque maillon avec son suivant.",
+    "Si `cur->next->value == cur->value` : sauvegarde `cur->next` dans une variable, raccroche `cur->next` au maillon d'après, libère le doublon, et **n'avance pas** `cur` (il peut y avoir un troisième exemplaire).",
+    "`insererTrieSansDoublon` : avance un `Cell **lien` (au départ `start`) tant que `*lien != NULL && (*lien)->value < valeur`. Si `*lien` existe et vaut `valeur`, renvoie 0. Sinon, crée le maillon, `nouveau->next = *lien; *lien = nouveau;`."
+  ]
+}
