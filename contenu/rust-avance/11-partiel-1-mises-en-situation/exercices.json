@@ -1,0 +1,799 @@
+[
+  {
+    "id": "cas-01-prenom-deplace",
+    "titre": "Cas 1 : le prénom déplacé",
+    "difficulte": 1,
+    "enonce": "Ça compile ?\n\n```rust\nfn main() {\n    let name = String::from(\"Alice\");\n    let other = name;\n    println!(\"{name} and {other}\");\n}\n```",
+    "questions": [
+      {
+        "intitule": "Que se passe-t-il à la compilation ?",
+        "type": "choix",
+        "choix": [
+          "Erreur E0382 : `name` est utilisé après avoir été déplacé dans `other`",
+          "Ça compile et affiche `Alice and Alice`",
+          "Erreur : `other` doit être déclaré `mut`",
+          "Ça compile, mais le programme panique à l'exécution"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une `String` n'est **pas** `Copy`. `let other = name;` **déplace** la valeur : la propriété passe à `other`, et `name` n'est plus utilisable.\n\n**Pas à pas :**\n\n1. `name` possède la chaîne `\"Alice\"` (rangée sur le tas).\n2. `let other = name;` : c'est maintenant `other` qui la possède. `name` est « vide » pour le compilateur.\n3. `println!(\"{name} …\")` lit `name` : le compilateur refuse avec **E0382 : borrow of moved value: `name`**.\n\n**Les autres réponses :** « ça compile et affiche `Alice and Alice` » serait vrai avec un `i32` (type `Copy`), pas avec une `String`. `mut` ne sert qu'à **modifier** une variable, ici personne ne modifie rien. Une panique arrive à l'exécution, or ici le programme ne compile même pas.\n\n**À retenir :** `let b = a;` avec une `String` ou un `Vec` = **move**, `a` n'est plus utilisable."
+      },
+      {
+        "intitule": "Complète les deux corrections : une vraie copie, puis un simple emprunt.",
+        "type": "trous",
+        "trous": "```rust\nlet name = String::from(\"Alice\");\nlet other = name.___();\nprintln!(\"{name} and {other}\");\n\nlet borrowed = ___name;\nprintln!(\"{name} and {borrowed}\");\n```",
+        "reponse": [
+          [
+            "clone"
+          ],
+          [
+            "&"
+          ]
+        ],
+        "refuses": [
+          [
+            "copy",
+            "&"
+          ],
+          [
+            "clone",
+            "*"
+          ]
+        ],
+        "explication": "**Règle :** pour garder `name` utilisable, deux solutions : **copier** vraiment les données avec `.clone()`, ou seulement **prêter** avec `&`.\n\n**Pas à pas :**\n\n- `name.clone()` fabrique une deuxième `String` `\"Alice\"` indépendante : `name` et `other` possèdent chacun la leur.\n- `&name` crée une **référence** : `borrowed` regarde la chaîne de `name` sans la prendre. `name` reste propriétaire.\n\n**Piège :** `.copy()` n'existe pas. Le trait `Copy` ne s'appelle jamais à la main : il agit tout seul sur les petits types (`i32`, `bool`…).\n\n**À retenir :** `clone()` = copie (coûte de la mémoire), `&` = emprunt (gratuit). Si on n'a besoin que de lire, on emprunte."
+      }
+    ],
+    "indices": [
+      "Une `String` est-elle `Copy` ?",
+      "Après `let other = name;`, qui possède la chaîne ?"
+    ],
+    "correction": "`let other = name;` **déplace** la `String` : `name` n'est plus propriétaire (E0382). Deux solutions : copier vraiment avec `.clone()`, ou seulement emprunter avec `&`.\n\n```rust\nfn main() {\n    let name = String::from(\"Alice\");\n    let other = name.clone();\n    println!(\"{name} and {other}\");\n\n    let borrowed = &name;\n    println!(\"{name} and {borrowed}\");\n}\n```"
+  },
+  {
+    "id": "cas-02-fonction-qui-avale",
+    "titre": "Cas 2 : la fonction qui avale",
+    "difficulte": 1,
+    "enonce": "Ça compile ? Pourquoi ?\n\n```rust\nfn print_length(text: String) {\n    println!(\"{} letters\", text.len());\n}\n\nfn main() {\n    let word = String::from(\"ownership\");\n    print_length(word);\n    print_length(word);\n}\n```",
+    "questions": [
+      {
+        "intitule": "Ça compile ?",
+        "type": "choix",
+        "choix": [
+          "Non : le premier appel déplace `word` dans la fonction, le second utilise une valeur déplacée (E0382)",
+          "Oui, et le programme affiche deux fois `9 letters`",
+          "Non : `len()` ne marche pas sur une `String`",
+          "Oui, mais le second appel affiche `0 letters`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** passer une `String` **par valeur** à une fonction (`f(a)`) la **déplace** dans la fonction. À la fin de la fonction, le paramètre sort de portée et la chaîne est **libérée**.\n\n**Pas à pas :**\n\n1. `print_length(word)` : `word` est déplacé dans `text`.\n2. La fonction affiche, puis se termine : `text` est libéré, la chaîne n'existe plus.\n3. Second `print_length(word)` : `word` a déjà été donné. Erreur **E0382 : use of moved value: `word`**.\n\n**Les autres réponses :** « affiche deux fois » serait vrai si la fonction empruntait. `len()` marche très bien sur une `String`. Rust ne « vide » jamais une variable en douce : il refuse de compiler.\n\n**À retenir :** `f(a)` avec une `String` = move. Une fonction qui ne fait que **lire** doit **emprunter**."
+      },
+      {
+        "intitule": "Corrige : la fonction emprunte au lieu de posséder.",
+        "type": "trous",
+        "trous": "```rust\nfn print_length(text: ___) {\n    println!(\"{} letters\", text.len());\n}\n\nfn main() {\n    let word = String::from(\"ownership\");\n    print_length(___word);\n    print_length(___word);\n}\n```",
+        "reponse": [
+          [
+            "&str",
+            "&String"
+          ],
+          [
+            "&"
+          ],
+          [
+            "&"
+          ]
+        ],
+        "refuses": [
+          [
+            "String",
+            "&",
+            "&"
+          ],
+          [
+            "&str",
+            "",
+            ""
+          ]
+        ],
+        "explication": "**Règle :** une fonction qui n'a besoin que de **lire** prend une référence : `&str` (le plus souple) ou `&String`. À l'appel, on prête avec `&word`.\n\n**Pas à pas :**\n\n- `text: &str` : la fonction reçoit un **emprunt**, elle ne possède rien, donc rien n'est libéré à sa sortie.\n- `print_length(&word)` deux fois : `word` est seulement prêté, il est toujours là pour le second appel.\n\n**Pourquoi `&str` plutôt que `&String` ?** Un `&String` se convertit tout seul en `&str`, et `&str` accepte aussi un texte écrit en dur (`print_length(\"abc\")`). Les deux réponses sont justes ici.\n\n**À retenir :** lecture seule → `&str` / `&T` en paramètre, `&x` à l'appel."
+      },
+      {
+        "intitule": "Une fois corrigé, quel nombre s'affiche devant `letters` ?",
+        "type": "nombre",
+        "reponse": 9,
+        "explication": "**Pas à pas :** `\"ownership\"` = o-w-n-e-r-s-h-i-p = **9** lettres. Les deux appels affichent `9 letters`.\n\n**Piège :** `len()` compte des **octets**, pas des lettres. Ici tout est en ASCII (1 octet par lettre), donc ça revient au même ; avec des accents (`\"été\"`), `len()` donnerait 5.\n\n**À retenir :** `len()` = nombre d'octets de la chaîne."
+      }
+    ],
+    "indices": [
+      "Que devient `text` à la fin de `print_length` ?",
+      "La fonction a-t-elle besoin de **posséder** le texte, ou seulement de le lire ?"
+    ],
+    "correction": "`print_length` prend une `String` : au premier appel, `word` est **déplacé** dans la fonction, puis libéré à la fin de celle-ci. La fonction n'a besoin que de lire : elle doit **emprunter** (`&str` ou `&String`).\n\n```rust\nfn print_length(text: &str) {\n    println!(\"{} letters\", text.len());\n}\n\nfn main() {\n    let word = String::from(\"ownership\");\n    print_length(&word);\n    print_length(&word);\n}\n```"
+  },
+  {
+    "id": "cas-03-vecteur-qui-refuse",
+    "titre": "Cas 3 : le vecteur qui refuse de grandir",
+    "difficulte": 1,
+    "enonce": "Trouvez l'erreur.\n\n```rust\nfn main() {\n    let scores = Vec::new();\n    scores.push(12);\n    scores.push(15);\n    println!(\"{:?}\", scores);\n}\n```",
+    "questions": [
+      {
+        "intitule": "Que dit le compilateur ?",
+        "type": "choix",
+        "choix": [
+          "Erreur E0596 : impossible d'emprunter `scores` en écriture, il n'est pas déclaré `mut`",
+          "Erreur : `Vec::new()` ne sait pas quel type ranger",
+          "Ça compile et affiche `[12, 15]`",
+          "Ça compile, mais panique : le vecteur est vide au départ"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** en Rust, tout est **immutable par défaut**. `push` modifie le vecteur (il demande un `&mut self`) : il faut `let mut`.\n\n**Pas à pas :**\n\n1. `let scores = Vec::new();` : variable **non** modifiable.\n2. `scores.push(12)` a besoin d'un emprunt en écriture (`&mut scores`).\n3. Refusé : **E0596 : cannot borrow `scores` as mutable, as it is not declared as mutable**.\n\n**Les autres réponses :** le type n'est **pas** un problème : le compilateur le devine grâce à `push(12)` (`Vec<i32>`). « Affiche `[12, 15]` » serait vrai avec `mut`. Un vecteur vide accepte très bien des `push` : il grandit tout seul.\n\n**À retenir :** modifier (`push`, `insert`, `+=`…) → la variable doit être `mut`."
+      },
+      {
+        "intitule": "Corrige la déclaration.",
+        "type": "trous",
+        "trous": "```rust\nlet ___ scores = Vec::new();\nscores.push(12);\nscores.push(15);\n```",
+        "reponse": [
+          [
+            "mut"
+          ]
+        ],
+        "refuses": [
+          [
+            "&mut"
+          ],
+          [
+            "const"
+          ]
+        ],
+        "explication": "**Règle :** `let mut` rend la variable modifiable.\n\n**Autre solution du corrigé :** si les valeurs sont connues d'avance, `let scores = vec![12, 15];` crée le vecteur déjà rempli, **sans** `mut` (personne ne le modifie ensuite).\n\n**Piège :** `&mut` sert à **emprunter** en écriture (`f(&mut x)`), pas à déclarer une variable.\n\n**À retenir :** `let mut x` pour déclarer, `&mut x` pour prêter en écriture."
+      }
+    ],
+    "indices": [
+      "Que fait `push` au vecteur ?",
+      "Une variable Rust est-elle modifiable par défaut ?"
+    ],
+    "correction": "Tout est **immutable par défaut** : sans `mut`, impossible de modifier le vecteur (E0596).\n\n```rust\nfn main() {\n    let mut scores = Vec::new();\n    scores.push(12);\n    scores.push(15);\n    println!(\"{:?}\", scores);\n\n    let scores = vec![12, 15];\n    println!(\"{:?}\", scores);\n}\n```"
+  },
+  {
+    "id": "cas-04-lire-et-ecrire",
+    "titre": "Cas 4 : lire et écrire en même temps",
+    "difficulte": 2,
+    "enonce": "Ça compile ? Pourquoi le compilateur refuse-t-il ?\n\n```rust\nfn main() {\n    let mut numbers = vec![1, 2, 3];\n    let first = &numbers[0];\n    numbers.push(4);\n    println!(\"first = {first}\");\n}\n```",
+    "questions": [
+      {
+        "intitule": "Ça compile ?",
+        "type": "choix",
+        "choix": [
+          "Non : `first` emprunte `numbers` en lecture et sert encore après le `push`, qui demande un emprunt en écriture (E0502)",
+          "Oui, et le programme affiche `first = 1`",
+          "Non : `numbers` a été déplacé dans `first` (E0382)",
+          "Oui, mais le programme panique au `push`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle des emprunts :** **soit plusieurs `&`, soit un seul `&mut`**, jamais les deux en même temps.\n\n**Pas à pas :**\n\n1. `let first = &numbers[0];` : emprunt en **lecture** de `numbers`.\n2. `numbers.push(4);` : `push` demande un emprunt en **écriture** (`&mut numbers`).\n3. `println!(\"first = {first}\")` utilise encore `first` : l'emprunt en lecture est donc toujours vivant pendant le `push`.\n4. Lecture + écriture en même temps : **E0502 : cannot borrow `numbers` as mutable because it is also borrowed as immutable**.\n\n**Les autres réponses :** `&numbers[0]` ne déplace rien, c'est un emprunt (pas de E0382). « Affiche `first = 1` » serait vrai sans le `&`. Rien ne panique : le programme ne compile pas.\n\n**Piège :** si on supprime le `println!`, ça compile ! L'emprunt s'arrête à sa **dernière utilisation**, donc avant le `push`.\n\n**À retenir :** un `&` encore utilisé après un `push` = E0502."
+      },
+      {
+        "intitule": "Pourquoi ce refus protège-t-il vraiment le programme ?",
+        "type": "choix",
+        "choix": [
+          "`push` peut déplacer tout le vecteur ailleurs en mémoire : `first` pointerait alors dans le vide",
+          "`push` efface le premier élément du vecteur",
+          "`first` deviendrait `4` après le `push`",
+          "Il ne protège de rien : c'est une simple règle de style"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un `Vec` range ses éléments dans un bloc du tas d'une certaine **capacité**. Quand il est plein, `push` **réalloue** : il réserve un bloc plus grand ailleurs, y copie les éléments et libère l'ancien.\n\n**Pas à pas :** `vec![1, 2, 3]` a une capacité de 3. `push(4)` doit réallouer : l'ancien bloc est libéré. `first` pointait **dans l'ancien bloc** : il désignerait une mémoire rendue. C'est exactement le bug « pointeur pendant » du C.\n\n**Les autres réponses :** `push` ajoute à la fin, il n'efface rien et ne change pas la case 0. Ce n'est pas du style : c'est la garantie de sécurité mémoire de Rust.\n\n**À retenir :** le borrow checker empêche à la compilation des bugs mémoire réels."
+      },
+      {
+        "intitule": "Correction : `let first = numbers[0];` (sans `&`). Quel nombre affiche `first = …` ?",
+        "type": "nombre",
+        "reponse": 1,
+        "explication": "**Règle :** `i32` est `Copy` : `let first = numbers[0];` **copie** la valeur dans `first`, sans rien emprunter.\n\n**Pas à pas :** `first` vaut une copie de `numbers[0]`, donc **1**. Le `push(4)` n'emprunte plus rien de conflictuel, le programme affiche `first = 1`.\n\n**À retenir :** pour un petit type `Copy` (`i32`, `f64`, `bool`, `char`), copier la valeur est souvent plus simple que garder une référence."
+      }
+    ],
+    "indices": [
+      "`first` est-il une valeur ou une référence ?",
+      "Que demande `push` : un `&` ou un `&mut` ? Et `first` sert-il encore après ?"
+    ],
+    "correction": "`first` est un emprunt en lecture, encore utilisé après le `push`. Or `push` demande un emprunt en écriture (`&mut`). Règle : **soit plusieurs `&`, soit un seul `&mut`**. Et le danger est réel : `push` peut réallouer le vecteur ailleurs en mémoire, `first` pointerait alors dans le vide.\n\n```rust\nfn main() {\n    let mut numbers = vec![1, 2, 3];\n    let first = numbers[0];\n    numbers.push(4);\n    println!(\"first = {first}\");\n}\n```"
+  },
+  {
+    "id": "cas-05-case-inexistante",
+    "titre": "Cas 5 : la case qui n'existe pas",
+    "difficulte": 1,
+    "enonce": "Ça compile ? Que se passe-t-il à l'exécution ?\n\n```rust\nfn main() {\n    let colors = vec![\"red\", \"green\", \"blue\"];\n    println!(\"{}\", colors[3]);\n}\n```",
+    "questions": [
+      {
+        "intitule": "Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Ça compile, mais le programme panique : `index out of bounds: the len is 3 but the index is 3`",
+          "Erreur de compilation : l'indice 3 est hors du vecteur",
+          "Ça compile et affiche `blue`",
+          "Ça compile et affiche une ligne vide"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** les indices commencent à **0**. Un vecteur de 3 éléments a les indices 0, 1 et 2. `v[i]` vérifie l'indice **à l'exécution** et **panique** s'il est trop grand.\n\n**Pas à pas :**\n\n| indice | valeur |\n|---|---|\n| 0 | `\"red\"` |\n| 1 | `\"green\"` |\n| 2 | `\"blue\"` |\n| 3 | n'existe pas |\n\nLe compilateur ne connaît pas la longueur d'un `Vec` (elle peut changer), donc **ça compile**. À l'exécution : panique `index out of bounds: the len is 3 but the index is 3`.\n\n**Les autres réponses :** `blue` est à l'indice **2** (dernier = longueur − 1). Rust ne lit jamais une case inexistante en silence (pas de ligne vide ni de valeur au hasard comme en C).\n\n**À retenir :** `v[i]` trop grand = panique à l'exécution, pas une erreur de compilation."
+      },
+      {
+        "intitule": "Quelle méthode lit une case en renvoyant une `Option` (`None` au lieu d'un crash) ?",
+        "type": "texte",
+        "reponse": [
+          "get",
+          ".get",
+          "get()",
+          ".get()",
+          "get(3)",
+          ".get(3)",
+          "colors.get(3)",
+          "colors.get"
+        ],
+        "refuses": [
+          "last",
+          "unwrap"
+        ],
+        "explication": "**Règle :** `colors.get(i)` renvoie `Some(&valeur)` si la case existe, `None` sinon. On traite les deux cas avec un `match` :\n\n```rust\nmatch colors.get(3) {\n    Some(color) => println!(\"{color}\"),\n    None => println!(\"no color at index 3\"),\n}\n```\n\nIci `get(3)` donne `None` : le programme affiche `no color at index 3` au lieu de planter.\n\n**À retenir :** `v[i]` quand on est **sûr** de l'indice, `v.get(i)` quand il peut manquer."
+      },
+      {
+        "intitule": "Que vaut `colors.last()` (affiché avec `{:?}`) ?",
+        "type": "choix",
+        "choix": [
+          "`Some(\"blue\")`",
+          "`\"blue\"`",
+          "`None`",
+          "`Some(\"red\")`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `last()` renvoie une `Option` : `Some(dernier)`, ou `None` si le vecteur est vide.\n\n**Pas à pas :** le vecteur n'est pas vide, son dernier élément est `\"blue\"` : `last()` rend `Some(\"blue\")`, et `{:?}` l'affiche tel quel avec les guillemets.\n\n**Les autres réponses :** `\"blue\"` seul oublie l'`Option` (il faudrait la déballer). `None` seulement pour un vecteur vide. `\"red\"` est le **premier** (`first()`).\n\n**À retenir :** `first()`, `last()`, `get()`, `max()`, `find()` rendent une `Option` : la valeur peut manquer."
+      }
+    ],
+    "indices": [
+      "À quel indice commence un vecteur ? Quel est le dernier indice valide ?",
+      "Le compilateur connaît-il la longueur d'un `Vec` ?"
+    ],
+    "correction": "Ça compile, mais le programme **panique** : les indices vont de 0 à 2 (« index out of bounds: the len is 3 but the index is 3 »). `.get(i)` renvoie une `Option` : `None` au lieu d'un crash.\n\n```rust\nfn main() {\n    let colors = vec![\"red\", \"green\", \"blue\"];\n    match colors.get(3) {\n        Some(color) => println!(\"{color}\"),\n        None => println!(\"no color at index 3\"),\n    }\n    let last = colors.last();\n    println!(\"{:?}\", last);\n}\n```"
+  },
+  {
+    "id": "cas-06-formes-vecteur",
+    "titre": "Cas 6 : des formes dans un vecteur",
+    "difficulte": 2,
+    "enonce": "Ça compile ? Comment ranger ces deux formes ensemble ?\n\n```rust\ntrait Shape { fn area(&self) -> f64; }\n\nstruct Circle { radius: f64 }\nstruct Square { side: f64 }\n\nimpl Shape for Circle { fn area(&self) -> f64 { 3.14 * self.radius * self.radius } }\nimpl Shape for Square { fn area(&self) -> f64 { self.side * self.side } }\n\nfn main() {\n    let shapes = vec![Circle { radius: 1.0 }, Square { side: 2.0 }];\n    let total: f64 = shapes.iter().map(|s| s.area()).sum();\n    println!(\"{total}\");\n}\n```",
+    "questions": [
+      {
+        "intitule": "Ça compile ?",
+        "type": "choix",
+        "choix": [
+          "Non : un `Vec` ne contient qu'un seul type, et `Circle` n'est pas `Square` (E0308)",
+          "Oui, et le programme affiche `7.14`",
+          "Non : `Shape` n'est pas implémenté pour `Square`",
+          "Non : `area` devrait prendre `&mut self`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un `Vec<T>` range des éléments d'**un seul type** `T`, tous de la même taille.\n\n**Pas à pas :** `vec![Circle {…}, Square {…}]` : le premier élément fixe `T = Circle`, le second est un `Square`. Erreur **E0308 : mismatched types** (attendu `Circle`, trouvé `Square`). Peu importe qu'ils implémentent le même trait : ce sont deux types différents.\n\n**Les autres réponses :** `Shape` est bien implémenté pour les deux (`impl Shape for Square`). `area` ne fait que lire, `&self` suffit.\n\n**À retenir :** partager un trait ne rend pas deux types identiques."
+      },
+      {
+        "intitule": "Complète la correction qui mélange les deux formes.",
+        "type": "trous",
+        "trous": "```rust\nlet shapes: Vec<___<___ Shape>> = vec![\n    ___(Circle { radius: 1.0 }),\n    Box::new(Square { side: 2.0 }),\n];\n```",
+        "reponse": [
+          [
+            "Box"
+          ],
+          [
+            "dyn"
+          ],
+          [
+            "Box::new"
+          ]
+        ],
+        "refuses": [
+          [
+            "Box",
+            "impl",
+            "Box::new"
+          ],
+          [
+            "&",
+            "dyn",
+            "Box::new"
+          ]
+        ],
+        "explication": "**Règle :** pour mélanger des types qui partagent un trait : `Vec<Box<dyn Shape>>`.\n\n**Pas à pas :**\n\n- `dyn Shape` = « n'importe quel type qui implémente `Shape` », choisi à l'exécution.\n- `Box` met chaque forme **sur le tas** : un `Circle` et un `Square` n'ont pas la même taille, mais un `Box` a toujours la même taille (un pointeur). Le `Vec` range donc des éléments de taille égale.\n- Chaque élément se crée avec `Box::new(…)`.\n\n**Piège :** `impl Shape` veut dire « **un** type précis, inconnu de l'appelant » : il ne permet pas de mélanger.\n\n**À retenir :** collection hétérogène = `Vec<Box<dyn Trait>>`."
+      },
+      {
+        "intitule": "Une fois corrigé, qu'affiche le programme ?",
+        "type": "choix",
+        "choix": [
+          "`7.140000000000001`",
+          "`7.14`",
+          "`7`",
+          "`5.14`"
+        ],
+        "reponse": 0,
+        "explication": "**Pas à pas :**\n\n- Cercle : `3.14 * 1.0 * 1.0` = 3,14.\n- Carré : `2.0 * 2.0` = 4.\n- Total : 3,14 + 4 = 7,14… **en théorie**.\n\nUn `f64` range les nombres **en binaire** : 3,14 ne tombe pas juste, il est stocké avec une toute petite erreur. L'addition fait apparaître cette erreur : Rust affiche `7.140000000000001` (vérifié en compilant).\n\n**Les autres réponses :** `7.14` est la valeur « mathématique », pas celle de la machine. `7` oublierait les décimales. `5.14` prendrait l'aire du carré égale à 2 (le côté au lieu de côté × côté).\n\n**À retenir :** les flottants ont de petites erreurs d'arrondi ; on ne compare jamais deux `f64` avec `==`."
+      }
+    ],
+    "indices": [
+      "Un `Vec` peut-il ranger deux types différents ?",
+      "Quel « emballage » donne à des types différents la même taille ?"
+    ],
+    "correction": "Un `Vec` ne contient **qu'un seul type**, et `Circle` ≠ `Square`. Pour mélanger des types qui partagent un trait : `Vec<Box<dyn Shape>>`. `Box` met chaque forme sur le tas (tailles différentes), `dyn Shape` dit « n'importe quel type qui implémente `Shape` ».\n\n```rust\ntrait Shape { fn area(&self) -> f64; }\n\nstruct Circle { radius: f64 }\nstruct Square { side: f64 }\n\nimpl Shape for Circle { fn area(&self) -> f64 { 3.14 * self.radius * self.radius } }\nimpl Shape for Square { fn area(&self) -> f64 { self.side * self.side } }\n\nfn main() {\n    let shapes: Vec<Box<dyn Shape>> = vec![\n        Box::new(Circle { radius: 1.0 }),\n        Box::new(Square { side: 2.0 }),\n    ];\n    let total: f64 = shapes.iter().map(|s| s.area()).sum();\n    println!(\"{total}\");\n}\n```"
+  },
+  {
+    "id": "cas-07-dyn-tout-seul",
+    "titre": "Cas 7 : dyn tout seul",
+    "difficulte": 2,
+    "enonce": "Ça compile ?\n\n```rust\ntrait Animal { fn speak(&self) -> String; }\n\nstruct Dog;\nimpl Animal for Dog { fn speak(&self) -> String { \"woof\".to_string() } }\n\nfn main() {\n    let animals: Vec<dyn Animal> = Vec::new();\n    println!(\"{}\", animals.len());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Ça compile ?",
+        "type": "choix",
+        "choix": [
+          "Non : `dyn Animal` n'a pas de taille connue à la compilation (E0277)",
+          "Oui, et le programme affiche `0`",
+          "Non : `Dog` n'implémente pas `Animal`",
+          "Non : un `Vec` vide n'a pas le droit d'avoir un type"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un `Vec<T>` doit connaître la **taille** de `T` à la compilation, pour savoir où commence chaque case.\n\n**Pas à pas :** `dyn Animal` peut être un `Dog` (taille 0 ici), un `Cat` avec des champs, etc. : sa taille n'est **pas connue**. Erreur **E0277 : the size for values of type `dyn Animal` cannot be known at compilation time**. Même vide, le vecteur est refusé : c'est son **type** qui est impossible.\n\n**Les autres réponses :** `impl Animal for Dog` est bien là. Un `Vec` vide a toujours un type (ici, il serait juste impossible).\n\n**À retenir :** `dyn Trait` ne s'utilise **jamais seul** : toujours derrière un pointeur, `Box<dyn Trait>` ou `&dyn Trait`."
+      },
+      {
+        "intitule": "Complète le type du vecteur.",
+        "type": "trous",
+        "trous": "```rust\nlet animals: Vec<___> = vec![Box::new(Dog)];\nanimals.iter().for_each(|a| println!(\"{}\", a.speak()));\n```",
+        "reponse": [
+          [
+            "Box<dyn Animal>"
+          ]
+        ],
+        "refuses": [
+          [
+            "dyn Animal"
+          ],
+          [
+            "Box<Animal>"
+          ],
+          [
+            "Dog"
+          ]
+        ],
+        "explication": "**Règle :** `Box<dyn Animal>` = un pointeur vers « un animal quelconque » sur le tas. Un pointeur a **toujours la même taille** : le `Vec` peut le ranger.\n\n**Pas à pas :** `vec![Box::new(Dog)]` met un `Dog` dans une boîte. L'appel `a.speak()` cherche à l'exécution la bonne version de `speak` (appel indirect) : affiche `woof`.\n\n**Pièges :** `Box<Animal>` sans `dyn` est refusé en édition 2021 et plus. `Vec<Dog>` marcherait ici, mais ne permettrait plus d'ajouter un autre animal.\n\n**À retenir :** `dyn` → toujours `Box<dyn …>` ou `&dyn …`."
+      }
+    ],
+    "indices": [
+      "Un `Dog` et un `Cat` ont-ils forcément la même taille ?",
+      "Quel pointeur a déjà servi au cas 6 ?"
+    ],
+    "correction": "`dyn Animal` n'a pas de taille connue à la compilation (un `Dog` et un `Cat` n'ont pas la même taille) : impossible de le ranger directement dans un `Vec`. Il faut toujours passer par un pointeur : `Box<dyn Animal>` (ou `&dyn Animal`).\n\n```rust\ntrait Animal { fn speak(&self) -> String; }\n\nstruct Dog;\nimpl Animal for Dog { fn speak(&self) -> String { \"woof\".to_string() } }\n\nfn main() {\n    let animals: Vec<Box<dyn Animal>> = vec![Box::new(Dog)];\n    animals.iter().for_each(|a| println!(\"{}\", a.speak()));\n}\n```"
+  },
+  {
+    "id": "cas-08-rien-ne-s-affiche",
+    "titre": "Cas 8 : rien ne s'affiche",
+    "difficulte": 2,
+    "enonce": "Qu'affiche ce programme ?\n\n```rust\nfn main() {\n    let prices = vec![10, 20, 30];\n    prices.iter().map(|p| println!(\"price: {p}\"));\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche ce programme ?",
+        "type": "choix",
+        "choix": [
+          "Rien : `map` est paresseux et aucun consommateur ne parcourt l'itérateur",
+          "`price: 10`, `price: 20` et `price: 30`, une par ligne",
+          "Rien : le programme ne compile pas",
+          "Seulement `price: 10`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un itérateur est **paresseux** : `map` ne fait que **préparer** une transformation. Rien ne se passe tant qu'un **consommateur** (`collect`, `sum`, `for_each`, une boucle `for`…) ne le parcourt pas.\n\n**Pas à pas :** `prices.iter().map(…)` fabrique un objet `Map`… qui est aussitôt jeté. La closure n'est jamais appelée : **rien ne s'affiche**. Le programme compile, avec un **avertissement** : `unused Map that must be used` (vérifié en compilant).\n\n**Les autres réponses :** les trois lignes s'afficheraient avec `for_each`. Ce n'est pas une erreur, seulement un avertissement : le programme se lance et se termine normalement.\n\n**À retenir :** `map` sans consommateur = rien. Pour un **effet** (afficher), `for_each` ou `for`."
+      },
+      {
+        "intitule": "Par quelle méthode remplacer `map` pour afficher les prix ?",
+        "type": "texte",
+        "reponse": [
+          "for_each",
+          ".for_each",
+          "foreach",
+          "for_each()",
+          ".for_each()"
+        ],
+        "refuses": [
+          "map",
+          "collect",
+          "filter"
+        ],
+        "explication": "**Règle :** `for_each` est un **consommateur** : il parcourt l'itérateur et appelle la closure sur chaque élément.\n\n```rust\nprices.iter().for_each(|p| println!(\"price: {p}\"));\n```\n\nAffiche `price: 10`, `price: 20`, `price: 30`. Une boucle `for p in &prices { … }` marche aussi.\n\n**À retenir :** `map` = transformer (paresseux), `for_each` = agir (consomme)."
+      },
+      {
+        "intitule": "Qu'affiche `println!(\"{:?}\", doubled)` avec `let doubled: Vec<i32> = prices.iter().map(|p| p * 2).collect();` ?",
+        "type": "choix",
+        "choix": [
+          "`[20, 40, 60]`",
+          "`[10, 20, 30]`",
+          "`[]`",
+          "`120`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `map` **+ un consommateur** (`collect`) : cette fois, la transformation est faite.\n\n**Pas à pas :** 10 × 2 = 20, 20 × 2 = 40, 30 × 2 = 60, rangés par `collect` dans un `Vec<i32>` : `[20, 40, 60]`.\n\n**Les autres réponses :** `[10, 20, 30]` oublie le `* 2`. `[]` serait le cas sans consommateur, mais `collect` en est un. `120` serait une **somme** (`sum`), pas un `collect`.\n\n**À retenir :** adaptateurs (`map`, `filter`) puis **un** consommateur à la fin."
+      }
+    ],
+    "indices": [
+      "Que fait vraiment `map` tout seul ?",
+      "Quel mot du cours décrit un itérateur qui attend qu'on le parcoure ?"
+    ],
+    "correction": "**Rien** (le compilateur avertit : « unused `Map` that must be used »). Un itérateur est **paresseux** : `map` ne fait rien tant qu'un consommateur ne parcourt pas l'itérateur. Pour un effet (afficher), `for_each` ou une boucle `for`.\n\n```rust\nfn main() {\n    let prices = vec![10, 20, 30];\n    prices.iter().for_each(|p| println!(\"price: {p}\"));\n\n    let doubled: Vec<i32> = prices.iter().map(|p| p * 2).collect();\n    println!(\"{:?}\", doubled);\n}\n```"
+  },
+  {
+    "id": "cas-09-collect-en-quoi",
+    "titre": "Cas 9 : collect en quoi ?",
+    "difficulte": 2,
+    "enonce": "Ça compile ?\n\n```rust\nfn main() {\n    let numbers = vec![1, 2, 3, 4];\n    let evens = numbers.iter().filter(|n| **n % 2 == 0).collect();\n    println!(\"{:?}\", evens);\n}\n```",
+    "questions": [
+      {
+        "intitule": "Ça compile ?",
+        "type": "choix",
+        "choix": [
+          "Non : `collect` ne sait pas quel type construire, il faut le lui dire (type annotations needed)",
+          "Oui, et le programme affiche `[2, 4]`",
+          "Non : `**n` déréférence une fois de trop",
+          "Oui, et le programme affiche `[1, 3]`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `collect` sait construire **beaucoup** de types : `Vec`, `HashSet`, `String`, `VecDeque`… Il faut lui dire **lequel**.\n\n**Pas à pas :** rien n'indique le type de `evens` (`println!` avec `{:?}` accepte n'importe quel type affichable). Le compilateur refuse : **E0283 : type annotations needed** (vérifié en compilant).\n\n**Les autres réponses :** `**n` est juste (voir la dernière question). « Affiche `[2, 4]` » serait vrai avec une annotation. `filter` **garde** les éléments pour lesquels la condition est vraie : les pairs, pas `[1, 3]`.\n\n**À retenir :** `collect()` → toujours un type : sur la variable, ou avec `::<>`."
+      },
+      {
+        "intitule": "Première correction : annoter la variable (l'itérateur donne des références).",
+        "type": "trous",
+        "trous": "```rust\nlet evens: ___ = numbers.iter().filter(|n| **n % 2 == 0).collect();\n```",
+        "reponse": [
+          [
+            "Vec<&i32>",
+            "Vec<_>"
+          ]
+        ],
+        "refuses": [
+          [
+            "Vec<i32>"
+          ],
+          [
+            "Vec"
+          ]
+        ],
+        "explication": "**Règle :** `.iter()` parcourt des **références** `&i32` : `collect` range donc des `&i32` dans un `Vec<&i32>`.\n\n**Pas à pas :** `numbers.iter()` → `&1, &2, &3, &4` ; `filter` garde `&2` et `&4` ; `collect` → `Vec<&i32>`, affiché `[2, 4]`.\n\n**Piège :** `Vec<i32>` est refusé : on ne peut pas ranger des `&i32` dans un vecteur d'`i32` (il faudrait `.copied()` ou `into_iter()`). `Vec<_>` est accepté : on donne `Vec`, le compilateur devine le reste.\n\n**À retenir :** `iter()` donne des `&T`, `into_iter()` donne des `T`."
+      },
+      {
+        "intitule": "Deuxième correction : le « turbofish », avec `into_iter()`.",
+        "type": "trous",
+        "trous": "```rust\nlet evens_owned = numbers.into_iter().filter(|n| n % 2 == 0).collect::<___>();\n```",
+        "reponse": [
+          [
+            "Vec<i32>",
+            "Vec<_>"
+          ]
+        ],
+        "refuses": [
+          [
+            "Vec<&i32>"
+          ]
+        ],
+        "explication": "**Règle :** le **turbofish** `::<Type>` donne le type directement à la méthode : `collect::<Vec<i32>>()`.\n\n**Pas à pas :** `into_iter()` **consomme** `numbers` et donne des `i32` (pas des références). Le vecteur final est donc un `Vec<i32>` : `[2, 4]`. Après ça, `numbers` n'est plus utilisable.\n\n**Pourquoi une seule étoile ici ?** `filter` passe une référence vers chaque élément : avec `into_iter()` c'est un `&i32`, et `n % 2` marche directement sur un `&i32`.\n\n**À retenir :** `let v: Vec<T> = …collect();` ou `…collect::<Vec<T>>()` : les deux écritures sont équivalentes."
+      },
+      {
+        "intitule": "Dans la version avec `.iter()`, pourquoi écrit-on `**n` ?",
+        "type": "choix",
+        "choix": [
+          "`iter()` donne des `&i32` et `filter` passe une référence vers chaque élément : `n` est un `&&i32`",
+          "`**` est l'opérateur puissance",
+          "Pour multiplier `n` par lui-même",
+          "Pour copier le vecteur avant de le filtrer"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `filter` ne prend pas possession de l'élément (il doit le rendre s'il le garde) : sa closure reçoit une **référence vers l'élément**.\n\n**Pas à pas :** élément de `numbers.iter()` = `&i32`. Référence vers cet élément = `&&i32`. Pour retrouver l'`i32`, on déréférence deux fois : `**n`.\n\n**Les autres réponses :** Rust n'a pas d'opérateur `**` (la puissance, c'est `pow`). Rien n'est multiplié ni copié.\n\n**À retenir :** `iter().filter(|x| …)` → `x` est un `&&T`."
+      }
+    ],
+    "indices": [
+      "Combien de types différents `collect` sait-il fabriquer ?",
+      "Que donne `.iter()` : des `i32` ou des `&i32` ?"
+    ],
+    "correction": "`collect` sait construire beaucoup de types (`Vec`, `HashSet`, `String`…) : il faut lui dire lequel. Soit en annotant la variable, soit avec le « turbofish » `::<>`.\n\n```rust\nfn main() {\n    let numbers = vec![1, 2, 3, 4];\n    let evens: Vec<&i32> = numbers.iter().filter(|n| **n % 2 == 0).collect();\n    println!(\"{:?}\", evens);\n\n    let evens_owned = numbers.into_iter().filter(|n| n % 2 == 0).collect::<Vec<i32>>();\n    println!(\"{:?}\", evens_owned);\n}\n```"
+  },
+  {
+    "id": "cas-10-feu-oublie",
+    "titre": "Cas 10 : le feu oublié",
+    "difficulte": 2,
+    "enonce": "Ça compile ?\n\n```rust\nenum TrafficLight {\n    Red,\n    Orange,\n    Green,\n}\n\nfn action(light: TrafficLight) -> &'static str {\n    match light {\n        TrafficLight::Red => \"stop\",\n        TrafficLight::Orange => \"slow down\",\n    }\n}\n\nfn main() {\n    println!(\"{}\", action(TrafficLight::Green));\n}\n```",
+    "questions": [
+      {
+        "intitule": "Ça compile ?",
+        "type": "choix",
+        "choix": [
+          "Non : le `match` ne couvre pas `Green` (E0004, non-exhaustive patterns)",
+          "Oui, et le programme affiche une ligne vide",
+          "Oui, mais le programme panique quand il reçoit `Green`",
+          "Non : `&'static str` est interdit en retour de fonction"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un `match` doit couvrir **toutes** les variantes de l'enum. Sinon : erreur de compilation.\n\n**Pas à pas :** l'enum a 3 variantes, le `match` n'en traite que 2. Erreur **E0004 : non-exhaustive patterns: `TrafficLight::Green` not covered**. Le compilateur dit même laquelle manque.\n\n**Les autres réponses :** Rust ne renvoie jamais de valeur « vide » par défaut et ne laisse pas passer un cas oublié jusqu'à l'exécution : c'est vérifié **avant**. `&'static str` est le type normal d'un texte écrit en dur (`\"stop\"`) : il vit tout le programme.\n\n**À retenir :** `match` exhaustif = aucun cas oublié. Ajouter une variante force à la traiter partout."
+      },
+      {
+        "intitule": "Ajoute le bras manquant.",
+        "type": "trous",
+        "trous": "```rust\nmatch light {\n    TrafficLight::Red => \"stop\",\n    TrafficLight::Orange => \"slow down\",\n    TrafficLight::___ => \"go\",\n}\n```",
+        "reponse": [
+          [
+            "Green"
+          ]
+        ],
+        "refuses": [
+          [
+            "Vert"
+          ],
+          [
+            "_"
+          ]
+        ],
+        "explication": "**Pas à pas :** on traite la variante oubliée : `TrafficLight::Green => \"go\"`. Le programme affiche `go`.\n\n**Pourquoi pas `_ => \"go\"` ?** Ça compile aussi, mais c'est moins sûr : si un jour on ajoute une variante `Blinking`, elle tomberait **sans bruit** dans `_` et donnerait `\"go\"`. En listant chaque variante, le compilateur prévient au moindre ajout.\n\n**À retenir :** sur une enum à soi, nommer chaque variante plutôt que mettre `_`."
+      }
+    ],
+    "indices": [
+      "Combien de variantes a l'enum ? Combien de bras a le `match` ?"
+    ],
+    "correction": "`match` doit couvrir **toutes** les variantes : `Green` n'est pas traité (E0004). C'est une sécurité : ajouter une variante force à la traiter partout.\n\n```rust\nenum TrafficLight {\n    Red,\n    Orange,\n    Green,\n}\n\nfn action(light: TrafficLight) -> &'static str {\n    match light {\n        TrafficLight::Red => \"stop\",\n        TrafficLight::Orange => \"slow down\",\n        TrafficLight::Green => \"go\",\n    }\n}\n\nfn main() {\n    println!(\"{}\", action(TrafficLight::Green));\n}\n```"
+  },
+  {
+    "id": "cas-11-commande-et-donnees",
+    "titre": "Cas 11 : la commande et ses données",
+    "difficulte": 3,
+    "enonce": "Complétez `total` pour qu'il rende le prix de chaque commande.\n\n```rust\nenum Order {\n    Single(f64),\n    Bulk { unit_price: f64, quantity: u32 },\n    Free,\n}\n\nfn total(order: &Order) -> f64 {\n    match order {\n        Order::Single => 0.0,\n        Order::Bulk => 0.0,\n        Order::Free => 0.0,\n    }\n}\n```",
+    "questions": [
+      {
+        "intitule": "Ce code compile-t-il tel quel ?",
+        "type": "choix",
+        "choix": [
+          "Non : `Single` et `Bulk` portent des données, il faut les déstructurer dans le motif (E0532, E0533)",
+          "Oui, et `total` renvoie toujours `0.0`",
+          "Non : `Free` devrait s'écrire `Free()`",
+          "Non : il manque un bras `_` à la fin"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** dans un motif, on écrit une variante **avec sa forme** : `Single(…)` pour une variante tuple, `Bulk { … }` pour une variante à champs nommés. `Free` (sans donnée) s'écrit seul.\n\n**Pas à pas :** `Order::Single` seul est lu comme une variante **sans** donnée : erreur **E0532** (*expected unit struct, unit variant or constant, found tuple variant*). Pareil pour `Order::Bulk` : **E0533** (*found struct variant*). Vérifié en compilant.\n\n**Les autres réponses :** `Free` n'a pas de donnée, donc pas de parenthèses. Les trois variantes sont listées, aucun `_` n'est nécessaire.\n\n**À retenir :** variante tuple → `V(x)`, variante struct → `V { champ, … }`, variante vide → `V`."
+      },
+      {
+        "intitule": "Complète les motifs pour récupérer les données.",
+        "type": "trous",
+        "trous": "```rust\nmatch order {\n    Order::Single(___) => *price,\n    Order::Bulk { ___, ___ } => unit_price * *quantity as f64,\n    Order::Free => 0.0,\n}\n```",
+        "reponse": [
+          [
+            "price"
+          ],
+          [
+            "unit_price",
+            "quantity"
+          ],
+          [
+            "quantity",
+            "unit_price"
+          ]
+        ],
+        "refuses": [
+          [
+            "f64",
+            "unit_price",
+            "quantity"
+          ],
+          [
+            "price",
+            "prix",
+            "quantite"
+          ]
+        ],
+        "explication": "**Règle :** **déstructurer**, c'est sortir les données de la variante dans des variables, directement dans le motif.\n\n**Pas à pas :**\n\n- `Order::Single(price)` : la donnée de `Single` est rangée dans `price`.\n- `Order::Bulk { unit_price, quantity }` : on reprend les **noms des champs** (l'ordre n'a pas d'importance) ; ils deviennent des variables.\n- Les noms doivent être ceux utilisés à droite de `=>` (`price`, `unit_price`, `quantity`).\n\n**À retenir :** le motif d'un `match` fait deux choses : il **reconnaît** la variante et il **récupère** ses données."
+      },
+      {
+        "intitule": "Que renvoie `total(&Order::Bulk { unit_price: 2.5, quantity: 4 })` ?",
+        "type": "nombre",
+        "reponse": 10,
+        "explication": "**Pas à pas :** bras `Bulk` : `unit_price * *quantity as f64` = 2,5 × 4 = **10**. `quantity` est un `u32` : on le convertit en `f64` avec `as f64` pour pouvoir le multiplier par un `f64` (Rust ne mélange jamais deux types numériques tout seul). Affiché : `10`.\n\n**À retenir :** `as f64` pour convertir un entier avant un calcul avec un flottant."
+      },
+      {
+        "intitule": "Pourquoi écrit-on `*price` et `*quantity` avec une étoile ?",
+        "type": "choix",
+        "choix": [
+          "On fait le `match` sur `&Order` : les variables du motif sont des références (`&f64`, `&u32`), l'étoile lit la valeur",
+          "L'étoile multiplie la valeur par elle-même",
+          "L'étoile rend la variable modifiable",
+          "L'étoile copie l'enum entière"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** quand on fait un `match` sur une **référence** (`order: &Order`), Rust donne aux variables du motif des **références** vers les données : `price: &f64`, `quantity: &u32`.\n\n**Pas à pas :** la fonction doit rendre un `f64`, pas un `&f64` : `*price` lit la valeur pointée. Pour `*quantity as f64` : on lit le `u32`, puis on le convertit. `unit_price * …` marche sans étoile car Rust sait multiplier un `&f64` par un `f64`.\n\n**Les autres réponses :** l'étoile placée **devant** une variable = déréférencer (la multiplication, c'est entre deux valeurs). `mut` rend modifiable. Rien n'est copié en entier.\n\n**À retenir :** `match` sur `&Enum` → les données arrivent en `&T` ; `*x` pour lire la valeur."
+      }
+    ],
+    "indices": [
+      "Comment s'écrit la variante `Single` quand on la crée ? Le motif s'écrit pareil.",
+      "Pour `Bulk`, reprends les noms des champs entre accolades."
+    ],
+    "correction": "Les variantes portent des données : il faut les **déstructurer** dans le motif pour les récupérer (`Single(price)`, `Bulk { unit_price, quantity }`). Écrire `Order::Single` sans `(…)` ne compile pas.\n\n```rust\nenum Order {\n    Single(f64),\n    Bulk { unit_price: f64, quantity: u32 },\n    Free,\n}\n\nfn total(order: &Order) -> f64 {\n    match order {\n        Order::Single(price) => *price,\n        Order::Bulk { unit_price, quantity } => unit_price * *quantity as f64,\n        Order::Free => 0.0,\n    }\n}\n\nfn main() {\n    println!(\"{}\", total(&Order::Bulk { unit_price: 2.5, quantity: 4 }));\n}\n```"
+  },
+  {
+    "id": "cas-12-unwrap-de-trop",
+    "titre": "Cas 12 : le unwrap de trop",
+    "difficulte": 2,
+    "enonce": "Ça compile ? Que se passe-t-il ? Réécrivez sans `unwrap`.\n\n```rust\nfn parse_age(input: &str) -> u32 {\n    input.parse().unwrap()\n}\n\nfn main() {\n    println!(\"{}\", parse_age(\"21\"));\n    println!(\"{}\", parse_age(\"twenty\"));\n}\n```",
+    "questions": [
+      {
+        "intitule": "Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Ça compile, affiche `21`, puis panique sur `\"twenty\"` (`called Result::unwrap() on an Err value`)",
+          "Erreur de compilation : `parse` ne sait pas en quel type convertir",
+          "Ça compile et affiche `21` puis `0`",
+          "Ça compile et affiche `21` puis `twenty`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `parse()` renvoie un `Result` : `Ok(nombre)` si le texte est un nombre, `Err(…)` sinon. `unwrap()` sort la valeur d'un `Ok`… et **panique** sur un `Err`.\n\n**Pas à pas :**\n\n1. Le type de retour `u32` dit à `parse` quoi fabriquer : ça **compile**.\n2. `parse_age(\"21\")` : `Ok(21)`, `unwrap` donne 21 → affiche `21`.\n3. `parse_age(\"twenty\")` : `\"twenty\"` n'est pas un nombre → `Err(ParseIntError { kind: InvalidDigit })` → `unwrap` **panique** : `called Result::unwrap() on an Err value`.\n\n**Les autres réponses :** pas d'erreur de compilation (le type vient du retour). Rust ne remplace jamais une erreur par `0` en silence, et ne convertit pas `\"twenty\"` en nombre.\n\n**À retenir :** `unwrap()` / `expect()` = « je suis sûr que c'est `Ok` », sinon panique. À garder pour les tests."
+      },
+      {
+        "intitule": "Complète la version sans `unwrap` : la fonction rend un `Result` et l'erreur remonte.",
+        "type": "trous",
+        "trous": "```rust\nuse std::num::ParseIntError;\n\nfn parse_age(input: &str) -> ___<u32, ParseIntError> {\n    input.parse()\n}\n\nfn next_year(input: &str) -> Result<u32, ParseIntError> {\n    let age = parse_age(input)___;\n    Ok(age + 1)\n}\n```",
+        "reponse": [
+          [
+            "Result"
+          ],
+          [
+            "?"
+          ]
+        ],
+        "refuses": [
+          [
+            "Option",
+            "?"
+          ],
+          [
+            "Result",
+            ".unwrap()"
+          ]
+        ],
+        "explication": "**Règle :** une fonction qui peut échouer rend un `Result<T, E>` et laisse l'**appelant** décider. L'opérateur `?` propage l'erreur : si c'est `Err`, la fonction s'arrête et renvoie cette erreur ; si c'est `Ok(x)`, il donne `x`.\n\n**Pas à pas :**\n\n- `parse_age` rend directement le `Result` de `parse()` : plus de `unwrap`.\n- Dans `next_year`, `parse_age(input)?` : avec `\"21\"` → `age = 21` puis `Ok(22)` ; avec `\"twenty\"` → la fonction rend tout de suite l'`Err`.\n\n**Piège :** `?` ne marche que dans une fonction qui rend elle-même un `Result` (ou une `Option`) compatible.\n\n**À retenir :** `?` = « si erreur, je la renvoie à l'appelant »."
+      },
+      {
+        "intitule": "Avec ce `main`, qu'affiche le programme corrigé ?",
+        "type": "choix",
+        "choix": [
+          "`invalid age: invalid digit found in string`",
+          "`next year: 1`",
+          "Il panique, comme avant",
+          "Rien du tout"
+        ],
+        "reponse": 0,
+        "explication": "Le `main` du corrigé :\n\n```rust\nmatch next_year(\"twenty\") {\n    Ok(age) => println!(\"next year: {age}\"),\n    Err(e) => println!(\"invalid age: {e}\"),\n}\n```\n\n**Pas à pas :** `next_year(\"twenty\")` → `parse_age` rend `Err` → `?` la fait remonter → le `match` prend le bras `Err(e)`. Le message d'une `ParseIntError` est `invalid digit found in string` (vérifié en compilant).\n\n**Les autres réponses :** pas de panique : plus aucun `unwrap`. `next year: 1` supposerait un âge 0 inventé.\n\n**À retenir :** l'erreur devient une **valeur** qu'on traite avec un `match`, au lieu d'un crash."
+      }
+    ],
+    "indices": [
+      "Que renvoie `parse()` quand le texte n'est pas un nombre ?",
+      "Quel opérateur fait remonter une erreur à l'appelant ?"
+    ],
+    "correction": "Ça compile, affiche `21`, puis **panique** sur `\"twenty\"` (« called `Result::unwrap()` on an `Err` value »). La fonction doit rendre un `Result` et laisser l'appelant décider ; `?` propage l'erreur.\n\n```rust\nuse std::num::ParseIntError;\n\nfn parse_age(input: &str) -> Result<u32, ParseIntError> {\n    input.parse()\n}\n\nfn next_year(input: &str) -> Result<u32, ParseIntError> {\n    let age = parse_age(input)?;\n    Ok(age + 1)\n}\n\nfn main() {\n    match next_year(\"twenty\") {\n        Ok(age) => println!(\"next year: {age}\"),\n        Err(e) => println!(\"invalid age: {e}\"),\n    }\n}\n```"
+  },
+  {
+    "id": "cas-13-closure-qui-garde-tout",
+    "titre": "Cas 13 : la closure qui garde tout",
+    "difficulte": 2,
+    "enonce": "Ça compile ?\n\n```rust\nfn main() {\n    let names = vec![\"alice\", \"bob\"];\n    let print_names = move || println!(\"{:?}\", names);\n    print_names();\n    println!(\"{} names\", names.len());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Ça compile ?",
+        "type": "choix",
+        "choix": [
+          "Non : `move` fait prendre possession de `names` par la closure, `main` ne peut plus l'utiliser (E0382)",
+          "Oui : affiche `[\"alice\", \"bob\"]` puis `2 names`",
+          "Non : une closure ne peut pas afficher un `Vec`",
+          "Oui, mais `names` a été vidé : affiche `0 names`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** sans `move`, une closure **emprunte** ce qu'elle utilise. Avec `move`, elle en **prend possession**.\n\n**Pas à pas :**\n\n1. `move || println!(\"{:?}\", names)` : `names` (un `Vec`, pas `Copy`) est **déplacé** dans la closure.\n2. `print_names()` marche : la closure possède `names`.\n3. `names.len()` dans `main` : `names` a été donné. Erreur **E0382 : borrow of moved value: `names`**.\n\n**Les autres réponses :** « affiche puis `2 names` » serait vrai **sans** `move`. Une closure peut tout à fait afficher un `Vec`. Rust ne vide jamais une variable en douce.\n\n**À retenir :** `move` sur un `Vec` / une `String` = la variable n'est plus utilisable ensuite."
+      },
+      {
+        "intitule": "Quand `move` est-il vraiment nécessaire ?",
+        "type": "choix",
+        "choix": [
+          "Quand la closure doit vivre plus longtemps que la variable : un thread, une closure renvoyée par une fonction",
+          "Chaque fois qu'une closure lit une variable",
+          "Pour que la closure aille plus vite",
+          "Jamais : `move` est toujours une erreur"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une closure qui **emprunte** doit mourir **avant** la variable empruntée. Si elle peut vivre plus longtemps, il lui faut ses propres données : `move`.\n\n**Pas à pas :**\n\n- `thread::spawn(move || …)` : le thread peut finir après la fonction qui l'a lancé ; sans `move`, erreur E0373.\n- `fn multiplier(f: i32) -> impl Fn(i32) -> i32 { move |n| n * f }` : `f` meurt à la fin de `multiplier`, la closure doit l'emporter.\n- Ici, la closure est appelée tout de suite, dans le même `main` : un simple emprunt suffit, on **retire** `move`.\n\n**À retenir :** `move` pour un thread, un `tokio::spawn` ou une closure renvoyée. Pour garder la variable : cloner **avant** le `move`."
+      },
+      {
+        "intitule": "Sans `move`, quel nombre affiche la dernière ligne (`… names`) ?",
+        "type": "nombre",
+        "reponse": 2,
+        "explication": "**Pas à pas :** `let print_names = || println!(\"{:?}\", names);` **emprunte** `names`. Après l'appel, `names` est toujours là : `names.len()` = 2 (`\"alice\"` et `\"bob\"`). Le programme affiche `[\"alice\", \"bob\"]` puis `2 names`.\n\n**À retenir :** sans `move`, la closure emprunte et la variable reste utilisable."
+      }
+    ],
+    "indices": [
+      "Que fait le mot `move` devant une closure ?",
+      "La closure a-t-elle besoin de **posséder** `names`, ou seulement de le lire ?"
+    ],
+    "correction": "`move` fait **prendre possession** de `names` par la closure : `main` ne peut plus l'utiliser (E0382). Ici la closure n'a besoin que de lire : on retire `move` (elle emprunte). `move` sert quand la closure doit vivre plus longtemps que la variable (thread, closure renvoyée).\n\n```rust\nfn main() {\n    let names = vec![\"alice\", \"bob\"];\n    let print_names = || println!(\"{:?}\", names);\n    print_names();\n    println!(\"{} names\", names.len());\n}\n```"
+  },
+  {
+    "id": "cas-14-message-envoye",
+    "titre": "Cas 14 : le message envoyé puis relu",
+    "difficulte": 2,
+    "enonce": "Ça compile ?\n\n```rust\nuse std::sync::mpsc;\n\nfn main() {\n    let (tx, rx) = mpsc::channel();\n    let report = String::from(\"daily report\");\n    tx.send(report).unwrap();\n    println!(\"sent: {report}\");\n    println!(\"received: {}\", rx.recv().unwrap());\n}\n```",
+    "questions": [
+      {
+        "intitule": "Ça compile ?",
+        "type": "choix",
+        "choix": [
+          "Non : `send` déplace `report` dans le channel, il n'est plus utilisable ensuite (E0382)",
+          "Oui : affiche `sent: daily report` puis `received: daily report`",
+          "Non : `rx.recv()` doit forcément être appelé dans un autre thread",
+          "Oui, mais le programme reste bloqué sur `recv`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `tx.send(v)` **donne** la valeur au channel : elle appartient désormais au récepteur. C'est un **move**, comme un appel de fonction `f(v)`.\n\n**Pas à pas :**\n\n1. `tx.send(report)` : la `String` part dans le channel.\n2. `println!(\"sent: {report}\")` : `report` a été déplacé. Erreur **E0382 : borrow of moved value: `report`**.\n\n**Les autres réponses :** « ça affiche les deux lignes » serait vrai sans la ligne fautive. Un channel marche très bien dans un seul thread : le message est déjà dans la file quand on appelle `recv`, donc `recv` ne bloque pas.\n\n**À retenir :** `send` = move. Après `tx.send(x)`, `x` n'est plus à toi."
+      },
+      {
+        "intitule": "Quelle modification corrige le programme ?",
+        "type": "choix",
+        "choix": [
+          "Afficher `report` **avant** `tx.send(report)`",
+          "Déclarer `let mut report`",
+          "Écrire `println!(\"sent: {}\", &report)` à la même place",
+          "Remplacer `tx.send(report)` par `rx.send(report)`"
+        ],
+        "reponse": 0,
+        "explication": "**Pas à pas :** si on affiche **avant** l'envoi, `report` est encore à nous au moment du `println!` ; ensuite on le donne au channel.\n\n```rust\nprintln!(\"sending: {report}\");\ntx.send(report).unwrap();\nprintln!(\"received: {}\", rx.recv().unwrap());\n```\n\nAutre solution : envoyer une copie, `tx.send(report.clone())`.\n\n**Les autres réponses :** `mut` ne change rien à la propriété. `&report` après le `send` emprunte une valeur déjà déplacée : même erreur. `rx` est le **récepteur**, il n'a pas de `send`.\n\n**À retenir :** utiliser la valeur avant de l'envoyer, ou envoyer un `clone()`."
+      }
+    ],
+    "indices": [
+      "Après `tx.send(report)`, à qui appartient la chaîne ?"
+    ],
+    "correction": "`send` **déplace** la valeur dans le channel : elle appartient désormais au récepteur (E0382). Afficher avant d'envoyer, ou envoyer un clone.\n\n```rust\nuse std::sync::mpsc;\n\nfn main() {\n    let (tx, rx) = mpsc::channel();\n    let report = String::from(\"daily report\");\n    println!(\"sending: {report}\");\n    tx.send(report).unwrap();\n    println!(\"received: {}\", rx.recv().unwrap());\n}\n```"
+  },
+  {
+    "id": "cas-15-receptionniste",
+    "titre": "Cas 15 : le réceptionniste qui attend pour toujours",
+    "difficulte": 3,
+    "enonce": "Qu'affiche ce programme ? Se termine-t-il ?\n\n```rust\nuse std::sync::mpsc;\nuse std::thread;\n\nfn main() {\n    let (tx, rx) = mpsc::channel();\n    for id in 0..3 {\n        let tx = tx.clone();\n        thread::spawn(move || tx.send(id).unwrap());\n    }\n    for message in rx {\n        println!(\"received {message}\");\n    }\n    println!(\"done\");\n}\n```",
+    "questions": [
+      {
+        "intitule": "Qu'affiche ce programme ?",
+        "type": "choix",
+        "choix": [
+          "Les trois `received` (dans un ordre quelconque), puis il reste bloqué : `done` ne s'affiche jamais",
+          "`received 0`, `received 1`, `received 2` dans cet ordre, puis `done`",
+          "Rien : le programme se termine tout de suite",
+          "Erreur de compilation : `tx` est déplacé plusieurs fois dans la boucle"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `for message in rx` lit les messages **jusqu'à la fermeture** du channel. Le channel se ferme quand **tous** les émetteurs (`tx` et ses clones) sont détruits.\n\n**Pas à pas :**\n\n1. Chaque tour crée un **clone** `tx`, déplacé dans un thread qui envoie `id` puis se termine : ce clone est détruit.\n2. Les trois messages arrivent : trois lignes `received …`, dans l'ordre où les threads ont fini (**quelconque**).\n3. Mais le `tx` **d'origine** vit toujours dans `main` : le channel n'est jamais fermé, le `for` attend un 4e message… **pour toujours**. `done` ne s'affiche jamais (vérifié : le programme ne se termine pas).\n\n**Les autres réponses :** l'ordre n'est pas garanti avec des threads. Ça compile : chaque tour déplace un **nouveau** clone, pas `tx` lui-même.\n\n**À retenir :** programme bloqué sur un `for v in rx` ? Un `tx` vit encore quelque part."
+      },
+      {
+        "intitule": "Quelle instruction ajouter juste avant `for message in rx` pour que `done` s'affiche ?",
+        "type": "texte",
+        "reponse": [
+          "drop(tx)",
+          "drop(tx);",
+          "std::mem::drop(tx)",
+          "std::mem::drop(tx);"
+        ],
+        "refuses": [
+          "drop(rx)",
+          "tx.close()"
+        ],
+        "explication": "**Règle :** `drop(tx)` détruit tout de suite l'émetteur d'origine.\n\n**Pas à pas :** après `drop(tx)`, il ne reste que les trois clones des threads. Chacun est détruit à la fin de son thread : quand le dernier disparaît, le channel se ferme, le `for` s'arrête et `done` s'affiche enfin.\n\n**Pièges :** `drop(rx)` détruirait le **récepteur** : les `send` échoueraient et les `unwrap` des threads paniqueraient. `tx.close()` n'existe pas.\n\n**À retenir :** plusieurs producteurs = un `tx.clone()` par thread, puis `drop(tx)` sur l'original."
+      },
+      {
+        "intitule": "Combien de lignes `received …` le programme affiche-t-il (avec ou sans la correction) ?",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Pas à pas :** `0..3` = 0, 1, 2 (3 exclu) : **3** threads, donc **3** messages et 3 lignes `received`. Le blocage arrive **après**, en attendant un message qui ne viendra jamais.\n\n**Piège :** `0..3` n'inclut pas 3 ; il faudrait `0..=3` pour 4 tours.\n\n**À retenir :** `a..b` exclut `b`, `a..=b` l'inclut."
+      }
+    ],
+    "indices": [
+      "Quand une boucle `for` sur un `rx` s'arrête-t-elle ?",
+      "Combien d'émetteurs existent : les 3 clones… et qui d'autre ?"
+    ],
+    "correction": "Il affiche les trois `received` (dans un ordre quelconque), puis **reste bloqué** : `done` ne s'affiche jamais. `for message in rx` ne s'arrête que quand **tous** les émetteurs sont détruits ; les trois clones le sont à la fin de leur thread, mais le `tx` d'origine vit toujours dans `main`.\n\n```rust\nuse std::sync::mpsc;\nuse std::thread;\n\nfn main() {\n    let (tx, rx) = mpsc::channel();\n    for id in 0..3 {\n        let tx = tx.clone();\n        thread::spawn(move || tx.send(id).unwrap());\n    }\n    drop(tx);\n    for message in rx {\n        println!(\"received {message}\");\n    }\n    println!(\"done\");\n}\n```"
+  }
+]
