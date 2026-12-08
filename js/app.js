@@ -1,5 +1,6 @@
 import { chargerCatalogue } from './catalogue.js';
 import { afficherExerciceCode } from './code/exercice.js';
+import { installerCopieFormules } from './copie-formules.js';
 import { abandonner, demarrer, etatChrono, formaterDuree, mettreEnPause, tempsEcoule, terminer } from './chrono.js';
 import { aDesExercicesDeCode, avecChrono, avecFormules, avecSections } from './domaines.js';
 import { afficherExerciceMaths } from './maths/exercice.js';
@@ -411,6 +412,7 @@ document.querySelector('.disposition').addEventListener('transitionend', (evenem
 
 appliquerMenuRange();
 
+installerCopieFormules();
 window.addEventListener('hashchange', afficherRoute);
 stockage.surErreurEcriture(() => notifier(MESSAGE_STOCKAGE_PLEIN, { duree: 0 }));
 
