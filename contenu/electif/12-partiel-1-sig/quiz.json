@@ -1,0 +1,167 @@
+[
+  {
+    "question": "Un modèle d'élévation (l'altitude en chaque point) est une donnée…",
+    "choix": [
+      "raster",
+      "vecteur de type ligne",
+      "vecteur de type point",
+      "attributaire"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** un **raster** est une grille de **pixels** et chaque pixel porte une valeur : couleur, altitude, température… La fiche cite le modèle d'élévation comme exemple de raster.\n\n**Pas à pas :** l'altitude est donnée pour chaque cellule de la grille : c'est un raster.\n\n**Les autres réponses :** un vecteur décrit des objets (point, ligne, polygone) ; « attributaire » désigne la table d'une couche vecteur.\n\n**À retenir :** une valeur par pixel = raster."
+  },
+  {
+    "question": "Dans une table attributaire, à quoi correspond une **ligne** ?",
+    "choix": [
+      "À une entité (un objet de la couche)",
+      "À un champ",
+      "À un pixel",
+      "À une couche entière"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** dans la table attributaire, **une ligne = une entité**, **une colonne = un champ**.\n\n**Pas à pas :** dans la couche des communes, la ligne « Grenoble » décrit l'entité Grenoble.\n\n**Les autres réponses :** le champ est la colonne ; le pixel appartient au raster ; une couche entière est toute la table.\n\n**À retenir :** ligne = entité, colonne = champ."
+  },
+  {
+    "question": "Quel format est **ancien**, fait de **plusieurs fichiers** et ne contient **qu'une seule couche** ?",
+    "choix": [
+      "`.shp` (Shapefile)",
+      "`.gpkg` (GeoPackage)",
+      "`.geojson`",
+      "`.tif` (GeoTIFF)"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** le **Shapefile** est un format vecteur ancien et très répandu, composé de **plusieurs fichiers**, avec **une seule couche**.\n\n**Les autres réponses :** le GeoPackage est moderne, un seul fichier, plusieurs couches ; le `.geojson` est un format texte pour le web ; le `.tif` est un raster.\n\n**À retenir :** `.shp` = plusieurs fichiers, une couche."
+  },
+  {
+    "question": "Pourquoi utilise-t-on le Lambert 93 pour mesurer une distance en France ?",
+    "choix": [
+      "Parce qu'il est en mètres",
+      "Parce qu'il est en degrés",
+      "Parce que c'est le système des GPS",
+      "Parce qu'il modifie les fichiers d'origine"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** le **Lambert 93** est la projection officielle de la France métropolitaine, en **mètres**, faite pour mesurer distances et surfaces.\n\n**Les autres réponses :** les degrés et les GPS, c'est le WGS84 ; une projection ne modifie pas les fichiers (et la projection à la volée non plus).\n\n**À retenir :** mesurer = Lambert 93 = mètres."
+  },
+  {
+    "question": "Sans activer le **mode édition**, que peut-on faire avec une couche ?",
+    "choix": [
+      "Seulement consulter les données",
+      "Modifier les attributs",
+      "Supprimer des entités",
+      "Ajouter des entités"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** le **mode édition** permet de modifier, d'ajouter ou de supprimer des entités et leurs attributs. **Sans ce mode, on peut seulement consulter** les données.\n\n**Les autres réponses :** modifier, supprimer et ajouter demandent toutes le mode édition.\n\n**À retenir :** pas de mode édition = lecture seule."
+  },
+  {
+    "question": "Quel plugin exporte un projet QGIS en carte web avec Leaflet ou OpenLayers ?",
+    "choix": [
+      "qgis2web",
+      "QuickOSM",
+      "QuickMapServices",
+      "DB Manager"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** **qgis2web** exporte un projet en **carte interactive pour le web** (Leaflet ou OpenLayers).\n\n**Les autres réponses :** QuickOSM télécharge des données OSM ; QuickMapServices ajoute des fonds de carte ; DB Manager sert à interroger une base de données.\n\n**À retenir :** qgis**2web** = vers le web."
+  },
+  {
+    "question": "Une symbologie **graduée** s'utilise sur un champ…",
+    "choix": [
+      "numérique",
+      "texte",
+      "date uniquement",
+      "de géométrie"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** la symbologie **graduée** fait des **classes de valeurs** (du clair au foncé) : elle demande un champ **numérique**, comme la population. La **catégorisée** (une couleur par catégorie) s'utilise sur un champ **texte**.\n\n**Les autres réponses :** un texte se catégorise ; la fiche ne cite pas la date pour la graduée ; la géométrie n'est pas un champ de la table.\n\n**À retenir :** nombre = graduée, texte = catégorisée."
+  },
+  {
+    "question": "Dans une mise en page, à quoi sert l'**échelle** ?",
+    "choix": [
+      "À donner le rapport entre une distance sur la carte et la distance réelle",
+      "À expliquer les symboles",
+      "À indiquer le Nord",
+      "À donner le titre de la carte"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** l'**échelle** est le rapport entre la distance sur la carte et la distance réelle. La **légende** explique les symboles, la **flèche du Nord** donne l'orientation.\n\n**Les autres réponses :** expliquer les symboles = légende ; le Nord = flèche du Nord ; le titre est un élément à part.\n\n**À retenir :** échelle = carte ↔ réalité."
+  },
+  {
+    "question": "« Les bâtiments situés à l'intérieur d'une zone à risque » : quel outil ?",
+    "choix": [
+      "La sélection par localisation",
+      "La sélection par attributs",
+      "La jointure attributaire",
+      "Le filtre sur une colonne"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** la **sélection par localisation** sélectionne selon la **position** des entités par rapport à une autre couche.\n\n**Pas à pas :** « à l'intérieur de la zone » n'est écrit dans aucune colonne : il faut comparer les géométries.\n\n**Les autres réponses :** la sélection par attributs et le filtre lisent une colonne ; la jointure attributaire relie deux tables par un champ commun.\n\n**À retenir :** une question de position = sélection par localisation."
+  },
+  {
+    "question": "Quelle est la différence entre une jointure **attributaire** et une jointure **spatiale** ?",
+    "choix": [
+      "L'attributaire utilise un champ commun ; la spatiale utilise la position, sans champ commun",
+      "L'attributaire utilise la position ; la spatiale un champ commun",
+      "Les deux utilisent un champ commun",
+      "La spatiale ne marche qu'avec des rasters"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** la **jointure attributaire** relie deux tables grâce à un **champ commun** (le code INSEE) ; la **jointure spatiale** relie deux couches selon leur **position**, sans champ commun (dans quelle commune se trouve chaque magasin).\n\n**Les autres réponses :** la deuxième inverse les deux ; la troisième oublie la jointure spatiale ; les jointures se font entre couches vecteur.\n\n**À retenir :** champ commun = attributaire ; position = spatiale."
+  },
+  {
+    "question": "Que fait le **géocodage** ?",
+    "choix": [
+      "Il transforme une adresse postale en coordonnées géographiques (un point)",
+      "Il transforme un raster en vecteur",
+      "Il change le système de coordonnées d'une couche",
+      "Il calcule le plus court chemin"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** le **géocodage** transforme une **adresse postale** en **coordonnées géographiques** (un point sur la carte). En France, on s'appuie sur la **BAN** (Base Adresse Nationale).\n\n**Les autres réponses :** passer de raster à vecteur s'appelle vectoriser ; changer de système, c'est reprojeter ; le plus court chemin est un calcul sur le réseau.\n\n**À retenir :** adresse → point = géocodage (BAN)."
+  },
+  {
+    "question": "Dans une requête SQL, à quoi sert `GROUP BY` ?",
+    "choix": [
+      "À regrouper les lignes qui ont la même valeur",
+      "À trier les résultats",
+      "À garder les lignes qui respectent une condition",
+      "À choisir la table interrogée"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** `GROUP BY` **regroupe** les lignes qui ont la même valeur ; on l'utilise avec `COUNT()`, `SUM()`, `AVG()` ou `MAX()` pour calculer par groupe.\n\n**Les autres réponses :** trier = `ORDER BY` ; garder selon une condition = `WHERE` ; choisir la table = `FROM`.\n\n**À retenir :** GROUP BY regroupe, ORDER BY trie, WHERE filtre, FROM choisit la table."
+  },
+  {
+    "question": "Quel flux permet d'**analyser et de modifier** les objets venus d'un serveur ?",
+    "choix": [
+      "WFS (Web Feature Service)",
+      "WMS (Web Map Service)",
+      "QuickMapServices",
+      "Un fond satellite"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** le **WFS** renvoie les **données brutes** (géométries et attributs) : on peut les analyser et les modifier. Le **WMS** renvoie une **image** déjà stylisée.\n\n**Les autres réponses :** WMS, QuickMapServices et un fond satellite donnent tous des images.\n\n**À retenir :** WFS = objets ; WMS = image."
+  },
+  {
+    "question": "En France, que sont les sites **SEVESO** par rapport aux ICPE ?",
+    "choix": [
+      "Les ICPE les plus dangereuses",
+      "Les ICPE les moins dangereuses",
+      "Des sites qui ne sont jamais des ICPE",
+      "Toutes les ICPE"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** **SEVESO** est une directive européenne sur les établissements à risque d'accident industriel majeur (seuil haut ou seuil bas). En France, ce sont **les ICPE les plus dangereuses**.\n\n**Les autres réponses :** ce sont les plus dangereuses, pas les moins ; un site SEVESO est toujours une ICPE ; toutes les ICPE ne sont pas SEVESO (une station-service, par exemple).\n\n**À retenir :** SEVESO ⊂ ICPE."
+  },
+  {
+    "question": "Qui produit la **BD TOPO** ?",
+    "choix": [
+      "L'IGN",
+      "Les bénévoles d'OpenStreetMap",
+      "La société Esri",
+      "Géorisques"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** la **BD TOPO** est la base topographique **officielle et détaillée** produite par l'**IGN** (bâtiments, routes, hydrographie…).\n\n**Les autres réponses :** les bénévoles alimentent OSM ; Esri fait ArcGIS ; Géorisques est le portail des risques.\n\n**À retenir :** BD TOPO = IGN, officiel."
+  }
+]
