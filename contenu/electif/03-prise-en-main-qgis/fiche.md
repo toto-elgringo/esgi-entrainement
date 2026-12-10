@@ -7,13 +7,19 @@
 - **Clé d'API** : mot de passe demandé par certains services de cartes (souvent après inscription, parfois payant).
 - **Zone tampon** (*buffer*) : zone autour d'un objet jusqu'à une distance donnée, dans **l'unité de la couche**.
 - **Projet `.qgz`** : garde les couches, leur ordre, leurs styles et le **chemin** des données, **pas les données**.
+- **Mode édition** : permet de **modifier, ajouter, supprimer** des entités et leurs attributs ; sans lui, on consulte seulement.
+- **Bibliothèque de styles** (gestionnaire de styles) : enregistre symboles, couleurs, étiquettes pour les **réutiliser dans d'autres projets**.
+- **Console Python** : scripts pour **automatiser** des traitements et manipuler les couches.
 
 ## Menus et outils
 
 | Action | Où |
 |---|---|
 | Installer QGIS | qgis.org/download |
-| Installer une extension | **Extensions > Installer/Gérer les extensions** (onglet « Toutes ») |
+| Installer une extension | **Extensions > Installer/Gérer les extensions** (dépôt officiel de plugins, onglet « Toutes ») |
+| Mode édition | clic droit sur la couche > **Basculer en mode édition** (crayon), puis enregistrer |
+| Bibliothèque de styles | **Préférences > Gestionnaire de styles** |
+| Console Python | **Extensions > Console Python** |
 | Table d'attributs | clic droit sur la couche > **Ouvrir la table d'attributs** (trier, sélectionner, filtrer, calculer) |
 | Couleurs | clic droit sur la couche > **Propriétés > Symbologie** (même couleur ou par catégorie d'un champ) |
 | Système du projet | en bas à droite |
@@ -21,7 +27,8 @@
 | Extension | Usage | Résultat |
 |---|---|---|
 | **QuickMapServices** | ajouter un fond de carte (dont OpenStreetMap) | une **image** pour se repérer |
-| **QuickOSM** | télécharger des données OSM (restaurants, gares…) | une vraie **couche** d'objets avec attributs |
+| **QuickOSM** | télécharger des données OSM par clé / valeur (`amenity=pharmacy`) | une vraie **couche** d'objets avec attributs |
+| **qgis2web** | exporter le projet en carte web (Leaflet ou OpenLayers) | une page web à ouvrir dans un navigateur |
 
 ## Systèmes de coordonnées
 
@@ -58,3 +65,4 @@ Variable qui augmente : **dégradé d'une seule teinte**.
 - Ne jamais supprimer le `.prj`.
 - Renommer ou recolorer n'allège pas une couche ; redémarrer ne corrige pas un mauvais système.
 - Couleur inattendue (bleu pour un cimetière, rose pour l'eau) = lecteur trompé.
+- Copier / Coller le style = sur le moment ; bibliothèque de styles = enregistré pour d'autres projets.

@@ -1,0 +1,268 @@
+[
+  {
+    "id": "icpe-et-seveso",
+    "titre": "ICPE ou SEVESO ?",
+    "difficulte": 1,
+    "enonce": "Le contexte du TP : les ICPE et les deux niveaux SEVESO. Dans la base, `seveso = 1` correspond à « Seuil haut » et `seveso = 2` à « Seuil bas ».",
+    "questions": [
+      {
+        "intitule": "Une station-service est une ICPE, mais elle n'est pas SEVESO. Quelle phrase est juste ?",
+        "type": "choix",
+        "choix": [
+          "Toutes les SEVESO sont des ICPE, mais toutes les ICPE ne sont pas SEVESO",
+          "Toutes les ICPE sont des SEVESO",
+          "Une SEVESO n'est jamais une ICPE",
+          "ICPE et SEVESO veulent dire la même chose"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** les **ICPE** sont toutes les installations à risque surveillées ; les **SEVESO** sont **les plus dangereuses** d'entre elles (en France, les ICPE les plus dangereuses).\n\n**Pas à pas :**\n\n1. La station-service est une ICPE (risque d'incendie, de pollution).\n2. Elle n'est pas SEVESO : elle n'a pas assez de substances dangereuses.\n3. Donc il existe des ICPE non SEVESO, alors que toute SEVESO est une ICPE.\n\n**Les autres réponses :** « toutes les ICPE sont SEVESO » est contredit par la station-service ; une SEVESO est toujours une ICPE ; les deux mots ne veulent pas dire la même chose, SEVESO est un sous-groupe.\n\n**À retenir :** SEVESO ⊂ ICPE."
+      },
+      {
+        "intitule": "D'où vient le nom SEVESO ?",
+        "type": "choix",
+        "choix": [
+          "D'une catastrophe industrielle à Seveso, en Italie, en 1976",
+          "Du nom d'un ministre français",
+          "D'un sigle de l'IGN",
+          "D'une marque de logiciel"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** les installations SEVESO portent le nom de la **catastrophe industrielle de Seveso** (Italie, **1976**). La directive européenne SEVESO, née après cet accident, encadre les sites qui stockent ou utilisent des substances dangereuses.\n\n**Les autres réponses :** ce n'est ni un ministre, ni un sigle de l'IGN, ni un logiciel.\n\n**À retenir :** SEVESO = ville italienne, accident de 1976, directive européenne."
+      },
+      {
+        "intitule": "La requête de l'étape 3 donne : `0` → 480 000, `1` → 650, `2` → 550. Combien y a-t-il d'installations SEVESO en tout ?",
+        "type": "nombre",
+        "reponse": 1200,
+        "refuses": ["481200", "650"],
+        "explication": "**Règle :** les SEVESO sont les codes **1** (seuil haut) et **2** (seuil bas). Le checkpoint du TP demande d'additionner les deux.\n\n**Pas à pas :**\n\n1. Seuil haut (1) : 650.\n2. Seuil bas (2) : 550.\n3. Total : 650 + 550 = **1 200**.\n\n**Erreurs fréquentes :** ajouter les 480 000 du code 0 (des ICPE non SEVESO) ; ne prendre que le seuil haut.\n\n**À retenir :** SEVESO = seuil haut + seuil bas."
+      }
+    ],
+    "indices": [
+      "SEVESO est un sous-groupe des ICPE.",
+      "Seuls les codes 1 et 2 sont SEVESO."
+    ],
+    "correction": "Toute SEVESO est une ICPE, l'inverse est faux. Le nom vient de l'accident de **Seveso** (Italie, 1976). Total : 650 + 550 = **1 200**."
+  },
+  {
+    "id": "lire-une-requete",
+    "titre": "Lire une requête GROUP BY",
+    "difficulte": 2,
+    "enonce": "La table `installations` contient 6 lignes :\n\n| departement | lib_regime |\n|---|---|\n| 75 | Autorisation |\n| 75 | Déclaration |\n| 13 | Autorisation |\n| 13 | Autorisation |\n| 13 | Déclaration |\n| 69 | Déclaration |\n\nOn lance la requête de la fiche de révision :\n\n```sql\nSELECT departement, COUNT(*)\nFROM installations\nWHERE lib_regime = 'Autorisation'\nGROUP BY departement;\n```",
+    "questions": [
+      {
+        "intitule": "Combien de lignes reste-t-il après le `WHERE` (avant le regroupement) ?",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Règle :** `WHERE` garde seulement les lignes qui respectent la condition, ici `lib_regime = 'Autorisation'`.\n\n**Pas à pas :** on teste chaque ligne.\n\n| Ligne | lib_regime | Gardée ? |\n|---|---|---|\n| 75 | Autorisation | oui |\n| 75 | Déclaration | non |\n| 13 | Autorisation | oui |\n| 13 | Autorisation | oui |\n| 13 | Déclaration | non |\n| 69 | Déclaration | non |\n\nIl reste **3** lignes.\n\n**À retenir :** WHERE filtre ligne par ligne, avant tout regroupement."
+      },
+      {
+        "intitule": "Combien de lignes le résultat final contient-il ?",
+        "type": "nombre",
+        "reponse": 2,
+        "explication": "**Règle :** `GROUP BY departement` fait **un groupe par valeur** de `departement` parmi les lignes restantes ; le résultat a une ligne par groupe.\n\n**Pas à pas :**\n\n1. Lignes restantes : 75, 13, 13.\n2. Valeurs différentes : 75 et 13.\n3. Résultat : **2** lignes.\n\n**Erreur fréquente :** compter le 69 avec 0. Il a été éliminé par le `WHERE` (il n'a qu'une Déclaration) : il n'apparaît pas du tout.\n\n**À retenir :** une ligne par groupe, et seulement pour les valeurs qui ont passé le WHERE."
+      },
+      {
+        "intitule": "Quelle valeur de `COUNT(*)` affiche la ligne du département 13 ?",
+        "type": "nombre",
+        "reponse": 2,
+        "refuses": ["3"],
+        "explication": "**Règle :** `COUNT(*)` compte les lignes **du groupe**, après le `WHERE`.\n\n**Pas à pas :** le 13 a 3 lignes dans la table, mais une est une Déclaration, jetée par le `WHERE`. Il reste 2 lignes « Autorisation » : `COUNT(*)` = **2**.\n\n**Erreur fréquente :** répondre 3 en comptant toutes les lignes du 13 dans la table.\n\n**À retenir :** COUNT compte ce qui reste après le WHERE."
+      },
+      {
+        "intitule": "Quelle ligne ajoutes-tu à la fin de la requête pour trier les départements du plus grand nombre au plus petit ?",
+        "type": "choix",
+        "choix": [
+          "`ORDER BY COUNT(*) DESC`",
+          "`ORDER BY COUNT(*) ASC`",
+          "`GROUP BY COUNT(*)`",
+          "`LIMIT DESC`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `ORDER BY` trie le résultat ; `ASC` du plus petit au plus grand (par défaut), `DESC` du plus grand au plus petit.\n\n**Pas à pas :** on veut le plus grand nombre en premier : on trie sur le comptage, en **décroissant** : `ORDER BY COUNT(*) DESC`. Le 13 (2) passe avant le 75 (1).\n\n**Les autres réponses :** `ASC` met le plus petit en premier ; `GROUP BY` regroupe, il ne trie pas ; `LIMIT` limite le nombre de lignes, il n'a pas de sens.\n\n**À retenir :** du plus grand au plus petit = ORDER BY … DESC."
+      }
+    ],
+    "indices": [
+      "SQL applique d'abord FROM, puis WHERE, puis GROUP BY, puis SELECT.",
+      "Le 69 n'a aucune ligne « Autorisation »."
+    ],
+    "correction": "Après le WHERE : **3** lignes (75, 13, 13). Résultat : **2** lignes, 75 → 1 et 13 → **2**. Tri décroissant : `ORDER BY COUNT(*) DESC`."
+  },
+  {
+    "id": "requetes-du-departement",
+    "titre": "Les requêtes des étapes 4 à 6",
+    "difficulte": 2,
+    "enonce": "Tu travailles sur les Bouches-du-Rhône (département 13). Colonnes utiles de `installationsclassees` : `nom_ets`, `commune`, `num_dep` (texte), `seveso` (nombre : 1 = seuil haut, 2 = seuil bas), `lib_seveso`, `lib_regime`.",
+    "questions": [
+      {
+        "intitule": "Complète la requête qui compte les installations du département.",
+        "type": "trous",
+        "trous": "```sql\nSELECT ___(*) AS nombre_installations\nFROM installationsclassees\n___ num_dep = '___';\n```",
+        "reponse": [["COUNT"], ["WHERE"], ["13"]],
+        "explication": "**Règle :** `COUNT(*)` compte les lignes ; `WHERE` garde celles qui respectent la condition ; un texte s'écrit entre apostrophes.\n\n**Pas à pas :**\n\n1. On veut un **nombre** de lignes : `COUNT(*)`, renommé `nombre_installations` avec `AS`.\n2. On ne garde que le département : `WHERE num_dep = '13'`.\n3. `num_dep` est un texte, d'où les apostrophes déjà présentes autour de 13.\n\n**Erreur fréquente :** écrire `SUM(*)` : SUM additionne les valeurs d'une colonne, il ne compte pas les lignes.\n\n**À retenir :** compter = COUNT(*) ; filtrer = WHERE."
+      },
+      {
+        "intitule": "Complète la requête qui garde seulement les SEVESO du département, seuil haut en premier.",
+        "type": "trous",
+        "trous": "```sql\nSELECT nom_ets, commune, lib_seveso, lib_regime\nFROM installationsclassees\nWHERE num_dep = '13'\n___ seveso ___ (1, 2)\nORDER BY seveso ___;\n```",
+        "reponse": [["AND"], ["IN"], ["ASC"]],
+        "explication": "**Règle :** `AND` exige les deux conditions ; `IN (1, 2)` veut dire « 1 ou 2 » ; `ASC` trie du plus petit au plus grand.\n\n**Pas à pas :**\n\n1. Être dans le 13 **et** être SEVESO : `AND`.\n2. SEVESO = code 1 ou 2 : `seveso IN (1, 2)`.\n3. Seuil haut (1) avant seuil bas (2) : tri croissant, `ORDER BY seveso ASC`.\n\n**Erreurs fréquentes :** `OR` à la place de `AND` (on aurait toutes les installations du 13 **plus** toutes les SEVESO de France) ; `DESC`, qui mettrait le seuil bas en premier.\n\n**À retenir :** AND = les deux ; IN = dans la liste ; ASC = 1 avant 2."
+      },
+      {
+        "intitule": "Pour voir ce résultat sur la carte, quelle case coches-tu dans la fenêtre SQL ?",
+        "type": "choix",
+        "choix": [
+          "Charger comme nouvelle couche (avec la colonne de géométrie GEOMETRY)",
+          "Exporter en PNG",
+          "Ajouter un groupe",
+          "Copier le style"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le résultat d'une requête s'affiche d'abord comme un tableau. Pour le voir sur la carte : **Exécuter > cocher « Charger comme nouvelle couche » > Colonne de géométrie : `GEOMETRY` > Nom de la couche > Charger**.\n\n**Pas à pas :** la requête renvoie des lignes avec une colonne `GEOMETRY` (la position de chaque installation) ; on dit à QGIS que c'est elle qui porte les formes et on nomme la couche `installations_seveso`.\n\n**Les autres réponses :** exporter en PNG fait une image ; un groupe range des couches existantes ; copier le style ne crée pas de couche.\n\n**À retenir :** requête → carte = Charger comme nouvelle couche + colonne de géométrie."
+      }
+    ],
+    "indices": [
+      "Un département est un texte, un code SEVESO un nombre.",
+      "Seuil haut = 1 : il doit sortir en premier."
+    ],
+    "correction": "`SELECT COUNT(*) AS nombre_installations FROM installationsclassees WHERE num_dep = '13';` puis `WHERE num_dep = '13' AND seveso IN (1, 2) ORDER BY seveso ASC;`, chargée avec **Charger comme nouvelle couche** (géométrie `GEOMETRY`)."
+  },
+  {
+    "id": "tampons-en-sql",
+    "titre": "Des tampons de 1 km en SQL",
+    "difficulte": 2,
+    "enonce": "Étape 7 du TP. Les données sont en Lambert 93 (mètres).\n\n```sql\nSELECT nom_ets, commune, lib_seveso,\n       ST_Buffer(GEOMETRY, 1000) AS zone_risque\nFROM installationsclassees\nWHERE num_dep = '75'\nAND seveso IN (1, 2);\n```",
+    "questions": [
+      {
+        "intitule": "Quel nom de fonction SpatiaLite crée le tampon ?",
+        "type": "texte",
+        "reponse": ["ST_Buffer", "ST_Buffer()"],
+        "explication": "**Règle :** `ST_Buffer(géométrie, distance)` crée une zone tampon autour de chaque géométrie. Les fonctions spatiales commencent par `ST_` (ST_Buffer, ST_Distance…).\n\n**Pas à pas :** `ST_Buffer(GEOMETRY, 1000)` : autour de la position de chaque installation, un disque de 1 000 m.\n\n**Erreur fréquente :** confondre avec `ST_Distance`, qui **mesure** une distance entre deux géométries sans rien dessiner.\n\n**À retenir :** tampon en SQL = ST_Buffer."
+      },
+      {
+        "intitule": "Pour des zones de 2,5 km au lieu de 1 km, quel nombre mets-tu dans `ST_Buffer` ?",
+        "type": "nombre",
+        "reponse": 2500,
+        "refuses": ["2.5"],
+        "explication": "**Règle :** la distance de `ST_Buffer` est dans l'unité du système de coordonnées. En Lambert 93, c'est le **mètre**.\n\n**Pas à pas :** 2,5 km = 2,5 × 1 000 = **2500** m.\n\n**Erreur fréquente :** écrire 2.5, ce qui ferait des tampons de 2,5 **mètres**.\n\n**À retenir :** en Lambert 93, km × 1 000."
+      },
+      {
+        "intitule": "En chargeant le résultat comme nouvelle couche, quelle colonne de géométrie choisis-tu ?",
+        "type": "texte",
+        "reponse": ["zone_risque"],
+        "refuses": ["GEOMETRY"],
+        "explication": "**Règle :** la colonne de géométrie est celle qui contient les **formes** à dessiner. `AS zone_risque` donne ce nom à la colonne des tampons.\n\n**Pas à pas :** le `SELECT` renvoie `nom_ets`, `commune`, `lib_seveso` et `zone_risque`. La colonne `GEOMETRY` d'origine n'est même pas dans le résultat. Seule `zone_risque` contient des formes : on la choisit, et on nomme la couche `zones_risque_seveso`.\n\n**Erreur fréquente :** choisir `GEOMETRY` par habitude (c'était la bonne réponse à l'étape 5, pas ici).\n\n**À retenir :** colonne de géométrie = le nom donné par AS à ST_Buffer."
+      },
+      {
+        "intitule": "Ton département n'a aucune SEVESO (0 ligne). Que propose le TP ?",
+        "type": "choix",
+        "choix": [
+          "Prendre toutes les installations soumises à Autorisation : `lib_regime = 'Autorisation'`",
+          "Prendre un tampon de 0 m",
+          "Supprimer la condition sur le département",
+          "Recommencer avec `seveso IN (3, 4)`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le TP donne une requête de secours : à la place de `seveso IN (1, 2)`, on garde les installations soumises à **Autorisation** (plus surveillées que les simples Déclarations), même si elles ne sont pas SEVESO.\n\n**Pas à pas :** `WHERE num_dep = '75' AND lib_regime = 'Autorisation'`, avec le même `ST_Buffer(GEOMETRY, 1000) AS zone_risque`.\n\n**Les autres réponses :** un tampon de 0 m ne crée aucune zone ; retirer le département changerait de zone d'étude (toute la France) ; les codes 3 et 4 n'existent pas dans la consigne.\n\n**À retenir :** pas de SEVESO → installations à Autorisation."
+      }
+    ],
+    "indices": [
+      "Les fonctions spatiales commencent par ST_.",
+      "AS donne un nom à la colonne calculée."
+    ],
+    "correction": "**ST_Buffer**, distance **2500** pour 2,5 km, colonne de géométrie **zone_risque**, et en secours `lib_regime = 'Autorisation'`."
+  },
+  {
+    "id": "batiments-en-zone-a-risque",
+    "titre": "Les bâtiments en zone à risque",
+    "difficulte": 2,
+    "enonce": "Étapes 8 à 10 du TP : colorer les zones, sélectionner les bâtiments qui touchent une zone à risque, puis compter ces bâtiments par commune.",
+    "questions": [
+      {
+        "intitule": "Pour colorer `zones_risque_seveso` selon `lib_seveso` (« Seuil haut », « Seuil bas »), quelle symbologie prends-tu ?",
+        "type": "choix",
+        "choix": [
+          "Catégorisée",
+          "Graduée",
+          "Marqueur SVG",
+          "Étiquettes"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un champ **texte** se colore en **catégorisé** (une couleur par valeur) ; un champ **numérique** en **gradué**.\n\n**Pas à pas :** `lib_seveso` contient du texte : deux catégories, seuil haut en rouge foncé, seuil bas en orange, transparence de 30 à 40 % pour voir dessous.\n\n**Les autres réponses :** gradué demande des nombres ; le marqueur SVG est une icône pour des points ; les étiquettes écrivent un texte, elles ne colorent pas.\n\n**À retenir :** texte → catégorisé."
+      },
+      {
+        "intitule": "Dans « Sélection par localisation », quelle relation choisis-tu pour les bâtiments qui touchent une zone ?",
+        "type": "choix",
+        "choix": [
+          "intersectent",
+          "sont disjoints de",
+          "sont égaux à",
+          "contiennent"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** **intersecte** prend tout ce qui touche, chevauche ou est dedans : c'est la relation de « dans la zone ».\n\n**Pas à pas :** Vecteur > Outils de recherche > Sélection par localisation > Sélectionner les entités de : bâtiments > qui **intersectent** : `zones_risque_seveso`. Puis clic droit sur les bâtiments > Exporter > Sauvegarder les entités sélectionnées sous `batiments_zone_risque`.\n\n**Les autres réponses :** disjoint donne l'inverse (les bâtiments hors zone) ; égal ne garde que des formes identiques (aucune) ; « contiennent » voudrait dire qu'un bâtiment contient tout un disque de 1 km.\n\n**À retenir :** dans la zone = intersecte."
+      },
+      {
+        "intitule": "Par quel menu crées-tu un point au milieu de chaque bâtiment ?",
+        "type": "choix",
+        "choix": [
+          "Vecteur > Outils de géométrie > Centroïdes",
+          "Vecteur > Géotraitement > Tampon",
+          "Vecteur > Outils d'analyse > Compter les points dans un polygone",
+          "Base de données > DB Manager"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le **centroïde** est le point au milieu d'une forme. **Vecteur > Outils de géométrie > Centroïdes** transforme chaque polygone en un point.\n\n**Pas à pas :** l'outil « Compter les points dans un polygone » attend des **points** ; les bâtiments sont des polygones. On crée leurs centroïdes, puis on compte ces points dans les communes.\n\n**Les autres réponses :** le tampon donne des polygones plus grands ; « Compter les points » est l'étape suivante, il a besoin de points ; DB Manager ouvre une base SQL.\n\n**À retenir :** polygone → point = Centroïdes."
+      },
+      {
+        "intitule": "Un bâtiment à risque est à cheval sur les communes A et B. Combien de fois est-il compté, en tout, avec son centroïde ?",
+        "type": "nombre",
+        "reponse": 1,
+        "refuses": ["2"],
+        "explication": "**Règle :** un centroïde est **un seul point** ; un point est dans une seule commune.\n\n**Pas à pas :**\n\n1. Le polygone du bâtiment touche A et B.\n2. Son centroïde est au milieu du bâtiment, donc d'un seul côté de la limite.\n3. Il est compté dans cette commune seulement : **1** fois en tout.\n\n**Erreur fréquente :** répondre 2 en pensant au polygone qui touche les deux communes. C'est justement l'intérêt du centroïde : pas de double compte.\n\n**À retenir :** un centroïde = un point = compté une fois."
+      }
+    ],
+    "indices": [
+      "lib_seveso contient du texte.",
+      "« Compter les points » demande des points."
+    ],
+    "correction": "Symbologie **catégorisée** ; relation **intersectent** ; **Vecteur > Outils de géométrie > Centroïdes** ; le bâtiment est compté **1** fois."
+  },
+  {
+    "id": "bonus-sql-avance",
+    "titre": "Bonus : CASE WHEN et paires proches",
+    "difficulte": 3,
+    "enonce": "Les deux requêtes du bonus du TP.\n\n```sql\nSELECT commune, COUNT(*) AS nb_seveso,\n       SUM(CASE WHEN seveso = 1 THEN 1 ELSE 0 END) AS nb_seuil_haut,\n       SUM(CASE WHEN seveso = 2 THEN 1 ELSE 0 END) AS nb_seuil_bas\nFROM installationsclassees\nWHERE num_dep = '75' AND seveso IN (1, 2)\nGROUP BY commune\nORDER BY nb_seveso DESC;\n```\n\nUne commune a 5 installations SEVESO de codes : 2, 1, 2, 2, 1.",
+    "questions": [
+      {
+        "intitule": "Que vaut `nb_seuil_haut` pour cette commune ?",
+        "type": "nombre",
+        "reponse": 2,
+        "explication": "**Règle :** `CASE WHEN seveso = 1 THEN 1 ELSE 0 END` vaut 1 pour une installation de seuil haut et 0 sinon ; la **somme** de ces 1 et 0 compte les seuils hauts.\n\n**Pas à pas :**\n\n| Code | CASE pour le seuil haut |\n|---|---|\n| 2 | 0 |\n| 1 | 1 |\n| 2 | 0 |\n| 2 | 0 |\n| 1 | 1 |\n\nSomme : 0 + 1 + 0 + 0 + 1 = **2**.\n\n**À retenir :** SUM(CASE WHEN condition THEN 1 ELSE 0 END) = nombre de lignes qui respectent la condition."
+      },
+      {
+        "intitule": "Et `nb_seuil_bas` ?",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Règle :** même principe, avec `seveso = 2`.\n\n**Pas à pas :** codes 2, 1, 2, 2, 1 → 1 + 0 + 1 + 1 + 0 = **3**. Vérification : `nb_seveso` = COUNT(*) = 5 = 2 + 3.\n\n**À retenir :** seuil haut + seuil bas = nb_seveso (puisque le WHERE ne garde que 1 et 2)."
+      },
+      {
+        "intitule": "Dans la requête des paires proches (la table prise deux fois sous les noms `a` et `b`, avec `a.ogc_fid < b.ogc_fid`), combien de paires examine-t-on pour **4** installations ?",
+        "type": "nombre",
+        "reponse": 6,
+        "refuses": ["16", "12"],
+        "explication": "**Règle :** `a.ogc_fid < b.ogc_fid` garde chaque paire **une seule fois** et jamais une installation avec elle-même.\n\n**Pas à pas (identifiants 1, 2, 3, 4) :** (1,2), (1,3), (1,4), (2,3), (2,4), (3,4) : **6** paires.\n\n**Erreurs fréquentes :** 16 = 4 × 4, toutes les combinaisons sans condition (dont (1,1)… et chaque paire en double) ; 12 = sans les paires avec soi-même, mais chaque paire encore en double.\n\n**À retenir :** a.id < b.id = chaque paire une fois."
+      },
+      {
+        "intitule": "Écris une requête qui compte, **par commune**, les installations soumises à **Autorisation** dans le département 69, la commune qui en a le plus en premier.",
+        "type": "auto",
+        "reponse": "```sql\nSELECT commune, COUNT(*) AS nb_autorisation\nFROM installationsclassees\nWHERE num_dep = '69' AND lib_regime = 'Autorisation'\nGROUP BY commune\nORDER BY nb_autorisation DESC;\n```",
+        "explication": "**Ce qu'une bonne réponse doit contenir, clause par clause :**\n\n1. `SELECT commune, COUNT(*)` : la commune et son nombre (un nom avec `AS` est un plus).\n2. `FROM installationsclassees` : la bonne table.\n3. `WHERE num_dep = '69' AND lib_regime = 'Autorisation'` : les **deux** conditions avec `AND`, les textes entre apostrophes.\n4. `GROUP BY commune` : un total par commune.\n5. `ORDER BY … DESC` : du plus grand au plus petit.\n\n**Erreurs fréquentes :** oublier le `GROUP BY` (on obtient un seul total) ; écrire `num_dep = 69` sans apostrophes ; `OR` au lieu de `AND` ; `ASC` au lieu de `DESC`.\n\n**À retenir :** SELECT … COUNT(*) / FROM / WHERE … AND … / GROUP BY / ORDER BY … DESC."
+      }
+    ],
+    "indices": [
+      "Remplace chaque code par 1 ou 0 selon la condition, puis additionne.",
+      "Pour les paires : écris-les toutes avec le plus petit numéro à gauche."
+    ],
+    "correction": "`nb_seuil_haut` = **2**, `nb_seuil_bas` = **3** ; **6** paires pour 4 installations ; requête : `SELECT commune, COUNT(*) AS nb_autorisation FROM installationsclassees WHERE num_dep = '69' AND lib_regime = 'Autorisation' GROUP BY commune ORDER BY nb_autorisation DESC;`."
+  }
+]

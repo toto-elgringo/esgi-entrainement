@@ -1,0 +1,694 @@
+[
+  {
+    "id": "vocabulaire-g4",
+    "titre": "Ordre, arêtes et degrés d'un petit graphe",
+    "difficulte": 1,
+    "enonce": "Le graphe **G4** de la planche 1 est **non orienté**. Ses sommets sont $1, 2, 3, 4$ et ses arêtes sont $\\{1, 2\\}$, $\\{1, 3\\}$, $\\{2, 3\\}$ et $\\{3, 4\\}$ (un triangle 1, 2, 3 avec le sommet 4 accroché à 3).",
+    "questions": [
+      {
+        "intitule": "Ordre du graphe.",
+        "type": "nombre",
+        "reponse": 4,
+        "explication": "**Règle :** l'**ordre** d'un graphe est son **nombre de sommets**.\n\n**Pas à pas :** on compte les sommets : 1, 2, 3, 4. Il y en a **4**.\n\n**Piège :** ne pas répondre le nombre d'arêtes (4 aussi ici, par hasard) : l'ordre ne regarde que les sommets.\n\n**À retenir :** ordre = nombre de sommets."
+      },
+      {
+        "intitule": "Degrés des sommets $1, 2, 3, 4$, dans cet ordre (réponds comme `(2, 1, 0, 3)`).",
+        "type": "vecteur",
+        "reponse": [2, 2, 3, 1],
+        "acceptes": ["2, 2, 3, 1", "(2; 2; 3; 1)"],
+        "refuses": ["(2, 2, 2, 1)", "(1, 2, 3, 2)"],
+        "explication": "**Règle :** le **degré** $\\delta(v)$ d'un sommet est le nombre d'arêtes qui le touchent.\n\n**Pas à pas :**\n\n| Sommet | arêtes qui le touchent | degré |\n|---|---|---|\n| 1 | $\\{1,2\\}$, $\\{1,3\\}$ | 2 |\n| 2 | $\\{1,2\\}$, $\\{2,3\\}$ | 2 |\n| 3 | $\\{1,3\\}$, $\\{2,3\\}$, $\\{3,4\\}$ | 3 |\n| 4 | $\\{3,4\\}$ | 1 |\n\nRéponse : $(2, 2, 3, 1)$.\n\n**Piège :** oublier $\\{3,4\\}$ pour le sommet 3 (qui touche alors trois arêtes, pas deux).\n\n**À retenir :** pour un degré, liste une par une les arêtes qui contiennent le sommet."
+      },
+      {
+        "intitule": "Somme des degrés de tous les sommets.",
+        "type": "nombre",
+        "reponse": 8,
+        "explication": "**Règle (lemme des poignées de main) :** $\\sum_v \\delta(v) = 2\\,\\lvert U \\rvert$.\n\n**Pas à pas :** $2 + 2 + 3 + 1 = 8$. Vérification : il y a 4 arêtes, et $2 \\times 4 = 8$. Les deux calculs donnent la même chose : chaque arête a ajouté 1 au degré de chacun de ses deux bouts.\n\n**À retenir :** somme des degrés = 2 × nombre d'arêtes : c'est un bon moyen de vérifier ses degrés."
+      },
+      {
+        "intitule": "Le graphe G4 est-il **complet** ?",
+        "type": "choix",
+        "choix": ["Non : il lui manque les arêtes $\\{1,4\\}$ et $\\{2,4\\}$", "Oui : il est connexe", "Oui : il contient un triangle"],
+        "reponse": 0,
+        "explication": "**Règle :** un graphe non orienté est **complet** si **chaque** sommet est relié à **tous** les autres ; à $N$ sommets il a $\\dfrac{N(N-1)}{2}$ arêtes.\n\n**Pas à pas :** complet à 4 sommets : $\\dfrac{4 \\times 3}{2} = 6$ arêtes. G4 n'en a que 4 : il manque $\\{1, 4\\}$ et $\\{2, 4\\}$. Il n'est **pas** complet.\n\n**Les autres réponses :** « connexe » veut dire « d'un seul tenant », ce qui est bien le cas, mais c'est une autre notion ; contenir un triangle ne suffit pas : il faudrait que **tous** les couples soient reliés.\n\n**À retenir :** complet = toutes les paires reliées ; compare le nombre d'arêtes à $\\frac{N(N-1)}{2}$."
+      }
+    ],
+    "indices": [
+      "Ordre = nombre de sommets ; degré = nombre d'arêtes qui touchent le sommet.",
+      "La somme des degrés vaut le double du nombre d'arêtes ; un graphe complet à 4 sommets a 6 arêtes."
+    ],
+    "correction": "Ordre **4**. Degrés : $\\delta(1) = 2$, $\\delta(2) = 2$, $\\delta(3) = 3$, $\\delta(4) = 1$, de somme $8 = 2 \\times 4$ arêtes. Le graphe n'est **pas complet** : il faudrait $\\frac{4 \\times 3}{2} = 6$ arêtes, il manque $\\{1, 4\\}$ et $\\{2, 4\\}$."
+  },
+  {
+    "id": "poignees-de-main",
+    "titre": "Poignées de main",
+    "difficulte": 1,
+    "enonce": "Sept personnes se rencontrent. À la sortie, chacune affirme avoir serré la main à **exactement trois** des six autres. On modélise : un sommet par personne, une arête par poignée de main échangée.",
+    "questions": [
+      {
+        "intitule": "Que vaudrait la somme des degrés des sept sommets ?",
+        "type": "nombre",
+        "reponse": 21,
+        "explication": "**Règle :** le degré d'un sommet = nombre d'arêtes qui le touchent ; ici, le nombre de mains serrées par la personne.\n\n**Pas à pas :** chaque personne dit 3, il y a 7 personnes : $7 \\times 3 = 21$.\n\n**À retenir :** la somme des degrés se calcule en additionnant le degré de chaque sommet."
+      },
+      {
+        "intitule": "Est-ce possible ?",
+        "type": "choix",
+        "choix": ["Non : la somme des degrés serait impaire", "Oui : il suffit que chacun serre la main à ses voisins de table", "Oui, car $3 < 6$", "On ne peut pas savoir sans le dessin"],
+        "reponse": 0,
+        "explication": "**Règle (lemme des poignées de main) :** $\\sum_v \\delta(v) = 2\\,\\lvert U \\rvert$ : la somme des degrés est toujours **paire** (chaque poignée de main compte pour les deux personnes).\n\n**Pas à pas :** la somme vaudrait 21, un nombre **impair**. Or elle doit être égale à $2 \\times$ (nombre de poignées de main), donc paire. Contradiction : **c'est impossible**.\n\n**Les autres réponses :** aucune disposition des tables ne peut contourner un problème de parité ; « $3 < 6$ » dit seulement que chacun a assez de voisins possibles, ça ne suffit pas ; pas besoin de dessin : le calcul suffit à conclure.\n\n**À retenir :** un nombre impair de sommets de degré impair est impossible."
+      },
+      {
+        "intitule": "Avec **huit** personnes qui serrent chacune exactement trois mains (c'est possible cette fois), combien de poignées de main sont échangées en tout ?",
+        "type": "nombre",
+        "reponse": 12,
+        "explication": "**Règle :** $\\sum_v \\delta(v) = 2\\,\\lvert U \\rvert$, donc $\\lvert U \\rvert = \\dfrac{\\sum_v \\delta(v)}{2}$.\n\n**Pas à pas :** somme des degrés $= 8 \\times 3 = 24$ (paire, donc pas de contradiction). Nombre d'arêtes $= \\dfrac{24}{2} = 12$.\n\n**Piège :** répondre 24, c'est compter chaque poignée de main deux fois (une fois par personne).\n\n**À retenir :** nombre d'arêtes = somme des degrés divisée par 2."
+      }
+    ],
+    "indices": [
+      "Additionne les degrés : chaque personne apporte 3.",
+      "Le lemme des poignées de main dit que cette somme vaut 2 × (nombre d'arêtes) : elle est donc toujours paire."
+    ],
+    "correction": "Somme des degrés $= 7 \\times 3 = 21$, impaire. Le lemme des poignées de main impose $\\sum \\delta(v) = 2\\lvert U \\rvert$, un nombre pair : **impossible**. Avec 8 personnes : $\\sum \\delta(v) = 24$, donc $\\lvert U \\rvert = 12$ poignées de main."
+  },
+  {
+    "id": "graphe-complet",
+    "titre": "Compter les liens d'un graphe complet",
+    "difficulte": 1,
+    "enonce": "On considère $N = 8$ sommets.",
+    "questions": [
+      {
+        "intitule": "Nombre d'arêtes du graphe complet **non orienté** à 8 sommets.",
+        "type": "nombre",
+        "reponse": 28,
+        "explication": "**Règle :** complet non orienté à $N$ sommets : $\\dfrac{N(N-1)}{2}$ arêtes (chaque paire une seule fois, pas de boucle).\n\n**Pas à pas :** $\\dfrac{8 \\times 7}{2} = \\dfrac{56}{2} = 28$.\n\n**Piège :** 56 oublie que $\\{u, v\\}$ et $\\{v, u\\}$ sont la même arête.\n\n**À retenir :** non orienté complet → $\\frac{N(N-1)}{2}$."
+      },
+      {
+        "intitule": "Nombre d'arcs du graphe complet **orienté**, sans boucle.",
+        "type": "nombre",
+        "reponse": 56,
+        "explication": "**Règle :** complet orienté : chaque sommet a un arc vers **tout autre** sommet, soit $N(N-1)$ arcs.\n\n**Pas à pas :** 8 choix d'origine × 7 choix d'extrémité (pas lui-même) $= 56$. Ici on ne divise pas par 2 : $(u, v)$ et $(v, u)$ sont deux arcs différents.\n\n**À retenir :** orienté sans boucle → $N(N-1)$."
+      },
+      {
+        "intitule": "Même question en comptant aussi une boucle sur chaque sommet (la convention de la matrice d'adjacence).",
+        "type": "nombre",
+        "reponse": 64,
+        "explication": "**Règle :** avec les boucles, chaque sommet a un arc vers chacun des $N$ sommets, lui compris : $N \\times N = N^2$.\n\n**Pas à pas :** $8^2 = 64$, c'est-à-dire les 56 arcs précédents plus 8 boucles.\n\n**À retenir :** orienté avec boucles → $N^2$ (toutes les cases de la matrice à 1)."
+      },
+      {
+        "intitule": "Degré de chaque sommet dans le graphe complet **non orienté** à 8 sommets.",
+        "type": "nombre",
+        "reponse": 7,
+        "explication": "**Règle :** dans un graphe complet, chaque sommet est relié à **tous les autres**.\n\n**Pas à pas :** il y a 7 autres sommets, donc 7 arêtes par sommet. Vérification avec les poignées de main : $8 \\times 7 = 56 = 2 \\times 28$.\n\n**À retenir :** complet à $N$ sommets → chaque degré vaut $N - 1$."
+      }
+    ],
+    "indices": [
+      "Non orienté : une arête par paire de sommets. Orienté : un arc par couple ordonné.",
+      "$\\frac{N(N-1)}{2}$, $N(N-1)$ et $N^2$ : choisis selon l'orientation et les boucles."
+    ],
+    "correction": "Non orienté : $\\frac{8 \\times 7}{2} = 28$ arêtes. Orienté sans boucle : $8 \\times 7 = 56$ arcs. Avec boucles : $8^2 = 64$. Degré de chaque sommet du complet non orienté : $N - 1 = 7$."
+  },
+  {
+    "id": "planche-3-deux-graphes",
+    "titre": "Décrire deux graphes (planche 3)",
+    "difficulte": 1,
+    "enonce": "**Graphe 1** (orienté) : un anneau $A \\to B \\to C \\to D \\to E \\to A$ (5 arcs).\n\n**Graphe 2** (non orienté) : une étoile, le sommet $A$ relié à $B$, à $C$ et à $D$ (arêtes $\\{A,B\\}$, $\\{A,C\\}$, $\\{A,D\\}$).\n\nUn chemin ou une chaîne se compte comme une suite de sommets : une chaîne et la même parcourue dans l'autre sens comptent pour deux.",
+    "questions": [
+      {
+        "intitule": "Graphe 1 : degré de chacun des sommets $A, B, C, D, E$ (réponds comme `(1, 2, 3, 4, 5)`).",
+        "type": "vecteur",
+        "reponse": [2, 2, 2, 2, 2],
+        "explication": "**Règle :** dans un graphe orienté, $\\delta(v) = \\delta^-(v) + \\delta^+(v)$ (arcs qui arrivent + arcs qui partent).\n\n**Pas à pas :** chaque sommet a un arc entrant (celui du sommet précédent) et un arc sortant (vers le suivant) : $1 + 1 = 2$, pour les cinq sommets.\n\n**À retenir :** en orienté, le degré compte les arcs entrants **et** sortants."
+      },
+      {
+        "intitule": "Graphe 1 : nombre de **chemins hamiltoniens**.",
+        "type": "nombre",
+        "reponse": 5,
+        "explication": "**Règle :** un chemin **hamiltonien** passe une fois par **chaque sommet**.\n\n**Pas à pas :** dans l'anneau, chaque sommet n'a qu'un arc sortant : une fois le départ choisi, le chemin est forcé. Il fait le tour en s'arrêtant un arc avant de revenir au départ :\n\n- $A \\to B \\to C \\to D \\to E$\n- $B \\to C \\to D \\to E \\to A$\n- $C \\to D \\to E \\to A \\to B$\n- $D \\to E \\to A \\to B \\to C$\n- $E \\to A \\to B \\to C \\to D$\n\nUn par départ : **5**.\n\n**Piège :** répondre 1 en pensant « c'est le même tour » : ce sont 5 suites de sommets différentes.\n\n**À retenir :** chemin hamiltonien = tous les sommets une fois ; on compte les suites de sommets."
+      },
+      {
+        "intitule": "Graphe 1 : nombre de **chemins eulériens**.",
+        "type": "nombre",
+        "reponse": 5,
+        "explication": "**Règle :** un chemin **eulérien** emprunte une fois **chaque arc**.\n\n**Pas à pas :** il faut utiliser les 5 arcs : c'est le circuit entier, qui revient au départ. Il se compte une fois par sommet de départ, de $A \\to B \\to C \\to D \\to E \\to A$ à $E \\to A \\to B \\to C \\to D \\to E$ : **5**.\n\n**À retenir :** eulérien = tous les arcs une fois (hamiltonien = tous les sommets)."
+      },
+      {
+        "intitule": "Graphe 2 : nombre de **chaînes hamiltoniennes**.",
+        "type": "nombre",
+        "reponse": 0,
+        "explication": "**Règle :** une chaîne hamiltonienne passe une fois par chaque sommet ; un sommet de **degré 1** ne peut être qu'une **extrémité** de la chaîne (on y arrive, on ne peut pas en ressortir).\n\n**Pas à pas :** $B$, $C$ et $D$ sont de degré 1 : il faudrait **trois** extrémités. Or une chaîne n'a que **deux** extrémités : aucune chaîne hamiltonienne, **0**.\n\n**Piège :** penser à $B - A - C$ : elle oublie $D$, et on ne peut pas repasser par $A$.\n\n**À retenir :** plus de deux sommets de degré 1 → pas de chaîne hamiltonienne."
+      },
+      {
+        "intitule": "Graphe 2 : nombre de **chaînes eulériennes**.",
+        "type": "nombre",
+        "reponse": 0,
+        "explication": "**Règle (théorème d'Euler) :** un graphe connexe a une chaîne eulérienne si et seulement s'il a **0 ou 2** sommets de degré impair.\n\n**Pas à pas :** degrés : $\\delta(A) = 3$, $\\delta(B) = \\delta(C) = \\delta(D) = 1$. Les **quatre** sommets sont impairs : c'est deux de trop. **0** chaîne eulérienne.\n\n**À retenir :** compte les sommets de degré impair : 4 ou plus → ni chaîne ni cycle eulérien."
+      }
+    ],
+    "indices": [
+      "Dans l'anneau, chaque sommet a exactement un arc sortant : le chemin est forcé dès qu'on choisit le départ.",
+      "Dans l'étoile, regarde les sommets de degré 1 (extrémités forcées) et le nombre de sommets de degré impair."
+    ],
+    "correction": "| | Graphe 1 | Graphe 2 |\n|---|---|---|\n| Degrés | A 2, B 2, C 2, D 2, E 2 | A 3, B 1, C 1, D 1 |\n| Arcs / arêtes | 5 arcs | 3 arêtes |\n| Hamiltoniens | 5 chemins (un par départ) | 0 chaîne (trois sommets de degré 1) |\n| Eulériens | 5 chemins (le circuit, un par départ) | 0 chaîne (quatre sommets impairs) |"
+  },
+  {
+    "id": "matrice-vers-dessin",
+    "titre": "De la matrice d'adjacence au graphe",
+    "difficulte": 2,
+    "enonce": "Un graphe orienté à 5 sommets a pour matrice d'adjacence (lignes = origines, colonnes = extrémités, sommets dans l'ordre 1 à 5) :\n\n```text\n0 1 0 0 1\n0 0 1 0 0\n0 0 1 1 0\n1 0 0 0 0\n0 0 0 1 0\n```",
+    "questions": [
+      {
+        "intitule": "Nombre d'arcs.",
+        "type": "nombre",
+        "reponse": 7,
+        "explication": "**Règle :** $A[i, j] = 1$ s'il y a un arc de $i$ vers $j$ ; la somme de **toute** la matrice donne le nombre d'arcs.\n\n**Pas à pas :** ligne par ligne : ligne 1 → $1 \\to 2$, $1 \\to 5$ ; ligne 2 → $2 \\to 3$ ; ligne 3 → $3 \\to 3$, $3 \\to 4$ ; ligne 4 → $4 \\to 1$ ; ligne 5 → $5 \\to 4$. Total : $2 + 1 + 2 + 1 + 1 = $ **7** arcs.\n\n**Piège :** oublier la boucle $3 \\to 3$ (le 1 sur la diagonale) : c'est un arc comme les autres.\n\n**À retenir :** nombre d'arcs = nombre de 1 dans la matrice."
+      },
+      {
+        "intitule": "Demi-degrés **sortants** $\\delta^+$ des sommets 1 à 5 (réponds comme `(1, 2, 3, 4, 5)`).",
+        "type": "vecteur",
+        "reponse": [2, 1, 2, 1, 1],
+        "refuses": ["(1, 1, 2, 2, 1)"],
+        "explication": "**Règle :** somme d'une **ligne** = demi-degré **sortant** $\\delta^+$ (la ligne est l'origine).\n\n**Pas à pas :** ligne 1 : $0+1+0+0+1 = 2$ ; ligne 2 : 1 ; ligne 3 : $1 + 1 = 2$ ; ligne 4 : 1 ; ligne 5 : 1. Réponse $(2, 1, 2, 1, 1)$, total 7 = nombre d'arcs.\n\n**Piège :** $(1, 1, 2, 2, 1)$, ce sont les sommes des **colonnes** (les entrants).\n\n**À retenir :** lignes → sortants."
+      },
+      {
+        "intitule": "Demi-degrés **entrants** $\\delta^-$ des sommets 1 à 5.",
+        "type": "vecteur",
+        "reponse": [1, 1, 2, 2, 1],
+        "refuses": ["(2, 1, 2, 1, 1)"],
+        "explication": "**Règle :** somme d'une **colonne** = demi-degré **entrant** $\\delta^-$ (la colonne est l'extrémité).\n\n**Pas à pas :** colonne 1 : un 1 (ligne 4) ; colonne 2 : un 1 (ligne 1) ; colonne 3 : deux 1 (lignes 2 et 3) ; colonne 4 : deux 1 (lignes 3 et 5) ; colonne 5 : un 1 (ligne 1). Réponse $(1, 1, 2, 2, 1)$.\n\n**Vérification :** total $1 + 1 + 2 + 2 + 1 = 7$, comme les sortants : chaque arc est compté une fois par chacune de ses deux extrémités.\n\n**À retenir :** colonnes → entrants ; total des sortants = total des entrants = nombre d'arcs."
+      },
+      {
+        "intitule": "Trace de la matrice (somme de la diagonale).",
+        "type": "nombre",
+        "reponse": 1,
+        "explication": "**Règle :** la **trace** compte les 1 de la diagonale $A[1,1], A[2,2], \\dots$, c'est-à-dire les **boucles**.\n\n**Pas à pas :** diagonale : $0, 0, 1, 0, 0$. Trace $= 1$ : une seule boucle, sur le sommet 3. Elle compte 1 dans $\\delta^+(3)$ et 1 dans $\\delta^-(3)$.\n\n**À retenir :** trace = nombre de boucles."
+      },
+      {
+        "intitule": "Le graphe est-il **fortement connexe** ?",
+        "type": "choix",
+        "choix": ["Oui", "Non : le sommet 5 n'a qu'un arc sortant", "Non : il y a une boucle", "Non : la matrice n'est pas symétrique"],
+        "reponse": 0,
+        "explication": "**Règle :** fortement connexe = pour **tout** couple $(u, v)$, un chemin de $u$ vers $v$ **et** un de $v$ vers $u$.\n\n**Pas à pas :** le circuit $1 \\to 2 \\to 3 \\to 4 \\to 1$ relie déjà 1, 2, 3, 4 dans les deux sens (en faisant le tour). Le sommet 5 s'y raccroche : $1 \\to 5$ (on y entre) et $5 \\to 4$ (on en sort vers le circuit). Donc depuis n'importe quel sommet on rejoint 1, et depuis 1 on atteint tout le monde : **oui**.\n\n**Les autres réponses :** un seul arc sortant suffit s'il mène quelque part d'où l'on peut tout atteindre ; une boucle ne gêne pas la connexité ; une matrice non symétrique veut juste dire que le graphe est orienté.\n\n**À retenir :** pour montrer la forte connexité, trouve un sommet qu'on atteint depuis tous les autres et qui atteint tous les autres."
+      }
+    ],
+    "indices": [
+      "Écris la liste des arcs ligne par ligne : chaque 1 en ligne $i$, colonne $j$ donne l'arc $i \\to j$.",
+      "Lignes → sortants, colonnes → entrants, diagonale → boucles. Pour la forte connexité, cherche un circuit qui passe par presque tous les sommets."
+    ],
+    "correction": "Arcs : $1 \\to 2$, $1 \\to 5$, $2 \\to 3$, $3 \\to 3$, $3 \\to 4$, $4 \\to 1$, $5 \\to 4$ : **7 arcs**. $\\delta^+ = (2, 1, 2, 1, 1)$ (lignes), $\\delta^- = (1, 1, 2, 2, 1)$ (colonnes), les deux totaux valent 7. Trace $= 1$ : une boucle, sur 3. **Fortement connexe** : le circuit $1 \\to 2 \\to 3 \\to 4 \\to 1$ plus $1 \\to 5 \\to 4$."
+  },
+  {
+    "id": "matrices-planche-1",
+    "titre": "Lire et écrire des matrices d'adjacence (planche 1)",
+    "difficulte": 2,
+    "enonce": "**G1** (orienté, sommets 1 à 6) a pour arcs : $1 \\to 5$, $1 \\to 6$, $2 \\to 4$, $2 \\to 6$, $3 \\to 4$, $3 \\to 5$, $3 \\to 6$, $4 \\to 6$, $5 \\to 6$.\n\n**G3** (non orienté, sommets 1 à 5) a pour arêtes : $\\{1,2\\}$, $\\{2,3\\}$, $\\{2,5\\}$, $\\{3,4\\}$, $\\{4,5\\}$.\n\nLes sommets sont pris dans l'ordre de leurs numéros.",
+    "questions": [
+      {
+        "intitule": "Ligne du sommet 3 dans la matrice de G1 (6 nombres, réponds comme `(0, 1, 0, 0, 0, 1)`).",
+        "type": "vecteur",
+        "reponse": [0, 0, 0, 1, 1, 1],
+        "refuses": ["(0, 0, 1, 1, 1, 0)", "(0, 0, 0, 1, 1, 0)"],
+        "explication": "**Règle :** la ligne $i$ porte un 1 en colonne $j$ s'il existe un arc **de $i$ vers $j$**.\n\n**Pas à pas :** arcs qui partent de 3 : $3 \\to 4$, $3 \\to 5$, $3 \\to 6$. On met 1 en colonnes 4, 5, 6 et 0 ailleurs : $(0, 0, 0, 1, 1, 1)$.\n\n**Piège :** mettre un 1 en colonne 3 (il n'y a pas de boucle sur 3) ou regarder les arcs qui **arrivent** en 3 (il n'y en a aucun).\n\n**À retenir :** ligne = arcs qui partent du sommet."
+      },
+      {
+        "intitule": "Somme de la **colonne** 6 de la matrice de G1.",
+        "type": "nombre",
+        "reponse": 5,
+        "explication": "**Règle :** somme d'une colonne = demi-degré **entrant** du sommet.\n\n**Pas à pas :** arcs qui arrivent en 6 : $1 \\to 6$, $2 \\to 6$, $3 \\to 6$, $4 \\to 6$, $5 \\to 6$ : **5**. Et la ligne 6 est nulle : aucun arc ne part de 6.\n\n**À retenir :** colonne = arcs qui arrivent."
+      },
+      {
+        "intitule": "Somme de **toute** la matrice de G1.",
+        "type": "nombre",
+        "reponse": 9,
+        "explication": "**Règle :** en orienté, la somme de toute la matrice = nombre d'**arcs**.\n\n**Pas à pas :** on compte les arcs de l'énoncé : 9. (Par lignes : $2 + 2 + 3 + 1 + 1 + 0 = 9$.)\n\n**À retenir :** total de la matrice orientée = nombre d'arcs."
+      },
+      {
+        "intitule": "Somme de **toute** la matrice de G3 (non orienté).",
+        "type": "nombre",
+        "reponse": 10,
+        "explication": "**Règle :** en non orienté, chaque arête $\\{i, j\\}$ met un 1 en $A[i,j]$ **et** en $A[j,i]$ : la somme de la matrice vaut le **double** du nombre d'arêtes.\n\n**Pas à pas :** G3 a 5 arêtes, donc $2 \\times 5 = 10$. Vérification par les degrés (somme de chaque ligne) : $1 + 3 + 2 + 2 + 2 = 10$.\n\n**Piège :** répondre 5, le nombre d'arêtes : chacune est écrite deux fois.\n\n**À retenir :** non orienté → matrice symétrique, total = 2 × arêtes."
+      }
+    ],
+    "indices": [
+      "Ligne $i$ = arcs qui partent de $i$ ; colonne $j$ = arcs qui arrivent en $j$.",
+      "En non orienté, la matrice est symétrique : chaque arête apparaît deux fois."
+    ],
+    "correction": "Matrices (lignes = origines) :\n\n```text\nG1                G3\n0 0 0 0 1 1       0 1 0 0 0\n0 0 0 1 0 1       1 0 1 0 1\n0 0 0 1 1 1       0 1 0 1 0\n0 0 0 0 0 1       0 0 1 0 1\n0 0 0 0 0 1       0 1 0 1 0\n0 0 0 0 0 0\n```\n\nLigne 3 de G1 : $(0, 0, 0, 1, 1, 1)$. Colonne 6 : 5 arcs entrants. Total de G1 : 9 arcs. Total de G3 : $10 = 2 \\times 5$ arêtes."
+  },
+  {
+    "id": "planche-1-g1-g2",
+    "titre": "Degrés et chemins de G1 et G2 (planche 1)",
+    "difficulte": 2,
+    "enonce": "**G1** (orienté) : arcs $1 \\to 5$, $1 \\to 6$, $2 \\to 4$, $2 \\to 6$, $3 \\to 4$, $3 \\to 5$, $3 \\to 6$, $4 \\to 6$, $5 \\to 6$.\n\n**G2** (orienté) : arcs $1 \\to 2$, $3 \\to 1$, $3 \\to 2$, $4 \\to 5$, $5 \\to 4$.",
+    "questions": [
+      {
+        "intitule": "Degrés des sommets 1 à 6 de G1 (réponds comme `(1, 2, 3, 4, 5, 6)`).",
+        "type": "vecteur",
+        "reponse": [2, 2, 3, 3, 3, 5],
+        "explication": "**Règle :** en orienté, degré = arcs **entrants** + arcs **sortants**.\n\n**Pas à pas :**\n\n| Sommet | sortants | entrants | degré |\n|---|---|---|---|\n| 1 | $1 \\to 5$, $1 \\to 6$ | aucun | 2 |\n| 2 | $2 \\to 4$, $2 \\to 6$ | aucun | 2 |\n| 3 | $3 \\to 4$, $3 \\to 5$, $3 \\to 6$ | aucun | 3 |\n| 4 | $4 \\to 6$ | $2 \\to 4$, $3 \\to 4$ | 3 |\n| 5 | $5 \\to 6$ | $1 \\to 5$, $3 \\to 5$ | 3 |\n| 6 | aucun | cinq arcs | 5 |\n\nVérification : $2 + 2 + 3 + 3 + 3 + 5 = 18 = 2 \\times 9$ arcs.\n\n**À retenir :** en orienté, compte les deux sens ; la somme vaut 2 × nombre d'arcs."
+      },
+      {
+        "intitule": "Nombre de chemins **hamiltoniens** de G1.",
+        "type": "nombre",
+        "reponse": 0,
+        "explication": "**Règle :** un chemin hamiltonien passe par **tous** les sommets ; il ne peut **arriver** à un sommet que par un arc entrant.\n\n**Pas à pas :** les sommets 1, 2 et 3 n'ont **aucun arc entrant**. Un chemin ne peut donc arriver à aucun d'eux : chacun devrait être le **départ**. Mais un chemin n'a qu'un seul départ. Impossible de passer par les trois : **0**.\n\n**À retenir :** deux sommets sans arc entrant (ou deux sans arc sortant) suffisent à interdire tout chemin hamiltonien."
+      },
+      {
+        "intitule": "Nombre de chemins **eulériens** de G1.",
+        "type": "nombre",
+        "reponse": 0,
+        "explication": "**Règle :** en parcourant un chemin eulérien, on entre dans un sommet autant de fois qu'on en sort, sauf au **départ** (un arc sortant de plus) et à l'**arrivée** (un arc entrant de plus).\n\n**Pas à pas :** cinq arcs arrivent au sommet 6 et **aucun** n'en part : on y entrerait 5 fois sans jamais en ressortir. Seule l'arrivée a droit à un arc entrant « en trop », et un seul. Impossible : **0**.\n\n**À retenir :** en orienté, chaque sommet doit avoir autant d'entrants que de sortants, à un près pour le départ et l'arrivée."
+      },
+      {
+        "intitule": "Pourquoi G2 n'a-t-il **aucun** chemin hamiltonien ni eulérien ?",
+        "type": "choix",
+        "choix": ["Il n'est pas connexe : aucun arc ne relie $\\{4, 5\\}$ à $\\{1, 2, 3\\}$", "Tous ses degrés valent 2", "Il contient un circuit $4 \\to 5 \\to 4$", "Il a moins d'arcs que de sommets"],
+        "reponse": 0,
+        "explication": "**Règle :** un chemin hamiltonien (ou eulérien) est **d'un seul tenant** : il faut pouvoir passer d'une partie du graphe à l'autre.\n\n**Pas à pas :** les arcs $1 \\to 2$, $3 \\to 1$, $3 \\to 2$ restent entre 1, 2, 3 ; les arcs $4 \\to 5$, $5 \\to 4$ restent entre 4 et 5. Aucun arc ne fait le pont : le graphe a deux morceaux. Aucun chemin ne passe par tous les sommets, ni par tous les arcs.\n\n**Les autres réponses :** des degrés tous égaux à 2 n'empêchent rien (l'anneau de la planche 3 en a) ; un circuit ne gêne pas ; G2 a autant d'arcs (5) que de sommets (5), et ce n'est pas la question.\n\n**À retenir :** pas connexe → ni hamiltonien ni eulérien."
+      }
+    ],
+    "indices": [
+      "Repère les sommets qui n'ont aucun arc entrant ou aucun arc sortant.",
+      "Pour G2, regarde si l'on peut aller du groupe {1, 2, 3} au groupe {4, 5}."
+    ],
+    "correction": "G1 : degrés $(2, 2, 3, 3, 3, 5)$. **0** chemin hamiltonien (1, 2 et 3 n'ont aucun arc entrant, un chemin n'a qu'un départ). **0** chemin eulérien (cinq arcs arrivent en 6, aucun n'en part). G2 : pas connexe ($\\{1, 2, 3\\}$ et $\\{4, 5\\}$ ne sont pas reliés), donc 0 chemin hamiltonien et 0 chemin eulérien."
+  },
+  {
+    "id": "chaines-g3-g4",
+    "titre": "Compter les chaînes hamiltoniennes et eulériennes (planche 1)",
+    "difficulte": 2,
+    "enonce": "**G3** (non orienté) : arêtes $\\{1,2\\}$, $\\{2,3\\}$, $\\{2,5\\}$, $\\{3,4\\}$, $\\{4,5\\}$ (un carré 2, 3, 4, 5 avec le sommet 1 accroché à 2).\n\n**G4** (non orienté) : arêtes $\\{1,2\\}$, $\\{1,3\\}$, $\\{2,3\\}$, $\\{3,4\\}$.\n\nUne chaîne et la même parcourue dans l'autre sens comptent pour deux.",
+    "questions": [
+      {
+        "intitule": "Degrés des sommets 1 à 5 de G3 (réponds comme `(1, 2, 3, 4, 5)`).",
+        "type": "vecteur",
+        "reponse": [1, 3, 2, 2, 2],
+        "explication": "**Règle :** degré = nombre d'arêtes qui touchent le sommet.\n\n**Pas à pas :** 1 : $\\{1,2\\}$ → 1. 2 : $\\{1,2\\}$, $\\{2,3\\}$, $\\{2,5\\}$ → 3. 3 : $\\{2,3\\}$, $\\{3,4\\}$ → 2. 4 : $\\{3,4\\}$, $\\{4,5\\}$ → 2. 5 : $\\{2,5\\}$, $\\{4,5\\}$ → 2. Somme $10 = 2 \\times 5$ arêtes.\n\n**À retenir :** vérifie toujours avec la somme = 2 × arêtes."
+      },
+      {
+        "intitule": "Nombre de chaînes **hamiltoniennes** de G3.",
+        "type": "nombre",
+        "reponse": 4,
+        "explication": "**Règle :** une chaîne hamiltonienne passe une fois par chaque sommet ; un sommet de degré 1 en est forcément une **extrémité**.\n\n**Pas à pas :**\n\n1. Le sommet 1 est de degré 1 : la chaîne commence (ou finit) en 1, puis passe forcément par 2.\n2. Depuis 2, il reste à faire le tour du carré 3, 4, 5 dans un sens ou dans l'autre : $1–2–3–4–5$ et $1–2–5–4–3$.\n3. Chacune, parcourue à l'envers, compte aussi : $5–4–3–2–1$ et $3–4–5–2–1$.\n\nTotal : **4**.\n\n**Piège :** répondre 2 en oubliant que l'énoncé compte les deux sens.\n\n**À retenir :** pars d'un sommet de degré 1, déroule les choix, puis double pour les deux sens."
+      },
+      {
+        "intitule": "Nombre de chaînes **eulériennes** de G3.",
+        "type": "nombre",
+        "reponse": 4,
+        "explication": "**Règle (théorème d'Euler) :** un graphe connexe avec exactement **deux** sommets impairs a une chaîne eulérienne, qui va de l'un à l'autre.\n\n**Pas à pas :**\n\n1. Sommets impairs : 1 (degré 1) et 2 (degré 3). La chaîne relie 1 et 2.\n2. Depuis 1 : on prend $\\{1,2\\}$, puis on fait le tour du carré et on revient en 2 : $1–2–3–4–5–2$ ou $1–2–5–4–3–2$.\n3. Les deux mêmes à l'envers (de 2 vers 1) : $2–5–4–3–2–1$ et $2–3–4–5–2–1$.\n\nTotal : **4**.\n\n**À retenir :** une chaîne eulérienne va d'un sommet impair à l'autre ; énumère depuis l'un d'eux puis double."
+      },
+      {
+        "intitule": "Extrémités possibles d'une chaîne eulérienne de G3 (ensemble de sommets, comme `{1, 3}`).",
+        "type": "ensemble",
+        "reponse": [1, 2],
+        "refuses": ["{1}", "{1, 5}"],
+        "explication": "**Règle :** dans un graphe connexe avec deux sommets de degré impair, ces deux sommets sont les **extrémités** de toute chaîne eulérienne.\n\n**Pas à pas :** degrés $(1, 3, 2, 2, 2)$ : impairs = 1 et 2. Réponse $\\{1, 2\\}$.\n\n**Piège :** penser que la chaîne finit en 5 « au bout du carré » : en 5 on est au milieu, il reste à revenir en 2.\n\n**À retenir :** extrémités d'une chaîne eulérienne = les deux sommets impairs."
+      },
+      {
+        "intitule": "G4 : nombre de chaînes **hamiltoniennes**.",
+        "type": "nombre",
+        "reponse": 4,
+        "explication": "**Règle :** un sommet de degré 1 est une extrémité forcée.\n\n**Pas à pas :** degrés de G4 : $(2, 2, 3, 1)$. Le sommet 4 (degré 1) est une extrémité, suivi de 3. Depuis 3, il reste 1 et 2, dans un ordre ou dans l'autre : $4–3–1–2$ et $4–3–2–1$. Avec l'autre sens : **4** chaînes.\n\n**À retenir :** même méthode : extrémité forcée, choix restants, puis × 2."
+      },
+      {
+        "intitule": "G4 : nombre de chaînes **eulériennes**.",
+        "type": "nombre",
+        "reponse": 4,
+        "explication": "**Règle :** deux sommets impairs → chaîne eulérienne entre eux.\n\n**Pas à pas :** impairs : 3 (degré 3) et 4 (degré 1). Depuis 4 : $4–3$, puis le tour du triangle pour revenir en 3 : $4–3–1–2–3$ ou $4–3–2–1–3$. Avec les deux mêmes à l'envers : **4**.\n\n**À retenir :** extrémités = sommets impairs ; on énumère les façons de finir le parcours."
+      }
+    ],
+    "indices": [
+      "Un sommet de degré 1 est toujours une extrémité de la chaîne.",
+      "Chaîne eulérienne : elle va d'un sommet impair à l'autre. N'oublie pas de compter les deux sens."
+    ],
+    "correction": "**G3** : degrés $(1, 3, 2, 2, 2)$. Chaînes hamiltoniennes : $1–2–3–4–5$, $1–2–5–4–3$ et leurs inverses, **4**. Chaînes eulériennes (entre les impairs 1 et 2) : $1–2–3–4–5–2$, $1–2–5–4–3–2$ et leurs inverses, **4**.\n\n**G4** : chaînes hamiltoniennes $4–3–1–2$, $4–3–2–1$ et inverses, **4** ; eulériennes (impairs 3 et 4) $4–3–1–2–3$, $4–3–2–1–3$ et inverses, **4**."
+  },
+  {
+    "id": "chemins-hamiltoniens-g5",
+    "titre": "Les chemins hamiltoniens de G5 (planche 1)",
+    "difficulte": 3,
+    "enonce": "**G5** est orienté, de sommets 1 à 5, avec les arcs : $1 \\to 2$, $2 \\to 1$, $2 \\to 5$, $3 \\to 1$, $3 \\to 2$, $3 \\to 5$, $4 \\to 3$, $4 \\to 5$, $5 \\to 2$, $5 \\to 4$.",
+    "questions": [
+      {
+        "intitule": "Degrés des sommets 1 à 5 (réponds comme `(1, 2, 3, 4, 5)`).",
+        "type": "vecteur",
+        "reponse": [3, 5, 4, 3, 5],
+        "explication": "**Règle :** en orienté, degré = entrants + sortants.\n\n**Pas à pas :**\n\n| Sommet | sortants | entrants | degré |\n|---|---|---|---|\n| 1 | $1 \\to 2$ | $2 \\to 1$, $3 \\to 1$ | 3 |\n| 2 | $2 \\to 1$, $2 \\to 5$ | $1 \\to 2$, $3 \\to 2$, $5 \\to 2$ | 5 |\n| 3 | $3 \\to 1$, $3 \\to 2$, $3 \\to 5$ | $4 \\to 3$ | 4 |\n| 4 | $4 \\to 3$, $4 \\to 5$ | $5 \\to 4$ | 3 |\n| 5 | $5 \\to 2$, $5 \\to 4$ | $2 \\to 5$, $3 \\to 5$, $4 \\to 5$ | 5 |\n\nSomme $20 = 2 \\times 10$ arcs.\n\n**À retenir :** un tableau sortants / entrants évite les oublis."
+      },
+      {
+        "intitule": "Nombre de chemins **hamiltoniens**.",
+        "type": "nombre",
+        "reponse": 7,
+        "refuses": ["5", "6", "8"],
+        "explication": "**Règle :** chemin hamiltonien = suite des 5 sommets, chacun une fois, avec un arc de chaque sommet vers le suivant.\n\n**Pas à pas :** successeurs : 1 → {2} ; 2 → {1, 5} ; 3 → {1, 2, 5} ; 4 → {3, 5} ; 5 → {2, 4}. On essaie chaque départ en suivant les arcs sans repasser par un sommet :\n\n- départ 1 : $1 \\to 2 \\to 5 \\to 4 \\to 3$ ✔ (seul choix possible) ;\n- départ 2 : $2 \\to 1$ bloque (1 ne mène qu'à 2) ; $2 \\to 5 \\to 4 \\to 3 \\to 1$ ✔ ;\n- départ 3 : $3 \\to 1 \\to 2 \\to 5 \\to 4$ ✔ ; $3 \\to 2 \\to \\dots$ et $3 \\to 5 \\to \\dots$ se bloquent avant la fin ;\n- départ 4 : $4 \\to 3 \\to 1 \\to 2 \\to 5$ ✔ et $4 \\to 3 \\to 5 \\to 2 \\to 1$ ✔ ;\n- départ 5 : $5 \\to 4 \\to 3 \\to 1 \\to 2$ ✔ et $5 \\to 4 \\to 3 \\to 2 \\to 1$ ✔.\n\nTotal : $1 + 1 + 1 + 2 + 2 = $ **7**.\n\n**Piège :** s'arrêter au premier chemin trouvé depuis chaque départ (on en oublie deux).\n\n**À retenir :** pour compter, liste les successeurs puis explore chaque départ comme un arbre de choix."
+      },
+      {
+        "intitule": "Pourquoi G5 n'a-t-il **aucun** chemin eulérien ?",
+        "type": "choix",
+        "choix": ["Trois arcs partent du sommet 3 mais un seul y arrive", "Le graphe n'est pas connexe", "Il y a des arcs dans les deux sens entre 1 et 2", "Le degré du sommet 2 est impair"],
+        "reponse": 0,
+        "explication": "**Règle :** sur un chemin eulérien, chaque passage par un sommet utilise un arc entrant et un arc sortant ; seul le **départ** peut avoir un sortant de plus.\n\n**Pas à pas :** pour quitter 3 trois fois (trois arcs sortants), il faut s'y trouver trois fois : au mieux une fois au départ, et deux fois en y **arrivant**. Or un seul arc arrive en 3 ($4 \\to 3$). Impossible.\n\n**Les autres réponses :** G5 est bien d'un seul tenant ; des arcs dans les deux sens sont permis ; en orienté on ne regarde pas la parité du degré total, mais l'écart entre entrants et sortants.\n\n**À retenir :** en orienté, un chemin eulérien exige $\\delta^+ = \\delta^-$ partout, sauf $+1$ au départ et $-1$ à l'arrivée."
+      }
+    ],
+    "indices": [
+      "Écris pour chaque sommet la liste de ses successeurs.",
+      "Depuis chaque départ, essaie toutes les branches ; un sommet qui ne mène qu'à des sommets déjà vus bloque le chemin."
+    ],
+    "correction": "Degrés $(3, 5, 4, 3, 5)$. Les **7** chemins hamiltoniens : $1 \\to 2 \\to 5 \\to 4 \\to 3$ ; $2 \\to 5 \\to 4 \\to 3 \\to 1$ ; $3 \\to 1 \\to 2 \\to 5 \\to 4$ ; $4 \\to 3 \\to 1 \\to 2 \\to 5$ ; $4 \\to 3 \\to 5 \\to 2 \\to 1$ ; $5 \\to 4 \\to 3 \\to 1 \\to 2$ ; $5 \\to 4 \\to 3 \\to 2 \\to 1$. Aucun chemin eulérien : trois arcs partent de 3 et un seul y arrive."
+  },
+  {
+    "id": "maison-sans-lever-le-crayon",
+    "titre": "La maison sans lever le crayon",
+    "difficulte": 2,
+    "enonce": "La « maison » : un carré $A$ (bas gauche), $B$ (bas droite), $C$ (haut droite), $D$ (haut gauche), coiffé d'un toit de faîte $E$ (arêtes $D–E$ et $C–E$) et traversé par la diagonale $B–D$. Arêtes : $A–B$, $B–C$, $C–D$, $D–A$, $D–E$, $C–E$, $B–D$.",
+    "questions": [
+      {
+        "intitule": "Degrés de $A, B, C, D, E$ (réponds comme `(1, 2, 3, 4, 5)`).",
+        "type": "vecteur",
+        "reponse": [2, 3, 3, 4, 2],
+        "explication": "**Règle :** degré = nombre d'arêtes qui touchent le sommet.\n\n**Pas à pas :**\n\n| Sommet | arêtes | degré |\n|---|---|---|\n| A | A–B, A–D | 2 |\n| B | B–A, B–C, B–D | 3 |\n| C | C–B, C–D, C–E | 3 |\n| D | D–A, D–C, D–E, D–B | 4 |\n| E | E–C, E–D | 2 |\n\nSomme $14 = 2 \\times 7$ arêtes.\n\n**À retenir :** la diagonale compte pour B **et** pour D."
+      },
+      {
+        "intitule": "Sommets de degré **impair** (ensemble, comme `{A, E}`).",
+        "type": "ensemble",
+        "reponse": ["B", "C"],
+        "refuses": ["{B, C, D}", "{B}"],
+        "explication": "**Pas à pas :** on reprend les degrés : A 2 (pair), B 3 (impair), C 3 (impair), D 4 (pair), E 2 (pair). Impairs : $\\{B, C\\}$. Il y en a 2 : un nombre pair, comme l'impose le corollaire des poignées de main.\n\n**À retenir :** il y a toujours un nombre pair de sommets impairs."
+      },
+      {
+        "intitule": "Peut-on dessiner la maison **sans lever le crayon** ni repasser sur un trait ?",
+        "type": "choix",
+        "choix": ["Oui, en partant de $B$ et en arrivant en $C$ (ou l'inverse)", "Oui, en partant de n'importe quel sommet", "Non, car $D$ est de degré 4", "Non, car il y a des sommets impairs"],
+        "reponse": 0,
+        "explication": "**Règle (théorème d'Euler) :** un graphe connexe a une **chaîne eulérienne** si et seulement s'il a 0 ou 2 sommets impairs ; avec 2, ce sont les extrémités.\n\n**Pas à pas :** la maison est connexe et a exactement 2 sommets impairs, B et C : on peut la dessiner en partant de B et en finissant en C, par exemple $B–A–D–B–C–D–E–C$ (7 arêtes, chacune une fois).\n\n**Les autres réponses :** partir d'un sommet pair laisserait un sommet impair « coincé » au milieu du trajet ; un degré 4 (pair) ne gêne pas ; avoir des sommets impairs n'interdit pas une chaîne s'il y en a exactement deux.\n\n**À retenir :** 2 sommets impairs → chaîne eulérienne **entre eux**."
+      },
+      {
+        "intitule": "Peut-on la dessiner en **revenant au point de départ** (cycle eulérien) ?",
+        "type": "choix",
+        "choix": ["Non : tous les degrés ne sont pas pairs", "Oui, en partant de $B$", "Oui, car le graphe est connexe", "Oui, si on part de $D$"],
+        "reponse": 0,
+        "explication": "**Règle :** un graphe connexe a un **cycle eulérien** si et seulement si **tous** ses sommets sont de degré pair.\n\n**Pas à pas :** B et C sont de degré 3 : la condition n'est pas remplie. Pas de cycle eulérien.\n\n**Les autres réponses :** la connexité est nécessaire mais ne suffit pas ; aucun choix de départ ne change les degrés.\n\n**À retenir :** cycle eulérien ⟺ connexe et 0 sommet impair."
+      }
+    ],
+    "indices": [
+      "Calcule le degré de chaque sommet (la diagonale B–D compte deux fois : pour B et pour D).",
+      "Théorème d'Euler : 0 sommet impair → cycle ; 2 sommets impairs → chaîne entre ces deux sommets."
+    ],
+    "correction": "Degrés : A 2, B 3, C 3, D 4, E 2. Le graphe est connexe avec **exactement deux sommets impairs** (B et C) : il a une chaîne eulérienne, de B à C (par exemple $B–A–D–B–C–D–E–C$). Comme tous les degrés ne sont pas pairs, **pas de cycle eulérien**."
+  },
+  {
+    "id": "konigsberg-ponts",
+    "titre": "Königsberg : et si on construisait des ponts ?",
+    "difficulte": 2,
+    "enonce": "Le multigraphe de Königsberg a 4 sommets : $A$ (île de Kneiphof), $B$ (rive nord), $C$ (rive sud), $D$ (île de Lomse), et 7 arêtes (les ponts) : $A–B$ deux fois, $A–C$ deux fois, $A–D$, $B–D$, $C–D$.",
+    "questions": [
+      {
+        "intitule": "Combien de sommets de degré impair ?",
+        "type": "nombre",
+        "reponse": 4,
+        "explication": "**Règle :** dans un multigraphe, chaque arête compte, même s'il y en a plusieurs entre deux sommets.\n\n**Pas à pas :** $\\delta(A) = 2 + 2 + 1 = 5$ ; $\\delta(B) = 2 + 1 = 3$ ; $\\delta(C) = 2 + 1 = 3$ ; $\\delta(D) = 1 + 1 + 1 = 3$. Les **4** sommets sont impairs.\n\n**À retenir :** les ponts doublés comptent deux fois dans le degré."
+      },
+      {
+        "intitule": "On construit un 8ᵉ pont entre la rive nord $B$ et la rive sud $C$. Combien reste-t-il de sommets impairs ?",
+        "type": "nombre",
+        "reponse": 2,
+        "explication": "**Règle :** ajouter une arête $u–v$ augmente de 1 le degré de $u$ et celui de $v$ : chacun change de **parité**.\n\n**Pas à pas :** $\\delta(B)$ passe de 3 à 4 (pair), $\\delta(C)$ de 3 à 4 (pair). A (5) et D (3) ne changent pas. Il reste **2** sommets impairs : A et D.\n\n**À retenir :** une arête ajoutée entre deux sommets impairs les rend tous les deux pairs."
+      },
+      {
+        "intitule": "Avec ce 8ᵉ pont, entre quels quartiers la promenade (chaque pont une fois) peut-elle commencer et finir ? (ensemble, comme `{A, B}`)",
+        "type": "ensemble",
+        "reponse": ["A", "D"],
+        "refuses": ["{B, C}"],
+        "explication": "**Règle (Euler) :** connexe et exactement 2 sommets impairs → chaîne eulérienne dont ces deux sommets sont les **extrémités**.\n\n**Pas à pas :** les impairs sont maintenant A (5) et D (3). La promenade part de l'un et finit à l'autre : $\\{A, D\\}$.\n\n**Piège :** répondre $\\{B, C\\}$, les quartiers du nouveau pont : ils sont devenus **pairs**, on y entre et on en ressort autant de fois.\n\n**À retenir :** extrémités = sommets impairs."
+      },
+      {
+        "intitule": "Au minimum, combien de ponts faut-il ajouter au plan d'origine pour pouvoir faire une promenade qui **revient** à son point de départ ?",
+        "type": "nombre",
+        "reponse": 2,
+        "explication": "**Règle :** un cycle eulérien demande **0** sommet impair ; chaque arête ajoutée change la parité de **deux** sommets (au plus deux impairs corrigés par pont).\n\n**Pas à pas :** il y a 4 sommets impairs. Un pont en corrige au plus 2 : il en faut au moins $\\dfrac{4}{2} = 2$. Et 2 suffisent : un pont $B–C$ et un pont $A–D$ rendent les quatre degrés pairs ($A$ : 6, $B$ : 4, $C$ : 4, $D$ : 4).\n\n**À retenir :** nombre minimal d'arêtes à ajouter pour un cycle eulérien = (nombre de sommets impairs) / 2, en reliant les impairs deux à deux."
+      }
+    ],
+    "indices": [
+      "Ajouter une arête change la parité de ses deux extrémités.",
+      "Chaîne eulérienne : 2 sommets impairs ; cycle eulérien : 0 sommet impair."
+    ],
+    "correction": "Degrés d'origine : 5, 3, 3, 3 → **4** sommets impairs. Avec un pont $B–C$ : B et C deviennent pairs, il reste A et D impairs (**2**) : promenade possible de A à D. Pour revenir au départ, il faut 0 sommet impair : chaque pont corrige au plus 2 sommets, donc **2** ponts au minimum (par exemple $B–C$ et $A–D$)."
+  },
+  {
+    "id": "composantes-connexes",
+    "titre": "Compter les composantes connexes",
+    "difficulte": 1,
+    "enonce": "Graphe non orienté de sommets $1$ à $9$, avec les arêtes : $\\{1,4\\}$, $\\{4,7\\}$, $\\{2,5\\}$, $\\{5,8\\}$, $\\{8,2\\}$, $\\{3,6\\}$. Le sommet 9 n'a aucune arête.",
+    "questions": [
+      {
+        "intitule": "Composante connexe du sommet 8 (ensemble, comme `{1, 2}`).",
+        "type": "ensemble",
+        "reponse": [2, 5, 8],
+        "refuses": ["{5, 8}", "{2, 8}"],
+        "explication": "**Règle :** la **composante connexe** d'un sommet = tous les sommets qu'on peut atteindre depuis lui par une chaîne.\n\n**Pas à pas :** depuis 8 : $\\{5,8\\}$ donne 5, $\\{8,2\\}$ donne 2. Depuis 5 : 2 et 8, déjà vus. Depuis 2 : 5 et 8, déjà vus. Plus rien de nouveau : $\\{2, 5, 8\\}$.\n\n**À retenir :** pars du sommet, marque tout ce que tu atteins, recommence depuis les nouveaux sommets jusqu'à ne plus rien ajouter."
+      },
+      {
+        "intitule": "Nombre de composantes connexes.",
+        "type": "nombre",
+        "reponse": 4,
+        "explication": "**Règle :** on part d'un sommet non marqué, on marque sa composante, et on recommence tant qu'il reste des sommets non marqués.\n\n**Pas à pas :**\n\n1. Depuis 1 : 4, puis 7 → $\\{1, 4, 7\\}$.\n2. Premier sommet non marqué, 2 : $\\{2, 5, 8\\}$.\n3. Sommet 3 : $\\{3, 6\\}$.\n4. Sommet 9 : seul, $\\{9\\}$ (un sommet isolé est une composante à lui seul).\n\nTotal : **4**.\n\n**Piège :** oublier le sommet isolé 9.\n\n**À retenir :** un sommet sans arête forme sa propre composante."
+      },
+      {
+        "intitule": "Le graphe est-il connexe ?",
+        "type": "choix",
+        "choix": ["Non", "Oui"],
+        "reponse": 0,
+        "explication": "**Règle :** connexe = une seule composante (une chaîne entre **tout** couple de sommets).\n\n**Pas à pas :** il y a 4 composantes : par exemple, aucune chaîne ne relie 1 à 2. Le graphe n'est **pas** connexe.\n\n**À retenir :** plus d'une composante → pas connexe."
+      }
+    ],
+    "indices": [
+      "Pars de 1, marque tout ce que tu peux atteindre ; puis recommence depuis un sommet non marqué.",
+      "Un sommet sans aucune arête est une composante à lui tout seul."
+    ],
+    "correction": "Composantes : $\\{1, 4, 7\\}$, $\\{2, 5, 8\\}$, $\\{3, 6\\}$, $\\{9\\}$ : **4** composantes connexes, donc le graphe n'est pas connexe. Composante de 8 : $\\{2, 5, 8\\}$."
+  },
+  {
+    "id": "bfs-et-dfs",
+    "titre": "BFS et DFS sur le même graphe",
+    "difficulte": 2,
+    "enonce": "Graphe non orienté à 7 sommets, arêtes : $1–2$, $1–3$, $2–4$, $2–5$, $3–5$, $3–6$, $5–7$, $6–7$. On part du sommet 1 et on prend toujours les voisins par **ordre croissant**.",
+    "questions": [
+      {
+        "intitule": "Ordre de visite du **BFS** (réponds comme `(1, 2, 3, 4, 5, 6, 7)`).",
+        "type": "vecteur",
+        "reponse": [1, 2, 3, 4, 5, 6, 7],
+        "explication": "**Règle :** le BFS utilise une **file** : on défile le premier sommet, on enfile ses voisins non encore vus (marqués dès qu'on les enfile).\n\n**Pas à pas :**\n\n| On défile | voisins nouveaux enfilés | file après |\n|---|---|---|\n| 1 | 2, 3 | 2, 3 |\n| 2 | 4, 5 | 3, 4, 5 |\n| 3 | 6 (5 déjà vu) | 4, 5, 6 |\n| 4 | aucun | 5, 6 |\n| 5 | 7 | 6, 7 |\n| 6 | aucun (7 déjà vu) | 7 |\n| 7 | aucun | vide |\n\nOrdre : $(1, 2, 3, 4, 5, 6, 7)$. Arbre BFS : 1–2, 1–3, 2–4, 2–5, 3–6, 5–7.\n\n**À retenir :** BFS = file, vague par vague."
+      },
+      {
+        "intitule": "Ordre de visite du **DFS** récursif.",
+        "type": "vecteur",
+        "reponse": [1, 2, 4, 5, 3, 6, 7],
+        "refuses": ["(1, 2, 3, 4, 5, 6, 7)", "(1, 2, 4, 5, 7, 6, 3)"],
+        "explication": "**Règle :** le DFS s'enfonce : depuis un sommet, on descend dans le **premier** voisin non visité, et on ne revient en arrière que quand tout est vu.\n\n**Pas à pas :**\n\n1. 1 → premier voisin non vu : 2.\n2. 2 → voisins 1 (vu), 4 : on descend en 4. 4 n'a que 2 (vu) : on remonte en 2.\n3. 2 → voisin suivant 5. 5 → voisins 2 (vu), 3 : on descend en 3.\n4. 3 → voisins 1, 5 (vus), 6 : on descend en 6. 6 → voisins 3 (vu), 7 : on descend en 7.\n5. Tout est vu.\n\nOrdre : $(1, 2, 4, 5, 3, 6, 7)$. Arbre DFS : 1–2, 2–4, 2–5, 5–3, 3–6, 6–7.\n\n**Piège :** $(1, 2, 4, 5, 7, \\dots)$ : depuis 5, le plus petit voisin non vu est **3**, pas 7.\n\n**À retenir :** DFS = pile (ou récursivité), on va au bout avant de revenir."
+      },
+      {
+        "intitule": "Distance (en nombre d'arêtes) de 1 à 7.",
+        "type": "nombre",
+        "reponse": 3,
+        "refuses": ["5"],
+        "explication": "**Règle :** la distance est le nombre d'arêtes d'une plus courte chaîne ; le BFS la donne (profondeur dans l'arbre BFS).\n\n**Pas à pas :** dans l'arbre BFS, 7 est fils de 5, fils de 2, fils de 1 : profondeur **3** (chaîne 1–2–5–7 ; 1–3–6–7 et 1–3–5–7 font aussi 3). Impossible en 2 : les sommets à distance 2 sont 4, 5, 6, et 7 n'en fait pas partie.\n\n**Piège :** 5 est la profondeur de 7 dans l'arbre **DFS** (1–2–5–3–6–7), qui ne donne pas les distances.\n\n**À retenir :** distance en arêtes → BFS."
+      },
+      {
+        "intitule": "Quel parcours donne directement cette distance ?",
+        "type": "choix",
+        "choix": ["Le BFS", "Le DFS", "Les deux", "Aucun"],
+        "reponse": 0,
+        "explication": "**Règle :** le BFS visite par **distance croissante** : sa première découverte d'un sommet emprunte un plus court chemin.\n\n**Pas à pas :** BFS : 7 est à profondeur 3, la vraie distance. DFS : 7 est atteint au bout d'une branche de 5 arêtes.\n\n**Les autres réponses :** le DFS ne tient pas compte des distances, donc « les deux » est faux ; « aucun » aussi puisque le BFS la donne.\n\n**À retenir :** arbre BFS large et plat (distances), arbre DFS en longue branche."
+      }
+    ],
+    "indices": [
+      "BFS : une file ; on marque un sommet quand on l'enfile. DFS : on descend dans le premier voisin non visité.",
+      "Depuis 5, le DFS descend d'abord en 3 (plus petit voisin non vu)."
+    ],
+    "correction": "**BFS** : $1, 2, 3, 4, 5, 6, 7$ ; arbre 1–2, 1–3, 2–4, 2–5, 3–6, 5–7. **DFS** : $1, 2, 4, 5, 3, 6, 7$ ; arbre 1–2, 2–4, 2–5, 5–3, 3–6, 6–7. Distance de 1 à 7 : **3** (1–2–5–7), donnée par le BFS (profondeur dans son arbre) ; le DFS atteint 7 par une branche de 5 arêtes."
+  },
+  {
+    "id": "tri-topologique",
+    "titre": "Tri topologique par DFS",
+    "difficulte": 2,
+    "enonce": "Cinq tâches $a, b, c, d, e$ avec les contraintes (arcs « doit être faite avant ») : $a \\to b$, $a \\to c$, $b \\to d$, $c \\to d$, $d \\to e$. On fait un DFS en partant de $a$, successeurs pris par ordre alphabétique, et on note chaque sommet au moment où il est **fini** (tous ses successeurs explorés).",
+    "questions": [
+      {
+        "intitule": "Ordre dans lequel les sommets sont **finis** (réponds comme `(a, b, c, d, e)`).",
+        "type": "vecteur",
+        "reponse": ["e", "d", "b", "c", "a"],
+        "acceptes": ["e, d, b, c, a"],
+        "explication": "**Règle :** un sommet est **fini** quand on a exploré tous ses successeurs et qu'on remonte.\n\n**Pas à pas :**\n\n1. DFS($a$) : premier successeur $b$ → DFS($b$) : successeur $d$ → DFS($d$) : successeur $e$ → DFS($e$) : aucun successeur, **$e$ fini** (1ᵉʳ).\n2. On remonte : $d$ n'a plus rien, **$d$ fini** (2ᵉ) ; $b$ n'a plus rien, **$b$ fini** (3ᵉ).\n3. Retour en $a$ : successeur suivant $c$ → DFS($c$) : $d$ déjà vu, **$c$ fini** (4ᵉ).\n4. **$a$ fini** (5ᵉ).\n\nOrdre de fin : $(e, d, b, c, a)$.\n\n**À retenir :** on note un sommet en **remontant**, pas en arrivant."
+      },
+      {
+        "intitule": "Tri topologique obtenu.",
+        "type": "vecteur",
+        "reponse": ["a", "c", "b", "d", "e"],
+        "refuses": ["(e, d, b, c, a)"],
+        "explication": "**Règle :** le tri topologique est l'ordre de fin lu **à l'envers**.\n\n**Pas à pas :** $(e, d, b, c, a)$ à l'envers donne $(a, c, b, d, e)$. Vérification arc par arc : $a \\to b$ ($a$ 1ᵉʳ, $b$ 3ᵉ), $a \\to c$ (1ᵉʳ, 2ᵉ), $b \\to d$ (3ᵉ, 4ᵉ), $c \\to d$ (2ᵉ, 4ᵉ), $d \\to e$ (4ᵉ, 5ᵉ) : tous les arcs vont de gauche à droite.\n\n**Piège :** donner l'ordre de fin sans le retourner : $e$ serait en premier alors qu'il dépend de tout le monde.\n\n**À retenir :** tri topologique = ordre de fin du DFS, à l'envers."
+      },
+      {
+        "intitule": "L'ordre $(a, b, c, d, e)$ est-il **aussi** un tri topologique ?",
+        "type": "choix",
+        "choix": ["Oui : tous les arcs vont de gauche à droite", "Non : le tri topologique est unique", "Non : $c$ doit passer avant $b$"],
+        "reponse": 0,
+        "explication": "**Règle :** un tri topologique est **n'importe quel** ordre où tous les arcs vont de gauche à droite ; il peut y en avoir plusieurs.\n\n**Pas à pas :** dans $(a, b, c, d, e)$ : $a \\to b$ ✔, $a \\to c$ ✔, $b \\to d$ ✔, $c \\to d$ ✔, $d \\to e$ ✔. C'est valide. $b$ et $c$ ne dépendent pas l'un de l'autre : leur ordre est libre.\n\n**Les autres réponses :** l'unicité est fausse ; aucun arc ne relie $b$ et $c$, donc rien n'impose $c$ avant $b$.\n\n**À retenir :** le DFS donne **un** tri topologique, pas le seul."
+      },
+      {
+        "intitule": "On ajoute l'arc $e \\to b$. Existe-t-il encore un tri topologique ?",
+        "type": "choix",
+        "choix": ["Non : il y a maintenant un circuit $b \\to d \\to e \\to b$", "Oui : $(a, c, b, d, e)$", "Oui, mais il faut partir de $e$"],
+        "reponse": 0,
+        "explication": "**Règle :** un tri topologique existe **si et seulement si** le graphe est un DAG (orienté **sans circuit**).\n\n**Pas à pas :** $b \\to d$, $d \\to e$ et maintenant $e \\to b$ forment un circuit. Il faudrait $b$ avant $d$, $d$ avant $e$ et $e$ avant $b$ : impossible.\n\n**Les autres réponses :** dans $(a, c, b, d, e)$, l'arc $e \\to b$ irait de droite à gauche ; changer de départ ne supprime pas le circuit.\n\n**À retenir :** circuit → pas de tri topologique."
+      }
+    ],
+    "indices": [
+      "Note un sommet seulement quand tu remontes de lui (tous ses successeurs sont explorés).",
+      "Le tri topologique est la liste des sommets finis, lue à l'envers ; il n'existe que sans circuit."
+    ],
+    "correction": "DFS depuis $a$ : $e$, $d$, $b$ finissent dans cet ordre, puis $c$, puis $a$. Ordre de fin $(e, d, b, c, a)$, tri topologique $(a, c, b, d, e)$. $(a, b, c, d, e)$ est aussi valide (plusieurs tris possibles). Avec $e \\to b$, le circuit $b \\to d \\to e \\to b$ interdit tout tri topologique."
+  },
+  {
+    "id": "colorations-classiques",
+    "titre": "Nombres chromatiques classiques",
+    "difficulte": 1,
+    "enonce": "Donne le nombre chromatique $\\chi$ de chaque graphe.",
+    "questions": [
+      {
+        "intitule": "Le cycle $C_6$ (6 sommets en anneau).",
+        "type": "nombre",
+        "reponse": 2,
+        "explication": "**Règle :** un cycle de longueur **paire** se colorie avec 2 couleurs en alternant.\n\n**Pas à pas :** v1 bleu, v2 vert, v3 bleu, v4 vert, v5 bleu, v6 vert ; v6 touche v1 (bleu) : vert convient. $\\chi = 2$ (et 1 ne suffit pas : deux voisins auraient la même couleur).\n\n**À retenir :** cycle pair → 2."
+      },
+      {
+        "intitule": "Le cycle $C_7$.",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Règle :** un cycle de longueur **impaire** demande 3 couleurs.\n\n**Pas à pas :** en alternant, v1 bleu, v2 vert, …, v6 vert, v7 bleu ; mais v7 touche v1 (bleu) : conflit. v7 prend une 3ᵉ couleur. $\\chi = 3$.\n\n**À retenir :** cycle impair → 3."
+      },
+      {
+        "intitule": "Le graphe complet $K_5$.",
+        "type": "nombre",
+        "reponse": 5,
+        "explication": "**Règle :** dans $K_n$, tout sommet est voisin de tous les autres : il faut $n$ couleurs.\n\n**Pas à pas :** les 5 sommets sont deux à deux reliés : aucune couleur ne peut servir deux fois. $\\chi(K_5) = 5$.\n\n**À retenir :** $\\chi(K_n) = n$."
+      },
+      {
+        "intitule": "Une chaîne de 10 sommets $v_1 – v_2 – \\dots – v_{10}$.",
+        "type": "nombre",
+        "reponse": 2,
+        "explication": "**Règle :** une chaîne (ou un arbre) se colorie avec 2 couleurs.\n\n**Pas à pas :** on alterne : impairs bleus, pairs verts. Deux voisins ont toujours des numéros consécutifs, donc des couleurs différentes. $\\chi = 2$.\n\n**À retenir :** chaîne ou arbre → 2 (dès qu'il y a au moins une arête)."
+      }
+    ],
+    "indices": [
+      "Alterne deux couleurs et regarde si le dernier sommet est coincé.",
+      "Dans un graphe complet, tous les sommets sont voisins entre eux."
+    ],
+    "correction": "$\\chi(C_6) = 2$ (cycle pair), $\\chi(C_7) = 3$ (cycle impair), $\\chi(K_5) = 5$, chaîne : $\\chi = 2$."
+  },
+  {
+    "id": "glouton-et-ordre",
+    "titre": "Le glouton dépend de l'ordre",
+    "difficulte": 2,
+    "enonce": "Chaîne $a – b – c – d$ (arêtes $a–b$, $b–c$, $c–d$). Couleurs numérotées $1, 2, 3, \\dots$ L'algorithme **glouton** prend les sommets dans l'ordre $a, d, b, c$ et donne à chacun la **plus petite couleur absente chez ses voisins déjà coloriés**.",
+    "questions": [
+      {
+        "intitule": "Couleur donnée à $c$.",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Règle :** glouton = plus petite couleur qu'aucun voisin **déjà colorié** ne porte.\n\n**Pas à pas :**\n\n| Sommet | voisins déjà coloriés | couleurs interdites | couleur |\n|---|---|---|---|\n| a | aucun | aucune | 1 |\n| d | aucun ($c$ pas encore colorié) | aucune | 1 |\n| b | a (1) | 1 | 2 |\n| c | b (2), d (1) | 1, 2 | **3** |\n\n**À retenir :** remplis un tableau « voisins déjà coloriés / couleurs interdites »."
+      },
+      {
+        "intitule": "Nombre de couleurs utilisées par le glouton dans cet ordre.",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Pas à pas :** couleurs utilisées : 1 ($a$, $d$), 2 ($b$), 3 ($c$) : **3**.\n\n**À retenir :** le glouton respecte toujours $\\le \\Delta + 1$ couleurs : ici $\\Delta = 2$, donc au plus 3, et il les utilise toutes."
+      },
+      {
+        "intitule": "Nombre chromatique $\\chi$ de la chaîne.",
+        "type": "nombre",
+        "reponse": 2,
+        "explication": "**Règle :** une chaîne se colorie avec 2 couleurs en alternant.\n\n**Pas à pas :** $a$ 1, $b$ 2, $c$ 1, $d$ 2 : aucun conflit. $\\chi = 2$. Le glouton, avec le mauvais ordre, a utilisé une couleur de trop : il ne donne pas toujours l'optimum.\n\n**À retenir :** glouton → au plus $\\Delta + 1$ couleurs, pas forcément $\\chi$ ; le résultat dépend de l'ordre."
+      }
+    ],
+    "indices": [
+      "Quand on colorie $d$, son seul voisin $c$ n'est pas encore colorié.",
+      "Quand vient le tour de $c$, ses deux voisins ont déjà deux couleurs différentes."
+    ],
+    "correction": "Ordre $a, d, b, c$ : $a = 1$, $d = 1$, $b = 2$, $c = 3$ (voisins 2 et 1) : **3 couleurs**, alors que $\\chi = 2$ (ordre $a, b, c, d$ : 1, 2, 1, 2). Le glouton garantit $\\le \\Delta + 1 = 3$, pas l'optimum."
+  },
+  {
+    "id": "coloration-roue",
+    "titre": "Coloration d'une roue",
+    "difficulte": 3,
+    "enonce": "La **roue** $W_n$ est un cycle à $n$ sommets (la jante) plus un sommet central (le moyeu) relié aux $n$ sommets de la jante. On étudie $W_6$, puis on compare avec $W_5$ et $W_7$.",
+    "questions": [
+      {
+        "intitule": "Taille $\\omega(W_6)$ de la plus grande clique.",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Règle :** une **clique** est un groupe de sommets **tous** reliés deux à deux.\n\n**Pas à pas :** le moyeu et deux sommets **voisins** de la jante forment un triangle : clique de 3. Une clique de 4 demanderait trois sommets de la jante tous reliés entre eux, ce qui n'existe pas dans un cycle de 6. $\\omega = 3$.\n\n**À retenir :** dans une roue, les cliques maximales sont les triangles moyeu + arête de la jante."
+      },
+      {
+        "intitule": "Degré maximal $\\Delta(W_6)$.",
+        "type": "nombre",
+        "reponse": 6,
+        "explication": "**Pas à pas :** le moyeu est relié aux 6 sommets de la jante : degré 6. Un sommet de la jante a 2 voisins sur la jante + le moyeu : degré 3. $\\Delta = 6$.\n\n**À retenir :** $\\Delta$ = le plus grand degré."
+      },
+      {
+        "intitule": "Nombre chromatique $\\chi(W_6)$.",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Règle :** $\\omega \\le \\chi \\le \\Delta + 1$, ici $3 \\le \\chi \\le 7$.\n\n**Pas à pas :**\n\n1. **Borne inférieure** : il y a un triangle, donc $\\chi \\ge 3$.\n2. **Coloration en 3** : la jante est un cycle **pair** (6) : on alterne bleu, vert, bleu, vert, bleu, vert. Le moyeu touche toute la jante (bleu et vert) : il prend orange.\n3. Donc $\\chi = 3$ : la borne par les cliques est atteinte.\n\n**À retenir :** pour trouver $\\chi$, une borne inférieure (clique) + une coloration qui l'atteint."
+      },
+      {
+        "intitule": "Nombre chromatique $\\chi(W_5)$.",
+        "type": "nombre",
+        "reponse": 4,
+        "explication": "**Règle :** un cycle impair demande 3 couleurs ; un sommet relié à tous les sommets d'un ensemble doit avoir une couleur qu'aucun d'eux ne porte.\n\n**Pas à pas :** la jante $C_5$ est **impaire** : elle prend déjà 3 couleurs. Le moyeu touche les 5 sommets, donc les 3 couleurs : il en faut une **4ᵉ**. $\\chi(W_5) = 4$, alors que $\\omega(W_5) = 3$ : ici la borne inférieure n'est pas atteinte.\n\n**À retenir :** $\\chi(W_n) = 3$ si $n$ est pair, $4$ si $n$ est impair."
+      },
+      {
+        "intitule": "Nombre chromatique $\\chi(W_7)$.",
+        "type": "nombre",
+        "reponse": 4,
+        "explication": "**Pas à pas :** la jante a 7 sommets, un nombre **impair** : 3 couleurs pour elle, plus 1 pour le moyeu : $\\chi(W_7) = 4$.\n\n**Piège :** répondre 3 parce que $\\omega = 3$ : la clique donne seulement une borne **inférieure**.\n\n**À retenir :** tout se joue sur la parité de la jante."
+      }
+    ],
+    "indices": [
+      "Cherche un triangle pour la borne inférieure ; le moyeu touche tous les sommets de la jante.",
+      "Une jante paire se colorie avec 2 couleurs, une jante impaire avec 3 ; le moyeu en prend toujours une de plus."
+    ],
+    "correction": "$W_6$ : $\\omega = 3$ (triangle moyeu + arête de jante), $\\Delta = 6$, donc $3 \\le \\chi \\le 7$ ; jante paire en 2 couleurs + moyeu : $\\chi(W_6) = 3$. $W_5$ : jante impaire (3 couleurs) + moyeu : $\\chi = 4 > \\omega$. $W_7$ : $\\chi = 4$. Règle : $\\chi(W_n) = 3$ si $n$ pair, $4$ si $n$ impair."
+  },
+  {
+    "id": "emploi-du-temps",
+    "titre": "Un emploi du temps par coloration",
+    "difficulte": 3,
+    "enonce": "Cinq examens : Maths ($M$), Physique ($P$), Anglais ($A$), Info ($I$), Histoire ($H$). Deux examens qui ont un élève en commun ne peuvent pas avoir lieu sur le même créneau. Conflits : $M–P$, $M–A$, $P–A$, $A–I$, $I–H$, $H–M$. On modélise : un sommet par examen, une arête par conflit, une couleur = un créneau.",
+    "questions": [
+      {
+        "intitule": "Taille $\\omega$ de la plus grande clique.",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Règle :** clique = sommets tous reliés deux à deux.\n\n**Pas à pas :** $M$, $P$, $A$ : $M–P$, $M–A$, $P–A$ existent : triangle. Une clique de 4 contiendrait un 4ᵉ sommet relié à $M$, $P$ et $A$ : $I$ n'est pas relié à $M$ ni à $P$, $H$ n'est pas relié à $P$ ni à $A$. $\\omega = 3$.\n\n**À retenir :** pour une clique, vérifie **toutes** les paires."
+      },
+      {
+        "intitule": "Nombre minimal de créneaux.",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Règle :** nombre minimal de créneaux = nombre chromatique $\\chi$ ; $\\chi \\ge \\omega$.\n\n**Pas à pas :**\n\n1. Le triangle $M, P, A$ impose $\\chi \\ge 3$.\n2. Coloration en 3 (glouton dans l'ordre $M, P, A, I, H$) : $M = 1$ ; $P$ (voisin $M$) $= 2$ ; $A$ (voisins $M$, $P$) $= 3$ ; $I$ (voisin $A$ = 3) $= 1$ ; $H$ (voisins $I$ = 1, $M$ = 1) $= 2$.\n3. Aucun conflit : **3** créneaux suffisent, et il en faut au moins 3.\n\n**À retenir :** créneaux = couleurs ; borne inférieure par une clique, puis une coloration qui l'atteint."
+      },
+      {
+        "intitule": "Maths et Info peuvent-ils être sur le même créneau ?",
+        "type": "choix",
+        "choix": ["Oui : il n'y a pas d'arête $M–I$", "Non : ils sont tous deux voisins d'$A$", "Non : $M$ a le plus grand degré"],
+        "reponse": 0,
+        "explication": "**Règle :** deux sommets peuvent avoir la même couleur si et seulement s'ils ne sont **pas reliés**.\n\n**Pas à pas :** la liste des conflits ne contient pas $M–I$. Dans la coloration trouvée, $M$ et $I$ ont d'ailleurs tous les deux la couleur 1.\n\n**Les autres réponses :** avoir un voisin commun n'interdit rien (seule une arête directe compte) ; le degré n'a rien à voir.\n\n**À retenir :** même créneau ⟺ pas d'arête entre les deux."
+      }
+    ],
+    "indices": [
+      "Cherche un triangle dans les conflits.",
+      "Colorie dans l'ordre M, P, A, I, H en prenant à chaque fois la plus petite couleur libre."
+    ],
+    "correction": "Triangle $M, P, A$ : $\\omega = 3$, donc au moins 3 créneaux. Coloration : $M = 1$, $P = 2$, $A = 3$, $I = 1$, $H = 2$ : **3 créneaux** suffisent (créneau 1 : Maths et Info ; créneau 2 : Physique et Histoire ; créneau 3 : Anglais)."
+  }
+]

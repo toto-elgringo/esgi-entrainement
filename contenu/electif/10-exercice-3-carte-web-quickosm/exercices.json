@@ -1,0 +1,420 @@
+[
+  {
+    "id": "installer-et-ouvrir-quickosm",
+    "titre": "Installer et ouvrir QuickOSM",
+    "difficulte": 1,
+    "enonce": "Étapes 1 et 2 du TP : tu installes l'extension QuickOSM dans QGIS, puis tu découvres sa fenêtre.",
+    "questions": [
+      {
+        "intitule": "Par quel menu installes-tu QuickOSM ?",
+        "type": "choix",
+        "choix": [
+          "Extensions > Installer/Gérer les extensions, puis rechercher « QuickOSM » > Installer",
+          "Vecteur > QuickOSM > Installer",
+          "Web > QuickMapServices > QuickOSM",
+          "Couche > Ajouter une couche > Ajouter une couche OSM"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** toutes les extensions (plugins) de QGIS s'installent au même endroit : **Extensions > Installer/Gérer les extensions**. On tape le nom dans la barre de recherche, puis **Installer**.\n\n**Pas à pas :**\n\n1. Menu Extensions > Installer/Gérer les extensions.\n2. Rechercher « QuickOSM ».\n3. Cliquer sur Installer. Le menu Vecteur > QuickOSM apparaît ensuite.\n\n**Les autres réponses :** le menu Vecteur > QuickOSM n'existe qu'**après** l'installation ; QuickMapServices est une autre extension, qui ajoute des fonds de carte ; « Ajouter une couche OSM » n'est pas un menu de QGIS.\n\n**À retenir :** installer une extension = Extensions > Installer/Gérer les extensions."
+      },
+      {
+        "intitule": "Une fois installée, par quel menu ouvres-tu QuickOSM ?",
+        "type": "choix",
+        "choix": [
+          "Vecteur > QuickOSM > QuickOSM",
+          "Web > QuickOSM",
+          "Projet > QuickOSM",
+          "Base de données > DB Manager"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** QuickOSM récupère des **données vecteur** (points, lignes, polygones) : il se range dans le menu **Vecteur**.\n\n**Pas à pas :** Vecteur > QuickOSM > QuickOSM ouvre la fenêtre avec ses trois onglets.\n\n**Les autres réponses :** le menu Web contient QuickMapServices et qgis2web, pas QuickOSM ; le menu Projet sert à enregistrer, mettre en page… ; DB Manager ouvre une base SQL (exercice 2).\n\n**À retenir :** QuickOSM = Vecteur > QuickOSM > QuickOSM."
+      },
+      {
+        "intitule": "Tu as déjà un fichier OpenStreetMap téléchargé sur ton ordinateur. Quel onglet de QuickOSM utilises-tu pour l'ouvrir ?",
+        "type": "choix",
+        "choix": [
+          "Fichier OSM",
+          "Requête rapide",
+          "Requête",
+          "Aucun : QuickOSM ne sait pas ouvrir de fichier"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** les trois onglets de QuickOSM ont chacun leur rôle :\n\n| Onglet | Rôle |\n|---|---|\n| Requête rapide | clé + valeur + zone (celui du TP) |\n| Requête | requête complète écrite à la main |\n| Fichier OSM | ouvrir un fichier OSM déjà téléchargé |\n\n**Pas à pas :** ici on ne demande rien à internet, on a déjà le fichier : onglet **Fichier OSM**.\n\n**Les autres réponses :** Requête rapide et Requête interrogent OpenStreetMap en ligne ; QuickOSM sait bien ouvrir un fichier, c'est le rôle de son troisième onglet.\n\n**À retenir :** fichier déjà là = Fichier OSM ; clé + valeur + zone = Requête rapide."
+      }
+    ],
+    "indices": [
+      "Toutes les extensions s'installent par le même menu.",
+      "QuickOSM ramène des données vecteur."
+    ],
+    "correction": "Installation : **Extensions > Installer/Gérer les extensions** > « QuickOSM » > Installer. Ouverture : **Vecteur > QuickOSM > QuickOSM**. Fichier déjà téléchargé : onglet **Fichier OSM**."
+  },
+  {
+    "id": "cles-et-valeurs",
+    "titre": "Les cinq requêtes : clé et valeur",
+    "difficulte": 1,
+    "enonce": "Étapes 4 à 8 du TP. Dans l'onglet **Requête rapide**, chaque lieu se demande avec une **clé** et une **valeur** OpenStreetMap (en anglais, en minuscules, sans guillemets ni espace).",
+    "questions": [
+      {
+        "intitule": "Complète les deux requêtes des services essentiels.",
+        "type": "trous",
+        "trous": "- Pharmacies : clé ___, valeur ___\n- Supermarchés : clé ___, valeur ___",
+        "reponse": [["amenity"], ["pharmacy"], ["shop"], ["supermarket"]],
+        "refuses": [["shop", "pharmacy", "amenity", "supermarket"], ["amenity", "pharmacie", "shop", "supermarche"]],
+        "explication": "**Règle :** la **clé** dit la famille de l'objet : `amenity` = un service ou un équipement utile à la population, `shop` = un commerce où l'on achète. La **valeur** précise, en anglais.\n\n**Pas à pas :**\n\n1. Une pharmacie est un service de santé : `amenity=pharmacy` (même si on y achète des médicaments, OSM la range dans `amenity`).\n2. Un supermarché est un commerce : `shop=supermarket`.\n\n**Erreurs fréquentes :** inverser les familles (`shop=pharmacy`, `amenity=supermarket`) ; écrire en français (`pharmacie`, `supermarché`) : presque rien ne sort.\n\n**À retenir :** pharmacie = `amenity=pharmacy` ; supermarché = `shop=supermarket`."
+      },
+      {
+        "intitule": "Complète les trois requêtes des loisirs.",
+        "type": "trous",
+        "trous": "- Cinémas : clé ___, valeur ___\n- Bibliothèques : clé ___, valeur ___\n- Parcs : clé ___, valeur ___",
+        "reponse": [["amenity"], ["cinema"], ["amenity"], ["library"], ["leisure"], ["park"]],
+        "refuses": [["amenity", "cinema", "amenity", "library", "amenity", "park"], ["leisure", "cinema", "amenity", "bibliotheque", "leisure", "parc"]],
+        "explication": "**Règle :** `amenity` = équipement ou service (culturel compris) ; `leisure` = lieu de loisirs en plein air ou sportif.\n\n**Pas à pas :**\n\n| Lieu | Famille | Requête |\n|---|---|---|\n| cinéma | équipement culturel | `amenity=cinema` |\n| bibliothèque | équipement culturel | `amenity=library` |\n| parc | loisir en plein air | `leisure=park` |\n\n**Erreurs fréquentes :** `amenity=park` (le parc n'est pas un service) ; `library` traduit en `bibliotheque` ; `park` écrit `parc`.\n\n**À retenir :** cinéma et bibliothèque = `amenity` ; parc = `leisure`."
+      },
+      {
+        "intitule": "Un camarade tape la clé `amenity` et la valeur `Pharmacy` et n'obtient presque rien. Pourquoi ?",
+        "type": "choix",
+        "choix": [
+          "Les valeurs OSM s'écrivent en minuscules : il faut `pharmacy`",
+          "Il fallait la clé `shop`",
+          "QuickOSM ne trouve pas les pharmacies",
+          "Il faut mettre la valeur entre guillemets"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** dans OSM, les clés et les valeurs sont en **anglais** et en **minuscules**. Pour la recherche, `Pharmacy` et `pharmacy` sont deux textes différents.\n\n**Pas à pas :**\n\n1. La clé `amenity` est juste (une pharmacie est un service).\n2. La valeur commence par une majuscule : elle ne correspond à aucune étiquette des pharmacies.\n3. On corrige en `pharmacy` : les pharmacies arrivent.\n\n**Les autres réponses :** la clé `shop` est justement une erreur pour une pharmacie ; QuickOSM trouve très bien les pharmacies ; le TP précise de taper la clé **sans guillemets**.\n\n**À retenir :** en anglais, en minuscules, sans guillemets."
+      }
+    ],
+    "indices": [
+      "Service ou équipement = amenity ; commerce = shop ; loisir en plein air = leisure.",
+      "Les valeurs sont les mots anglais : pharmacy, supermarket, cinema, library, park."
+    ],
+    "correction": "`amenity=pharmacy`, `shop=supermarket`, `amenity=cinema`, `amenity=library`, `leisure=park`. Toujours en anglais et en minuscules : `Pharmacy` ne donne presque rien."
+  },
+  {
+    "id": "zone-d-etude",
+    "titre": "Choisir la zone d'étude",
+    "difficulte": 1,
+    "enonce": "Étape 3 du TP : le champ **« Dans »** de QuickOSM dit où chercher. Deux options : taper le nom d'une commune, ou choisir **Emprise d'une couche** (recommandé pour un département).",
+    "questions": [
+      {
+        "intitule": "Tu étudies seulement la ville de Bordeaux. Que mets-tu dans « Dans » ?",
+        "type": "choix",
+        "choix": [
+          "Le nom de la commune : Bordeaux",
+          "Emprise d'une couche, avec toutes les communes de France",
+          "Rien, QuickOSM devine la zone",
+          "Le code EPSG:2154"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** pour **une seule commune**, l'option 1 du TP suffit : on tape son nom dans « Dans ».\n\n**Pas à pas :** Requête rapide > clé > valeur > Dans : `Bordeaux` > Exécuter la requête. QuickOSM cherche dans les limites de la commune.\n\n**Les autres réponses :** l'emprise de toutes les communes de France couvrirait le pays entier ; un champ vide ne délimite pas la ville ; un code EPSG est un système de coordonnées, pas un lieu.\n\n**À retenir :** une commune → son nom dans « Dans »."
+      },
+      {
+        "intitule": "Tu étudies tout le département du Rhône (69). Quelle option choisis-tu ?",
+        "type": "choix",
+        "choix": [
+          "Charger les communes du 69 (BD TOPO), zoomer dessus, puis Emprise d'une couche > cette couche",
+          "Taper « Rhône » dans « Dans »",
+          "Taper les communes une par une",
+          "Taper « 69 » dans « Dans »"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** pour un **département**, le TP recommande l'option 2 : **Emprise d'une couche**.\n\n**Pas à pas :**\n\n1. Charger une couche de la zone : les communes du 69, depuis la BD TOPO.\n2. Zoomer dessus.\n3. Dans « Dans », choisir **Emprise d'une couche** et sélectionner cette couche.\n\n**Les autres réponses :** « Rhône » est ambigu (c'est aussi un fleuve) ; taper plus de 200 communes une par une est impossible ; « 69 » n'est pas un nom de lieu qu'OSM sait chercher.\n\n**À retenir :** un département → Emprise d'une couche."
+      },
+      {
+        "intitule": "L'emprise d'une couche est le plus petit ___ qui l'englobe entièrement. Quel mot manque ?",
+        "type": "texte",
+        "reponse": ["rectangle"],
+        "refuses": ["cercle", "polygone"],
+        "explication": "**Règle :** l'**emprise** d'une couche est le **rectangle** qui va de son point le plus à l'ouest à son point le plus à l'est, et de son point le plus au sud à son point le plus au nord.\n\n**Pas à pas :** pour les communes du Rhône, on trace le rectangle qui touche les bords extrêmes du département : c'est la zone que QuickOSM interroge.\n\n**Erreur fréquente :** penser que l'emprise suit le contour exact du département (un polygone) : ce n'est qu'un rectangle.\n\n**À retenir :** emprise = rectangle englobant."
+      },
+      {
+        "intitule": "Avec l'emprise des communes du Rhône, quelques pharmacies de l'Isère voisine apparaissent. Pourquoi ?",
+        "type": "choix",
+        "choix": [
+          "Le rectangle de l'emprise déborde un peu du département",
+          "QuickOSM s'est trompé de département",
+          "Les pharmacies de l'Isère sont mal étiquetées",
+          "Il fallait reprojeter avant la requête"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** l'emprise est un **rectangle** ; un département n'est jamais rectangulaire. Les coins du rectangle couvrent donc un peu les départements voisins.\n\n**Pas à pas :**\n\n1. Le contour du Rhône est irrégulier.\n2. Le rectangle qui l'englobe déborde dans les coins, sur l'Isère, l'Ain, la Loire…\n3. QuickOSM ramène tout ce qui est dans le rectangle, y compris ces quelques pharmacies voisines.\n\n**Les autres réponses :** QuickOSM fait exactement ce qu'on lui demande ; l'étiquetage des pharmacies n'y est pour rien ; la reprojection sert aux mesures, pas à la zone de recherche.\n\n**À retenir :** emprise = rectangle, donc quelques objets voisins en plus."
+      }
+    ],
+    "indices": [
+      "Une commune ou un département : l'option n'est pas la même.",
+      "Une emprise est toujours rectangulaire."
+    ],
+    "correction": "Bordeaux : son **nom** dans « Dans ». Le Rhône : **Emprise d'une couche** des communes du 69. L'emprise est un **rectangle**, qui déborde un peu sur les départements voisins."
+  },
+  {
+    "id": "points-lignes-polygones",
+    "titre": "Points, lignes et polygones",
+    "difficulte": 2,
+    "enonce": "QuickOSM crée **une couche par type de géométrie** trouvé. Résultat de tes requêtes :\n\n| Requête | Points | Lignes | Polygones |\n|---|---|---|---|\n| cinémas | 12 | 1 (sans intérêt) | 4 |\n| bibliothèques | 9 | 0 | 3 |\n| parcs | 2 | 0 | 57 |\n\nOn suppose qu'aucun lieu n'est dessiné deux fois.",
+    "questions": [
+      {
+        "intitule": "Combien y a-t-il de cinémas en tout ?",
+        "type": "nombre",
+        "reponse": 16,
+        "refuses": ["12", "17"],
+        "explication": "**Règle :** dans OSM, un lieu est dessiné **soit** comme un point, **soit** comme le contour de son bâtiment (un polygone). Pour compter tous les cinémas, on additionne les deux couches utiles.\n\n**Pas à pas :**\n\n1. Points : 12 cinémas.\n2. Polygones : 4 cinémas dessinés comme des bâtiments.\n3. Total : 12 + 4 = **16**.\n\n**Erreurs fréquentes :** 12 (on oublie les polygones) ; 17 (on compte la ligne sans intérêt, qui n'est pas un cinéma utilisable).\n\n**À retenir :** total = points + polygones."
+      },
+      {
+        "intitule": "Combien y a-t-il de bibliothèques en tout ?",
+        "type": "nombre",
+        "reponse": 12,
+        "refuses": ["9"],
+        "explication": "**Règle :** même méthode : points + polygones.\n\n**Pas à pas :** 9 bibliothèques en points + 3 dessinées comme bâtiments = **12**.\n\n**Erreur fréquente :** répondre 9 en ne regardant que les points. C'est le piège signalé par le TP : certaines bibliothèques sont des bâtiments dans OSM.\n\n**À retenir :** regarder aussi la couche de polygones des cinémas et des bibliothèques."
+      },
+      {
+        "intitule": "Quelle couche supprimes-tu à l'étape 9 ?",
+        "type": "choix",
+        "choix": [
+          "La couche de lignes des cinémas",
+          "La couche de polygones des cinémas",
+          "La couche de polygones des parcs",
+          "La couche de points des bibliothèques"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le TP demande de **supprimer les couches de lignes qui ne servent pas** et de **garder** les polygones (des parcs, et ceux des cinémas et bibliothèques).\n\n**Pas à pas :**\n\n1. La ligne des cinémas n'est pas un cinéma utilisable : on la supprime.\n2. Les polygones des cinémas contiennent 4 cinémas : on les garde.\n3. Les polygones des parcs contiennent presque tous les parcs : on les garde.\n4. Les points des bibliothèques contiennent 9 bibliothèques : on les garde.\n\n**Les autres réponses :** supprimer l'une de ces trois couches ferait disparaître des lieux de la carte.\n\n**À retenir :** on supprime les lignes inutiles, jamais les points ni les polygones utiles."
+      },
+      {
+        "intitule": "Pour les parcs, quelle couche est la plus importante ?",
+        "type": "choix",
+        "choix": [
+          "La couche de polygones",
+          "La couche de points",
+          "La couche de lignes",
+          "Aucune : les parcs ne sont pas dans OSM"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le TP le signale : **les parcs sont des polygones, pas des points**. Un parc a une aire, on dessine son contour.\n\n**Pas à pas :** dans le tableau, 57 parcs sont en polygones et seulement 2 en points. La couche de polygones contient presque tout.\n\n**Les autres réponses :** les points ne donnent que 2 parcs ; il n'y a aucune ligne ; les parcs sont bien dans OSM avec `leisure=park`.\n\n**À retenir :** parc = surface = couche de polygones."
+      }
+    ],
+    "indices": [
+      "Un lieu est soit un point, soit un polygone : additionne.",
+      "Ce qu'on supprime, ce sont les lignes."
+    ],
+    "correction": "Cinémas : 12 + 4 = **16**. Bibliothèques : 9 + 3 = **12**. On supprime la **couche de lignes** des cinémas. Les parcs sont surtout dans la couche de **polygones**."
+  },
+  {
+    "id": "groupes-et-symbologie",
+    "titre": "Groupes, couleurs et icônes",
+    "difficulte": 2,
+    "enonce": "Étapes 9 à 11 du TP : ranger les couches dans deux groupes, donner une couleur (et une icône) à chaque type de lieu, puis ajouter le fond de carte.",
+    "questions": [
+      {
+        "intitule": "Dans quel groupe ranges-tu la couche des supermarchés ?",
+        "type": "choix",
+        "choix": [
+          "Services essentiels",
+          "Loisirs",
+          "Fonds de plan",
+          "BDTOPO"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le TP crée deux groupes : **« Services essentiels »** (pharmacies, supermarchés) et **« Loisirs »** (cinémas, bibliothèques, parcs). Menu : clic droit dans le panneau Couches > **Ajouter un groupe**, puis glisser-déposer.\n\n**Pas à pas :** faire ses courses est un besoin de tous les jours : le supermarché va dans **Services essentiels**.\n\n**Les autres réponses :** Loisirs regroupe cinémas, bibliothèques et parcs ; « Fonds de plan » et « BDTOPO » sont les groupes de l'exercice 1.\n\n**À retenir :** pharmacies et supermarchés = Services essentiels."
+      },
+      {
+        "intitule": "Quelle couleur le TP demande-t-il pour les parcs, et pourquoi ?",
+        "type": "choix",
+        "choix": [
+          "Vert clair transparent, pour ne cacher ni le fond ni les points posés dessus",
+          "Vert foncé opaque, pour bien les voir",
+          "Rouge, comme les cinémas",
+          "Bleu, comme les bibliothèques"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** les couleurs du TP : pharmacies **vert foncé**, supermarchés **orange**, cinémas **rouge**, bibliothèques **bleu**, parcs **vert clair transparent**.\n\n**Pas à pas :** les parcs sont des **surfaces**. Une surface opaque cache tout ce qui est dessous (le fond de carte) et les points posés dessus (un cinéma dans un parc). En vert clair transparent, on voit le parc **et** le reste.\n\n**Les autres réponses :** vert foncé est la couleur des pharmacies, et opaque il cacherait tout ; rouge et bleu sont déjà pris : chaque type de lieu doit avoir sa couleur.\n\n**À retenir :** une couleur par type de lieu ; une surface en transparence."
+      },
+      {
+        "intitule": "Complète le chemin pour donner une icône téléchargée (fichier SVG) aux bibliothèques.",
+        "type": "trous",
+        "trous": "Propriétés de la couche > ___ > Type de symbole : ___ > bouton … (trois points) > Ajouter une image depuis un ___",
+        "reponse": [["Symbologie"], ["Marqueur SVG", "Marqueur"], ["fichier"]],
+        "refuses": [["Étiquettes", "Marqueur SVG", "fichier"]],
+        "explication": "**Règle :** une icône personnalisée se règle dans la **Symbologie**, avec le type de symbole **Marqueur SVG** ; un fichier à soi s'ajoute par le bouton **…** en bas de la fenêtre des symboles.\n\n**Pas à pas :**\n\n1. Propriétés de la couche > **Symbologie**.\n2. Type de symbole : **Marqueur SVG**.\n3. Bouton … > **Ajouter une image depuis un fichier**.\n4. Choisir le SVG (ou PNG) téléchargé, par exemple « book » sur remixicon.com, et régler la taille (5 à 8 mm).\n\n**Erreur fréquente :** passer par l'onglet Étiquettes, qui écrit du texte sur la carte.\n\n**À retenir :** Symbologie > Marqueur SVG > … > Ajouter une image depuis un fichier."
+      },
+      {
+        "intitule": "Tu ajoutes le fond **Web > QuickMapServices > OSM Standard** et tu ne vois plus tes points. Que fais-tu ?",
+        "type": "choix",
+        "choix": [
+          "Je glisse le fond OSM tout en bas du panneau Couches",
+          "Je supprime les points et je refais les requêtes",
+          "Je reprojette le fond en EPSG:2154",
+          "Je mets les points en transparence"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** la couche du **haut** du panneau est dessinée **par-dessus** les autres. Le TP demande de placer le fond **en dessous de toutes les autres couches**.\n\n**Pas à pas :** le fond OSM vient d'arriver en haut : c'est une image qui couvre toute la carte et cache les points. On le glisse tout en bas : les points réapparaissent par-dessus.\n\n**Les autres réponses :** refaire les requêtes ne change rien, le fond resterait au-dessus ; la reprojection ne change pas l'ordre d'affichage ; des points transparents seraient encore plus difficiles à voir.\n\n**À retenir :** fond de carte = tout en bas."
+      }
+    ],
+    "indices": [
+      "Deux groupes : un pour les besoins de tous les jours, un pour les loisirs.",
+      "Une icône à soi passe par le Marqueur SVG."
+    ],
+    "correction": "Supermarchés → **Services essentiels**. Parcs en **vert clair transparent**. Icône : **Symbologie > Marqueur SVG > … > Ajouter une image depuis un fichier**. Le fond OSM va **tout en bas**."
+  },
+  {
+    "id": "analyses-simples",
+    "titre": "Étape 12 : compter et tamponner",
+    "difficulte": 2,
+    "enonce": "Étape 12 (optionnelle) : compter les pharmacies par quartier, puis tracer un tampon de 500 m autour de chaque pharmacie pour voir les zones bien couvertes. Les couches viennent de QuickOSM.",
+    "questions": [
+      {
+        "intitule": "Quel est le code EPSG des couches livrées par QuickOSM ? (seulement le nombre)",
+        "type": "texte",
+        "reponse": ["4326", "EPSG:4326"],
+        "refuses": ["2154", "3857"],
+        "explication": "**Règle :** OpenStreetMap stocke ses données en latitude / longitude : les couches de QuickOSM arrivent en **WGS 84, EPSG:4326**, en **degrés**.\n\n**Pas à pas :** on peut le vérifier dans Propriétés de la couche > Source : le système affiché est EPSG:4326.\n\n**Erreurs fréquentes :** 2154 est le Lambert 93 de la BD TOPO ; 3857 est le Web Mercator des fonds de carte.\n\n**À retenir :** QuickOSM = EPSG:4326, en degrés."
+      },
+      {
+        "intitule": "Vers quel code EPSG reprojettes-tu la couche avant le tampon ? (seulement le nombre)",
+        "type": "texte",
+        "reponse": ["2154", "EPSG:2154"],
+        "refuses": ["4326", "3857"],
+        "explication": "**Règle :** pour mesurer en France, on travaille en **Lambert 93 (EPSG:2154)**, en **mètres**. Menu : **Vecteur > Outils de gestion de données > Reprojeter une couche > EPSG:2154**.\n\n**Pas à pas :** la couche reprojetée est une nouvelle couche, en mètres ; c'est sur elle qu'on fait le tampon.\n\n**Erreurs fréquentes :** rester en 4326 (degrés) ; choisir 3857, le système des fonds web, qui déforme les distances.\n\n**À retenir :** avant un tampon : reprojeter en EPSG:2154."
+      },
+      {
+        "intitule": "Sur la couche reprojetée, quelle distance saisis-tu dans Vecteur > Géotraitement > Tampon pour 500 m ?",
+        "type": "nombre",
+        "reponse": 500,
+        "refuses": ["0.5"],
+        "explication": "**Règle :** la distance du tampon est dans l'**unité de la couche**. En EPSG:2154, c'est le mètre.\n\n**Pas à pas :** 500 m = **500**.\n\n**Erreur fréquente :** saisir 0.5 en pensant en kilomètres : on obtiendrait des tampons de 50 cm.\n\n**À retenir :** en Lambert 93, la distance se saisit en mètres."
+      },
+      {
+        "intitule": "Un camarade a oublié de reprojeter : il a saisi 500 sur la couche en EPSG:4326. Que se passe-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Le tampon fait 500 degrés, plus que le tour de la Terre : il couvre tout et l'analyse ne veut rien dire",
+          "Le tampon fait 500 m, comme prévu",
+          "Le tampon fait 500 km",
+          "QGIS refuse de faire le tampon"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** en EPSG:4326, l'unité est le **degré**. Une distance de 500 veut dire 500 **degrés**.\n\n**Pas à pas :**\n\n1. Le tour complet de la Terre fait 360 degrés.\n2. 500 degrés, c'est plus que le tour de la Terre.\n3. Chaque tampon couvre donc tout : toutes les zones paraissent « bien couvertes », l'analyse est fausse.\n\n**Les autres réponses :** 500 m serait juste seulement en Lambert 93 ; il n'y a aucune conversion automatique en kilomètres ; QGIS fait le tampon sans rien dire (au mieux un avertissement).\n\n**À retenir :** tampon en degrés = résultat absurde ; reprojeter d'abord."
+      },
+      {
+        "intitule": "Par quel menu comptes-tu les pharmacies de chaque quartier ?",
+        "type": "choix",
+        "choix": [
+          "Vecteur > Outils d'analyse > Compter les points dans un polygone",
+          "Vecteur > Géotraitement > Tampon",
+          "Vecteur > Outils de géométrie > Centroïdes",
+          "Web > qgis2web > Create web map"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** **Compter les points dans un polygone** donne à chaque polygone (quartier, arrondissement, commune) le nombre de points qu'il contient.\n\n**Pas à pas :**\n\n1. Charger les limites administratives (les quartiers).\n2. Vecteur > Outils d'analyse > Compter les points dans un polygone > Polygones : les quartiers > Points : les pharmacies.\n3. La nouvelle couche a une colonne avec le nombre de pharmacies par quartier.\n\n**Les autres réponses :** le tampon trace des zones autour des points ; les centroïdes transforment des polygones en points ; qgis2web exporte la carte pour le web.\n\n**À retenir :** un total de points par zone = Compter les points dans un polygone."
+      }
+    ],
+    "indices": [
+      "OpenStreetMap stocke latitude et longitude.",
+      "Le tour de la Terre fait 360 degrés."
+    ],
+    "correction": "QuickOSM livre en **EPSG:4326** ; on reprojette en **EPSG:2154** puis on saisit **500**. Sans reprojection, 500 = 500 degrés : le tampon couvre tout. Comptage : **Vecteur > Outils d'analyse > Compter les points dans un polygone**."
+  },
+  {
+    "id": "carte-web-qgis2web",
+    "titre": "La carte web avec qgis2web",
+    "difficulte": 2,
+    "enonce": "Étape 13 du TP : exporter le projet en carte interactive pour le web avec l'extension **qgis2web**.",
+    "questions": [
+      {
+        "intitule": "Par quel menu ouvres-tu qgis2web ?",
+        "type": "choix",
+        "choix": [
+          "Web > qgis2web > Create web map",
+          "Projet > Nouvelle mise en page",
+          "Vecteur > QuickOSM > Exporter",
+          "Couche > Exporter > Sauvegarder les entités sous"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** qgis2web s'installe comme toute extension (Extensions > Installer/Gérer les extensions) puis s'ouvre par **Web > qgis2web > Create web map**.\n\n**Pas à pas :** Create web map ouvre la fenêtre où l'on choisit Leaflet ou OpenLayers, le titre, les popups et le zoom, puis Export.\n\n**Les autres réponses :** la mise en page fait une carte **imprimée** (PNG, PDF) ; QuickOSM récupère des données, il ne les exporte pas pour le web ; « Sauvegarder les entités sous » crée un fichier de données (GeoPackage, Shapefile).\n\n**À retenir :** carte web = Web > qgis2web > Create web map."
+      },
+      {
+        "intitule": "Quelle bibliothèque le TP conseille-t-il comme la plus simple ?",
+        "type": "texte",
+        "reponse": ["Leaflet"],
+        "refuses": ["OpenLayers"],
+        "explication": "**Règle :** qgis2web sait produire la carte avec deux bibliothèques web : **Leaflet** (plus simple, conseillée par le TP) ou **OpenLayers**.\n\n**Pas à pas :** dans la fenêtre de qgis2web, on coche Leaflet, puis on règle le reste.\n\n**Erreur fréquente :** répondre OpenLayers : il marche aussi, mais le TP le présente comme l'autre choix, pas le plus simple.\n\n**À retenir :** qgis2web → Leaflet (plus simple) ou OpenLayers."
+      },
+      {
+        "intitule": "Quel fichier ouvres-tu dans le navigateur pour le checkpoint du TP ?",
+        "type": "texte",
+        "reponse": ["index.html"],
+        "refuses": ["projet.qgz"],
+        "explication": "**Règle :** l'export de qgis2web crée un **dossier** qui contient une page web, **`index.html`**, avec les données et les icônes à côté.\n\n**Pas à pas :** on ouvre ce dossier et on double-clique sur `index.html` : la carte s'affiche dans le navigateur, on peut zoomer et cliquer sur les lieux.\n\n**Erreur fréquente :** ouvrir le projet `.qgz`, qui ne s'ouvre que dans QGIS.\n\n**À retenir :** carte web = `index.html`, à ouvrir dans un navigateur."
+      },
+      {
+        "intitule": "Qu'est-ce qu'une **popup** sur la carte web ?",
+        "type": "choix",
+        "choix": [
+          "La petite bulle qui s'ouvre quand on clique sur un point et qui affiche ses attributs (ici le nom du lieu)",
+          "Une fenêtre de publicité",
+          "La légende de la carte",
+          "Le niveau de zoom au démarrage"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une **popup** est la bulle qui s'ouvre au **clic** sur un objet de la carte web ; elle affiche les attributs choisis dans qgis2web. Le TP demande d'afficher le **nom** des lieux.\n\n**Pas à pas :** dans qgis2web, on règle les popups pour afficher le champ du nom ; dans le navigateur, un clic sur l'icône d'une bibliothèque ouvre « Bibliothèque municipale de… ».\n\n**Les autres réponses :** ce n'est pas une publicité ; la légende explique les couleurs ; le zoom initial est un autre réglage de qgis2web.\n\n**À retenir :** popup = bulle au clic, avec le nom du lieu."
+      },
+      {
+        "intitule": "Ton voisin n'a pas QGIS. Peut-il consulter ta carte web ?",
+        "type": "choix",
+        "choix": [
+          "Oui : un navigateur suffit pour ouvrir `index.html`",
+          "Non : il doit installer QGIS",
+          "Non : il doit installer qgis2web",
+          "Oui, mais seulement en image fixe"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le but de qgis2web est justement de produire une carte **lisible par n'importe qui** avec un **navigateur**, sans QGIS.\n\n**Pas à pas :** on lui envoie le dossier exporté entier (pas seulement `index.html`, qui a besoin des fichiers à côté) ; il ouvre `index.html` et peut zoomer, se déplacer et cliquer.\n\n**Les autres réponses :** QGIS et qgis2web ne servent qu'à **fabriquer** la carte ; la carte reste interactive, ce n'est pas une image.\n\n**À retenir :** carte qgis2web = un navigateur suffit."
+      }
+    ],
+    "indices": [
+      "qgis2web est dans le menu Web.",
+      "Le résultat est une page web."
+    ],
+    "correction": "**Web > qgis2web > Create web map** > **Leaflet** > titre, popups (nom des lieux), zoom initial > Export. On ouvre **`index.html`** dans un navigateur : pas besoin de QGIS pour la consulter."
+  },
+  {
+    "id": "bilan-carte-de-ta-ville",
+    "titre": "Bilan : la carte web de ta ville",
+    "difficulte": 3,
+    "enonce": "Tu refais tout le TP pour la ville de **Nantes**, avec seulement les **pharmacies** et les **parcs**.",
+    "questions": [
+      {
+        "intitule": "Ta carte ne montre que 2 parcs, alors que Nantes en a des dizaines. Quelle est la cause la plus probable ?",
+        "type": "choix",
+        "choix": [
+          "Tu as gardé la couche de points des parcs et supprimé celle des polygones",
+          "OpenStreetMap ne contient que 2 parcs à Nantes",
+          "Tu as oublié le fond de carte",
+          "Tu as choisi Leaflet au lieu d'OpenLayers"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** les parcs sont des **polygones** dans OSM ; la couche de points n'en contient que quelques-uns.\n\n**Pas à pas :**\n\n1. QuickOSM a créé une couche de points (2 parcs) et une couche de polygones (presque tous).\n2. Si l'on supprime les polygones par erreur, il ne reste que les 2 points.\n3. On refait la requête `leisure=park` et on garde la couche de polygones.\n\n**Les autres réponses :** OSM contient bien les parcs de Nantes ; le fond de carte n'efface pas de parcs ; Leaflet et OpenLayers affichent les mêmes couches.\n\n**À retenir :** parcs = polygones ; on ne supprime que les lignes inutiles."
+      },
+      {
+        "intitule": "Le tampon de 500 m autour des pharmacies recouvre toute la carte. Quelle étape as-tu oubliée ?",
+        "type": "choix",
+        "choix": [
+          "La reprojection en EPSG:2154 avant le tampon",
+          "Le groupe « Services essentiels »",
+          "L'icône SVG des pharmacies",
+          "Le zoom initial de qgis2web"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** les couches de QuickOSM sont en EPSG:4326 (degrés). Sans reprojection, 500 = 500 degrés.\n\n**Pas à pas :** Vecteur > Outils de gestion de données > Reprojeter une couche > EPSG:2154, puis Tampon > 500 sur la couche reprojetée : les cercles font bien 500 m.\n\n**Les autres réponses :** les groupes, les icônes et le zoom de la carte web ne changent pas la taille d'un tampon.\n\n**À retenir :** tampon qui couvre tout = couche restée en degrés."
+      },
+      {
+        "intitule": "Écris, dans l'ordre, les grandes étapes pour obtenir la carte web des pharmacies et des parcs de Nantes (menus et réglages).",
+        "type": "auto",
+        "reponse": "1. Installer QuickOSM et qgis2web : **Extensions > Installer/Gérer les extensions**.\n2. **Vecteur > QuickOSM > QuickOSM**, onglet **Requête rapide**, Dans : `Nantes`.\n3. Requête `amenity` = `pharmacy` > Exécuter ; requête `leisure` = `park` > Exécuter.\n4. Garder les points des pharmacies et les **polygones** des parcs, supprimer les lignes inutiles.\n5. Groupes « Services essentiels » (pharmacies) et « Loisirs » (parcs) : clic droit > Ajouter un groupe.\n6. Symbologie : pharmacies vert foncé (Marqueur SVG possible), parcs vert clair transparent.\n7. Fond : **Web > QuickMapServices > OSM Standard**, tout en bas.\n8. **Web > qgis2web > Create web map** > Leaflet > titre, popups avec le nom, zoom initial > Export.\n9. Ouvrir `index.html` dans un navigateur.",
+        "explication": "**Ce qu'une bonne réponse doit contenir :**\n\n1. Les deux extensions (QuickOSM pour les données, qgis2web pour l'export).\n2. La zone : une seule commune, donc son **nom** dans « Dans ».\n3. Les deux requêtes justes : `amenity=pharmacy` et `leisure=park`.\n4. Le tri des couches : les **polygones** des parcs gardés, les lignes supprimées.\n5. Groupes, couleurs distinctes, parcs en transparence.\n6. Le fond OSM **en bas**.\n7. L'export qgis2web et l'ouverture de `index.html`.\n\n**Erreurs fréquentes :** `shop=pharmacy` ou `amenity=park` ; supprimer les polygones des parcs ; fond de carte en haut ; oublier les popups (les points ne seraient plus « cliquables avec le nom »).\n\n**À retenir :** données (QuickOSM) → tri des couches → groupes et couleurs → fond en bas → export web (qgis2web)."
+      }
+    ],
+    "indices": [
+      "Relis l'ordre des étapes du TP : données, rangement, couleurs, fond, export.",
+      "Les parcs et les tampons sont les deux pièges du TP."
+    ],
+    "correction": "2 parcs seulement → la couche de **polygones** a été supprimée. Tampon qui couvre tout → **reprojection en EPSG:2154** oubliée. Étapes : QuickOSM (Requête rapide, Dans : Nantes, `amenity=pharmacy`, `leisure=park`) → garder points et polygones → groupes et couleurs → fond OSM en bas → qgis2web (Leaflet, popups) → `index.html`."
+  }
+]

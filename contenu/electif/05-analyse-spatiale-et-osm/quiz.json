@@ -64,5 +64,27 @@
     ],
     "reponse": 0,
     "explication": "**Règle :** une **requête attributaire** lit les **valeurs de la table d'attributs** (ex. `\"POPULATION\" > 10000`). Une **analyse spatiale** utilise la **position** des objets et leurs relations sur la carte (distance, inclusion, contact).\n\n**Pas à pas :** deux questions sur les mêmes bâtiments.\n\n- « Quels bâtiments font plus de 10 m ? » : la hauteur est écrite dans la colonne `HAUTEUR`. On lit le tableau : attributaire.\n- « Quels bâtiments sont à moins de 100 m d'une école ? » : cette information n'est dans aucune colonne, il faut mesurer sur la carte : spatiale.\n\n**Les autres réponses :** l'analyse spatiale ne se limite pas aux noms (au contraire, elle ne les regarde pas) ; elle marche sur des points, des lignes et des surfaces ; et il y a bien une différence, puisque les outils ne sont pas les mêmes (Sélectionner par expression d'un côté, Tampon et Sélectionner par localisation de l'autre).\n\n**À retenir :** la réponse est déjà dans une colonne = attributaire ; il faut regarder où sont les objets = spatiale."
+  },
+  {
+    "question": "Qu'est-ce que le **géocodage** ?",
+    "choix": [
+      "Transformer une adresse postale en coordonnées (un point sur la carte), en France avec la BAN",
+      "Donner un code EPSG à une couche",
+      "Compter les points dans un polygone",
+      "Coder une carte en page web"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** le **géocodage** transforme une **adresse postale** en **coordonnées géographiques** : un point sur la carte. En France, on s'appuie sur la **BAN** (Base Adresse Nationale).\n\n**Pas à pas :** « 10 rue de Rivoli, Paris » est cherchée dans la BAN, qui renvoie sa position : on obtient un point qu'on peut placer et analyser.\n\n**Les autres réponses :** le code EPSG désigne un système de coordonnées ; compter les points dans un polygone est une autre analyse ; la carte web, c'est qgis2web.\n\n**À retenir :** géocodage = adresse → point, avec la BAN."
+  },
+  {
+    "question": "Quelle est la différence entre la distance **à vol d'oiseau** et le **plus court chemin** ?",
+    "choix": [
+      "Le vol d'oiseau trace une ligne droite et ignore les obstacles ; le plus court chemin suit le réseau (routes, chemins)",
+      "Le vol d'oiseau suit les routes ; le plus court chemin est une ligne droite",
+      "Les deux donnent toujours la même distance",
+      "Le plus court chemin est toujours plus court que le vol d'oiseau"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** la distance **à vol d'oiseau** est une **ligne droite** qui **ignore les obstacles** ; le **plus court chemin** **suit le réseau existant** (routes, chemins).\n\n**Pas à pas :** entre deux rives d'un fleuve, la ligne droite traverse l'eau ; le plus court chemin passe par le pont. Le second est donc plus long, ou au mieux égal (si une route va tout droit).\n\n**Les autres réponses :** c'est l'inverse pour la deuxième ; les deux distances ne sont égales que si le réseau va tout droit ; la ligne droite est le trajet le plus court possible, le chemin par les routes ne peut pas faire mieux.\n\n**À retenir :** vol d'oiseau ≤ plus court chemin."
   }
 ]

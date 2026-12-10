@@ -3,10 +3,19 @@
 ## Définitions
 
 - **SIG** (Système d'Information Géographique) : logiciel qui stocke, affiche et analyse des données liées à un lieu.
+- **4 étapes** : **capturer** (satellites, GPS) → **stocker** (organiser, conserver) → **analyser** (traiter, croiser, calculer) → **visualiser** (cartes, graphiques, tableaux de bord).
+- **3 composantes** : **données** (géométries + attributs, vecteur / raster), **outils** (QGIS, ArcGIS, PostGIS, Python, PyQGIS, JavaScript), **utilisateurs** (interrogent, interprètent, expertise métier + technique).
+- **SIG ≠ Google Maps** : Google Maps = propriétaire, fermé, fonctions imposées, aucune création d'information ; SIG = croiser des sources, analyses statistiques spatiales, modélisations, cartes thématiques à soi, automatisation.
+- **4 avantages** : visualiser des tendances invisibles ; décider selon la localisation (« où ? ») ; optimiser ressources et processus ; communiquer. Un SIG transforme des données brutes en aide à la décision.
 - **Objet** : une **géométrie** (forme et position) + des **attributs** (une ligne dans un tableau : nom, hauteur…).
-- **QGIS** : SIG gratuit et libre.
+- **Raster** : grille régulière de **pixels** (cellules) en lignes et colonnes, chaque pixel porte une valeur (couleur, altitude, température) : image satellite, photo aérienne, **MNT** (altitude), température, occupation des sols, **NDVI** (végétation).
+- **Résolution** : surface couverte par un pixel (ex. 10 m × 10 m). Pixels par ligne = largeur / taille d'un pixel.
+- **Vecteur** : objets décrits par leur géométrie : **point**, **ligne**, **polygone**.
+- **Entité** : un objet d'une couche vecteur (une commune de la couche des communes).
+- **Type de champ** : texte, nombre ou date ; texte → symbologie catégorisée, nombre → graduée.
+- **QGIS** : SIG **libre** (open source) et **gratuit**. **ArcGIS** (Esri) : **propriétaire** et **payant**.
 - **Couche** : un seul type d'objet (bâtiments, routes, communes…) ; la carte = les couches superposées.
-- **Table d'attributs** : une ligne par objet, une colonne par attribut.
+- **Table d'attributs** (table attributaire) : une ligne par entité, une colonne par champ.
 - **IGN** (Institut national de l'information géographique et forestière) : produit la **BD TOPO**, données de référence sur tout le territoire. Ne pas confondre avec INSEE (statistiques), Météo-France (météo), OpenStreetMap (carte collaborative).
 - **Code EPSG** : numéro unique d'un système de coordonnées.
 - **Coordonnées géographiques** : latitude / longitude en **degrés** (latitude -90 à 90, longitude -180 à 180). **Coordonnées projetées** : Terre aplatie sur un plan, en **mètres**.
@@ -40,6 +49,22 @@ Le choix dépend de l'échelle : on garde le cas le plus courant.
 
 **3** obligatoires, **5** livrés en général. Une couche = tous les fichiers de même nom, à envoyer ensemble (souvent en `.zip`).
 
+## Autres formats
+
+| Extension | Mode | Particularité |
+|---|---|---|
+| `.shp` | vecteur | ancien, plusieurs fichiers, **une seule couche** |
+| `.gpkg` (GeoPackage) | vecteur | moderne, **plusieurs couches dans un fichier** |
+| `.geojson`, `.kml` | vecteur | texte, web |
+| `.tif` (GeoTIFF) | **raster** | image géoréférencée, le raster le plus courant |
+| `.csv` | tableau | points si colonnes X / Y : Couche > Ajouter une couche > Ajouter une couche de texte délimité |
+| `.qgz` | projet | couches, styles, mise en page, **pas les données** |
+| `.kml`, `.kmz` | vecteur | Google Earth, visualisation simple |
+| PNG / JPG + `.pgw` / `.jgw` | raster | image + fichier de géoréférencement ; légers, moins d'infos |
+| `.asc` (ASCII Grid) | raster | texte pour les MNT, lisible mais volumineux |
+
+Cours d'introduction : Shapefile = historique, limitations techniques ; **GeoPackage = recommandé** ; GeoTIFF = standard du raster (géoréférencement intégré).
+
 ## BD TOPO reçue
 
 Version 3.5, département 75 (Paris), Shapefile, Lambert 93 (`LAMB93`), édition du 15 juin 2026.
@@ -66,9 +91,15 @@ Version 3.5, département 75 (Paris), Shapefile, Lambert 93 (`LAMB93`), édition
 
 - Reconnaître l'unité : grands nombres (centaines de milliers, millions) = mètres ; petits nombres à virgule (moins de 180) = degrés. Lambert 93 : X de quelques centaines de milliers, Y de 6 à 7 millions.
 - Distance en Lambert 93 (Pythagore) : `distance = √(écart X² + écart Y²)`, en mètres.
+- La Terre est ronde, les cartes sont plates : toute projection déforme.
+- **Projection à la volée** : QGIS reprojette **à l'affichage seulement** des couches de systèmes différents ; les fichiers d'origine ne changent pas.
 
 ## Pièges
 
+- Une photo aérienne **montre** des routes mais reste un raster : pas de route cliquable.
+- Un PNG / JPG sans son `.pgw` / `.jgw` s'ouvre mais ne sait pas où se placer.
+- Google Maps affiche, mais ne croise pas tes données : pas un SIG.
+- Un `.qgz` envoyé seul n'affiche rien : il faut aussi les fichiers de données.
 - Un `.shp` seul est inutilisable ; un `.prj` ne remplace pas un `.shx` manquant.
 - Une grande surface en haut cache les autres couches.
 - « Tronçon » ne décide pas du thème : c'est **de quoi** c'est un tronçon (route → TRANSPORT, cours d'eau → HYDROGRAPHIE).

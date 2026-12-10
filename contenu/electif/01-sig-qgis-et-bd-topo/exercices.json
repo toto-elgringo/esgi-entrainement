@@ -279,5 +279,198 @@
       "Points, puis lignes, puis surfaces."
     ],
     "correction": "De haut en bas : **ADRESSE_BAN** (points), TRONCON_DE_ROUTE (lignes), **COMMUNE** (surfaces). Les surfaces opaques en haut cachaient le reste."
+  },
+  {
+    "id": "raster-ou-vecteur",
+    "titre": "Raster ou vecteur ?",
+    "difficulte": 1,
+    "enonce": "Pour chaque donnée, dis si c'est du **raster** (des pixels qui portent une valeur) ou du **vecteur** (des entités : points, lignes, polygones).",
+    "questions": [
+      {
+        "intitule": "Un modèle d'élévation (l'altitude du terrain, case par case)",
+        "type": "choix",
+        "choix": [
+          "Raster",
+          "Vecteur"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un **raster** est une grille de **pixels** (cellules) ; chaque pixel porte **une valeur**.\n\n**Pas à pas :** le terrain est découpé en cases ; chaque case porte son altitude. C'est exactement une grille de pixels avec une valeur : **raster**.\n\n**L'autre réponse :** le vecteur décrit des objets avec une forme (un arbre, une route, une commune), pas une valeur pour chaque case du sol.\n\n**À retenir :** une valeur par case → raster."
+      },
+      {
+        "intitule": "La couche des bâtiments de la BD TOPO",
+        "type": "choix",
+        "choix": [
+          "Raster",
+          "Vecteur"
+        ],
+        "reponse": 1,
+        "explication": "**Règle :** le **vecteur** décrit des **objets** par leur géométrie (point, ligne, polygone), avec une ligne par objet dans la table attributaire.\n\n**Pas à pas :** chaque bâtiment a son contour (un polygone) et sa ligne dans la table (hauteur, usage…). C'est du **vecteur**.\n\n**L'autre réponse :** un raster ne connaît pas « un bâtiment », seulement des pixels de couleur.\n\n**À retenir :** des objets avec une forme et des attributs → vecteur."
+      },
+      {
+        "intitule": "Une photo aérienne sur laquelle on voit les routes",
+        "type": "choix",
+        "choix": [
+          "Raster",
+          "Vecteur"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une photo est une **image** de pixels : c'est un **raster**, quoi qu'elle montre.\n\n**Pas à pas :** on **voit** des routes, mais ce ne sont que des pixels gris. On ne peut pas cliquer sur une route pour lire son nom : il faudrait une couche vecteur des routes.\n\n**L'autre réponse :** « on y voit des routes » est le piège : ce qui compte, c'est la façon dont la donnée est faite, pas ce qu'elle représente.\n\n**À retenir :** photo ou image satellite → raster."
+      },
+      {
+        "intitule": "La couche des communes d'un département compte 1 300 entités. Combien de lignes a sa table attributaire ?",
+        "type": "nombre",
+        "reponse": 1300,
+        "explication": "**Règle :** dans une table attributaire, **une ligne = une entité** ; une colonne = un champ.\n\n**Pas à pas :** 1 300 communes = 1 300 entités = **1 300** lignes (le nombre de colonnes, lui, dépend des champs : nom, population, code INSEE…).\n\n**À retenir :** autant de lignes que d'entités."
+      },
+      {
+        "intitule": "Le champ `POPULATION` est de type **nombre**. Quelle symbologie lui convient ?",
+        "type": "choix",
+        "choix": [
+          "Graduée (du clair au foncé)",
+          "Catégorisée (une couleur par valeur)"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le **type** d'un champ (texte, nombre, date) compte pour la symbologie : un champ **nombre** se colore en **gradué**, un champ **texte** en **catégorisé**.\n\n**Pas à pas :** `POPULATION` est un nombre : on fait des classes de valeurs, du clair (peu d'habitants) au foncé (beaucoup).\n\n**L'autre réponse :** en catégorisé, chaque population différente aurait sa propre couleur : des centaines de couleurs sans ordre, illisibles.\n\n**À retenir :** nombre → gradué ; texte → catégorisé."
+      },
+      {
+        "intitule": "Quel SIG est **libre et gratuit** ?",
+        "type": "choix",
+        "choix": [
+          "QGIS",
+          "ArcGIS"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** **QGIS** est un logiciel libre (*open source*) et gratuit ; **ArcGIS**, de la société **Esri**, est propriétaire et payant.\n\n**Pas à pas :** « libre et gratuit » → QGIS, celui qu'on utilise en cours.\n\n**L'autre réponse :** ArcGIS fait aussi du SIG, mais il faut payer une licence à Esri.\n\n**À retenir :** QGIS = libre et gratuit ; ArcGIS = Esri, payant."
+      }
+    ],
+    "indices": [
+      "Des pixels qui portent une valeur, ou des objets avec une forme ?",
+      "Ce qu'une image montre ne change pas sa nature : une photo reste un raster."
+    ],
+    "correction": "Modèle d'élévation : **raster** ; bâtiments : **vecteur** ; photo aérienne : **raster**. **1 300** lignes (une par entité). `POPULATION` (nombre) → **graduée**. Libre et gratuit : **QGIS**."
+  },
+  {
+    "id": "formats-de-fichiers",
+    "titre": "Reconnaître les formats",
+    "difficulte": 2,
+    "enonce": "Un dossier de projet contient : `relief.tif`, `ecoles.csv` (avec des colonnes longitude et latitude), `quartiers.gpkg`, `routes.shp` (avec ses `.shx`, `.dbf`, `.prj`) et `etude.qgz`.",
+    "questions": [
+      {
+        "intitule": "Lequel de ces fichiers est un **raster** ?",
+        "type": "choix",
+        "choix": [
+          "`relief.tif`",
+          "`quartiers.gpkg`",
+          "`routes.shp`",
+          "`ecoles.csv`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le **GeoTIFF** (`.tif`) est le format raster le plus courant : une image géoréférencée.\n\n**Pas à pas :** on cherche une image de pixels : seul `relief.tif` en est une (chaque pixel porte une altitude).\n\n**Les autres réponses :** `.gpkg` et `.shp` sont des formats vecteur ; un `.csv` est un tableau texte.\n\n**À retenir :** `.tif` = raster."
+      },
+      {
+        "intitule": "Quel format peut ranger **plusieurs couches dans un seul fichier** ? (son nom)",
+        "type": "texte",
+        "reponse": ["GeoPackage", "gpkg", ".gpkg"],
+        "refuses": ["Shapefile", "shp"],
+        "explication": "**Règle :** le **GeoPackage** (`.gpkg`) est un format vecteur moderne qui stocke **plusieurs couches dans un seul fichier**. Le Shapefile, lui, est fait de plusieurs fichiers et ne contient **qu'une seule couche**.\n\n**Pas à pas :** `quartiers.gpkg` peut contenir les quartiers, les arrondissements… dans un seul fichier ; `routes.shp` a besoin de 4 fichiers pour une seule couche.\n\n**Erreur fréquente :** répondre Shapefile, c'est l'inverse : plusieurs fichiers pour une couche.\n\n**À retenir :** plusieurs couches, un fichier → GeoPackage."
+      },
+      {
+        "intitule": "Par quel menu fais-tu de `ecoles.csv` une couche de points ?",
+        "type": "choix",
+        "choix": [
+          "Couche > Ajouter une couche > Ajouter une couche de texte délimité (en indiquant les colonnes X et Y)",
+          "Couche > Ajouter une couche > Ajouter une couche raster",
+          "Extensions > Installer/Gérer les extensions",
+          "Projet > Nouvelle mise en page"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un **CSV** est un simple tableau texte ; s'il a des colonnes **X / Y** (longitude / latitude), QGIS peut l'afficher en **points** : **Couche > Ajouter une couche > Ajouter une couche de texte délimité**.\n\n**Pas à pas :**\n\n1. Ouvrir la fenêtre de texte délimité et choisir `ecoles.csv`.\n2. Indiquer X = la colonne longitude, Y = la colonne latitude.\n3. Chaque ligne du tableau devient un point : une école.\n\n**Les autres réponses :** un CSV n'est pas une image (raster) ; aucune extension n'est nécessaire ; la mise en page sert à faire la carte finale.\n\n**À retenir :** CSV avec X / Y → texte délimité → points."
+      },
+      {
+        "intitule": "Tu envoies **seulement** `etude.qgz` à un camarade. Que voit-il en l'ouvrant ?",
+        "type": "choix",
+        "choix": [
+          "Des couches introuvables : le projet ne contient pas les données",
+          "Toute la carte, avec les données",
+          "Seulement le relief",
+          "Une erreur : un `.qgz` ne s'ouvre pas dans QGIS"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le fichier de projet `.qgz` enregistre **la liste des couches, leurs styles et la mise en page**, mais **pas les données** elles-mêmes.\n\n**Pas à pas :**\n\n1. Le projet sait qu'il faut afficher `relief.tif`, `quartiers.gpkg`…\n2. Mais ces fichiers ne sont pas sur l'ordinateur du camarade.\n3. QGIS signale des couches introuvables : rien ne s'affiche.\n\n**Les autres réponses :** aucune donnée n'est dans le `.qgz`, même pas le relief ; un `.qgz` s'ouvre bien dans QGIS, c'est son format de projet.\n\n**À retenir :** on envoie le `.qgz` **avec** ses fichiers de données."
+      }
+    ],
+    "indices": [
+      "Un seul de ces fichiers est une image.",
+      "Le projet `.qgz` ne garde que la liste des couches et leurs styles."
+    ],
+    "correction": "Raster : **`relief.tif`** (GeoTIFF). Plusieurs couches dans un fichier : **GeoPackage**. CSV avec X / Y : **Couche > Ajouter une couche > Ajouter une couche de texte délimité**. Le `.qgz` seul : **pas de données**, les couches sont introuvables."
+  },
+  {
+    "id": "introduction-aux-sig",
+    "titre": "Le cours d'introduction aux SIG",
+    "difficulte": 1,
+    "enonce": "Une commune veut savoir où installer une nouvelle maison médicale. Elle dispose des adresses des médecins (un tableau Excel), de la population par quartier (INSEE), du réseau de bus et d'une photo aérienne de la ville.",
+    "questions": [
+      {
+        "intitule": "Les médecins sont rangés dans un tableau Excel de 400 lignes. Placés sur une carte, ils se concentrent tous au centre-ville et laissent deux quartiers vides. Quel **avantage** d'un SIG cela illustre-t-il ?",
+        "type": "choix",
+        "choix": [
+          "Visualiser des tendances invisibles dans un tableau",
+          "Optimiser une tournée",
+          "Automatiser un traitement sur des milliers de données",
+          "Stocker les données"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** premier avantage du cours : **visualiser des tendances invisibles** (*patterns*). Des données dans un tableau Excel sont difficiles à interpréter ; sur une carte, les tendances spatiales apparaissent tout de suite.\n\n**Pas à pas :** 400 lignes d'adresses ne disent rien d'un coup d'œil ; la carte montre aussitôt les deux quartiers sans médecin.\n\n**Les autres réponses :** il n'y a pas de tournée à optimiser ; ni de traitement répété à automatiser ; « stocker » est une étape du SIG, pas un avantage qui fait voir quelque chose.\n\n**À retenir :** une carte fait voir ce qu'un tableau cache."
+      },
+      {
+        "intitule": "« Où installer la maison médicale ? » : quel avantage d'un SIG cette question met-elle en avant ?",
+        "type": "choix",
+        "choix": [
+          "Prendre des décisions basées sur la localisation",
+          "Communiquer avec une carte",
+          "Visualiser des tendances invisibles",
+          "Optimiser une tournée"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** deuxième avantage du cours : **décider selon la localisation**. « Où ? » est souvent la question la plus importante (où ouvrir un commerce, où construire une infrastructure ?), et le SIG y répond de façon factuelle et mesurable.\n\n**Pas à pas :** la question commence par « où » et mène à une décision (un emplacement) : c'est cet avantage.\n\n**Les autres réponses :** communiquer, c'est montrer la carte aux habitants ; visualiser, c'est voir une tendance ; optimiser une tournée, c'est réduire des trajets.\n\n**À retenir :** « Où construire / ouvrir ? » → décider selon la localisation."
+      },
+      {
+        "intitule": "La photo aérienne a une résolution de 5 m × 5 m et couvre un carré de 2 km de côté. Combien de pixels a-t-elle **par ligne** ?",
+        "type": "nombre",
+        "reponse": 400,
+        "acceptes": ["400"],
+        "refuses": ["0.4", "160000"],
+        "explication": "**Règle :** la **résolution** est la surface couverte par **un** pixel ; ici, un pixel fait 5 m de côté.\n\n**Pas à pas :**\n\n1. 2 km = 2 000 m.\n2. 2 000 / 5 = **400** pixels sur une ligne.\n3. (Pour toute l'image : 400 × 400 = 160 000 pixels, mais on demande une seule ligne.)\n\n**Erreurs fréquentes :** 0,4 vient d'un oubli de conversion (2 km / 5 m sans passer 2 km en 2 000 m) ; 160 000 est le total de l'image, pas une ligne.\n\n**À retenir :** pixels par ligne = largeur du terrain / taille d'un pixel, dans la même unité."
+      },
+      {
+        "intitule": "Dans les **3 composantes** d'un SIG, dans laquelle range-t-on l'agent de la mairie qui connaît la ville et interprète la carte ?",
+        "type": "choix",
+        "choix": [
+          "Les utilisateurs",
+          "Les données",
+          "Les outils"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** les 3 composantes d'un SIG : **les données** (géométries + attributs), **les outils** (QGIS, ArcGIS, PostGIS, du code) et **les utilisateurs**, qui interrogent les données, interprètent les résultats et apportent une expertise métier et technique.\n\n**Pas à pas :** l'agent ne **est** pas une donnée et ne calcule pas à la place du logiciel : il pose la question et comprend la réponse grâce à sa connaissance de la ville. C'est un **utilisateur**.\n\n**Les autres réponses :** les données sont les couches (médecins, population, bus, photo) ; les outils sont QGIS et les scripts.\n\n**À retenir :** données + outils + utilisateurs ; l'expertise métier, c'est l'utilisateur."
+      },
+      {
+        "intitule": "Un collègue envoie le MNT de la commune au format `.asc`. De quoi s'agit-il ?",
+        "type": "choix",
+        "choix": [
+          "Un raster au format texte (ASCII Grid), lisible mais volumineux",
+          "Un vecteur au format de Google Earth",
+          "Un projet QGIS",
+          "Un fichier de géoréférencement pour une image PNG"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** l'**ASCII Grid** (`.asc`) est un format **raster en texte**, utilisé pour les **MNT** (altitudes) : lisible, mais volumineux.\n\n**Pas à pas :** un MNT est un raster (une altitude par pixel) ; `.asc` = ASCII Grid, le format texte de ce raster.\n\n**Les autres réponses :** le format de Google Earth est le KML / KMZ (vecteur) ; un projet QGIS est un `.qgz` ; le géoréférencement d'un PNG est un `.pgw`.\n\n**À retenir :** `.asc` = raster texte pour les MNT."
+      }
+    ],
+    "indices": [
+      "Relis le tableau des 4 avantages d'un SIG : voir, décider « où ? », optimiser, communiquer.",
+      "La résolution est la taille d'un seul pixel : divise la largeur du terrain par cette taille, en mètres."
+    ],
+    "correction": "Médecins concentrés au centre : **visualiser des tendances invisibles**. « Où installer ? » : **décider selon la localisation**. 2 000 m / 5 m = **400** pixels par ligne. L'agent de la mairie : **les utilisateurs**. `.asc` : **raster texte (ASCII Grid)**, pour les MNT."
   }
 ]

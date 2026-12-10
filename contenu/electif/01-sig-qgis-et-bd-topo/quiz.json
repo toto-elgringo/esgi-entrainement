@@ -108,5 +108,137 @@
     ],
     "reponse": 0,
     "explication": "**Règle :** les thèmes de la BD TOPO sont parlants : on se demande **de quoi parle** la couche. TRANSPORT regroupe les voies de circulation (routes, voies ferrées, aérodromes).\n\n**Pas à pas :** `TRONCON_DE_ROUTE` = un morceau de route. Une route sert à circuler : thème **TRANSPORT**.\n\n**Les autres réponses :** ADRESSES contient les adresses (`ADRESSE_BAN`) et les noms de rues (`VOIE_NOMMEE`), pas le tracé des routes ; BATI contient les constructions ; ADMINISTRATIF contient les limites officielles (communes, départements).\n\n**À retenir :** route, rail, aérodrome → TRANSPORT ; nom de rue → ADRESSES."
+  },
+  {
+    "question": "Une **image satellite** est une donnée…",
+    "choix": [
+      "raster : des pixels qui portent chacun une valeur",
+      "vecteur : des points, des lignes et des polygones",
+      "attributaire : une table sans géométrie",
+      "de projet : un fichier `.qgz`"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** un **raster** est une image faite de **pixels** (ou cellules) ; chaque pixel porte une valeur (couleur, altitude, température…). Un **vecteur** décrit des objets par leur géométrie (point, ligne, polygone).\n\n**Pas à pas :** une image satellite est une grille de pixels colorés : c'est un **raster**, comme une photo aérienne ou un modèle d'élévation.\n\n**Les autres réponses :** une image satellite ne contient pas d'objets dessinés un par un (vecteur) ; ce n'est pas un tableau ; un `.qgz` est un projet, pas une image.\n\n**À retenir :** des pixels avec une valeur → raster : des pixels qui portent chacun une valeur."
+  },
+  {
+    "question": "Dans une table attributaire, à quoi correspond **une ligne** ?",
+    "choix": [
+      "À une entité (un objet de la couche)",
+      "À un champ (nom, population…)",
+      "À une couche entière",
+      "À un pixel"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** dans la table attributaire d'une couche vecteur, **une ligne = une entité** et **une colonne = un champ**.\n\n**Pas à pas :** dans la couche des communes, chaque commune est une entité ; elle a sa ligne, avec son nom, sa population, son code INSEE dans les colonnes.\n\n**Les autres réponses :** un champ est une **colonne** ; une couche entière, c'est toute la table ; un pixel appartient au raster, qui n'a pas de table attributaire.\n\n**À retenir :** ligne = entité ; colonne = champ."
+  },
+  {
+    "question": "Quel format est le **raster** le plus courant ?",
+    "choix": [
+      "`.tif` (GeoTIFF)",
+      "`.gpkg` (GeoPackage)",
+      "`.geojson`",
+      "`.qgz`"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** le **GeoTIFF** (`.tif`) est le format raster le plus courant : une image **géoréférencée**, dont chaque pixel sait où il se trouve sur la Terre.\n\n**Pas à pas :** on cherche un format d'**image** : parmi les choix, seul `.tif` en est un.\n\n**Les autres réponses :** `.gpkg` (plusieurs couches dans un fichier) et `.geojson` (texte, web) sont des formats **vecteur** ; `.qgz` est le fichier de **projet** QGIS, qui ne contient même pas les données.\n\n**À retenir :** raster → `.tif` (GeoTIFF)."
+  },
+  {
+    "question": "Quelle est la différence entre QGIS et ArcGIS ?",
+    "choix": [
+      "QGIS est libre et gratuit ; ArcGIS (Esri) est propriétaire et payant",
+      "QGIS fait des rasters, ArcGIS des vecteurs",
+      "QGIS est payant ; ArcGIS est gratuit",
+      "ArcGIS n'est pas un SIG"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** les deux sont des **SIG**. **QGIS** est un logiciel **libre** (*open source*) et **gratuit** ; **ArcGIS**, de la société **Esri**, est **propriétaire** et **payant**.\n\n**Pas à pas :** la différence n'est pas ce qu'ils savent faire (tous deux gèrent raster et vecteur), mais la licence et le prix.\n\n**Les autres réponses :** les deux logiciels gèrent raster et vecteur ; c'est l'inverse pour le prix ; ArcGIS est bien un SIG.\n\n**À retenir :** QGIS est libre et gratuit ; ArcGIS (Esri) est propriétaire et payant."
+  },
+  {
+    "question": "Dans quel ordre le cours présente-t-il les **4 étapes** d'un SIG ?",
+    "choix": [
+      "Capturer, stocker, analyser, visualiser",
+      "Visualiser, analyser, stocker, capturer",
+      "Stocker, capturer, visualiser, analyser",
+      "Analyser, capturer, visualiser, stocker"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** un SIG permet de **capturer, stocker, analyser et visualiser** des données géographiques, dans cet ordre.\n\n**Pas à pas :** on suit le chemin d'une donnée.\n\n1. Capturer : on la collecte (satellite, GPS).\n2. Stocker : on l'organise et on la conserve.\n3. Analyser : on la traite, on la croise, on calcule.\n4. Visualiser : on fait la carte, le graphique ou le tableau de bord.\n\n**Les autres réponses :** on ne peut pas visualiser ni analyser une donnée qu'on n'a pas encore capturée, ni stocker avant de l'avoir collectée.\n\n**À retenir :** capturer → stocker → analyser → visualiser."
+  },
+  {
+    "question": "Quelles sont les **3 composantes** d'un SIG selon le cours ?",
+    "choix": [
+      "Les données, les outils, les utilisateurs",
+      "Les points, les lignes, les polygones",
+      "Le Shapefile, le GeoPackage, le GeoTIFF",
+      "La latitude, la longitude, l'altitude"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** un SIG, ce n'est pas qu'un logiciel : ce sont **les données** (géométries + attributs, vecteur ou raster), **les outils** (QGIS, ArcGIS, PostGIS, du code Python, PyQGIS, JavaScript) et **les utilisateurs** (qui interrogent les données et interprètent les résultats, avec une expertise métier et technique).\n\n**Pas à pas :** sans données, rien à analyser ; sans outil, rien pour calculer ; sans utilisateur, personne pour poser la question et comprendre la carte.\n\n**Les autres réponses :** points, lignes et polygones sont les trois **géométries** du vecteur ; Shapefile, GeoPackage et GeoTIFF sont des **formats** ; latitude, longitude et altitude sont des coordonnées.\n\n**À retenir :** SIG = données + outils + utilisateurs."
+  },
+  {
+    "question": "Qu'est-ce qu'un SIG sait faire et que **Google Maps ne fait pas** ?",
+    "choix": [
+      "Croiser ses propres sources de données et créer une information nouvelle",
+      "Afficher une carte du monde",
+      "Chercher l'adresse d'un restaurant",
+      "Montrer un itinéraire en voiture"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** Google Maps est un service **propriétaire**, aux données et algorithmes **fermés**, aux fonctions **imposées** : il ne crée **aucune information** nouvelle. Un SIG **croise plusieurs sources**, fait des analyses statistiques spatiales, des modélisations, crée ses propres cartes thématiques et automatise des traitements sur des milliers de données.\n\n**Pas à pas :** « combien d'habitants à moins de 500 m d'une pharmacie ? » demande de croiser les pharmacies et la population, puis de calculer un tampon : seul un SIG le fait.\n\n**Les autres réponses :** afficher une carte, chercher une adresse ou un itinéraire, Google Maps le fait très bien : ce n'est pas ce qui distingue un SIG.\n\n**À retenir :** Google Maps montre ; un SIG croise et crée de l'information."
+  },
+  {
+    "question": "Un raster a une **résolution de 10 m × 10 m**. Qu'est-ce que ça veut dire ?",
+    "choix": [
+      "Chaque pixel couvre un carré de 10 m sur 10 m au sol",
+      "L'image fait 10 pixels sur 10 pixels",
+      "L'image couvre un terrain de 10 m sur 10 m en tout",
+      "Chaque pixel porte 10 valeurs"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** dans un raster, **chaque pixel couvre une surface** au sol : c'est la **résolution**. Chaque pixel porte **une seule** valeur.\n\n**Pas à pas :** 10 m × 10 m = la taille d'**un** pixel. Sur 1 km de large, il y a donc 1 000 / 10 = 100 pixels par ligne.\n\n**Les autres réponses :** la résolution ne dit pas combien de pixels a l'image, ni la taille du terrain entier ; et un pixel porte une valeur, pas dix.\n\n**À retenir :** résolution = la surface couverte par un pixel."
+  },
+  {
+    "question": "Un **MNT** (Modèle Numérique de Terrain) est…",
+    "choix": [
+      "Un raster dont chaque pixel porte l'altitude du sol",
+      "Un vecteur de lignes qui suivent les routes",
+      "Un fichier de projet QGIS",
+      "Une couche de points des sommets de montagne"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** le cours range le **MNT** dans les exemples de **raster** : une grille de pixels où chaque pixel porte **l'altitude** de ce point.\n\n**Pas à pas :** « numérique de terrain » = le terrain décrit par des nombres ; une valeur (l'altitude) par case de la grille → raster.\n\n**Les autres réponses :** une couche de routes est un vecteur de lignes ; un projet QGIS est un `.qgz` ; une couche de sommets serait des points (vecteur), pas l'altitude de **chaque** case du sol.\n\n**À retenir :** MNT = raster d'altitudes."
+  },
+  {
+    "question": "On te donne `plan.png` et `plan.pgw`. À quoi sert le `.pgw` ?",
+    "choix": [
+      "Il dit où placer l'image sur la Terre (géoréférencement)",
+      "Il contient la table des attributs",
+      "Il compresse l'image",
+      "Il contient le style de la couche"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** un PNG ou un JPG **géoréférencé** est une image classique **accompagnée d'un petit fichier de géoréférencement** (`.pgw` pour un PNG, `.jgw` pour un JPG). Un GeoTIFF, lui, a ce géoréférencement **intégré**.\n\n**Pas à pas :** `plan.png` = les pixels ; `plan.pgw` = sa position. Sans le `.pgw`, QGIS ouvre l'image mais ne sait pas où la mettre.\n\n**Les autres réponses :** une table d'attributs est un `.dbf` (Shapefile) ; le `.pgw` ne compresse rien ; le style est enregistré dans le projet ou la bibliothèque de styles.\n\n**À retenir :** `.pgw` / `.jgw` = la position d'une image PNG / JPG."
+  },
+  {
+    "question": "Quel format le cours **recommande**-t-il pour le vecteur ?",
+    "choix": [
+      "Le GeoPackage (`.gpkg`)",
+      "Le Shapefile (`.shp`)",
+      "Le KML (`.kml`)",
+      "L'ASCII Grid (`.asc`)"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** le **GeoPackage** est le format moderne et **recommandé** : un seul fichier, pas de limitations, plusieurs couches possibles.\n\n**Pas à pas :** on compare avec les autres formats vecteur. Le Shapefile est **historique** mais a des **limitations techniques** (plusieurs fichiers, noms de champs courts) ; le KML est fait pour une visualisation simple dans Google Earth.\n\n**Les autres réponses :** Shapefile et KML sont bien du vecteur, mais pas ceux recommandés ; l'ASCII Grid est un format **raster** (texte, pour les MNT).\n\n**À retenir :** vecteur → GeoPackage."
+  },
+  {
+    "question": "Avec la **projection à la volée**, QGIS affiche ensemble une couche en EPSG:4326 et une en EPSG:2154. Que devient le fichier de la couche en EPSG:4326 ?",
+    "choix": [
+      "Rien : il reste en EPSG:4326, seul l'affichage est reprojeté",
+      "Il est converti pour de bon en EPSG:2154",
+      "Il est supprimé",
+      "Il perd ses attributs"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** la **projection à la volée** permet d'afficher ensemble des couches de systèmes différents en les reprojetant **à l'affichage seulement** ; les fichiers d'origine **ne sont pas modifiés**.\n\n**Pas à pas :** à l'écran, les deux couches se superposent ; dans le fichier, la couche est toujours en degrés. Pour mesurer en mètres, il faut la reprojeter pour de vrai (Reprojeter une couche).\n\n**Les autres réponses :** QGIS ne convertit, ne supprime et n'abîme aucun fichier en l'affichant.\n\n**À retenir :** à la volée = seulement l'affichage."
   }
 ]

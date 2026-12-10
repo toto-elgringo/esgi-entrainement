@@ -153,5 +153,161 @@
       "Qui saisit les données d'OSM ?"
     ],
     "correction": "OSM est collaborative : données possiblement **incomplètes ou périmées**. On recoupe avec une autre source et on note la date des données."
+  },
+  {
+    "id": "wms-ou-wfs",
+    "titre": "Flux WMS ou WFS ?",
+    "difficulte": 1,
+    "enonce": "Un serveur en ligne propose les bâtiments d'une ville sous deux formes : un flux **WMS** et un flux **WFS**. Pour chaque besoin, choisis le bon flux.",
+    "questions": [
+      {
+        "intitule": "Tu veux seulement un fond de plan joli sous tes communes, pour te repérer.",
+        "type": "choix",
+        "choix": [
+          "WMS",
+          "WFS"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le **WMS** renvoie une **image** déjà stylisée : parfait pour **voir**.\n\n**Pas à pas :** un fond de plan sert juste à se repérer, on ne veut pas interroger ses objets : **WMS** (c'est ce que fait l'exercice 1 avec le WMS de l'IGN).\n\n**L'autre réponse :** le WFS marcherait, mais il envoie toutes les données brutes, beaucoup plus lourdes, et il faudrait les mettre en couleurs soi-même.\n\n**À retenir :** pour voir → WMS."
+      },
+      {
+        "intitule": "Tu veux sélectionner les bâtiments de plus de 20 m de haut et les compter.",
+        "type": "choix",
+        "choix": [
+          "WMS",
+          "WFS"
+        ],
+        "reponse": 1,
+        "explication": "**Règle :** le **WFS** renvoie les **données brutes** : les géométries **et** les attributs (dont la hauteur). On peut les sélectionner, les compter, les analyser.\n\n**Pas à pas :**\n\n1. Il faut lire l'attribut hauteur de chaque bâtiment.\n2. Avec un WMS, on n'a qu'une image : aucun attribut, aucun objet à sélectionner.\n3. Donc **WFS**.\n\n**L'autre réponse :** le WMS montrerait les bâtiments dessinés, mais impossible d'en sélectionner un seul.\n\n**À retenir :** pour analyser → WFS."
+      },
+      {
+        "intitule": "Que veut dire le **F** de WFS ?",
+        "type": "texte",
+        "reponse": ["Feature", "entité", "entite"],
+        "refuses": ["Map", "File"],
+        "explication": "**Règle :** WFS = *Web **Feature** Service* ; *feature* veut dire **entité** (un objet de la couche). WMS = *Web **Map** Service*, *map* = carte.\n\n**Pas à pas :** un service d'entités renvoie de vrais objets ; un service de cartes renvoie une image de carte.\n\n**Erreur fréquente :** « File » (fichier) : le flux n'est justement pas un fichier téléchargé.\n\n**À retenir :** F = Feature = entité ; M = Map = image."
+      }
+    ],
+    "indices": [
+      "Une image se regarde ; des entités s'analysent.",
+      "M comme Map, F comme Feature."
+    ],
+    "correction": "Fond de plan : **WMS** (image déjà stylisée). Sélectionner et compter : **WFS** (géométries et attributs). F = **Feature** (entité)."
+  },
+  {
+    "id": "cadastre-georisques-osm",
+    "titre": "Cadastre, Géorisques et OSM",
+    "difficulte": 1,
+    "enonce": "Trois questions sur les sources de la fiche de rappel du partiel.",
+    "questions": [
+      {
+        "intitule": "Un notaire veut le numéro et les limites de la parcelle d'une maison. Quelle source ?",
+        "type": "choix",
+        "choix": [
+          "Le cadastre",
+          "Géorisques",
+          "OpenStreetMap",
+          "Le SCoT"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le **cadastre** est le découpage officiel du territoire en **parcelles**, chacune avec son numéro.\n\n**Pas à pas :** numéro et limites d'une parcelle → **cadastre**.\n\n**Les autres réponses :** Géorisques donne les risques ; OSM est une carte collaborative, pas officielle ; le SCoT est un projet d'aménagement.\n\n**À retenir :** parcelle → cadastre."
+      },
+      {
+        "intitule": "Une famille veut savoir si la maison est en zone inondable ou proche d'un site SEVESO. Quel portail ?",
+        "type": "texte",
+        "reponse": ["Géorisques", "georisques.gouv.fr", "georisques"],
+        "explication": "**Règle :** **Géorisques** (georisques.gouv.fr) est le portail public qui donne les **risques naturels et technologiques** à une adresse : inondation, séisme, ICPE, SEVESO.\n\n**Pas à pas :** on tape l'adresse de la maison et on lit les risques recensés.\n\n**Erreur fréquente :** chercher dans la BD TOPO, qui décrit le territoire (bâtiments, routes) mais pas les risques.\n\n**À retenir :** risques à une adresse → Géorisques."
+      },
+      {
+        "intitule": "Laquelle de ces façons **n'est pas** utilisée pour alimenter OpenStreetMap ?",
+        "type": "choix",
+        "choix": [
+          "L'achat de la BD TOPO à l'IGN",
+          "Des traces GPS",
+          "Des relevés sur le terrain",
+          "Des imports de données publiques"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** OSM est alimentée par des bénévoles avec des **traces GPS**, des **relevés terrain** et des **imports de données publiques**.\n\n**Pas à pas :** on élimine les trois façons de la fiche de rappel ; il reste « l'achat de la BD TOPO », qui n'en fait pas partie : OSM est une base libre construite par ses contributeurs.\n\n**À retenir :** OSM = traces GPS + relevés terrain + imports publics."
+      }
+    ],
+    "indices": [
+      "Les limites de propriété et les risques ne sont pas dans la même source.",
+      "OSM est faite par des bénévoles."
+    ],
+    "correction": "Parcelle : **cadastre**. Risques à une adresse : **Géorisques**. OSM n'achète pas la BD TOPO : elle vient de **traces GPS**, de **relevés terrain** et d'**imports de données publiques**."
+  },
+  {
+    "id": "open-data-projet-perso",
+    "titre": "L'open data pour un projet perso",
+    "difficulte": 1,
+    "enonce": "Le cours d'introduction propose des idées de projet perso. Pour chacune, choisis la source de données ouverte qui convient.",
+    "questions": [
+      {
+        "intitule": "Une **carte des restaurants** de ta ville.",
+        "type": "choix",
+        "choix": [
+          "OpenStreetMap",
+          "INSEE",
+          "Géorisques",
+          "Corine Land Cover"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** **OpenStreetMap** est la carte collaborative mondiale, avec des **points d'intérêt** très détaillés (restaurants, commerces…).\n\n**Pas à pas :** un restaurant est un point d'intérêt, ajouté par les contributeurs d'OSM : c'est la source proposée par le cours pour ce projet.\n\n**Les autres réponses :** l'INSEE donne des statistiques ; Géorisques des risques ; Corine Land Cover l'occupation des sols : aucun ne liste les restaurants.\n\n**À retenir :** points d'intérêt → OSM."
+      },
+      {
+        "intitule": "Une **analyse démographique** de ta région.",
+        "type": "choix",
+        "choix": [
+          "INSEE",
+          "OpenStreetMap",
+          "Cadastre.gouv.fr",
+          "Géorisques"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** l'**INSEE** produit les **statistiques** géolocalisées : population, emploi, revenus, par commune, IRIS ou carreau.\n\n**Pas à pas :** « démographique » = la population (nombre d'habitants, âges…) → INSEE.\n\n**Les autres réponses :** OSM décrit des objets, pas des habitants ; le cadastre des parcelles ; Géorisques des risques.\n\n**À retenir :** population → INSEE."
+      },
+      {
+        "intitule": "Une **carte des risques d'inondation**.",
+        "type": "choix",
+        "choix": [
+          "Géorisques",
+          "INSEE",
+          "OpenStreetMap",
+          "Paris Data"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** **Géorisques** est la source thématique des **risques naturels et technologiques** (inondation, séisme, ICPE, SEVESO).\n\n**Pas à pas :** inondation = risque naturel → Géorisques.\n\n**Les autres réponses :** l'INSEE fait des statistiques ; OSM des objets (routes, bâtiments) ; Paris Data ne couvre que Paris et n'est pas la référence des risques.\n\n**À retenir :** risques → Géorisques."
+      },
+      {
+        "intitule": "L'**évolution urbaine** d'une ville (comment elle s'est construite au fil des années).",
+        "type": "choix",
+        "choix": [
+          "Le cadastre et les photos aériennes historiques de l'IGN",
+          "Un export GPS de Strava",
+          "Le portail Géorisques",
+          "Les statistiques de revenus de l'INSEE"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** pour voir une ville changer, il faut des données **datées** qui montrent le bâti : le cours propose le **cadastre** et les **photos aériennes historiques de l'IGN**.\n\n**Pas à pas :** on compare une photo aérienne ancienne et une récente : les champs devenus quartiers apparaissent. Le cadastre montre les parcelles construites.\n\n**Les autres réponses :** un export Strava sert à analyser tes sorties vélo ou running (autre idée du cours) ; Géorisques parle de risques ; les revenus ne montrent pas le bâti.\n\n**À retenir :** évolution du bâti → cadastre + photos aériennes historiques (IGN)."
+      },
+      {
+        "intitule": "Les **espaces verts accessibles** d'une commune.",
+        "type": "choix",
+        "choix": [
+          "OSM (les parcs) + les limites communales",
+          "Seulement l'INSEE",
+          "Seulement Géorisques",
+          "Un export GPS de Strava"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le cours propose **OSM** (qui contient les parcs et jardins) **+ les limites communales** (pour savoir lesquels sont dans la commune).\n\n**Pas à pas :** il faut les espaces verts (OSM) et le contour de la commune pour les sélectionner : deux sources croisées, c'est le principe d'un SIG.\n\n**Les autres réponses :** l'INSEE n'a pas les parcs ; Géorisques non plus ; un export Strava montre tes parcours, pas les parcs.\n\n**À retenir :** un projet SIG croise souvent deux sources : des objets (OSM) + un territoire (limites)."
+      }
+    ],
+    "indices": [
+      "Statistiques → INSEE ; objets et points d'intérêt → OSM ; risques → Géorisques.",
+      "Pour une évolution dans le temps, il faut des données datées."
+    ],
+    "correction": "Restaurants : **OSM**. Démographie : **INSEE**. Inondations : **Géorisques**. Évolution urbaine : **cadastre + photos aériennes historiques (IGN)**. Espaces verts accessibles : **OSM + limites communales**."
   }
 ]

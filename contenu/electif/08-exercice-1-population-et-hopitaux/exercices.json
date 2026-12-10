@@ -1,0 +1,346 @@
+[
+  {
+    "id": "communes-et-etiquettes",
+    "titre": "Préparer les communes",
+    "difficulte": 1,
+    "enonce": "Étape 1 du TP : tu n'as gardé que la couche `COMMUNE` de la BD TOPO. Tu veux voir les limites des communes par-dessus un fond de plan et lire leur nom sur la carte.",
+    "questions": [
+      {
+        "intitule": "Dans quel onglet des propriétés de `COMMUNE` règles-tu l'affichage du nom ?",
+        "type": "choix",
+        "choix": [
+          "Étiquettes",
+          "Symbologie",
+          "Jointures",
+          "Source"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une **étiquette** écrit sur la carte la valeur d'un champ pour chaque objet. On la règle dans **Propriétés > Étiquettes > Étiquettes simples**.\n\n**Pas à pas :**\n\n1. Double-clic sur `COMMUNE` pour ouvrir ses propriétés.\n2. Onglet **Étiquettes**, choisir « Étiquettes simples ».\n3. Valeur : le champ du nom.\n\n**Les autres réponses :** Symbologie règle les couleurs et les symboles, pas les textes ; Jointures relie un tableau à la couche ; Source montre le fichier et le système de coordonnées.\n\n**À retenir :** texte sur la carte = onglet Étiquettes."
+      },
+      {
+        "intitule": "Quel champ choisis-tu pour l'étiquette ? (nom exact du champ)",
+        "type": "texte",
+        "reponse": ["NOM"],
+        "explication": "**Règle :** l'étiquette reprend la valeur d'un champ de la table d'attributs. Dans la couche `COMMUNE` de la BD TOPO, le nom de la commune est dans le champ **`NOM`**.\n\n**Pas à pas :** la solution du TP est « Propriétés > Étiquettes > Étiquettes simples > Champ : NOM ». Si tu hésites, ouvre la table d'attributs et lis le titre de la colonne qui contient « Paris », « Montreuil »…\n\n**Erreur fréquente :** choisir `INSEE_COM` : on afficherait le code (75056) au lieu du nom.\n\n**À retenir :** le nom d'une commune = champ `NOM`."
+      },
+      {
+        "intitule": "Pour ne voir que le **contour** des communes (et le fond de plan à travers), que règles-tu dans la symbologie ?",
+        "type": "choix",
+        "choix": [
+          "Un remplissage transparent avec une bordure visible",
+          "Un remplissage noir",
+          "La suppression de la bordure",
+          "Une symbologie graduée"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un polygone a un **remplissage** (l'intérieur) et une **bordure** (le contour). Pour ne garder que le contour, on rend le remplissage **transparent**.\n\n**Pas à pas :**\n\n1. Propriétés > Symbologie > Remplissage simple.\n2. Couleur de remplissage : transparente.\n3. Bordure : une couleur visible (noir ou gris foncé).\n\n**Les autres réponses :** un remplissage noir cache le fond de plan ; sans bordure, on ne voit plus rien du tout ; une symbologie graduée colorie l'intérieur selon une valeur, ce n'est pas demandé ici.\n\n**À retenir :** contour seul = remplissage transparent + bordure."
+      }
+    ],
+    "indices": [
+      "Le nom n'est pas une couleur : ce n'est pas la symbologie.",
+      "Étiquettes simples, puis le champ qui contient le nom."
+    ],
+    "correction": "Propriétés > **Étiquettes** > Étiquettes simples > Champ : **NOM**. Pour le contour : remplissage **transparent** et bordure visible."
+  },
+  {
+    "id": "fond-de-plan-et-groupes",
+    "titre": "Fond de plan et groupes de couches",
+    "difficulte": 1,
+    "enonce": "Étape 2 du TP : ajouter un fond de plan, puis créer deux groupes, « Fonds de plan » et « BDTOPO », dans le panneau Couches.",
+    "questions": [
+      {
+        "intitule": "Par quel menu ajoutes-tu le fond de l'IGN avec l'URL `https://data.geopf.fr/wms-r/wms?SERVICE=WMS&VERSION=1.3.0` ?",
+        "type": "choix",
+        "choix": [
+          "Couche > Ajouter une couche WMS/WMTS",
+          "Couche > Ajouter une couche vecteur",
+          "Vecteur > Géotraitement",
+          "Projet > Nouvelle mise en page"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un **WMS** (Web Map Service) est un service en ligne qui renvoie une **image** de carte. On l'ajoute avec **Couche > Ajouter une couche WMS/WMTS**, en donnant l'URL du serveur.\n\n**Pas à pas :**\n\n1. L'URL contient `SERVICE=WMS` : c'est un flux WMS.\n2. Menu **Couche > Ajouter une couche WMS/WMTS**, nouvelle connexion avec cette URL.\n3. On choisit une couche du serveur et on l'ajoute : l'image apparaît.\n\n**Les autres réponses :** « couche vecteur » ouvre un fichier (Shapefile, GeoPackage) ; Vecteur > Géotraitement contient les tampons et découpages ; la mise en page prépare l'export.\n\n**À retenir :** URL avec `SERVICE=WMS` → Couche > Ajouter une couche WMS/WMTS."
+      },
+      {
+        "intitule": "Avec l'extension QuickMapServices, quel fond le TP fait-il ajouter ? (Web > QuickMapServices > …)",
+        "type": "texte",
+        "reponse": ["OSM Standard", "OpenStreetMap Standard"],
+        "explication": "**Règle :** QuickMapServices ajoute des fonds de carte en quelques clics, sans clé d'accès pour les fonds libres. La solution du TP : **Web > QuickMapServices > OSM Standard**.\n\n**Pas à pas :** menu Web > QuickMapServices > OSM > **OSM Standard** : le fond OpenStreetMap apparaît sous les couches.\n\n**Erreur fréquente :** chercher le fond dans QuickOSM, qui télécharge des **objets** OSM, pas un fond.\n\n**À retenir :** fond OSM en un clic = QuickMapServices > OSM Standard."
+      },
+      {
+        "intitule": "Où places-tu le groupe « Fonds de plan » dans le panneau Couches ?",
+        "type": "choix",
+        "choix": [
+          "Tout en bas",
+          "Tout en haut",
+          "N'importe où, l'ordre ne compte pas",
+          "Dans le groupe BDTOPO"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** la couche (ou le groupe) **du haut** est dessinée **par-dessus** les autres. Un fond de plan est une image qui couvre toute la carte.\n\n**Pas à pas :**\n\n1. Si le fond est en haut, son image recouvre les communes : on ne voit plus qu'elle.\n2. On le met donc **tout en bas** : il est dessiné en premier, les communes par-dessus.\n\n**Les autres réponses :** en haut, il cache tout ; l'ordre compte toujours ; le mettre dans le groupe BDTOPO mélangerait les données et le fond, contraire à la consigne.\n\n**À retenir :** fond de plan = tout en bas du panneau Couches."
+      }
+    ],
+    "indices": [
+      "WMS = un service web qui envoie une image.",
+      "La couche du haut est dessinée en dernier."
+    ],
+    "correction": "WMS : **Couche > Ajouter une couche WMS/WMTS** ; QuickMapServices : **OSM Standard** ; groupes : clic droit dans le panneau > Ajouter un groupe, **fond tout en bas**."
+  },
+  {
+    "id": "classes-de-jenks",
+    "titre": "Faire les classes de Jenks à la main",
+    "difficulte": 2,
+    "enonce": "Sept communes ont ces populations (déjà rangées) : 800, 950, 1 100, 4 200, 4 600, 5 000, 21 000. On veut **3 classes** en ruptures naturelles de Jenks.\n\nPour t'aider : calcule l'écart entre chaque valeur et la suivante, puis coupe aux deux plus grands écarts.",
+    "questions": [
+      {
+        "intitule": "Quelle est la plus grande valeur de la **première** classe ?",
+        "type": "nombre",
+        "reponse": 1100,
+        "acceptes": ["1100"],
+        "refuses": ["950", "4200"],
+        "explication": "**Règle :** Jenks coupe les classes là où il y a les **plus grands sauts** entre deux valeurs voisines.\n\n**Pas à pas :** on calcule chaque écart.\n\n| De | À | Écart |\n|---|---|---|\n| 800 | 950 | 150 |\n| 950 | 1 100 | 150 |\n| 1 100 | 4 200 | **3 100** |\n| 4 200 | 4 600 | 400 |\n| 4 600 | 5 000 | 400 |\n| 5 000 | 21 000 | **16 000** |\n\nLes deux plus grands écarts sont 16 000 et 3 100 : on coupe entre 1 100 et 4 200, et entre 5 000 et 21 000. Première classe : {800 ; 950 ; 1 100}. Sa plus grande valeur est **1 100**.\n\n**Erreur fréquente :** couper au premier écart venu (après 950) : 150 est un petit saut, les communes sont proches.\n\n**À retenir :** liste les écarts, coupe aux plus grands."
+      },
+      {
+        "intitule": "Combien de communes y a-t-il dans la classe du **milieu** ?",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Règle :** les classes vont d'une coupure à la suivante.\n\n**Pas à pas :** coupures entre 1 100 et 4 200, puis entre 5 000 et 21 000.\n\n1. Classe 1 : 800, 950, 1 100.\n2. Classe 2 : 4 200, 4 600, 5 000, soit **3** communes.\n3. Classe 3 : 21 000 seule.\n\nVérification : 3 + 3 + 1 = 7 communes, aucune oubliée.\n\n**À retenir :** une fois les coupures placées, on compte les valeurs entre deux coupures."
+      },
+      {
+        "intitule": "Avec 3 classes de **même largeur** (800 à 21 000 coupé en trois), combien de communes tomberaient dans la première classe ?",
+        "type": "nombre",
+        "reponse": 6,
+        "explication": "**Règle :** en intervalles égaux, chaque classe a la même largeur : (maximum − minimum) / nombre de classes.\n\n**Pas à pas :**\n\n1. Largeur : (21 000 − 800) / 3 = 20 200 / 3 ≈ 6 733.\n2. Première classe : de 800 à environ 7 533.\n3. Les valeurs 800, 950, 1 100, 4 200, 4 600 et 5 000 sont toutes dedans : **6** communes. La deuxième classe est vide, la troisième n'a que 21 000.\n\nC'est pourquoi le TP demande Jenks : avec des intervalles égaux, presque toutes les communes auraient la même couleur.\n\n**À retenir :** quand quelques valeurs sont très grandes, Jenks montre bien mieux les différences que des classes de même largeur."
+      },
+      {
+        "intitule": "Pour colorer des routes selon leur **type** (champ texte), quelle symbologie choisis-tu ?",
+        "type": "choix",
+        "choix": [
+          "Catégorisée",
+          "Graduée",
+          "Jenks",
+          "Marqueur SVG"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** **catégorisée** = une couleur par catégorie, pour un champ **texte** ; **graduée** = des classes de valeurs, pour un champ **numérique**.\n\n**Pas à pas :** le type de route (« Autoroute », « Route à 2 chaussées »…) est un texte : chaque valeur devient une catégorie avec sa couleur.\n\n**Les autres réponses :** graduée demande des nombres à ranger du petit au grand ; Jenks est un **mode** de la symbologie graduée ; le marqueur SVG est une icône pour des points.\n\n**À retenir :** texte → Catégorisé ; nombre → Gradué."
+      }
+    ],
+    "indices": [
+      "Calcule les 6 écarts entre valeurs voisines.",
+      "Les deux plus grands écarts sont 3 100 et 16 000."
+    ],
+    "correction": "Écarts : 150, 150, **3 100**, 400, 400, **16 000**. Classes : {800 ; 950 ; 1 100}, {4 200 ; 4 600 ; 5 000}, {21 000}. Plus grande valeur de la 1re classe : **1 100** ; classe du milieu : **3** communes. En intervalles égaux (largeur ≈ 6 733), **6** communes dans la 1re classe. Champ texte → **catégorisée**."
+  },
+  {
+    "id": "filtre-et-icone-hopitaux",
+    "titre": "Filtrer et symboliser les hôpitaux",
+    "difficulte": 2,
+    "enonce": "Étapes 4 et 5 du TP : dans la couche des noms de lieux de la BD TOPO, ne garder que les hôpitaux avec le constructeur de requête, puis les afficher avec une icône.",
+    "questions": [
+      {
+        "intitule": "Complète l'expression du filtre.",
+        "type": "trous",
+        "trous": "```text\n\"___\" = '___'\n```",
+        "reponse": [["NATURE"], ["Hôpital"]],
+        "explication": "**Règle :** un filtre garde les entités qui respectent une condition ; on écrit `\"champ\" = 'valeur'`, le champ entre guillemets doubles, la valeur entre apostrophes, exactement comme dans la table.\n\n**Pas à pas :**\n\n1. Le champ qui dit ce qu'est chaque lieu : `NATURE`.\n2. La valeur pour un hôpital : `Hôpital`.\n3. Expression complète : `\"NATURE\" = 'Hôpital'`, saisie par clic droit sur la couche > Filtrer.\n\n**Erreur fréquente :** dans QGIS (contrairement à cet exercice), `'hopital'` sans majuscule ni accent ne trouve rien : la valeur doit être recopiée exactement.\n\n**À retenir :** filtre = `\"NATURE\" = 'Hôpital'`."
+      },
+      {
+        "intitule": "Par où passes-tu pour poser ce filtre ?",
+        "type": "choix",
+        "choix": [
+          "Clic droit sur la couche > Filtrer",
+          "Vecteur > Géotraitement > Tampon",
+          "Propriétés > Étiquettes",
+          "Web > QuickMapServices"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le **constructeur de requête** (le filtre) s'ouvre par **clic droit sur la couche > Filtrer**. Il n'affiche que les entités qui respectent la condition, sans rien supprimer.\n\n**Pas à pas :** clic droit > Filtrer, on tape `\"NATURE\" = 'Hôpital'`, on clique sur Tester (pour voir le nombre de lignes), puis OK. Une icône d'entonnoir apparaît à côté de la couche.\n\n**Les autres réponses :** le tampon trace des zones autour des objets ; les étiquettes écrivent des textes ; QuickMapServices ajoute un fond de carte.\n\n**À retenir :** constructeur de requête = clic droit > Filtrer."
+      },
+      {
+        "intitule": "Quel type de symbole remplace le rond par une icône d'hôpital ?",
+        "type": "texte",
+        "reponse": ["Marqueur SVG", "SVG"],
+        "explication": "**Règle :** un **marqueur SVG** affiche chaque point avec une icône (un dessin au format SVG) au lieu d'un simple rond.\n\n**Pas à pas :** Propriétés > Symbologie > on clique sur « Marqueur simple » et on change le type en **Marqueur SVG**, on cherche un symbole médical, puis on règle la **taille** pour qu'il se voie.\n\n**Erreur fréquente :** chercher l'icône dans les étiquettes (elles n'affichent que du texte).\n\n**À retenir :** icône personnalisée = Marqueur SVG."
+      }
+    ],
+    "indices": [
+      "Le champ qui décrit le type de lieu est le même que pour les routes (exercice des autoroutes).",
+      "SVG est un format d'image dessinée."
+    ],
+    "correction": "Clic droit > **Filtrer** > `\"NATURE\" = 'Hôpital'`. Symbologie > **Marqueur SVG**, symbole médical, taille ajustée."
+  },
+  {
+    "id": "importer-le-csv",
+    "titre": "Importer l'indice de vieillissement",
+    "difficulte": 2,
+    "enonce": "Étapes 6 à 9 du TP. Tu as téléchargé sur l'Observatoire des territoires l'**indice de vieillissement par commune** (Excel) et tu l'as enregistré en CSV. Le fichier commence par 4 lignes de titre, ses colonnes sont séparées par des `;`, et il contient les années 2011, 2016 et 2021.",
+    "questions": [
+      {
+        "intitule": "Dans la fenêtre « Ajouter une couche de texte délimité », combien de lignes demandes-tu d'ignorer au début ?",
+        "type": "nombre",
+        "reponse": 4,
+        "explication": "**Règle :** les fichiers téléchargés ont souvent plusieurs **lignes de titre** (en-têtes multiples) avant le vrai tableau. Il faut dire à QGIS de les **ignorer**, sinon il prend le titre pour les noms de colonnes.\n\n**Pas à pas :** l'énoncé dit que le fichier commence par 4 lignes de titre : on règle « Nombre de lignes à ignorer » sur **4**. La ligne suivante (avec les noms des colonnes) devient l'en-tête.\n\n**Erreur fréquente :** laisser 0 : les colonnes s'appellent alors « Indice de vieillissement – source… » et les données sont décalées.\n\n**À retenir :** lignes de titre au début = « lignes à ignorer »."
+      },
+      {
+        "intitule": "Quel séparateur choisis-tu ?",
+        "type": "choix",
+        "choix": [
+          "Point-virgule",
+          "Virgule",
+          "Tabulation",
+          "Espace"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le séparateur est le caractère qui sépare les colonnes dans chaque ligne du CSV. Il faut choisir **celui du fichier**.\n\n**Pas à pas :** l'énoncé dit que les colonnes sont séparées par des `;` : on coche **point-virgule**. C'est le cas courant d'un Excel français, qui garde la virgule pour les décimales (12,5).\n\n**Les autres réponses :** avec la virgule, la tabulation ou l'espace, QGIS ne couperait pas aux `;` et toute la ligne resterait dans une seule colonne.\n\n**À retenir :** séparateur = le caractère réellement utilisé dans le fichier."
+      },
+      {
+        "intitule": "Quelle option de géométrie choisis-tu pour ce CSV ?",
+        "type": "choix",
+        "choix": [
+          "Aucune géométrie",
+          "Coordonnées X/Y",
+          "WKT",
+          "Lambert 93"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un CSV avec des colonnes X/Y peut devenir une couche de **points** ; un CSV sans coordonnées est un simple **tableau** : on choisit **Aucune géométrie**.\n\n**Pas à pas :** le fichier de l'Observatoire donne un code INSEE, un nom, une année et un indice, mais **aucune coordonnée**. Il ne sert qu'à être joint aux communes : Aucune géométrie.\n\n**Les autres réponses :** X/Y et WKT demandent des colonnes de coordonnées ou de formes, absentes ici ; Lambert 93 est un système de coordonnées, pas une option de géométrie.\n\n**À retenir :** pas de coordonnées dans le CSV = Aucune géométrie."
+      },
+      {
+        "intitule": "Complète le filtre qui garde la dernière année (le champ `an` est lu comme du texte).",
+        "type": "trous",
+        "trous": "```text\n\"an\" = '___'\n```",
+        "reponse": [["2021"]],
+        "explication": "**Règle :** on ne garde qu'**une ligne par commune** avant la jointure, en filtrant sur la dernière année disponible.\n\n**Pas à pas :**\n\n1. Années présentes : 2011, 2016 et 2021.\n2. La plus récente : **2021**.\n3. Le champ est du texte, donc la valeur entre apostrophes : `\"an\" = '2021'` (clic droit sur le CSV > Filtrer).\n\n**Erreur fréquente :** joindre sans filtrer : chaque commune a 3 lignes et QGIS n'en prend qu'une, au hasard.\n\n**À retenir :** filtrer l'année avant de joindre."
+      }
+    ],
+    "indices": [
+      "Relis l'énoncé : il donne le nombre de lignes de titre et le séparateur.",
+      "Le CSV n'a pas de coordonnées."
+    ],
+    "correction": "Lignes à ignorer : **4** ; séparateur : **point-virgule** ; géométrie : **aucune** ; filtre : `\"an\" = '2021'`."
+  },
+  {
+    "id": "tampon-et-jointure-spatiale",
+    "titre": "Les communes à moins de 2 km d'un hôpital",
+    "difficulte": 2,
+    "enonce": "Étapes 12 et 13 du TP. Les hôpitaux sont en Lambert 93 (EPSG:2154). On trace un tampon de 2 km autour d'eux, puis on fait une jointure par localisation entre les communes et les tampons en cochant **Ne garder que les entités correspondantes**.\n\nTrois communes : **A** est traversée par un tampon, **B** est entièrement dans un tampon, **C** est à 5 km de tout hôpital.",
+    "questions": [
+      {
+        "intitule": "Quelle distance saisis-tu dans l'outil Tampon ?",
+        "type": "nombre",
+        "reponse": 2000,
+        "refuses": ["2"],
+        "explication": "**Règle :** la distance d'un tampon est dans l'**unité de la couche**. En EPSG:2154 (Lambert 93), c'est le **mètre**.\n\n**Pas à pas :** 2 km = 2 × 1 000 = **2000** m. Menu : Vecteur > Géotraitement > Tampon > Distance : 2000.\n\n**Erreur fréquente :** saisir 2 : on obtient un tampon de 2 **mètres**, invisible à l'échelle d'une commune.\n\n**À retenir :** en Lambert 93, km × 1 000."
+      },
+      {
+        "intitule": "Quelles communes restent dans la couche obtenue ? (écris les lettres, par exemple {A, C})",
+        "type": "ensemble",
+        "reponse": ["A", "B"],
+        "explication": "**Règle :** la jointure par localisation avec le prédicat **intersecte** garde les communes qui **touchent ou recouvrent** un tampon ; l'option « Ne garder que les entités correspondantes » jette les autres.\n\n**Pas à pas :**\n\n| Commune | Touche un tampon ? | Gardée ? |\n|---|---|---|\n| A (traversée) | oui | oui |\n| B (entièrement dedans) | oui, être dedans c'est se recouvrir | oui |\n| C (à 5 km) | non | non |\n\nRésultat : **{A, B}**.\n\n**Erreur fréquente :** oublier B en pensant qu'« intersecter » veut seulement dire « être à cheval ». Sans l'option, C serait gardée aussi, avec des colonnes vides (`NULL`).\n\n**À retenir :** intersecte = touche, chevauche ou est dedans."
+      },
+      {
+        "intitule": "Par quel menu lances-tu cette jointure ?",
+        "type": "choix",
+        "choix": [
+          "Vecteur > Gestion de données > Joindre les attributs par localisation",
+          "Propriétés de COMMUNE > Jointures > +",
+          "Vecteur > Géotraitement > Tampon",
+          "Vecteur > Outils d'analyse > Compter les points dans un polygone"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** relier deux couches par leur **position**, sans champ commun, c'est une **jointure spatiale** : **Vecteur > Gestion de données > Joindre les attributs par localisation**. Le résultat est une nouvelle couche.\n\n**Pas à pas :** couche de base : les communes ; couche à joindre : les tampons ; prédicat : intersecte ; cocher « Ne garder que les entités correspondantes ».\n\n**Les autres réponses :** l'onglet Jointures fait une jointure **attributaire** (il faut un champ commun, que communes et tampons n'ont pas) ; Tampon trace les zones, c'est l'étape d'avant ; Compter les points dans un polygone donne un nombre par polygone, pas le nom de l'hôpital.\n\n**À retenir :** position commune → Joindre les attributs par localisation."
+      }
+    ],
+    "indices": [
+      "1 km = 1 000 m.",
+      "Une commune entièrement dans un tampon le recouvre : elle l'intersecte."
+    ],
+    "correction": "Tampon : **2000** ; communes gardées : **{A, B}** ; menu : **Vecteur > Gestion de données > Joindre les attributs par localisation**."
+  },
+  {
+    "id": "style-et-carte-finale",
+    "titre": "Copier le style et rendre la carte",
+    "difficulte": 1,
+    "enonce": "Étapes 14 et 15 du TP. La couche issue de la jointure par localisation est d'une seule couleur ; la couche de l'indice de vieillissement a déjà sa graduation Jenks (bleu → rouge).",
+    "questions": [
+      {
+        "intitule": "Comment donnes-tu à la nouvelle couche la même graduation, sans tout refaire ?",
+        "type": "choix",
+        "choix": [
+          "Clic droit sur la couche de l'indice > Styles > Copier le style, puis clic droit sur la nouvelle couche > Styles > Coller le style",
+          "Exporter la couche en PNG",
+          "Refaire une jointure attributaire",
+          "Changer le système de coordonnées"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le **style** d'une couche (symbologie, classes, couleurs) se copie et se colle d'une couche à l'autre : clic droit > **Styles > Copier le style**, puis **Styles > Coller le style**.\n\n**Pas à pas :**\n\n1. Clic droit sur la couche de l'indice > Styles > Copier le style.\n2. Clic droit sur la nouvelle couche > Styles > Coller le style.\n3. Elle prend la même graduation, car elle a gardé la même colonne de l'indice.\n\n**Les autres réponses :** un PNG est une image, il ne colorie pas la couche ; une nouvelle jointure ajoute des colonnes, pas des couleurs ; le système de coordonnées n'a rien à voir avec les couleurs.\n\n**À retenir :** même style ailleurs = Styles > Copier / Coller le style."
+      },
+      {
+        "intitule": "Quel menu ouvre la page où tu poses titre, légende, échelle, flèche du Nord et source ?",
+        "type": "choix",
+        "choix": [
+          "Projet > Nouvelle mise en page",
+          "Couche > Ajouter une couche",
+          "Extensions > Installer/Gérer les extensions",
+          "Vecteur > Gestion de données"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** la **mise en page** (composeur d'impression) est la page qu'on prépare avant d'exporter la carte en PNG ou PDF : **Projet > Nouvelle mise en page**.\n\n**Pas à pas :** Projet > Nouvelle mise en page > Ajouter une carte, puis titre (« Accessibilité aux hôpitaux selon l'indice de vieillissement »), légende, échelle, flèche du Nord, source, et Mise en page > Exporter.\n\n**Les autres réponses :** Couche > Ajouter charge des données ; Extensions installe des outils ; Vecteur > Gestion de données contient les jointures et la reprojection.\n\n**À retenir :** carte à rendre = Projet > Nouvelle mise en page."
+      },
+      {
+        "intitule": "Combien d'éléments le TP impose-t-il en plus de la carte (titre, légende, échelle, flèche du Nord, source) ?",
+        "type": "nombre",
+        "reponse": 5,
+        "explication": "**Règle :** une carte rendue doit se lire seule ; chaque élément répond à une question du lecteur.\n\n**Pas à pas :** on compte ceux de la consigne de l'étape 15 :\n\n1. titre (de quoi parle la carte) ;\n2. légende (que veulent dire les couleurs) ;\n3. échelle (les distances réelles) ;\n4. flèche du Nord (l'orientation) ;\n5. source des données (d'où elles viennent).\n\nTotal : **5**.\n\n**À retenir :** titre, légende, échelle, flèche du Nord, source."
+      }
+    ],
+    "indices": [
+      "Le style se trouve dans le menu du clic droit sur la couche."
+    ],
+    "correction": "Styles > **Copier le style** / **Coller le style** ; **Projet > Nouvelle mise en page** ; **5** éléments."
+  },
+  {
+    "id": "bonus-coordonnees-et-densite",
+    "titre": "Bonus : coordonnées et densité",
+    "difficulte": 3,
+    "enonce": "Les deux bonus du TP, avec la **calculatrice de champs** (table d'attributs > Calculatrice de champs > Nouveau champ).\n\n1. Dans une couche **permanente** d'hôpitaux (en Lambert 93), créer les champs `X` et `Y`.\n2. Dans `COMMUNE`, créer `dens_pop` (entier 32 bits) avec `\"POPULATION\" / (\"SURFACE_HA\" / 100)`.",
+    "questions": [
+      {
+        "intitule": "La couche filtrée des hôpitaux n'est qu'un affichage. Comment en fais-tu une couche permanente ?",
+        "type": "choix",
+        "choix": [
+          "Exporter > Sauvegarder les entités sous",
+          "Enregistrer le projet",
+          "Copier le style",
+          "Retirer le filtre"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un filtre **cache** des entités sans créer de fichier. **Exporter > Sauvegarder les entités sous** écrit un **nouveau fichier** qui ne contient que les entités visibles : c'est une couche permanente.\n\n**Pas à pas :** clic droit sur la couche filtrée > Exporter > Sauvegarder les entités sous > GeoPackage, nom `hopitaux`. Le nouveau fichier ne contient que les hôpitaux.\n\n**Les autres réponses :** enregistrer le projet garde le filtre comme réglage, pas comme fichier ; copier le style ne copie que les couleurs ; retirer le filtre fait réapparaître tous les lieux.\n\n**À retenir :** couche permanente = Exporter > Sauvegarder les entités sous."
+      },
+      {
+        "intitule": "Quelle expression écris-tu pour le champ `Y` ?",
+        "type": "texte",
+        "reponse": ["$y"],
+        "refuses": ["\"Y\"", "y"],
+        "explication": "**Règle :** `$x` et `$y` donnent la coordonnée X et Y de chaque point, dans le système de la couche.\n\n**Pas à pas :** Calculatrice de champs > Nouveau champ `Y` > Expression `$y`. Un hôpital en (652 300 ; 6 862 100) reçoit `Y = 6862100` (des mètres, car la couche est en Lambert 93).\n\n**Erreur fréquente :** écrire `\"Y\"`, qui lit le champ Y lui-même (encore vide), ou `y` tout seul, que QGIS ne connaît pas.\n\n**À retenir :** coordonnée d'un point = `$x` / `$y`."
+      },
+      {
+        "intitule": "Une commune a 35 000 habitants et 1 400 ha. Que vaut `dens_pop` ?",
+        "type": "nombre",
+        "reponse": 2500,
+        "refuses": ["25", "0.25"],
+        "explication": "**Règle :** 1 km² = 100 ha, donc `\"SURFACE_HA\" / 100` est la surface en km², et la formule donne des **habitants par km²**.\n\n**Pas à pas :**\n\n1. Surface en km² : 1 400 / 100 = 14 km².\n2. Densité : 35 000 / 14 = **2 500** habitants par km².\n\n**Erreurs fréquentes :** oublier les parenthèses (35 000 / 1 400 / 100 = 0,25) ; diviser directement par les hectares (35 000 / 1 400 = 25 habitants par **hectare**).\n\n**À retenir :** densité = population / (hectares / 100)."
+      },
+      {
+        "intitule": "Explique avec tes mots pourquoi la formule divise `SURFACE_HA` par 100.",
+        "type": "auto",
+        "reponse": "`SURFACE_HA` est en hectares, et 1 km² = 100 ha. En divisant par 100, on obtient la surface en km² ; la population divisée par cette surface donne une densité en habitants par km², l'unité habituelle.",
+        "explication": "**Ce qu'une bonne réponse doit contenir :**\n\n1. L'unité de départ : `SURFACE_HA` est en **hectares** (le nom finit par HA).\n2. La conversion : **1 km² = 100 ha** (1 km² = 1 000 m × 1 000 m = 1 000 000 m², et 1 ha = 10 000 m²).\n3. La conséquence : `\"SURFACE_HA\" / 100` = surface en km², donc la densité sort en **habitants par km²**.\n\n**Erreur fréquente :** dire qu'on divise par 100 « pour avoir un pourcentage » : il n'y a aucun pourcentage ici, c'est un changement d'unité.\n\n**À retenir :** ha / 100 = km²."
+      }
+    ],
+    "indices": [
+      "Un filtre ne crée pas de fichier.",
+      "1 km² = 100 ha."
+    ],
+    "correction": "**Exporter > Sauvegarder les entités sous**, puis `$x` et `$y`. Densité : 1 400 / 100 = 14 km², 35 000 / 14 = **2 500** hab/km² ; on divise par 100 car 1 km² = 100 ha."
+  }
+]

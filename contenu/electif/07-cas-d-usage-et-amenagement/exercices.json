@@ -108,5 +108,61 @@
       "Pense au cours : les deux usages étaient cités."
     ],
     "correction": "**Police nationale** pour les patrouilles, **pompiers** pour leurs véhicules."
+  },
+  {
+    "id": "thematiques-du-sig",
+    "titre": "Les thématiques du SIG",
+    "difficulte": 1,
+    "enonce": "Le cours d'introduction range les usages des SIG par thématique. Pour chaque projet, choisis la bonne thématique ou le bon outil.",
+    "questions": [
+      {
+        "intitule": "Une compagnie d'assurance veut augmenter le prix des contrats des maisons proches d'une rivière.",
+        "type": "choix",
+        "choix": [
+          "Assurance : évaluer des risques géolocalisés",
+          "Tourisme et culture",
+          "Sport",
+          "Archéologie"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** la thématique **assurance** sert à **évaluer des risques géolocalisés** (inondations, cambriolages…).\n\n**Pas à pas :** proche d'une rivière = risque d'inondation ; le prix dépend de la position de la maison : risque géolocalisé.\n\n**Les autres réponses :** le tourisme optimise des circuits ; le sport analyse des performances ; l'archéologie cherche des sites enfouis.\n\n**À retenir :** risque lié au lieu → assurance."
+      },
+      {
+        "intitule": "Un opérateur veut savoir où placer une antenne pour couvrir une vallée.",
+        "type": "choix",
+        "choix": [
+          "Télécommunications",
+          "Énergie",
+          "Immobilier",
+          "Criminalité et sécurité"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** la thématique **télécommunications** sert à **planifier des antennes** et la **couverture réseau**.\n\n**Pas à pas :** antenne + couverture → télécommunications.\n\n**Les autres réponses :** l'énergie implante des éoliennes ou des panneaux solaires ; l'immobilier estime des prix ; la sécurité organise les patrouilles.\n\n**À retenir :** antennes et couverture → télécommunications."
+      },
+      {
+        "intitule": "Une enseigne veut connaître la zone d'où viennent les clients de son centre commercial. Comment s'appelle cette zone ?",
+        "type": "texte",
+        "reponse": ["zone de chalandise", "chalandise"],
+        "refuses": ["isochrone", "tampon"],
+        "explication": "**Règle :** la **zone de chalandise** est la zone d'où viennent les **clients** d'un commerce (exemple du cours : un centre commercial près de La Rochelle).\n\n**Pas à pas :** « d'où viennent les clients » = zone de chalandise, souvent découpée en anneaux du plus foncé (beaucoup de clients) au plus clair.\n\n**Erreurs fréquentes :** un isochrone est une zone atteignable en un temps donné ; un tampon une zone à une distance donnée : ni l'un ni l'autre ne parle de clients.\n\n**À retenir :** clients → zone de chalandise."
+      },
+      {
+        "intitule": "Tu veux la zone d'où les salariés rejoignent leur bureau **en moins de 30 minutes en transport en commun**. Quel outil ?",
+        "type": "choix",
+        "choix": [
+          "Un isochrone de 30 minutes (qui suit le réseau de transport)",
+          "Un tampon de 30 km autour du bureau",
+          "Une requête attributaire sur la population",
+          "Une jointure attributaire sur le code INSEE"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un **isochrone** est la zone atteignable en un **temps** donné en suivant le **réseau** ; c'est l'exemple Comexposium du cours (isochrone des salariés à 30 minutes en transport en commun).\n\n**Pas à pas :** la consigne parle de **minutes** et de **transport en commun** : il faut un temps de trajet sur le réseau, donc un isochrone.\n\n**Les autres réponses :** un tampon mesure une distance à vol d'oiseau, pas un temps ; une requête attributaire filtre une colonne ; une jointure attributaire relie deux tables.\n\n**À retenir :** un temps de trajet → isochrone ; une distance → tampon."
+      }
+    ],
+    "indices": [
+      "Relis le tableau « autres thématiques » du cours.",
+      "Temps de trajet ≠ distance à vol d'oiseau."
+    ],
+    "correction": "Maisons près d'une rivière : **assurance**. Antenne : **télécommunications**. Clients d'un centre commercial : **zone de chalandise**. 30 minutes en transport en commun : **isochrone**."
   }
 ]

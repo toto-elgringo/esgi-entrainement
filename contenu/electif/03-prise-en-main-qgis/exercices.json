@@ -156,5 +156,66 @@
       "Une carte doit se lire sans légende pour les éléments évidents."
     ],
     "correction": "Eau **bleu**, végétation **vert**, bâti **gris**."
+  },
+  {
+    "id": "quel-outil-de-qgis",
+    "titre": "Mode édition, styles, console Python ou extension ?",
+    "difficulte": 2,
+    "enonce": "Pour chaque besoin, choisis l'outil de QGIS qui convient.",
+    "questions": [
+      {
+        "intitule": "Ajouter à la main un arrêt de bus oublié dans une couche de points.",
+        "type": "choix",
+        "choix": [
+          "Le mode édition",
+          "La bibliothèque de styles",
+          "La console Python",
+          "QuickMapServices"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le **mode édition** (clic droit > Basculer en mode édition) sert à **modifier, ajouter ou supprimer** des entités et leurs attributs.\n\n**Pas à pas :** ajouter un arrêt = ajouter une entité → on allume le crayon, on place le point, on remplit ses attributs, puis on enregistre.\n\n**Les autres réponses :** la bibliothèque de styles garde des couleurs ; la console Python automatise des traitements en série (inutile pour un seul point) ; QuickMapServices ajoute un fond.\n\n**À retenir :** ajouter ou corriger une entité = mode édition."
+      },
+      {
+        "intitule": "Retrouver dans un nouveau projet le symbole d'hôpital et le dégradé réglés le mois dernier.",
+        "type": "choix",
+        "choix": [
+          "La bibliothèque de styles",
+          "Le mode édition",
+          "La console Python",
+          "QuickOSM"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** la **bibliothèque de styles** (Préférences > Gestionnaire de styles) enregistre symboles, couleurs et étiquettes pour les **réutiliser dans d'autres projets**.\n\n**Pas à pas :** le mois dernier, on a enregistré le symbole et le dégradé dans la bibliothèque ; dans le nouveau projet, on les choisit dans la liste au lieu de tout refaire.\n\n**Les autres réponses :** le mode édition change les données, pas leur apparence ; la console Python écrit des scripts ; QuickOSM télécharge des données.\n\n**À retenir :** un style réutilisé d'un projet à l'autre = bibliothèque de styles."
+      },
+      {
+        "intitule": "Reprojeter automatiquement 50 couches en EPSG:2154 sans cliquer 50 fois.",
+        "type": "choix",
+        "choix": [
+          "La console Python",
+          "Le mode édition",
+          "La bibliothèque de styles",
+          "qgis2web"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** la **console Python** (Extensions > Console Python) permet d'écrire des **scripts** pour **automatiser** des traitements et manipuler les couches.\n\n**Pas à pas :** un script fait une boucle sur les 50 couches et lance la reprojection pour chacune : une seule commande au lieu de 50 fois les mêmes clics.\n\n**Les autres réponses :** le mode édition modifie des entités une par une ; la bibliothèque de styles ne touche pas aux systèmes de coordonnées ; qgis2web exporte une carte web.\n\n**À retenir :** traitement répétitif = console Python."
+      },
+      {
+        "intitule": "D'où installe-t-on les extensions comme QuickOSM ou qgis2web ?",
+        "type": "choix",
+        "choix": [
+          "Du dépôt officiel de plugins, par Extensions > Installer/Gérer les extensions",
+          "D'OpenStreetMap",
+          "Du site de l'IGN",
+          "De la bibliothèque de styles"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** les extensions s'installent depuis le **dépôt officiel de plugins** de QGIS, par le menu **Extensions > Installer/Gérer les extensions**.\n\n**Pas à pas :** on ouvre ce menu, on cherche le nom de l'extension, puis Installer. Elle apparaît ensuite dans les menus (Vecteur pour QuickOSM, Web pour qgis2web et QuickMapServices).\n\n**Les autres réponses :** OSM fournit des données, pas des extensions ; l'IGN fournit la BD TOPO ; la bibliothèque de styles garde des symboles.\n\n**À retenir :** extension = dépôt officiel, via Extensions > Installer/Gérer les extensions."
+      }
+    ],
+    "indices": [
+      "Modifier des données, réutiliser une apparence ou automatiser : trois outils différents.",
+      "Toutes les extensions viennent du même endroit."
+    ],
+    "correction": "Ajouter un arrêt : **mode édition**. Retrouver un style : **bibliothèque de styles**. 50 couches d'un coup : **console Python**. Extensions : **dépôt officiel de plugins** (Extensions > Installer/Gérer les extensions)."
   }
 ]

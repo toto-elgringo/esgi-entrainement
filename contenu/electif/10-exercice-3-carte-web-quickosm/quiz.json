@@ -1,0 +1,90 @@
+[
+  {
+    "question": "Quel onglet de QuickOSM le TP utilise-t-il pour récupérer les pharmacies ?",
+    "choix": [
+      "Requête rapide",
+      "Requête",
+      "Fichier OSM",
+      "Paramètres"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** QuickOSM (Vecteur > QuickOSM > QuickOSM) a trois onglets : **Requête rapide** (clé, valeur, zone), **Requête** (requête écrite à la main) et **Fichier OSM** (ouvrir un fichier déjà téléchargé).\n\n**Pas à pas :** pour les pharmacies, on remplit seulement la clé `amenity`, la valeur `pharmacy` et la zone : c'est la **Requête rapide**.\n\n**Les autres réponses :** l'onglet Requête sert aux requêtes avancées écrites à la main ; Fichier OSM ouvre un fichier local ; « Paramètres » n'est pas un des trois onglets du TP.\n\n**À retenir :** clé + valeur + zone = Requête rapide."
+  },
+  {
+    "question": "Quelle requête QuickOSM récupère les **supermarchés** ?",
+    "choix": [
+      "`shop` = `supermarket`",
+      "`amenity` = `supermarket`",
+      "`shop` = `supermarché`",
+      "`leisure` = `supermarket`"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** dans OSM, la clé dit la **famille** de l'objet : `shop` pour un **commerce**, `amenity` pour un service ou un équipement, `leisure` pour un loisir. Les valeurs sont en **anglais**.\n\n**Pas à pas :** un supermarché est un commerce → clé `shop` ; en anglais → valeur `supermarket`.\n\n**Les autres réponses :** `amenity=supermarket` se trompe de famille ; `supermarché` est en français, OSM ne le connaît pas ; `leisure` sert aux parcs et terrains de sport.\n\n**À retenir :** commerce = `shop`, valeur en anglais."
+  },
+  {
+    "question": "Quelle clé QuickOSM utilise-t-on pour les **parcs** ?",
+    "choix": [
+      "`leisure`",
+      "`amenity`",
+      "`shop`",
+      "`park`"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** les lieux de loisirs (parcs, terrains de sport…) ont la clé **`leisure`** dans OSM.\n\n**Pas à pas :** parc → loisir → `leisure=park`. Le TP précise que les parcs sont des **polygones**, pas des points.\n\n**Les autres réponses :** `amenity` sert aux services (pharmacie, cinéma, bibliothèque) ; `shop` aux commerces ; `park` est la **valeur**, pas la clé.\n\n**À retenir :** parc = `leisure=park`, en polygones."
+  },
+  {
+    "question": "Pour étudier **tout un département**, quelle option du champ « Dans » le TP recommande-t-il ?",
+    "choix": [
+      "Emprise d'une couche (une couche des communes du département)",
+      "Taper le nom d'une seule commune",
+      "Laisser le champ vide",
+      "Taper le numéro du département"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** pour une seule commune, on tape son nom dans « Dans » ; pour un **département**, le TP recommande **Emprise d'une couche** : on charge les communes du département (BD TOPO), on zoome dessus et on choisit cette couche.\n\n**Pas à pas :** l'**emprise** est le rectangle qui englobe la couche ; QuickOSM cherche les objets dans ce rectangle, donc dans tout le département (et un peu autour).\n\n**Les autres réponses :** une seule commune ne couvre pas le département ; un champ vide lancerait une recherche sans limite claire ; un numéro de département n'est pas un nom de lieu qu'OSM sait chercher.\n\n**À retenir :** département → Emprise d'une couche."
+  },
+  {
+    "question": "Pourquoi garder aussi la couche de **polygones** des cinémas et des bibliothèques ?",
+    "choix": [
+      "Certains sont dessinés comme des bâtiments dans OSM, pas comme des points",
+      "Les polygones sont plus légers",
+      "QuickOSM ne sait pas faire de points",
+      "Pour que qgis2web fonctionne"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** dans OSM, un lieu peut être un **point** (un pin) ou le **contour** de son bâtiment (un polygone). QuickOSM crée une couche par type de géométrie trouvé.\n\n**Pas à pas :** si un cinéma est dessiné comme bâtiment, il n'est **que** dans la couche de polygones. Supprimer cette couche ferait disparaître ce cinéma de la carte.\n\n**Les autres réponses :** les polygones ne sont pas plus légers que des points ; QuickOSM fait très bien des points ; qgis2web marche avec n'importe quel type de couche.\n\n**À retenir :** points **et** polygones, sinon on oublie des lieux ; on supprime seulement les lignes inutiles."
+  },
+  {
+    "question": "Dans quel système de coordonnées arrivent les couches de QuickOSM ?",
+    "choix": [
+      "WGS 84 (EPSG:4326), en degrés",
+      "Lambert 93 (EPSG:2154), en mètres",
+      "Web Mercator (EPSG:3857)",
+      "Sans système de coordonnées"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** OSM stocke ses données en latitude / longitude : les couches de QuickOSM sont en **WGS 84, EPSG:4326**, en **degrés**.\n\n**Pas à pas :** pour un tampon de 500 m, il faut des mètres : **Vecteur > Outils de gestion de données > Reprojeter une couche > EPSG:2154**, puis Tampon > 500.\n\n**Les autres réponses :** le Lambert 93 est le système de la BD TOPO, pas d'OSM ; le Web Mercator est celui des **fonds** de carte web ; une couche a toujours un système, sinon QGIS ne saurait pas où la placer.\n\n**À retenir :** QuickOSM = EPSG:4326 → reprojeter en EPSG:2154 avant de mesurer."
+  },
+  {
+    "question": "Que produit l'extension **qgis2web** ?",
+    "choix": [
+      "Une carte web interactive (un `index.html` à ouvrir dans un navigateur)",
+      "Une image PNG de la carte",
+      "Un fichier Shapefile",
+      "Un fond de carte OSM"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** **qgis2web** exporte un projet QGIS en **carte interactive pour le web**, avec **Leaflet** (plus simple) ou **OpenLayers**. Le résultat est un dossier avec un `index.html`.\n\n**Pas à pas :** Web > qgis2web > Create web map > Leaflet > titre, popups, zoom initial > Export ; on ouvre `index.html` dans un navigateur : on peut zoomer et cliquer sur les points.\n\n**Les autres réponses :** une image PNG se fait par la mise en page ; un Shapefile s'obtient par Exporter > Sauvegarder les entités sous ; le fond OSM vient de QuickMapServices.\n\n**À retenir :** qgis2web = carte web cliquable (Leaflet ou OpenLayers)."
+  },
+  {
+    "question": "Comment ajouter une icône SVG **téléchargée** (par exemple sur remixicon.com) à une couche ?",
+    "choix": [
+      "Symbologie > Marqueur SVG > … (trois points) > Ajouter une image depuis un fichier",
+      "Propriétés > Étiquettes > Ajouter une image",
+      "Couche > Ajouter une couche raster",
+      "Web > QuickMapServices > Icônes"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** une icône personnalisée passe par le type de symbole **Marqueur SVG** ; un fichier à soi s'ajoute avec le bouton **…** en bas de la fenêtre des symboles.\n\n**Pas à pas :**\n\n1. Propriétés de la couche > Symbologie > Marqueur SVG.\n2. Bouton **…** > **Ajouter une image depuis un fichier**.\n3. Choisir le SVG (ou PNG) téléchargé, régler la taille (5 à 8 mm).\n\n**Les autres réponses :** les étiquettes affichent du texte ; une couche raster serait l'icône posée une fois sur la carte, pas sur chaque point ; QuickMapServices ne fournit que des fonds.\n\n**À retenir :** icône à soi = Marqueur SVG > … > Ajouter une image depuis un fichier."
+  }
+]

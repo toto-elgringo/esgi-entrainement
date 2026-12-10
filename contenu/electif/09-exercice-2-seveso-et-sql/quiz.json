@@ -1,0 +1,101 @@
+[
+  {
+    "question": "Que veut dire **ICPE** ?",
+    "choix": [
+      "Installation Classée pour la Protection de l'Environnement",
+      "Indice Communal de Population Estimée",
+      "Institut de Cartographie et de Projection Européen",
+      "Inventaire des Constructions Publiques de l'État"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** une **ICPE** est une **Installation Classée pour la Protection de l'Environnement** : un site industriel, agricole ou artisanal qui peut présenter des risques ou des nuisances (usine chimique, raffinerie, station-service, élevage intensif, carrière, parc éolien…).\n\n**Pas à pas :** dans le TP, la table `installationsclassees` liste ces ICPE ; les plus dangereuses sont marquées SEVESO.\n\n**Les autres réponses :** aucun des trois autres sigles n'existe dans le cours ; ils mélangent des mots de démographie ou de cartographie.\n\n**À retenir :** ICPE = site à risque pour l'environnement, la santé ou la sécurité."
+  },
+  {
+    "question": "Dans la base du TP, que veut dire `seveso = 1` ?",
+    "choix": [
+      "Seuil haut, les installations les plus dangereuses",
+      "Seuil bas",
+      "Installation non SEVESO",
+      "Installation fermée"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** la directive SEVESO classe les sites dangereux en **seuil haut** (risques les plus importants) et **seuil bas** (risque moindre). Dans la base, `seveso = 1` correspond à « Seuil haut » et `seveso = 2` à « Seuil bas ».\n\n**Pas à pas :** c'est pour ça que `ORDER BY seveso ASC` sort le seuil haut en premier : 1 vient avant 2.\n\n**Les autres réponses :** le seuil bas, c'est 2 ; une installation non SEVESO n'a ni 1 ni 2 ; la base ne code pas les fermetures dans ce champ.\n\n**À retenir :** 1 = seuil haut, 2 = seuil bas."
+  },
+  {
+    "question": "Par quel menu ouvres-tu la base `.sqlite` du TP ?",
+    "choix": [
+      "Base de données > DB Manager > SpatiaLite > Nouvelle connexion",
+      "Couche > Ajouter une couche WMS/WMTS",
+      "Web > QuickMapServices",
+      "Vecteur > Géotraitement > Tampon"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** un fichier `.sqlite` est une base **SpatiaLite** (SQLite + fonctions spatiales). On l'ouvre avec le **DB Manager** : **Base de données > DB Manager > SpatiaLite > Nouvelle connexion**, puis on choisit le fichier.\n\n**Pas à pas :** une fois connecté, on voit la table `installationsclassees` et on ouvre la **Fenêtre SQL** pour écrire les requêtes.\n\n**Les autres réponses :** WMS/WMTS ajoute un flux d'images en ligne ; QuickMapServices ajoute un fond de carte ; Tampon est un outil d'analyse, il n'ouvre pas de base.\n\n**À retenir :** `.sqlite` → Base de données > DB Manager > SpatiaLite."
+  },
+  {
+    "question": "Quel mot-clé SQL garde seulement les lignes qui respectent une condition ?",
+    "choix": [
+      "`WHERE`",
+      "`SELECT`",
+      "`GROUP BY`",
+      "`ORDER BY`"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** `WHERE` filtre les **lignes** : seules celles qui respectent la condition restent.\n\n**Pas à pas :** dans `SELECT * FROM installationsclassees WHERE num_dep = '75';`, `WHERE num_dep = '75'` ne garde que les installations de Paris.\n\n**Les autres réponses :** `SELECT` choisit les **colonnes** affichées ; `GROUP BY` regroupe les lignes de même valeur ; `ORDER BY` trie le résultat.\n\n**À retenir :** colonnes → SELECT ; lignes → WHERE."
+  },
+  {
+    "question": "Que renvoie `SELECT seveso, COUNT(*) FROM installationsclassees GROUP BY seveso;` ?",
+    "choix": [
+      "Une ligne par valeur de `seveso`, avec le nombre d'installations de chaque valeur",
+      "Toutes les installations, une par ligne",
+      "Une seule ligne avec le nombre total d'installations",
+      "Les 10 premières installations"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** `GROUP BY` met dans un même groupe les lignes qui ont la **même valeur** ; `COUNT(*)` compte les lignes de **chaque groupe**.\n\n**Pas à pas :** si la table contient des installations avec `seveso` = 0, 1 ou 2, on obtient trois lignes : (0, nombre de non SEVESO), (1, nombre de seuil haut), (2, nombre de seuil bas).\n\n**Les autres réponses :** toutes les installations une par une, c'est `SELECT *` sans `GROUP BY` ; une seule ligne avec le total, c'est `COUNT(*)` sans `GROUP BY` ; les 10 premières, c'est `LIMIT 10`.\n\n**À retenir :** GROUP BY + COUNT(*) = un total par valeur."
+  },
+  {
+    "question": "Pourquoi écrit-on `num_dep = '75'` avec des apostrophes, mais `seveso IN (1, 2)` sans ?",
+    "choix": [
+      "`num_dep` est un texte, `seveso` est un nombre",
+      "Les apostrophes accélèrent la requête",
+      "C'est un choix sans importance",
+      "Parce que 75 est plus grand que 2"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** en SQL, une valeur **texte** s'écrit entre apostrophes, un **nombre** sans rien.\n\n**Pas à pas :**\n\n1. `num_dep` est un texte : un numéro de département peut être `'2A'`, `'2B'` ou commencer par un zéro (`'01'`). Donc `'75'`.\n2. `seveso` est un nombre (0, 1, 2) : on écrit `1, 2` sans apostrophes.\n\n**Les autres réponses :** les apostrophes ne changent pas la vitesse ; ce n'est pas sans importance, un mauvais type peut donner 0 résultat ; la taille de la valeur ne décide de rien.\n\n**À retenir :** texte entre apostrophes, nombre tout nu."
+  },
+  {
+    "question": "Que fait `ST_Buffer(GEOMETRY, 1000)` dans une requête SpatiaLite en Lambert 93 ?",
+    "choix": [
+      "Il crée une zone tampon de 1 000 m autour de chaque installation",
+      "Il garde les 1 000 premières lignes",
+      "Il mesure la distance entre deux installations",
+      "Il compte les bâtiments à moins de 1 000 m"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** `ST_Buffer(géométrie, distance)` crée un **tampon** autour de chaque géométrie. La distance est dans l'unité du système : en Lambert 93, des **mètres**.\n\n**Pas à pas :** chaque installation (un point) devient un disque de 1 000 m de rayon. Avec `AS zone_risque`, la colonne des disques s'appelle `zone_risque`, et on la donne comme colonne de géométrie en chargeant la couche.\n\n**Les autres réponses :** garder des lignes, c'est `LIMIT` ; mesurer une distance, c'est `ST_Distance` ; compter des bâtiments demande un autre outil (Compter les points dans un polygone).\n\n**À retenir :** ST_Buffer = tampon en SQL ; ST_Distance = distance."
+  },
+  {
+    "question": "L'outil « Compter les points dans un polygone » refuse les bâtiments (des polygones). Que fais-tu ?",
+    "choix": [
+      "Je crée leurs centroïdes (Vecteur > Outils de géométrie > Centroïdes)",
+      "Je change leur couleur",
+      "Je supprime les bâtiments",
+      "Je fais un tampon de 0 m"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** l'outil compte des **points**. Un **centroïde** est le point au milieu d'une forme : **Vecteur > Outils de géométrie > Centroïdes** transforme chaque bâtiment en un point.\n\n**Pas à pas :**\n\n1. Centroïdes de `batiments_zone_risque` : un point par bâtiment.\n2. Vecteur > Outils d'analyse > Compter les points dans un polygone, polygones : communes, points : les centroïdes.\n3. Résultat `communes_avec_compte` : le nombre de bâtiments à risque par commune.\n\n**Les autres réponses :** la couleur ne change pas le type de géométrie ; supprimer les bâtiments ne laisse rien à compter ; un tampon donne encore des polygones.\n\n**À retenir :** polygones à compter → centroïdes d'abord."
+  },
+  {
+    "question": "Dans la requête des paires d'installations proches, à quoi sert `a.ogc_fid < b.ogc_fid` ?",
+    "choix": [
+      "À ne pas comparer une installation avec elle-même et à n'avoir chaque paire qu'une fois",
+      "À trier par distance",
+      "À garder les installations à moins de 2 km",
+      "À ne garder que le seuil haut"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** la table est prise **deux fois** (`a` et `b`) : sans précaution, on obtient chaque installation avec elle-même (distance 0) et chaque paire **deux fois** (A-B et B-A). Exiger un identifiant plus petit à gauche règle les deux problèmes.\n\n**Pas à pas (identifiants 1, 2, 3) :** sans la condition, 3 × 3 = 9 paires ; avec `a.ogc_fid < b.ogc_fid`, il reste (1,2), (1,3), (2,3) : 3 paires, chacune une fois.\n\n**Les autres réponses :** le tri par distance, c'est `ORDER BY distance_metres ASC` ; la limite de 2 km, c'est `ST_Distance(...) < 2000` ; le seuil haut, ce serait `seveso = 1`.\n\n**À retenir :** auto-jointure + `a.id < b.id` = chaque paire une seule fois."
+  }
+]
