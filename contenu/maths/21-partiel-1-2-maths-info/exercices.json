@@ -1,0 +1,1290 @@
+[
+  {
+    "id": "ex1-ensembles",
+    "titre": "Exercice 1 – Ensembles",
+    "difficulte": 1,
+    "enonce": "Soit $A = \\{2, 4, 6, 8, 10\\}$ et $B = \\{4, 8, 12, 16\\}$. Déterminer :\n\na) $A \\cap B$\n\nb) $A \\cup B$\n\nc) $A \\setminus B$\n\nd) $B \\setminus A$",
+    "questions": [
+      {
+        "intitule": "a) $A \\cap B$, au format `{a, b, …}`",
+        "type": "ensemble",
+        "reponse": [
+          4,
+          8
+        ],
+        "acceptes": [
+          "{8, 4}",
+          "{4; 8}"
+        ],
+        "refuses": [
+          "{2, 4, 6, 8, 10, 12, 16}",
+          "{4}",
+          "{4, 8, 12, 16}",
+          "{}"
+        ],
+        "explication": "**Règle :** l'intersection $A \\cap B$ garde les éléments qui sont dans $A$ **et** dans $B$ (dans les deux à la fois).\n\n**Pas à pas :** on prend chaque élément de $A$ et on regarde s'il est dans $B = \\{4, 8, 12, 16\\}$.\n\n| Élément de $A$ | dans $B$ ? |\n|---|---|\n| $2$ | non |\n| $4$ | oui |\n| $6$ | non |\n| $8$ | oui |\n| $10$ | non |\n\nIl reste $A \\cap B = \\{4, 8\\}$.\n\n**Erreurs fréquentes :** confondre avec l'union (on mettrait tout) ; oublier $8$ en ne regardant que le début des listes.\n\n**À retenir :** « $\\cap$ » = « et » : on ne garde que ce qui est commun."
+      },
+      {
+        "intitule": "b) $A \\cup B$, au format `{a, b, …}`",
+        "type": "ensemble",
+        "reponse": [
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          16
+        ],
+        "acceptes": [
+          "{16, 12, 10, 8, 6, 4, 2}"
+        ],
+        "refuses": [
+          "{4, 8}",
+          "{2, 4, 6, 8, 10, 12}",
+          "{2, 6, 10, 12, 16}"
+        ],
+        "explication": "**Règle :** l'union $A \\cup B$ garde les éléments qui sont dans $A$ **ou** dans $B$ (au moins un des deux). Un élément commun ne s'écrit qu'**une fois**.\n\n**Pas à pas :**\n\n1. On écrit tout $A$ : $2, 4, 6, 8, 10$.\n2. On ajoute les éléments de $B$ qui manquent : $4$ et $8$ y sont déjà, on ajoute $12$ et $16$.\n3. $A \\cup B = \\{2, 4, 6, 8, 10, 12, 16\\}$ (7 éléments).\n\nContrôle : $|A \\cup B| = |A| + |B| - |A \\cap B| = 5 + 4 - 2 = 7$ ✓.\n\n**Erreurs fréquentes :** oublier $16$ ; enlever les éléments communs (on obtient alors $\\{2, 6, 10, 12, 16\\}$, qui est la différence symétrique, pas l'union).\n\n**À retenir :** « $\\cup$ » = « ou » : on met tout, sans doublon."
+      },
+      {
+        "intitule": "c) $A \\setminus B$, au format `{a, b, …}`",
+        "type": "ensemble",
+        "reponse": [
+          2,
+          6,
+          10
+        ],
+        "acceptes": [
+          "{10, 6, 2}"
+        ],
+        "refuses": [
+          "{12, 16}",
+          "{4, 8}",
+          "{2, 6, 10, 12, 16}"
+        ],
+        "explication": "**Règle :** $A \\setminus B$ (« $A$ privé de $B$ ») garde les éléments de $A$ qui ne sont **pas** dans $B$.\n\n**Pas à pas :** on part de $A = \\{2, 4, 6, 8, 10\\}$ et on barre ce qui est aussi dans $B$ : $4$ et $8$. Il reste $\\{2, 6, 10\\}$.\n\n**Erreurs fréquentes :** répondre $\\{12, 16\\}$ (c'est $B \\setminus A$, l'ordre compte) ; répondre $\\{4, 8\\}$ (c'est ce qu'on enlève, pas ce qui reste).\n\n**À retenir :** $A \\setminus B$ = « dans $A$ mais pas dans $B$ » ; on part toujours de l'ensemble écrit **à gauche**."
+      },
+      {
+        "intitule": "d) $B \\setminus A$, au format `{a, b, …}`",
+        "type": "ensemble",
+        "reponse": [
+          12,
+          16
+        ],
+        "acceptes": [
+          "{16, 12}"
+        ],
+        "refuses": [
+          "{2, 6, 10}",
+          "{4, 8}",
+          "{4, 8, 12, 16}"
+        ],
+        "explication": "**Règle :** $B \\setminus A$ garde les éléments de $B$ qui ne sont **pas** dans $A$.\n\n**Pas à pas :** on part de $B = \\{4, 8, 12, 16\\}$ et on barre ce qui est dans $A$ : $4$ et $8$. Il reste $\\{12, 16\\}$.\n\n**Erreurs fréquentes :** croire que $B \\setminus A = A \\setminus B$ : la différence n'est **pas** symétrique ($\\{12, 16\\} \\neq \\{2, 6, 10\\}$).\n\n**À retenir :** dans une différence, l'ensemble de gauche est celui qu'on garde, celui de droite celui qu'on retire."
+      }
+    ],
+    "indices": [
+      "Pour chaque élément, pose-toi la question : est-il dans $A$ ? dans $B$ ? dans les deux ?",
+      "$\\cap$ = « et », $\\cup$ = « ou », $A \\setminus B$ = « dans $A$ mais pas dans $B$ ».",
+      "Les éléments communs sont $4$ et $8$ : ils sont dans l'intersection et disparaissent des deux différences."
+    ],
+    "correction": "Éléments communs : $4$ et $8$.\n\n- **a)** $A \\cap B = \\{4, 8\\}$.\n- **b)** $A \\cup B = \\{2, 4, 6, 8, 10, 12, 16\\}$ (on ajoute $12$ et $16$ à $A$).\n- **c)** $A \\setminus B = \\{2, 6, 10\\}$ (on enlève $4$ et $8$ de $A$).\n- **d)** $B \\setminus A = \\{12, 16\\}$ (on enlève $4$ et $8$ de $B$).\n\n> [!tip] À retenir\n> $\\cap$ = commun, $\\cup$ = tout sans doublon, $A \\setminus B$ = ce qui reste de $A$ quand on retire $B$. Contrôle : $|A \\cup B| = |A| + |B| - |A \\cap B|$."
+  },
+  {
+    "id": "ex2-implication",
+    "titre": "Exercice 2 – Implication, contraposée, négation, réciproque",
+    "difficulte": 2,
+    "enonce": "Soit $n \\in \\mathbb{Z}$. On considère la proposition\n\n$$P : \\text{« Si } n \\text{ est un multiple de } 6\\text{, alors } n \\text{ est pair. »}$$\n\na) Écrire la contraposée de $P$.\n\nb) Écrire la négation de $P$.\n\nc) Écrire la réciproque de $P$. Est-elle vraie ? Justifier.\n\nd) Démontrer que $P$ est vraie.",
+    "questions": [
+      {
+        "intitule": "a) Quelle est la contraposée de $P$ ?",
+        "type": "choix",
+        "choix": [
+          "« Si $n$ est impair, alors $n$ n'est pas un multiple de $6$. »",
+          "« Si $n$ est pair, alors $n$ est un multiple de $6$. »",
+          "« Si $n$ n'est pas un multiple de $6$, alors $n$ est impair. »",
+          "« $n$ est un multiple de $6$ et $n$ est impair. »"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** la contraposée de « $A \\Rightarrow B$ » est « $\\text{non } B \\Rightarrow \\text{non } A$ » : on **nie les deux** et on **échange** leur place. Elle a toujours la même valeur de vérité que l'implication de départ.\n\n**Pas à pas :**\n\n1. $A$ = « $n$ est un multiple de $6$ », $B$ = « $n$ est pair ».\n2. $\\text{non } B$ = « $n$ est impair » ; $\\text{non } A$ = « $n$ n'est pas un multiple de $6$ ».\n3. Contraposée : « Si $n$ est impair, alors $n$ n'est pas un multiple de $6$. »\n\n**Les autres réponses :**\n\n- « Si $n$ est pair, alors $n$ est un multiple de $6$ » : c'est la **réciproque** ($B \\Rightarrow A$), on a échangé sans nier.\n- « Si $n$ n'est pas un multiple de $6$, alors $n$ est impair » : c'est l'**inverse** ($\\text{non } A \\Rightarrow \\text{non } B$), on a nié sans échanger (et c'est faux : $n = 4$).\n- « $n$ est un multiple de $6$ et $n$ est impair » : c'est la **négation**, plus une implication.\n\n**À retenir :** contraposée = **nier et échanger** ; elle est vraie exactement quand l'implication est vraie."
+      },
+      {
+        "intitule": "b) Quelle est la négation de $P$ ?",
+        "type": "choix",
+        "choix": [
+          "« $n$ est un multiple de $6$ et $n$ est impair. »",
+          "« Si $n$ est un multiple de $6$, alors $n$ est impair. »",
+          "« Si $n$ n'est pas un multiple de $6$, alors $n$ n'est pas pair. »",
+          "« $n$ n'est pas un multiple de $6$ ou $n$ est pair. »"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** « $A \\Rightarrow B$ » est fausse dans un **seul** cas : $A$ vraie et $B$ fausse. Donc la négation de « $A \\Rightarrow B$ » est « $A$ **et** $\\text{non } B$ » : ce n'est **plus** une implication.\n\n**Pas à pas :** $A$ = « $n$ est un multiple de $6$ », $\\text{non } B$ = « $n$ est impair ». Négation : « $n$ est un multiple de $6$ **et** $n$ est impair. »\n\n**Les autres réponses :**\n\n- « Si $n$ est un multiple de $6$, alors $n$ est impair » : nier une implication ne revient pas à nier sa conclusion en gardant le « si… alors ».\n- « Si $n$ n'est pas un multiple de $6$, alors $n$ n'est pas pair » : c'est l'inverse, pas la négation.\n- « $n$ n'est pas un multiple de $6$ ou $n$ est pair » : c'est la **traduction** de $P$ elle-même ($A \\Rightarrow B$ équivaut à $\\text{non } A \\text{ ou } B$), pas sa négation.\n\n**À retenir :** $\\text{non}(A \\Rightarrow B) = A \\text{ et non } B$."
+      },
+      {
+        "intitule": "c) Quelle est la réciproque de $P$ ?",
+        "type": "choix",
+        "choix": [
+          "« Si $n$ est pair, alors $n$ est un multiple de $6$. »",
+          "« Si $n$ est impair, alors $n$ n'est pas un multiple de $6$. »",
+          "« Si $n$ n'est pas pair, alors $n$ est un multiple de $6$. »",
+          "« $n$ est pair et $n$ n'est pas un multiple de $6$. »"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** la réciproque de « $A \\Rightarrow B$ » est « $B \\Rightarrow A$ » : on **échange** hypothèse et conclusion, **sans rien nier**.\n\n**Pas à pas :** $B$ = « $n$ est pair », $A$ = « $n$ est un multiple de $6$ ». Réciproque : « Si $n$ est pair, alors $n$ est un multiple de $6$. »\n\n**Les autres réponses :**\n\n- « Si $n$ est impair, alors $n$ n'est pas un multiple de $6$ » : c'est la contraposée (on a nié en plus).\n- « Si $n$ n'est pas pair, alors $n$ est un multiple de $6$ » : mélange qui ne correspond à rien.\n- « $n$ est pair et $n$ n'est pas un multiple de $6$ » : c'est la négation de la réciproque.\n\n**À retenir :** réciproque = **échanger seulement**."
+      },
+      {
+        "intitule": "c) La réciproque est-elle vraie ?",
+        "type": "choix",
+        "choix": [
+          "Non : $n = 4$ est pair mais n'est pas un multiple de $6$",
+          "Oui, car $P$ est vraie, donc sa réciproque aussi",
+          "Oui : $n = 12$ est pair et multiple de $6$",
+          "Non : $n = 6$ est un multiple de $6$ mais n'est pas pair"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** pour montrer qu'une implication « pour tout $n$ » est **fausse**, il suffit d'**un contre-exemple** : un $n$ qui vérifie l'hypothèse mais pas la conclusion.\n\n**Pas à pas :** hypothèse de la réciproque : « $n$ pair ». Conclusion : « $n$ multiple de $6$ ». On teste $n = 4$ : $4 = 2 \\times 2$ est pair, mais $4 / 6$ n'est pas entier ($6 \\times 0 = 0$, $6 \\times 1 = 6$, rien ne donne $4$). Contre-exemple trouvé : la réciproque est **fausse**.\n\n**Les autres réponses :**\n\n- « Oui, car $P$ est vraie » : une implication vraie n'a **pas** forcément une réciproque vraie (c'est la contraposée qui garde la valeur de vérité).\n- « Oui : $n = 12$… » : un exemple qui marche ne prouve rien pour « tous les $n$ ».\n- « Non : $n = 6$ n'est pas pair » : faux, $6 = 2 \\times 3$ est pair.\n\n**À retenir :** un seul contre-exemple suffit pour montrer qu'un « pour tout » est faux ; un exemple ne suffit jamais pour montrer qu'il est vrai."
+      },
+      {
+        "intitule": "d) Rédige la démonstration de $P$.",
+        "type": "auto",
+        "reponse": "Soit $n$ un multiple de $6$. Il existe donc un entier $k$ tel que $n = 6k$.\n\nAlors $n = 6k = 2 \\times (3k)$, et $3k$ est un entier.\n\nDonc $n$ s'écrit $2 \\times (\\text{entier})$ : $n$ est pair. L'implication $P$ est vraie.",
+        "explication": "**Règle :** pour démontrer « Si $A$, alors $B$ », on **suppose** $A$ et on **arrive** à $B$. Ici on traduit les mots en égalités : « multiple de $6$ » = « $n = 6k$ avec $k$ entier », « pair » = « $n = 2m$ avec $m$ entier ».\n\n**Compare ta rédaction :**\n\n1. « Soit $n$ un multiple de $6$ » : on pose l'hypothèse.\n2. « Il existe $k \\in \\mathbb{Z}$ tel que $n = 6k$ » : on la traduit.\n3. « $n = 2 \\times (3k)$ » : on fait apparaître le facteur $2$.\n4. « $3k$ est un entier, donc $n$ est pair » : on conclut.\n\n**Erreurs fréquentes :** vérifier sur un exemple ($12$ est pair) : ce n'est pas une preuve ; oublier de dire que $3k$ est un **entier**.\n\n**À retenir :** traduire « multiple de $d$ » par « $= d \\times k$ avec $k$ entier », puis transformer l'écriture."
+      }
+    ],
+    "indices": [
+      "Écris $A$ = « $n$ multiple de $6$ » et $B$ = « $n$ pair », puis applique les définitions avec des lettres.",
+      "Contraposée : non $B \\Rightarrow$ non $A$. Négation : $A$ et non $B$. Réciproque : $B \\Rightarrow A$.",
+      "Pour la réciproque, essaie des petits nombres pairs : $2$, $4$, $6$…"
+    ],
+    "correction": "Notons $A$ : « $n$ est un multiple de $6$ » et $B$ : « $n$ est pair ».\n\n**a)** Contraposée ($\\text{non } B \\Rightarrow \\text{non } A$) : « Si $n$ est impair, alors $n$ n'est pas un multiple de $6$. »\n\n**b)** Négation ($A \\text{ et non } B$) : « $n$ est un multiple de $6$ et $n$ est impair. »\n\n**c)** Réciproque ($B \\Rightarrow A$) : « Si $n$ est pair, alors $n$ est un multiple de $6$. » Elle est **fausse** : $n = 4$ est pair mais n'est pas un multiple de $6$.\n\n**d)** Si $n$ est un multiple de $6$, il existe $k \\in \\mathbb{Z}$ tel que $n = 6k = 2 \\times (3k)$ avec $3k \\in \\mathbb{Z}$ : $n$ est pair. $P$ est vraie (donc sa contraposée aussi, et sa négation est fausse).\n\n> [!tip] À retenir\n> Contraposée = nier et échanger (même valeur de vérité). Négation d'une implication = « $A$ et non $B$ ». Réciproque = échanger seulement (peut être fausse)."
+  },
+  {
+    "id": "ex3-quantificateurs",
+    "titre": "Exercice 3 – Quantificateurs",
+    "difficulte": 2,
+    "enonce": "Dire si chaque proposition est vraie ou fausse, en justifiant.\n\na) $\\forall x \\in \\mathbb{R}, \\exists y \\in \\mathbb{R}, \\; y > x$\n\nb) $\\exists y \\in \\mathbb{R}, \\forall x \\in \\mathbb{R}, \\; y > x$\n\nc) Écrire la négation de la proposition a).",
+    "questions": [
+      {
+        "intitule": "a) $\\forall x \\in \\mathbb{R}, \\exists y \\in \\mathbb{R}, \\; y > x$ est-elle vraie ?",
+        "type": "choix",
+        "choix": [
+          "Vraie : pour chaque $x$, on choisit $y = x + 1$, et $x + 1 > x$",
+          "Fausse : aucun réel n'est plus grand que tous les autres",
+          "Fausse : pour $x = 0$, $y = -1$ ne marche pas",
+          "Vraie : $y = 1000$ est plus grand que tout $x$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** « $\\forall x, \\exists y$ » : on donne d'abord $x$, **puis** on a le droit de choisir $y$ **en fonction de** $x$.\n\n**Pas à pas :** on prend un $x$ quelconque. On propose $y = x + 1$. Alors $y - x = 1 > 0$, donc $y > x$. Ça marche pour **chaque** $x$ : la proposition est **vraie**.\n\n**Les autres réponses :**\n\n- « Fausse : aucun réel n'est plus grand que tous les autres » : c'est la raison pour laquelle **b)** est fausse ; ici $y$ peut changer avec $x$.\n- « Fausse : $y = -1$ ne marche pas » : le « $\\exists y$ » demande **un** $y$ qui marche, pas que tous marchent.\n- « Vraie : $y = 1000$ » : bonne conclusion, mauvaise raison : pour $x = 2000$, $1000 > 2000$ est faux.\n\n**À retenir :** avec $\\forall x \\, \\exists y$, le $y$ peut dépendre de $x$ : on l'exprime avec $x$ (ici $y = x + 1$)."
+      },
+      {
+        "intitule": "b) $\\exists y \\in \\mathbb{R}, \\forall x \\in \\mathbb{R}, \\; y > x$ est-elle vraie ?",
+        "type": "choix",
+        "choix": [
+          "Fausse : quel que soit $y$, en prenant $x = y$ on aurait $y > y$, impossible",
+          "Vraie : c'est la même phrase que a), dans un autre ordre",
+          "Vraie : on prend $y = x + 1$",
+          "Fausse : car a) est vraie"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** « $\\exists y, \\forall x$ » : on choisit $y$ **une fois pour toutes**, avant de connaître $x$ ; ce même $y$ doit battre **tous** les $x$.\n\n**Pas à pas :** supposons qu'un tel $y$ existe. La phrase doit marcher pour tout $x$, en particulier pour $x = y$ : on aurait $y > y$, ce qui est impossible. Donc aucun $y$ ne convient : la proposition est **fausse** (il n'existe pas de plus grand réel).\n\n**Les autres réponses :**\n\n- « La même phrase dans un autre ordre » : échanger $\\forall$ et $\\exists$ **change le sens**.\n- « On prend $y = x + 1$ » : interdit, $y$ est choisi avant $x$, il ne peut pas dépendre de $x$.\n- « Fausse car a) est vraie » : bonne conclusion, mauvaise raison ; les deux phrases sont différentes, il faut un argument propre.\n\n**À retenir :** $\\exists y \\, \\forall x$ est beaucoup plus exigeant que $\\forall x \\, \\exists y$ : le $y$ doit être le même pour tous les $x$."
+      },
+      {
+        "intitule": "c) Négation de la proposition a)",
+        "type": "choix",
+        "choix": [
+          "$\\exists x \\in \\mathbb{R}, \\forall y \\in \\mathbb{R}, \\; y \\leq x$",
+          "$\\exists x \\in \\mathbb{R}, \\forall y \\in \\mathbb{R}, \\; y < x$",
+          "$\\forall x \\in \\mathbb{R}, \\exists y \\in \\mathbb{R}, \\; y \\leq x$",
+          "$\\exists y \\in \\mathbb{R}, \\forall x \\in \\mathbb{R}, \\; y \\leq x$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** pour nier, on change chaque $\\forall$ en $\\exists$ et chaque $\\exists$ en $\\forall$, **dans le même ordre**, puis on nie la propriété finale. La négation de $y > x$ est $y \\leq x$.\n\n**Pas à pas :**\n\n1. $\\forall x$ devient $\\exists x$.\n2. $\\exists y$ devient $\\forall y$.\n3. $y > x$ devient $y \\leq x$.\n\nRésultat : $\\exists x \\in \\mathbb{R}, \\forall y \\in \\mathbb{R}, \\; y \\leq x$ (« il existe un réel plus grand ou égal à tous les réels », ce qui est faux, normal puisque a) est vraie).\n\n**Les autres réponses :**\n\n- « $y < x$ » : la négation de « $>$ » est « $\\leq$ », pas « $<$ » (on oublie le cas d'égalité).\n- « $\\forall x, \\exists y, y \\leq x$ » : les quantificateurs n'ont pas été changés.\n- « $\\exists y, \\forall x, y \\leq x$ » : l'ordre des variables a été inversé.\n\n**À retenir :** négation = $\\forall \\leftrightarrow \\exists$ dans le même ordre, et on nie la fin ($>$ devient $\\leq$)."
+      }
+    ],
+    "indices": [
+      "Lis les quantificateurs de gauche à droite : celui qui vient en premier est choisi en premier.",
+      "Dans a), $y$ peut dépendre de $x$ ; dans b), $y$ est fixé avant de connaître $x$.",
+      "Pour b), essaie $x = y$. Pour c), la négation de $>$ est $\\leq$."
+    ],
+    "correction": "**a)** Vraie. Soit $x \\in \\mathbb{R}$ ; on pose $y = x + 1$ : $y > x$.\n\n**b)** Fausse. Si un tel $y$ existait, la propriété serait vraie pour $x = y$ et on aurait $y > y$ : absurde.\n\n**c)** $\\exists x \\in \\mathbb{R}, \\forall y \\in \\mathbb{R}, \\; y \\leq x$.\n\n> [!tip] À retenir\n> L'ordre des quantificateurs compte : « $\\forall x \\, \\exists y$ » (le $y$ dépend de $x$) n'est pas « $\\exists y \\, \\forall x$ » (un même $y$ pour tous). Pour nier : on échange $\\forall$ et $\\exists$ et on nie la fin."
+  },
+  {
+    "id": "ex4-relation-equivalence",
+    "titre": "Exercice 4 – Relation d'équivalence",
+    "difficulte": 2,
+    "enonce": "Sur $\\mathbb{Z}$, on définit la relation $R$ par :\n\n$$x \\, R \\, y \\iff x - y \\text{ est un multiple de } 3.$$\n\na) Montrer que $R$ est une relation d'équivalence.\n\nb) Décrire la classe d'équivalence de $2$.\n\nc) Parmi les entiers $-4, -1, 0, 5, 7, 14$, lesquels appartiennent à la classe de $2$ ?\n\nd) Combien y a-t-il de classes d'équivalence ?",
+    "questions": [
+      {
+        "intitule": "a) Rédige la preuve que $R$ est une relation d'équivalence.",
+        "type": "auto",
+        "reponse": "- **Réflexive :** pour tout $x \\in \\mathbb{Z}$, $x - x = 0 = 3 \\times 0$, multiple de $3$ : $x \\, R \\, x$.\n- **Symétrique :** si $x \\, R \\, y$, il existe $k \\in \\mathbb{Z}$ tel que $x - y = 3k$. Alors $y - x = 3 \\times (-k)$ avec $-k \\in \\mathbb{Z}$ : $y \\, R \\, x$.\n- **Transitive :** si $x \\, R \\, y$ et $y \\, R \\, z$, il existe $k, k' \\in \\mathbb{Z}$ tels que $x - y = 3k$ et $y - z = 3k'$. En additionnant : $x - z = 3(k + k')$ avec $k + k' \\in \\mathbb{Z}$ : $x \\, R \\, z$.\n\n$R$ est réflexive, symétrique et transitive : c'est une relation d'équivalence.",
+        "explication": "**Règle :** une relation d'équivalence est **réflexive** ($x \\, R \\, x$), **symétrique** (si $x \\, R \\, y$ alors $y \\, R \\, x$) et **transitive** (si $x \\, R \\, y$ et $y \\, R \\, z$ alors $x \\, R \\, z$). On traduit « multiple de $3$ » par « $= 3k$ avec $k$ entier ».\n\n**Compare ta preuve :**\n\n1. Réflexive : $x - x = 0$, et $0 = 3 \\times 0$ est bien un multiple de $3$.\n2. Symétrique : on part de $x - y = 3k$, on multiplie par $-1$ : $y - x = -3k = 3 \\times (-k)$.\n3. Transitive : on **additionne** les deux égalités, les $y$ s'annulent : $(x - y) + (y - z) = x - z = 3k + 3k'$.\n\n**Erreurs fréquentes :** prendre le même $k$ pour les deux égalités de la transitivité (il faut $k$ et $k'$) ; oublier de dire que $-k$ ou $k + k'$ sont des **entiers** ; vérifier sur des exemples au lieu de prouver.\n\n**À retenir :** trois propriétés, chacune prouvée avec « $= 3k$, $k$ entier » ; pour la transitivité, on additionne."
+      },
+      {
+        "intitule": "b) La classe de $2$ est :",
+        "type": "choix",
+        "choix": [
+          "$\\{3k + 2 \\mid k \\in \\mathbb{Z}\\} = \\{\\dots, -4, -1, 2, 5, 8, \\dots\\}$",
+          "$\\{2\\}$",
+          "$\\{2k \\mid k \\in \\mathbb{Z}\\} = \\{\\dots, -2, 0, 2, 4, \\dots\\}$",
+          "$\\{2, 5, 8, 11, \\dots\\}$ (seulement les entiers positifs)"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** la classe de $2$ est l'ensemble des $y$ tels que $y \\, R \\, 2$, c'est-à-dire $y - 2$ multiple de $3$.\n\n**Pas à pas :** $y - 2 = 3k$ $\\iff$ $y = 3k + 2$, avec $k \\in \\mathbb{Z}$.\n\n| $k$ | $-2$ | $-1$ | $0$ | $1$ | $2$ |\n|---|---|---|---|---|---|\n| $y = 3k + 2$ | $-4$ | $-1$ | $2$ | $5$ | $8$ |\n\nC'est l'ensemble des entiers dont le reste dans la division par $3$ vaut $2$.\n\n**Les autres réponses :**\n\n- « $\\{2\\}$ » : une classe contient tous les éléments en relation avec $2$, pas seulement $2$.\n- « les multiples de $2$ » : la relation parle de $3$, pas de $2$ ; $4 - 2 = 2$ n'est pas un multiple de $3$.\n- « seulement les positifs » : $k$ peut être négatif ; $-1 - 2 = -3 = 3 \\times (-1)$, donc $-1$ est dans la classe.\n\n**À retenir :** classe de $a$ pour « multiple de $n$ » = $\\{nk + a \\mid k \\in \\mathbb{Z}\\}$, positifs **et** négatifs."
+      },
+      {
+        "intitule": "c) Les entiers de la liste qui sont dans la classe de $2$, au format `{a, b, …}`",
+        "type": "ensemble",
+        "reponse": [
+          -4,
+          -1,
+          5,
+          14
+        ],
+        "acceptes": [
+          "{14, 5, -1, -4}"
+        ],
+        "refuses": [
+          "{5, 14}",
+          "{-4, -1, 5, 7, 14}",
+          "{-4, -1, 0, 5, 14}",
+          "{5, 7, 14}"
+        ],
+        "explication": "**Règle :** $y$ est dans la classe de $2$ si et seulement si $y - 2$ est un multiple de $3$.\n\n**Pas à pas :**\n\n| $y$ | $y - 2$ | multiple de $3$ ? |\n|---|---|---|\n| $-4$ | $-6 = 3 \\times (-2)$ | oui |\n| $-1$ | $-3 = 3 \\times (-1)$ | oui |\n| $0$ | $-2$ | non |\n| $5$ | $3 = 3 \\times 1$ | oui |\n| $7$ | $5$ | non |\n| $14$ | $12 = 3 \\times 4$ | oui |\n\nRéponse : $\\{-4, -1, 5, 14\\}$.\n\n**Erreurs fréquentes :** oublier les négatifs ($-6$ et $-3$ **sont** des multiples de $3$) ; garder $7$ en pensant « impair comme $5$ ».\n\n**À retenir :** calcule $y - 2$ et regarde s'il est dans la table de $3$ (négatifs compris)."
+      },
+      {
+        "intitule": "d) Nombre de classes d'équivalence",
+        "type": "nombre",
+        "reponse": 3,
+        "refuses": [
+          "2",
+          "1",
+          "6"
+        ],
+        "explication": "**Règle :** deux entiers sont dans la même classe si et seulement s'ils ont le **même reste** dans la division par $3$. Les restes possibles sont $0$, $1$ et $2$.\n\n**Pas à pas :**\n\n- reste $0$ : $\\{\\dots, -3, 0, 3, 6, \\dots\\}$ ;\n- reste $1$ : $\\{\\dots, -2, 1, 4, 7, \\dots\\}$ ;\n- reste $2$ : $\\{\\dots, -1, 2, 5, 8, \\dots\\}$.\n\nTout entier est dans exactement une de ces trois classes : il y en a **$3$**.\n\n**Erreurs fréquentes :** répondre $2$ (on pense « pair / impair ») ; répondre une infinité (chaque classe est infinie, mais il n'y en a que $3$).\n\n**À retenir :** « $x - y$ multiple de $n$ » donne exactement $n$ classes, une par reste ($0$ à $n - 1$)."
+      }
+    ],
+    "indices": [
+      "Traduis « $x - y$ multiple de $3$ » par « il existe $k \\in \\mathbb{Z}$ tel que $x - y = 3k$ ».",
+      "Pour la transitivité, additionne $x - y = 3k$ et $y - z = 3k'$.",
+      "La classe de $2$ : les $y$ tels que $y - 2$ est un multiple de $3$, soit $y = 3k + 2$."
+    ],
+    "correction": "**a)** Réflexive : $x - x = 0 = 3 \\times 0$. Symétrique : $x - y = 3k \\Rightarrow y - x = 3(-k)$. Transitive : $x - y = 3k$ et $y - z = 3k'$ donnent $x - z = 3(k + k')$. $R$ est une relation d'équivalence.\n\n**b)** $\\overline{2} = \\{y \\in \\mathbb{Z} \\mid y - 2 \\in 3\\mathbb{Z}\\} = \\{3k + 2 \\mid k \\in \\mathbb{Z}\\} = \\{\\dots, -4, -1, 2, 5, 8, \\dots\\}$.\n\n**c)** $-4 - 2 = -6$, $-1 - 2 = -3$, $5 - 2 = 3$, $14 - 2 = 12$ sont des multiples de $3$ ; $0 - 2 = -2$ et $7 - 2 = 5$ non. Réponse : $\\{-4, -1, 5, 14\\}$.\n\n**d)** Une classe par reste de la division par $3$ : $\\overline{0}$, $\\overline{1}$, $\\overline{2}$. Il y a **3 classes**.\n\n> [!tip] À retenir\n> Pour « $x - y$ multiple de $n$ » : preuve avec $= nk$, classe de $a$ = $\\{nk + a\\}$, et $n$ classes."
+  },
+  {
+    "id": "ex5-sommes",
+    "titre": "Exercice 5 – Sommes",
+    "difficulte": 1,
+    "enonce": "Calculer, en fonction de l'entier $n \\geq 1$ :\n\na) $S_1 = \\displaystyle\\sum_{k=1}^{n} (6k - 5)$\n\nb) $S_2 = \\displaystyle\\sum_{k=0}^{n} 3^k$",
+    "questions": [
+      {
+        "intitule": "a) $S_1$ en fonction de $n$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "3n^2-2n",
+        "acceptes": [
+          "n(3n-2)",
+          "6n(n+1)/2-5n",
+          "3n(n+1)-5n"
+        ],
+        "refuses": [
+          "3n^2+3n-5",
+          "3n^2-5n",
+          "6n(n+1)-5n",
+          "3n^2+3n"
+        ],
+        "explication": "**Règle :** on coupe la somme en deux (linéarité) et on utilise :\n\n$$\\sum_{k=1}^{n} k = \\frac{n(n+1)}{2} \\qquad \\sum_{k=1}^{n} c = n \\times c \\text{ (on ajoute } n \\text{ fois la constante)}$$\n\n**Pas à pas :**\n\n1. $S_1 = 6\\sum_{k=1}^{n} k - \\sum_{k=1}^{n} 5$.\n2. $6 \\times \\dfrac{n(n+1)}{2} = 3n(n+1) = 3n^2 + 3n$.\n3. $\\sum_{k=1}^{n} 5 = 5n$ (il y a $n$ termes égaux à $5$).\n4. $S_1 = 3n^2 + 3n - 5n = 3n^2 - 2n$.\n\nVérification : $n = 1$ : $6 - 5 = 1$ et $3 - 2 = 1$ ✓ ; $n = 2$ : $1 + 7 = 8$ et $12 - 4 = 8$ ✓.\n\n**Erreurs fréquentes :** écrire $-5$ au lieu de $-5n$ (on oublie que la constante est ajoutée $n$ fois) : $3n^2 + 3n - 5$ ; oublier de diviser par $2$ : $6n(n+1) - 5n$.\n\n**À retenir :** linéarité + $\\sum k = \\frac{n(n+1)}{2}$ + « une constante sommée $n$ fois vaut $n$ fois la constante ». Teste toujours $n = 1$ et $n = 2$."
+      },
+      {
+        "intitule": "b) $S_2$ en fonction de $n$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "(3^(n+1)-1)/2",
+        "acceptes": [
+          "(1-3^(n+1))/(1-3)",
+          "3^(n+1)/2-1/2"
+        ],
+        "refuses": [
+          "(3^n-1)/2",
+          "3^(n+1)-1",
+          "(3^(n+1)-1)/3",
+          "(3^(n+1)+1)/2"
+        ],
+        "explication": "**Règle :** somme géométrique de raison $q \\neq 1$ :\n\n$$\\sum_{k=0}^{n} q^k = \\frac{1 - q^{n+1}}{1 - q} = \\frac{q^{n+1} - 1}{q - 1} \\quad (n + 1 \\text{ termes, de } k = 0 \\text{ à } k = n)$$\n\n**Pas à pas :** $q = 3$, donc $S_2 = \\dfrac{3^{n+1} - 1}{3 - 1} = \\dfrac{3^{n+1} - 1}{2}$.\n\nVérification : $n = 1$ : $1 + 3 = 4$ et $\\frac{9 - 1}{2} = 4$ ✓ ; $n = 2$ : $1 + 3 + 9 = 13$ et $\\frac{27 - 1}{2} = 13$ ✓.\n\n**Erreurs fréquentes :** mettre $3^n$ au lieu de $3^{n+1}$ (on oublie que $k = 0$ fait un terme de plus) ; oublier de diviser par $q - 1 = 2$.\n\n**À retenir :** l'exposant du haut est le **nombre de termes** ; de $k = 0$ à $n$ il y en a $n + 1$."
+      }
+    ],
+    "indices": [
+      "Pour a), écris $\\sum(6k - 5) = 6\\sum k - \\sum 5$.",
+      "$\\sum_{k=1}^{n} 5 = 5n$, pas $5$.",
+      "Pour b), c'est une somme géométrique de raison $3$ avec $n + 1$ termes."
+    ],
+    "correction": "**a)** $S_1 = 6\\sum_{k=1}^{n} k - 5n = 6 \\cdot \\dfrac{n(n+1)}{2} - 5n = 3n^2 + 3n - 5n = 3n^2 - 2n$.\n\n**b)** $S_2 = \\dfrac{3^{n+1} - 1}{3 - 1} = \\dfrac{3^{n+1} - 1}{2}$.\n\n> [!tip] À retenir\n> $\\sum_{k=1}^{n} k = \\frac{n(n+1)}{2}$, $\\sum_{k=1}^{n} c = nc$, $\\sum_{k=0}^{n} q^k = \\frac{q^{n+1} - 1}{q - 1}$. Vérifie avec $n = 1$."
+  },
+  {
+    "id": "ex6-somme-telescopique",
+    "titre": "Exercice 6 – Somme télescopique",
+    "difficulte": 2,
+    "enonce": "Pour tout entier $k \\geq 1$, on pose $u_k = \\dfrac{1}{(k+1)(k+2)}$.\n\na) Vérifier que $u_k = \\dfrac{1}{k+1} - \\dfrac{1}{k+2}$.\n\nb) En déduire $S_n = \\displaystyle\\sum_{k=1}^{n} u_k$ en fonction de $n$.\n\nc) Calculer $\\displaystyle\\lim_{n \\to +\\infty} S_n$.",
+    "questions": [
+      {
+        "intitule": "a) Rédige la vérification de $u_k = \\frac{1}{k+1} - \\frac{1}{k+2}$.",
+        "type": "auto",
+        "reponse": "On part du membre de droite et on met au même dénominateur $(k+1)(k+2)$ :\n\n$$\\frac{1}{k+1} - \\frac{1}{k+2} = \\frac{(k+2) - (k+1)}{(k+1)(k+2)} = \\frac{1}{(k+1)(k+2)} = u_k.$$",
+        "explication": "**Règle :** pour vérifier une décomposition, on part de la forme « en deux morceaux » et on la remet au **même dénominateur**.\n\n**Compare :**\n\n1. Dénominateur commun : $(k+1)(k+2)$.\n2. $\\frac{1}{k+1} = \\frac{k+2}{(k+1)(k+2)}$ et $\\frac{1}{k+2} = \\frac{k+1}{(k+1)(k+2)}$.\n3. Différence des numérateurs : $(k+2) - (k+1) = 1$.\n\n**Erreurs fréquentes :** oublier les parenthèses : $k + 2 - k + 1 = 3$ (faux) ; vérifier seulement pour $k = 1$ (un exemple n'est pas une preuve).\n\n**À retenir :** même dénominateur, puis on soustrait les numérateurs **entre parenthèses**."
+      },
+      {
+        "intitule": "b) $S_n$ en fonction de $n$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "n/(2(n+2))",
+        "acceptes": [
+          "1/2-1/(n+2)",
+          "n/(2n+4)"
+        ],
+        "refuses": [
+          "1-1/(n+2)",
+          "1/2-1/(n+1)",
+          "1/2+1/(n+2)",
+          "1/2"
+        ],
+        "explication": "**Règle :** dans une somme **télescopique** $\\sum (a_k - a_{k+1})$, chaque terme s'annule avec le suivant ; il reste le **premier** moins le **dernier** : $a_1 - a_{n+1}$.\n\n**Pas à pas :** avec $a_k = \\frac{1}{k+1}$ :\n\n$$S_n = \\left(\\tfrac12 - \\tfrac13\\right) + \\left(\\tfrac13 - \\tfrac14\\right) + \\dots + \\left(\\tfrac{1}{n+1} - \\tfrac{1}{n+2}\\right)$$\n\nLes $\\frac13, \\frac14, \\dots, \\frac{1}{n+1}$ s'annulent deux à deux. Il reste $S_n = \\frac12 - \\frac{1}{n+2} = \\frac{(n+2) - 2}{2(n+2)} = \\frac{n}{2(n+2)}$.\n\nVérification : $n = 1$ : $u_1 = \\frac{1}{2 \\times 3} = \\frac16$ et $\\frac{1}{2 \\times 3} = \\frac16$ ✓.\n\n**Erreurs fréquentes :** commencer à $\\frac11$ (la somme commence à $k = 1$, donc le premier terme est $\\frac{1}{1+1} = \\frac12$) : on trouve $1 - \\frac{1}{n+2}$ ; garder $\\frac{1}{n+1}$ comme dernier terme au lieu de $\\frac{1}{n+2}$.\n\n**À retenir :** écris les deux premiers et le dernier terme en entier, barre ce qui s'annule, garde « premier − dernier »."
+      },
+      {
+        "intitule": "c) $\\lim_{n \\to +\\infty} S_n$",
+        "type": "nombre",
+        "reponse": "1/2",
+        "acceptes": [
+          "0.5"
+        ],
+        "refuses": [
+          "1",
+          "0",
+          "1/3"
+        ],
+        "explication": "**Règle :** $\\frac{1}{n+2} \\to 0$ quand $n \\to +\\infty$ (le dénominateur devient énorme).\n\n**Pas à pas :** $S_n = \\frac12 - \\frac{1}{n+2} \\to \\frac12 - 0 = \\frac12$. Avec l'autre forme : $\\frac{n}{2n + 4}$, rapport des termes de plus haut degré $\\frac{n}{2n} = \\frac12$ ✓.\n\n**Erreurs fréquentes :** répondre $1$ (on a pris $1 - \\frac{1}{n+2}$, somme mal commencée) ; répondre $0$ (on confond avec la limite du terme $u_k$).\n\n**À retenir :** la limite d'une somme télescopique = premier terme $- \\lim$ du dernier."
+      }
+    ],
+    "indices": [
+      "Pour a), mets $\\frac{1}{k+1} - \\frac{1}{k+2}$ au même dénominateur.",
+      "Pour b), écris les termes pour $k = 1, 2, 3$ et pour $k = n$ : presque tout s'annule.",
+      "Il reste $\\frac{1}{2} - \\frac{1}{n+2}$."
+    ],
+    "correction": "**a)** $\\dfrac{1}{k+1} - \\dfrac{1}{k+2} = \\dfrac{(k+2) - (k+1)}{(k+1)(k+2)} = \\dfrac{1}{(k+1)(k+2)} = u_k$.\n\n**b)** $S_n = \\sum_{k=1}^{n}\\left(\\dfrac{1}{k+1} - \\dfrac{1}{k+2}\\right) = \\dfrac12 - \\dfrac{1}{n+2} = \\dfrac{n}{2(n+2)}$ (télescopage).\n\n**c)** $\\dfrac{1}{n+2} \\to 0$, donc $\\lim S_n = \\dfrac12$.\n\n> [!tip] À retenir\n> Télescopage : $\\sum_{k=1}^{n} (a_k - a_{k+1}) = a_1 - a_{n+1}$."
+  },
+  {
+    "id": "ex7-exp-ln",
+    "titre": "Exercice 7 – Exponentielle et logarithme",
+    "difficulte": 2,
+    "enonce": "a) Simplifier $A = \\ln(81) - 4\\ln(3) + \\ln(e^3)$.\n\nb) Résoudre dans $\\mathbb{R}$ l'équation $e^{3x+1} = 5$.\n\nc) Résoudre l'équation $\\ln(x) + \\ln(x+2) = \\ln(8)$, en précisant d'abord son domaine.",
+    "questions": [
+      {
+        "intitule": "a) Valeur de $A$",
+        "type": "nombre",
+        "reponse": 3,
+        "refuses": [
+          "0",
+          "e^3",
+          "4*ln(3)+3",
+          "-3"
+        ],
+        "explication": "**Règle :** $\\ln(a^n) = n\\ln(a)$ et $\\ln(e^x) = x$ ($\\ln$ et $\\exp$ se « détruisent »).\n\n**Pas à pas :**\n\n1. $81 = 3^4$ (car $3 \\times 3 \\times 3 \\times 3 = 81$), donc $\\ln(81) = 4\\ln(3)$.\n2. $\\ln(e^3) = 3$.\n3. $A = 4\\ln(3) - 4\\ln(3) + 3 = 3$.\n\n**Erreurs fréquentes :** écrire $81 = 3^3$ (c'est $27$) ; laisser $\\ln(e^3)$ sans le simplifier ; répondre $0$ en oubliant le dernier terme.\n\n**À retenir :** écris chaque nombre comme une puissance d'un même nombre premier, puis $\\ln(a^n) = n\\ln a$."
+      },
+      {
+        "intitule": "b) La solution $x$ (valeur exacte, ex. `(ln(2)-1)/4`)",
+        "type": "nombre",
+        "reponse": "(ln(5)-1)/3",
+        "acceptes": [
+          "ln(5)/3-1/3",
+          "(ln5-1)/3"
+        ],
+        "refuses": [
+          "ln(5)/3-1",
+          "(ln(5)+1)/3",
+          "(5-1)/3",
+          "ln(5)-1"
+        ],
+        "explication": "**Règle :** $e^{a} = b$ (avec $b > 0$) $\\iff a = \\ln(b)$ : on applique $\\ln$ des deux côtés.\n\n**Pas à pas :**\n\n1. $e^{3x+1} = 5 \\iff 3x + 1 = \\ln 5$.\n2. $3x = \\ln 5 - 1$.\n3. $x = \\dfrac{\\ln 5 - 1}{3} \\approx 0{,}203$.\n\nVérification : $3 \\times 0{,}203 + 1 \\approx 1{,}609 \\approx \\ln 5$ ✓.\n\n**Erreurs fréquentes :** diviser seulement $\\ln 5$ par $3$ : $\\frac{\\ln 5}{3} - 1$ ; changer le signe du $1$ en le passant de l'autre côté dans le mauvais sens : $\\frac{\\ln 5 + 1}{3}$ ; oublier le $\\ln$ : $\\frac{5 - 1}{3}$.\n\n**À retenir :** on applique $\\ln$, puis on isole $x$ comme dans une équation du 1er degré (tout le membre de droite est divisé)."
+      },
+      {
+        "intitule": "c) Domaine de l'équation",
+        "type": "choix",
+        "choix": [
+          "$]0, +\\infty[$ : il faut $x > 0$ et $x + 2 > 0$",
+          "$]-2, +\\infty[$ : il suffit que $x + 2 > 0$",
+          "$\\mathbb{R}$ : $\\ln$ est défini partout",
+          "$[0, +\\infty[$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** $\\ln(a)$ n'existe que si $a > 0$ (strictement). Chaque $\\ln$ de l'équation impose sa condition.\n\n**Pas à pas :**\n\n1. $\\ln(x)$ existe si $x > 0$.\n2. $\\ln(x + 2)$ existe si $x > -2$.\n3. Les deux à la fois : $x > 0$ (si $x > 0$, alors forcément $x > -2$). Domaine $]0, +\\infty[$.\n\n**Les autres réponses :**\n\n- « $]-2, +\\infty[$ » : oublie $\\ln(x)$ ; pour $x = -1$, $\\ln(-1)$ n'existe pas.\n- « $\\mathbb{R}$ » : $\\ln$ n'est défini que sur $]0, +\\infty[$.\n- « $[0, +\\infty[$ » : $\\ln(0)$ n'existe pas, le $0$ est exclu.\n\n**À retenir :** domaine = **intersection** des conditions « ce qui est dans le $\\ln$ est $> 0$ »."
+      },
+      {
+        "intitule": "c) Ensemble des solutions, au format `{a, b}`",
+        "type": "ensemble",
+        "reponse": [
+          2
+        ],
+        "refuses": [
+          "{-4, 2}",
+          "{-4}",
+          "{4}",
+          "{}"
+        ],
+        "explication": "**Règle :** $\\ln a + \\ln b = \\ln(ab)$, puis $\\ln A = \\ln B \\iff A = B$ (sur le domaine). On **vérifie** ensuite chaque racine dans le domaine.\n\n**Pas à pas :**\n\n1. Sur $]0, +\\infty[$ : $\\ln(x) + \\ln(x+2) = \\ln(x(x+2))$.\n2. $\\ln(x(x+2)) = \\ln 8 \\iff x(x+2) = 8 \\iff x^2 + 2x - 8 = 0$.\n3. $\\Delta = 2^2 - 4 \\times 1 \\times (-8) = 4 + 32 = 36$, $\\sqrt{\\Delta} = 6$.\n4. $x_1 = \\frac{-2 - 6}{2} = -4$ et $x_2 = \\frac{-2 + 6}{2} = 2$.\n5. $-4 \\notin\\, ]0, +\\infty[$ : on l'**élimine**. $2$ convient : $\\ln 2 + \\ln 4 = \\ln 8$ ✓.\n\n$S = \\{2\\}$.\n\n**Erreurs fréquentes :** garder $-4$ (on a oublié le domaine) ; se tromper dans $\\Delta$ ($4 - 32$ au lieu de $4 + 32$).\n\n**À retenir :** domaine d'abord, résolution ensuite, puis on **élimine** les solutions hors domaine."
+      }
+    ],
+    "indices": [
+      "Pour a), $81$ est une puissance de $3$.",
+      "Pour b), applique $\\ln$ aux deux membres.",
+      "Pour c), regroupe $\\ln x + \\ln(x+2) = \\ln(x(x+2))$, résous l'équation du second degré, puis élimine les valeurs hors du domaine."
+    ],
+    "correction": "**a)** $\\ln 81 = \\ln(3^4) = 4\\ln 3$ et $\\ln(e^3) = 3$, donc $A = 4\\ln 3 - 4\\ln 3 + 3 = 3$.\n\n**b)** $e^{3x+1} = 5 \\iff 3x + 1 = \\ln 5 \\iff x = \\dfrac{\\ln 5 - 1}{3}$.\n\n**c)** Domaine : $x > 0$ et $x + 2 > 0$, soit $]0, +\\infty[$. Sur ce domaine : $\\ln(x(x+2)) = \\ln 8 \\iff x^2 + 2x - 8 = 0$. $\\Delta = 36$, racines $-4$ et $2$. $-4$ est hors du domaine. $S = \\{2\\}$.\n\n> [!tip] À retenir\n> $\\ln(a^n) = n\\ln a$, $\\ln(e^x) = x$, $e^a = b \\iff a = \\ln b$. Avec des $\\ln$ : domaine d'abord, tri des solutions à la fin."
+  },
+  {
+    "id": "ex8-limites",
+    "titre": "Exercice 8 – Limites et croissances comparées",
+    "difficulte": 2,
+    "enonce": "Calculer les limites suivantes :\n\na) $\\displaystyle\\lim_{x \\to +\\infty} \\frac{x^3 + \\ln x}{e^x}$\n\nb) $\\displaystyle\\lim_{x \\to 0^+} x^2 \\ln x$\n\nc) $\\displaystyle\\lim_{x \\to +\\infty} \\frac{e^x}{x^2}$\n\nd) $\\displaystyle\\lim_{x \\to +\\infty} \\frac{\\ln x}{x}$",
+    "questions": [
+      {
+        "intitule": "a) $\\lim_{x \\to +\\infty} \\frac{x^3 + \\ln x}{e^x}$",
+        "type": "nombre",
+        "reponse": 0,
+        "refuses": [
+          "1",
+          "3"
+        ],
+        "explication": "**Règle (croissances comparées) :** en $+\\infty$, l'exponentielle l'emporte sur toute puissance de $x$, qui l'emporte sur $\\ln x$ :\n\n$$\\lim_{x \\to +\\infty} \\frac{x^n}{e^x} = 0 \\qquad \\lim_{x \\to +\\infty} \\frac{\\ln x}{x^n} = 0 \\;(n > 0)$$\n\n**Pas à pas :** c'est une forme $\\frac{\\infty}{\\infty}$. On coupe la fraction en deux :\n\n1. $\\frac{x^3}{e^x} \\to 0$ (croissances comparées).\n2. $\\frac{\\ln x}{e^x} \\to 0$ ($\\ln x$ grandit encore moins vite que $x^3$).\n3. Somme : $0 + 0 = 0$.\n\n**Erreurs fréquentes :** écrire « $\\frac{\\infty}{\\infty} = 1$ » : c'est une forme **indéterminée**, il faut un argument ; croire que $x^3$ l'emporte parce que l'exposant $3$ est « grand ».\n\n**À retenir :** $\\ln x \\ll x^n \\ll e^x$ en $+\\infty$ ; on coupe la fraction pour faire apparaître ces quotients."
+      },
+      {
+        "intitule": "b) $\\lim_{x \\to 0^+} x^2 \\ln x$",
+        "type": "nombre",
+        "reponse": 0,
+        "refuses": [
+          "1",
+          "-1"
+        ],
+        "explication": "**Règle :** en $0^+$, toute puissance positive de $x$ l'emporte sur $\\ln x$ : $\\lim_{x \\to 0^+} x^n \\ln x = 0$ pour $n > 0$.\n\n**Pas à pas :** $x^2 \\to 0$ et $\\ln x \\to -\\infty$ : c'est une forme $0 \\times \\infty$, indéterminée. Par croissances comparées, $x^2$ « gagne » : la limite vaut $0$.\n\nContrôle numérique : $x = 0{,}01$ : $0{,}0001 \\times \\ln(0{,}01) \\approx 0{,}0001 \\times (-4{,}6) \\approx -0{,}00046$, très proche de $0$.\n\n**Erreurs fréquentes :** répondre $-\\infty$ en ne regardant que $\\ln x$ ; écrire « $0 \\times \\infty = 0$ » comme une règle (c'est indéterminé, c'est le théorème qui conclut).\n\n**À retenir :** $x^n \\ln x \\to 0$ en $0^+$ : la puissance écrase le logarithme."
+      },
+      {
+        "intitule": "c) $\\lim_{x \\to +\\infty} \\frac{e^x}{x^2}$",
+        "type": "choix",
+        "choix": [
+          "$+\\infty$",
+          "$0$",
+          "$1$",
+          "On ne peut pas conclure"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** $\\lim_{x \\to +\\infty} \\frac{e^x}{x^n} = +\\infty$ : l'exponentielle grandit plus vite que toute puissance.\n\n**Pas à pas :** c'est l'inverse de $\\frac{x^2}{e^x}$, qui tend vers $0^+$. L'inverse d'une quantité positive qui tend vers $0$ tend vers $+\\infty$.\n\nContrôle : $x = 20$ : $\\frac{e^{20}}{400} \\approx \\frac{4{,}85 \\times 10^8}{400} \\approx 1{,}2 \\times 10^6$.\n\n**Les autres réponses :**\n\n- « $0$ » : c'est la limite de $\\frac{x^2}{e^x}$ (fraction à l'envers).\n- « $1$ » : $\\frac{\\infty}{\\infty}$ ne vaut pas $1$.\n- « On ne peut pas conclure » : les croissances comparées permettent justement de conclure.\n\n**À retenir :** celui qui grandit le plus vite ($e^x$) décide : au numérateur → $+\\infty$, au dénominateur → $0$."
+      },
+      {
+        "intitule": "d) $\\lim_{x \\to +\\infty} \\frac{\\ln x}{x}$",
+        "type": "nombre",
+        "reponse": 0,
+        "refuses": [
+          "1",
+          "-1"
+        ],
+        "explication": "**Règle :** $\\lim_{x \\to +\\infty} \\frac{\\ln x}{x} = 0$ : $x$ grandit beaucoup plus vite que $\\ln x$.\n\n**Pas à pas :** forme $\\frac{\\infty}{\\infty}$ ; par croissances comparées, le dénominateur l'emporte. Contrôle : $x = 1000$ : $\\frac{\\ln 1000}{1000} \\approx \\frac{6{,}9}{1000} \\approx 0{,}007$.\n\n**Erreurs fréquentes :** répondre $1$ (« $\\infty / \\infty$ ») ou $+\\infty$ (on ne regarde que le numérateur).\n\n**À retenir :** $\\ln x$ est « le plus lent » : divisé par n'importe quelle puissance positive de $x$, il tend vers $0$."
+      }
+    ],
+    "indices": [
+      "Toutes ces limites sont des formes indéterminées : utilise les croissances comparées.",
+      "Classement en $+\\infty$ : $\\ln x \\ll x^n \\ll e^x$.",
+      "Pour a), coupe en $\\frac{x^3}{e^x} + \\frac{\\ln x}{e^x}$."
+    ],
+    "correction": "**a)** $\\dfrac{x^3 + \\ln x}{e^x} = \\dfrac{x^3}{e^x} + \\dfrac{\\ln x}{e^x} \\to 0 + 0 = 0$.\n\n**b)** $x^2 \\ln x \\to 0$ (croissances comparées en $0^+$).\n\n**c)** $\\dfrac{e^x}{x^2} \\to +\\infty$.\n\n**d)** $\\dfrac{\\ln x}{x} \\to 0$.\n\n> [!tip] À retenir\n> En $+\\infty$ : $\\ln x \\ll x^n \\ll e^x$. En $0^+$ : $x^n \\ln x \\to 0$. Le plus rapide impose la limite."
+  },
+  {
+    "id": "ex9-derivees",
+    "titre": "Exercice 9 – Dérivées",
+    "difficulte": 2,
+    "enonce": "Calculer la dérivée de chacune des fonctions suivantes (définies sur $\\mathbb{R}$) :\n\na) $f(x) = x^3 e^{-x}$\n\nb) $g(x) = \\ln(x^2 + 4)$\n\nc) $h(x) = \\dfrac{x}{x^2 + 4}$\n\nd) $k(x) = \\cos(2x^2)$",
+    "questions": [
+      {
+        "intitule": "a) $f'(x)$",
+        "type": "expression",
+        "reponse": "x^2*e^(-x)*(3-x)",
+        "acceptes": [
+          "3x^2e^(-x)-x^3e^(-x)",
+          "(3x^2-x^3)e^(-x)",
+          "x^2(3-x)exp(-x)"
+        ],
+        "refuses": [
+          "3x^2e^(-x)",
+          "-3x^2e^(-x)",
+          "3x^2e^(-x)+x^3e^(-x)",
+          "x^2e^(-x)(x-3)"
+        ],
+        "explication": "**Règle :** dérivée d'un produit $(uv)' = u'v + uv'$, et $(e^{ax})' = a\\,e^{ax}$.\n\n**Pas à pas :**\n\n1. $u = x^3$, $u' = 3x^2$.\n2. $v = e^{-x}$, $v' = -e^{-x}$ (la dérivée de $-x$ est $-1$).\n3. $f'(x) = 3x^2 e^{-x} + x^3 \\times (-e^{-x}) = 3x^2 e^{-x} - x^3 e^{-x}$.\n4. On factorise par $x^2 e^{-x}$ : $f'(x) = x^2 e^{-x}(3 - x)$.\n\n**Erreurs fréquentes :** dériver chaque facteur séparément ($3x^2 \\times (-e^{-x})$) ; oublier le $-$ de $(e^{-x})' = -e^{-x}$, ce qui donne $3x^2 e^{-x} + x^3 e^{-x}$ ; inverser le facteur : $(x - 3)$ au lieu de $(3 - x)$.\n\n**À retenir :** produit → $u'v + uv'$ ; avec une exponentielle, on factorise par $e^{\\dots}$ pour lire le signe."
+      },
+      {
+        "intitule": "b) $g'(x)$",
+        "type": "expression",
+        "reponse": "2x/(x^2+4)",
+        "acceptes": [
+          "(2x)/(4+x^2)"
+        ],
+        "refuses": [
+          "1/(x^2+4)",
+          "2x/(x^2+4)^2",
+          "1/(2x)",
+          "2x*ln(x^2+4)"
+        ],
+        "explication": "**Règle :** $(\\ln u)' = \\dfrac{u'}{u}$ (avec $u > 0$).\n\n**Pas à pas :**\n\n1. $u = x^2 + 4$ (toujours $> 0$), $u' = 2x$.\n2. $g'(x) = \\dfrac{2x}{x^2 + 4}$.\n\n**Erreurs fréquentes :** écrire $\\frac{1}{x^2 + 4}$ (on oublie de multiplier par $u'$) ; mettre le dénominateur au carré (c'est la règle du quotient, pas celle du $\\ln$).\n\n**À retenir :** $\\ln$ d'une fonction : « dérivée de l'intérieur sur l'intérieur »."
+      },
+      {
+        "intitule": "c) $h'(x)$",
+        "type": "expression",
+        "reponse": "(4-x^2)/(x^2+4)^2",
+        "acceptes": [
+          "((x^2+4)-2x^2)/(x^2+4)^2",
+          "(4-x^2)/(x^4+8x^2+16)"
+        ],
+        "refuses": [
+          "(x^2-4)/(x^2+4)^2",
+          "(3x^2+4)/(x^2+4)^2",
+          "1/(2x)",
+          "(4-x^2)/(x^2+4)"
+        ],
+        "explication": "**Règle :** dérivée d'un quotient $\\left(\\dfrac{u}{v}\\right)' = \\dfrac{u'v - uv'}{v^2}$.\n\n**Pas à pas :**\n\n1. $u = x$, $u' = 1$ ; $v = x^2 + 4$, $v' = 2x$.\n2. Numérateur : $u'v - uv' = 1 \\times (x^2 + 4) - x \\times 2x = x^2 + 4 - 2x^2 = 4 - x^2$.\n3. $h'(x) = \\dfrac{4 - x^2}{(x^2 + 4)^2}$.\n\n**Erreurs fréquentes :** inverser l'ordre ($uv' - u'v$), ce qui change le signe : $\\frac{x^2 - 4}{(x^2+4)^2}$ ; faire $+$ au lieu de $-$ : $\\frac{3x^2 + 4}{\\dots}$ ; oublier le carré du dénominateur.\n\n**À retenir :** quotient → $\\frac{u'v - uv'}{v^2}$, dans cet ordre (« $u'$ d'abord »)."
+      },
+      {
+        "intitule": "d) $k'(x)$",
+        "type": "expression",
+        "reponse": "-4x*sin(2x^2)",
+        "acceptes": [
+          "-4xsin(2x^2)",
+          "-sin(2x^2)*4x"
+        ],
+        "refuses": [
+          "-sin(2x^2)",
+          "4x*sin(2x^2)",
+          "-4x*cos(2x^2)",
+          "-sin(4x)"
+        ],
+        "explication": "**Règle :** $(\\cos u)' = -u' \\sin u$ (dérivée d'une composée).\n\n**Pas à pas :**\n\n1. $u = 2x^2$, $u' = 4x$.\n2. $k'(x) = -4x \\sin(2x^2)$.\n\n**Erreurs fréquentes :** oublier $u'$ : $-\\sin(2x^2)$ ; oublier le signe $-$ (c'est $\\sin' = \\cos$ mais $\\cos' = -\\sin$) ; dériver l'intérieur dans le sinus : $-\\sin(4x)$.\n\n**À retenir :** composée → on dérive la fonction extérieure (en gardant l'intérieur) **et** on multiplie par la dérivée de l'intérieur."
+      }
+    ],
+    "indices": [
+      "a) est un produit, b) un $\\ln$ de fonction, c) un quotient, d) un cosinus de fonction.",
+      "Formules : $(uv)' = u'v + uv'$, $(\\ln u)' = \\frac{u'}{u}$, $\\left(\\frac{u}{v}\\right)' = \\frac{u'v - uv'}{v^2}$, $(\\cos u)' = -u'\\sin u$.",
+      "Attention aux signes : $(e^{-x})' = -e^{-x}$ et $\\cos' = -\\sin$."
+    ],
+    "correction": "**a)** $f'(x) = 3x^2 e^{-x} - x^3 e^{-x} = x^2 e^{-x}(3 - x)$.\n\n**b)** $g'(x) = \\dfrac{2x}{x^2 + 4}$.\n\n**c)** $h'(x) = \\dfrac{1 \\cdot (x^2 + 4) - x \\cdot 2x}{(x^2 + 4)^2} = \\dfrac{4 - x^2}{(x^2 + 4)^2}$.\n\n**d)** $k'(x) = -4x \\sin(2x^2)$.\n\n> [!tip] À retenir\n> Reconnais d'abord la **forme** (produit, quotient, composée), écris $u$, $u'$, $v$, $v'$, puis applique la formule."
+  },
+  {
+    "id": "ex10-primitives-integrale",
+    "titre": "Exercice 10 – Primitives et intégrale",
+    "difficulte": 2,
+    "enonce": "a) Déterminer une primitive $F$ de $f(x) = 6x^2 - 4x + e^x$ sur $\\mathbb{R}$.\n\nb) Déterminer une primitive $G$ de $g(x) = \\dfrac{3}{x} + 2\\cos(x) - \\sin(x)$ sur $]0, +\\infty[$.\n\nc) Calculer $I = \\displaystyle\\int_0^2 (3x^2 - 4x + 1)\\,dx$.",
+    "questions": [
+      {
+        "intitule": "a) Une primitive $F(x)$",
+        "type": "expression",
+        "aUneConstantePres": true,
+        "reponse": "2x^3-2x^2+e^x",
+        "acceptes": [
+          "2x^3-2x^2+e^x+5",
+          "6x^3/3-4x^2/2+exp(x)"
+        ],
+        "refuses": [
+          "12x-4+e^x",
+          "6x^3-4x^2+e^x",
+          "2x^3-2x^2",
+          "2x^3-4x^2+e^x"
+        ],
+        "explication": "**Règle :** une primitive de $x^n$ est $\\dfrac{x^{n+1}}{n+1}$ ; une primitive de $e^x$ est $e^x$. On primitive terme à terme.\n\n**Pas à pas :**\n\n1. $6x^2$ → $6 \\times \\dfrac{x^3}{3} = 2x^3$.\n2. $-4x$ → $-4 \\times \\dfrac{x^2}{2} = -2x^2$.\n3. $e^x$ → $e^x$.\n\n$F(x) = 2x^3 - 2x^2 + e^x$ (à une constante près). Vérification : $F'(x) = 6x^2 - 4x + e^x$ ✓.\n\n**Erreurs fréquentes :** dériver au lieu de primitiver ($12x - 4 + e^x$) ; augmenter l'exposant sans diviser ($6x^3 - 4x^2$) ; oublier $e^x$.\n\n**À retenir :** on **monte** l'exposant de $1$ et on **divise** par le nouvel exposant ; on vérifie en dérivant."
+      },
+      {
+        "intitule": "b) Une primitive $G(x)$ sur $]0, +\\infty[$",
+        "type": "expression",
+        "aUneConstantePres": true,
+        "reponse": "3ln(x)+2sin(x)+cos(x)",
+        "acceptes": [
+          "3ln(x)+2sin(x)+cos(x)-7",
+          "ln(x^3)+2sin(x)+cos(x)"
+        ],
+        "refuses": [
+          "3ln(x)+2sin(x)-cos(x)",
+          "3ln(x)-2sin(x)+cos(x)",
+          "-3/x^2+2sin(x)+cos(x)",
+          "3/x+2sin(x)+cos(x)"
+        ],
+        "explication": "**Règle :** primitives usuelles : $\\dfrac1x \\to \\ln x$ (pour $x > 0$), $\\cos x \\to \\sin x$, $\\sin x \\to -\\cos x$.\n\n**Pas à pas :**\n\n1. $\\dfrac{3}{x}$ → $3\\ln x$.\n2. $2\\cos x$ → $2\\sin x$.\n3. $-\\sin x$ → $-(-\\cos x) = +\\cos x$.\n\n$G(x) = 3\\ln x + 2\\sin x + \\cos x$. Vérification : $G'(x) = \\frac3x + 2\\cos x - \\sin x$ ✓.\n\n**Erreurs fréquentes :** écrire $-\\cos x$ pour le dernier terme (on oublie que la primitive de $\\sin$ est $-\\cos$, et $-(-\\cos) = +\\cos$) ; donner $-2\\sin x$ (on confond avec la dérivée de $\\cos$).\n\n**À retenir :** $\\sin' = \\cos$ et $\\cos' = -\\sin$ ; donc primitive de $\\cos$ = $\\sin$, primitive de $\\sin$ = $-\\cos$. Vérifie toujours en dérivant."
+      },
+      {
+        "intitule": "c) Valeur de $I$",
+        "type": "nombre",
+        "reponse": 2,
+        "refuses": [
+          "-6",
+          "0",
+          "10",
+          "6"
+        ],
+        "explication": "**Règle :** $\\displaystyle\\int_a^b f(x)\\,dx = F(b) - F(a)$ où $F$ est une primitive de $f$.\n\n**Pas à pas :**\n\n1. Primitive : $F(x) = x^3 - 2x^2 + x$ (car $3x^2 \\to x^3$, $-4x \\to -2x^2$, $1 \\to x$).\n2. $F(2) = 8 - 8 + 2 = 2$.\n3. $F(0) = 0$.\n4. $I = 2 - 0 = 2$.\n\n**Erreurs fréquentes :** oublier de diviser $4x$ par $2$ ($x^3 - 4x^2 + x$ donne $-6$) ; oublier la primitive de $1$ (on trouve $0$) ; calculer $f(2) - f(0)$ au lieu de $F(2) - F(0)$.\n\n**À retenir :** intégrale = primitive en haut $-$ primitive en bas, notée $[F(x)]_a^b$."
+      }
+    ],
+    "indices": [
+      "Primitive de $x^n$ : $\\frac{x^{n+1}}{n+1}$.",
+      "Primitive de $\\frac1x$ : $\\ln x$ ; de $\\cos$ : $\\sin$ ; de $\\sin$ : $-\\cos$.",
+      "Pour c), $F(x) = x^3 - 2x^2 + x$, puis $F(2) - F(0)$."
+    ],
+    "correction": "**a)** $F(x) = 2x^3 - 2x^2 + e^x$ (+ constante).\n\n**b)** $G(x) = 3\\ln x + 2\\sin x + \\cos x$ (+ constante).\n\n**c)** $I = \\left[x^3 - 2x^2 + x\\right]_0^2 = (8 - 8 + 2) - 0 = 2$.\n\n> [!tip] À retenir\n> Primitive : on monte l'exposant et on divise. Vérifie en dérivant. Intégrale : $F(b) - F(a)$."
+  },
+  {
+    "id": "ex11-convexite",
+    "titre": "Exercice 11 – Convexité",
+    "difficulte": 2,
+    "enonce": "Soit $f(x) = x^3 - 6x^2 + 5$ définie sur $\\mathbb{R}$.\n\na) Calculer $f'(x)$ et $f''(x)$.\n\nb) Étudier la convexité de $f$.\n\nc) Donner les coordonnées du point d'inflexion de la courbe de $f$.",
+    "questions": [
+      {
+        "intitule": "a) $f'(x)$",
+        "type": "expression",
+        "reponse": "3x^2-12x",
+        "acceptes": [
+          "3x(x-4)"
+        ],
+        "refuses": [
+          "3x^2-12x+5",
+          "3x^2-6x",
+          "6x-12"
+        ],
+        "explication": "**Règle :** $(x^n)' = nx^{n-1}$ et la dérivée d'une constante est $0$.\n\n**Pas à pas :** $(x^3)' = 3x^2$, $(-6x^2)' = -12x$, $(5)' = 0$. Donc $f'(x) = 3x^2 - 12x$.\n\n**Erreurs fréquentes :** garder le $5$ ; oublier de multiplier $-6$ par $2$ ($-6x$).\n\n**À retenir :** on dérive terme à terme ; les constantes disparaissent."
+      },
+      {
+        "intitule": "a) $f''(x)$",
+        "type": "expression",
+        "reponse": "6x-12",
+        "acceptes": [
+          "6(x-2)"
+        ],
+        "refuses": [
+          "6x",
+          "3x^2-12x",
+          "6x+12"
+        ],
+        "explication": "**Règle :** $f''$ est la dérivée de $f'$.\n\n**Pas à pas :** $f'(x) = 3x^2 - 12x$, donc $f''(x) = 6x - 12 = 6(x - 2)$.\n\n**Erreurs fréquentes :** oublier le $-12$ (on dérive $-12x$ en $-12$, pas en $0$).\n\n**À retenir :** $f''$ = dériver deux fois ; factorise-la pour lire son signe."
+      },
+      {
+        "intitule": "b) Convexité de $f$",
+        "type": "choix",
+        "choix": [
+          "Concave sur $]-\\infty, 2]$, convexe sur $[2, +\\infty[$",
+          "Convexe sur $]-\\infty, 2]$, concave sur $[2, +\\infty[$",
+          "Concave sur $[0, 4]$, convexe ailleurs",
+          "Convexe sur $\\mathbb{R}$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** $f$ est **convexe** là où $f'' \\geq 0$ (courbe « en sourire », au-dessus de ses tangentes) et **concave** là où $f'' \\leq 0$ (« en grimace »).\n\n**Pas à pas :** $f''(x) = 6(x - 2)$.\n\n| $x$ | $-\\infty$ | | $2$ | | $+\\infty$ |\n|---|---|---|---|---|---|\n| $f''(x)$ | | $-$ | $0$ | $+$ | |\n| $f$ | | concave | | convexe | |\n\n**Les autres réponses :**\n\n- « Convexe puis concave » : inverse les signes ; pour $x = 0$, $f''(0) = -12 < 0$, donc concave à gauche.\n- « Concave sur $[0, 4]$ » : $0$ et $4$ sont les zéros de $f'$ (extremums), pas de $f''$.\n- « Convexe sur $\\mathbb{R}$ » : $f''$ change de signe.\n\n**À retenir :** convexité = signe de $f''$ (pas de $f'$)."
+      },
+      {
+        "intitule": "c) Point d'inflexion, au format `(x, y)`",
+        "type": "vecteur",
+        "reponse": [
+          2,
+          -11
+        ],
+        "refuses": [
+          "(2, 11)",
+          "(2, -3)",
+          "(0, 5)",
+          "(4, -27)"
+        ],
+        "explication": "**Règle :** un point d'inflexion est un point où $f''$ s'annule **en changeant de signe** (la courbe passe de concave à convexe). Ses coordonnées sont $(a, f(a))$.\n\n**Pas à pas :**\n\n1. $f''(x) = 0 \\iff x = 2$, et $f''$ change de signe en $2$.\n2. $f(2) = 2^3 - 6 \\times 2^2 + 5 = 8 - 24 + 5 = -11$.\n3. Point d'inflexion : $(2, -11)$.\n\n**Erreurs fréquentes :** donner $f''(2) = 0$ ou $f'(2) = -12$ comme ordonnée ; prendre les zéros de $f'$ ($0$ ou $4$), qui sont des extremums ; faire $8 - 24 + 5 = -21$ (erreur de calcul, refais-le).\n\n**À retenir :** inflexion : $x$ = zéro de $f''$ avec changement de signe, $y$ = $f(x)$ (la fonction de départ)."
+      }
+    ],
+    "indices": [
+      "Dérive deux fois.",
+      "Étudie le signe de $f''(x) = 6x - 12$.",
+      "L'ordonnée du point d'inflexion se calcule avec $f$, pas avec $f''$."
+    ],
+    "correction": "**a)** $f'(x) = 3x^2 - 12x$, $f''(x) = 6x - 12 = 6(x - 2)$.\n\n**b)** $f''(x) \\leq 0$ sur $]-\\infty, 2]$ : $f$ est concave ; $f''(x) \\geq 0$ sur $[2, +\\infty[$ : $f$ est convexe.\n\n**c)** $f''$ s'annule en changeant de signe en $x = 2$ ; $f(2) = 8 - 24 + 5 = -11$. Point d'inflexion $(2, -11)$.\n\n> [!tip] À retenir\n> Convexe $\\iff f'' \\geq 0$, concave $\\iff f'' \\leq 0$ ; inflexion = changement de signe de $f''$."
+  },
+  {
+    "id": "ex12-espaces-vectoriels",
+    "titre": "Exercice 12 – Espaces vectoriels",
+    "difficulte": 2,
+    "enonce": "Dans $\\mathbb{R}^3$, on pose $u = (1, 0, 2)$, $v = (0, 1, 1)$ et $w = (2, 3, 7)$.\n\na) La famille $(u, v, w)$ est-elle libre ? Si elle est liée, donner une relation de dépendance.\n\nb) Soit $F = \\{(x, y, z) \\in \\mathbb{R}^3 \\mid x - 2y + z = 0\\}$. Déterminer une base de $F$ et sa dimension.\n\nc) Questions de cours : vrai ou faux ?\n\n- (i) Dans $\\mathbb{R}^3$, une famille de $4$ vecteurs est toujours liée.\n- (ii) Une famille de $2$ vecteurs peut engendrer $\\mathbb{R}^3$.\n- (iii) Une famille de $3$ vecteurs libres de $\\mathbb{R}^3$ est une base de $\\mathbb{R}^3$.",
+    "questions": [
+      {
+        "intitule": "a) Rédige la résolution de $au + bv + cw = 0$ et conclus.",
+        "type": "auto",
+        "reponse": "$au + bv + cw = (a + 2c, \\; b + 3c, \\; 2a + b + 7c) = (0, 0, 0)$ donne le système\n\n$$\\begin{cases} a + 2c = 0 \\\\ b + 3c = 0 \\\\ 2a + b + 7c = 0 \\end{cases}$$\n\nLes deux premières lignes donnent $a = -2c$ et $b = -3c$. Dans la 3e : $2(-2c) + (-3c) + 7c = -4c - 3c + 7c = 0$, toujours vrai.\n\nIl y a donc des solutions non nulles (par exemple $c = -1$, $a = 2$, $b = 3$) : la famille est **liée**, et $2u + 3v - w = 0$, c'est-à-dire $w = 2u + 3v$.",
+        "explication": "**Règle :** $(u, v, w)$ est **libre** si la seule solution de $au + bv + cw = 0$ est $a = b = c = 0$ ; sinon elle est **liée**.\n\n**Compare ta rédaction :**\n\n1. On écrit la combinaison coordonnée par coordonnée : $(a + 2c, b + 3c, 2a + b + 7c)$.\n2. On résout : $a = -2c$, $b = -3c$.\n3. La 3e équation devient $0 = 0$ : elle n'impose rien, $c$ est **libre**.\n4. Avec $c = -1$ : $a = 2$, $b = 3$, donc $2u + 3v - w = 0$.\n\nVérification : $2u + 3v = (2, 0, 4) + (0, 3, 3) = (2, 3, 7) = w$ ✓.\n\n**Erreurs fréquentes :** conclure « libre » parce que $a = b = c = 0$ est **une** solution (c'est toujours une solution ; la question est de savoir si c'est la **seule**) ; oublier de donner la relation.\n\n**À retenir :** une équation qui devient $0 = 0$ laisse une inconnue libre → solutions non nulles → famille liée."
+      },
+      {
+        "intitule": "a) La famille $(u, v, w)$ est :",
+        "type": "choix",
+        "choix": [
+          "liée, car $w = 2u + 3v$",
+          "libre, car aucun vecteur n'est nul",
+          "libre, car aucun vecteur n'est proportionnel à un autre",
+          "liée, car elle contient $3$ vecteurs"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une famille est liée si un de ses vecteurs s'écrit comme combinaison des autres.\n\n**Pas à pas :** on a trouvé $2u + 3v = (2, 3, 7) = w$ : $w$ est une combinaison de $u$ et $v$, la famille est liée.\n\n**Les autres réponses :**\n\n- « libre, car aucun vecteur n'est nul » : être non nul ne suffit pas.\n- « libre, car pas de vecteurs proportionnels » : ça suffit pour **deux** vecteurs, pas pour trois ($w$ dépend de $u$ **et** $v$ ensemble).\n- « liée, car $3$ vecteurs » : dans $\\mathbb{R}^3$, $3$ vecteurs peuvent être libres (ex. la base canonique) ; c'est à partir de $4$ que c'est automatique.\n\n**À retenir :** pour 3 vecteurs ou plus, « pas proportionnels deux à deux » ne prouve pas la liberté : il faut résoudre le système."
+      },
+      {
+        "intitule": "a) Les coefficients $(a, b)$ tels que $w = au + bv$, au format `(a, b)`",
+        "type": "vecteur",
+        "reponse": [
+          2,
+          3
+        ],
+        "refuses": [
+          "(3, 2)",
+          "(-2, -3)",
+          "(1, 1)"
+        ],
+        "explication": "**Règle :** on cherche $a$ et $b$ tels que $au + bv = w$, coordonnée par coordonnée.\n\n**Pas à pas :** $au + bv = (a, b, 2a + b)$. On veut $(2, 3, 7)$ : $a = 2$, $b = 3$, et on contrôle la 3e coordonnée : $2 \\times 2 + 3 = 7$ ✓.\n\n**Erreurs fréquentes :** inverser $a$ et $b$ ; donner $(-2, -3)$, les coefficients de $au + bv + cw = 0$ avec $c = 1$ (c'est $-w$, pas $w$).\n\n**À retenir :** contrôle toujours la coordonnée qui n'a pas servi à trouver les coefficients."
+      },
+      {
+        "intitule": "b) Une base de $F$ est :",
+        "type": "choix",
+        "choix": [
+          "$\\big((1, 0, -1), (0, 1, 2)\\big)$",
+          "$\\big((1, -2, 1)\\big)$",
+          "$\\big((1, 0, 1), (0, 1, 2)\\big)$",
+          "$\\big((1, 0, -1), (0, 1, 2), (1, 1, 1)\\big)$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** on exprime une inconnue avec les autres grâce à l'équation, puis on écrit $(x, y, z)$ comme combinaison de vecteurs **fixes** : ces vecteurs forment une famille génératrice, et on vérifie qu'elle est libre.\n\n**Pas à pas :**\n\n1. $x - 2y + z = 0 \\iff z = 2y - x$.\n2. $(x, y, z) = (x, y, 2y - x) = x(1, 0, -1) + y(0, 1, 2)$.\n3. $F$ est engendré par $(1, 0, -1)$ et $(0, 1, 2)$, qui ne sont pas proportionnels (le 1er a un $0$ en 2e coordonnée, pas le 2e) : ils sont libres.\n4. Vérification : $1 - 0 + (-1) = 0$ ✓ et $0 - 2 + 2 = 0$ ✓.\n\n**Les autres réponses :**\n\n- « $(1, -2, 1)$ » : ce sont les coefficients de l'équation ; ce vecteur n'est même pas dans $F$ ($1 + 4 + 1 = 6 \\neq 0$).\n- « $(1, 0, 1), (0, 1, 2)$ » : $(1, 0, 1)$ n'est pas dans $F$ ($1 - 0 + 1 = 2 \\neq 0$).\n- « 3 vecteurs » : $(1, 1, 1)$ est bien dans $F$ ($1 - 2 + 1 = 0$), mais $F$ est un plan (dimension $2$) : trois vecteurs de $F$ sont forcément liés, ce n'est pas une base.\n\n**À retenir :** une équation dans $\\mathbb{R}^3$ → on isole une inconnue → 2 paramètres → 2 vecteurs de base ; vérifie qu'ils satisfont l'équation."
+      },
+      {
+        "intitule": "b) $\\dim F$",
+        "type": "nombre",
+        "reponse": 2,
+        "refuses": [
+          "1",
+          "3"
+        ],
+        "explication": "**Règle :** la dimension est le **nombre de vecteurs** d'une base.\n\n**Pas à pas :** la base trouvée a 2 vecteurs, donc $\\dim F = 2$. Autre façon : $3$ inconnues $- 1$ équation $= 2$ paramètres libres ($x$ et $y$).\n\n**Erreurs fréquentes :** répondre $1$ (on compte l'équation) ou $3$ (on compte les coordonnées).\n\n**À retenir :** dans $\\mathbb{R}^3$, un sous-espace défini par une équation non nulle est un plan : dimension $2$."
+      },
+      {
+        "intitule": "c) (i) Dans $\\mathbb{R}^3$, une famille de $4$ vecteurs est toujours liée.",
+        "type": "choix",
+        "choix": [
+          "Vrai",
+          "Faux"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** dans un espace de dimension $n$, une famille libre a **au plus** $n$ vecteurs.\n\n**Pas à pas :** $\\dim \\mathbb{R}^3 = 3$ ; $4 > 3$, donc $4$ vecteurs de $\\mathbb{R}^3$ sont forcément liés. **Vrai**.\n\n**Piège :** « Faux » reviendrait à croire qu'on peut avoir 4 directions indépendantes dans l'espace à 3 dimensions.\n\n**À retenir :** plus de $n$ vecteurs dans un espace de dimension $n$ → liée."
+      },
+      {
+        "intitule": "c) (ii) Une famille de $2$ vecteurs peut engendrer $\\mathbb{R}^3$.",
+        "type": "choix",
+        "choix": [
+          "Vrai",
+          "Faux"
+        ],
+        "reponse": 1,
+        "explication": "**Règle :** dans un espace de dimension $n$, une famille génératrice a **au moins** $n$ vecteurs.\n\n**Pas à pas :** $2 < 3$ : deux vecteurs engendrent au mieux un plan, jamais tout $\\mathbb{R}^3$. **Faux**.\n\n**Piège :** « Vrai » confondrait « générer un plan de $\\mathbb{R}^3$ » et « générer $\\mathbb{R}^3$ ».\n\n**À retenir :** moins de $n$ vecteurs dans un espace de dimension $n$ → jamais génératrice."
+      },
+      {
+        "intitule": "c) (iii) Une famille de $3$ vecteurs libres de $\\mathbb{R}^3$ est une base de $\\mathbb{R}^3$.",
+        "type": "choix",
+        "choix": [
+          "Vrai",
+          "Faux"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** dans un espace de dimension $n$, une famille de **exactement $n$** vecteurs est une base dès qu'elle est libre (ou dès qu'elle est génératrice : l'un entraîne l'autre).\n\n**Pas à pas :** $3$ vecteurs libres dans $\\mathbb{R}^3$ (dimension $3$) : c'est une base. **Vrai**.\n\n**Piège :** « Faux » oublierait que, avec le bon nombre de vecteurs, « libre » suffit pour avoir une base.\n\n**À retenir :** $n$ vecteurs en dimension $n$ : libre $\\iff$ génératrice $\\iff$ base."
+      }
+    ],
+    "indices": [
+      "Pour a), écris $au + bv + cw = (0, 0, 0)$ coordonnée par coordonnée et résous.",
+      "Pour b), isole $z$ : $z = 2y - x$, puis sépare ce qui dépend de $x$ et ce qui dépend de $y$.",
+      "Pour c), compare le nombre de vecteurs à la dimension $3$."
+    ],
+    "correction": "**a)** $au + bv + cw = 0 \\iff a + 2c = 0$, $b + 3c = 0$, $2a + b + 7c = 0$. On obtient $a = -2c$, $b = -3c$ et la 3e équation est toujours vraie : la famille est **liée**. Relation : $2u + 3v - w = 0$, soit $w = 2u + 3v$.\n\n**b)** $z = 2y - x$, donc $(x, y, z) = x(1, 0, -1) + y(0, 1, 2)$. Ces deux vecteurs sont non proportionnels : base $\\big((1, 0, -1), (0, 1, 2)\\big)$, $\\dim F = 2$.\n\n**c)** (i) Vrai : $4 > 3$. (ii) Faux : $2 < 3$. (iii) Vrai : $3$ vecteurs libres en dimension $3$ forment une base.\n\n> [!tip] À retenir\n> Libre = seule la solution nulle. Base d'un sous-espace : isoler une inconnue et factoriser par les paramètres. En dimension $n$ : plus de $n$ vecteurs → liée, moins de $n$ → pas génératrice, exactement $n$ libres → base."
+  },
+  {
+    "id": "ex13-suite-arithmetico-geometrique",
+    "titre": "Exercice 13 – Suite arithmético-géométrique",
+    "difficulte": 2,
+    "enonce": "Soit $(u_n)$ la suite définie par $u_0 = 1$ et, pour tout $n \\in \\mathbb{N}$, $u_{n+1} = \\dfrac13 u_n + 4$.\n\na) Calculer $u_1$.\n\nb) Déterminer le réel $\\ell$ tel que $\\ell = \\dfrac13 \\ell + 4$ (point fixe).\n\nc) On pose $v_n = u_n - \\ell$. Montrer que $(v_n)$ est géométrique ; préciser sa raison et son premier terme $v_0$.\n\nd) En déduire $u_n$ en fonction de $n$.\n\ne) Déterminer $\\displaystyle\\lim_{n \\to +\\infty} u_n$.",
+    "questions": [
+      {
+        "intitule": "a) $u_1$",
+        "type": "nombre",
+        "reponse": "13/3",
+        "refuses": [
+          "5",
+          "4",
+          "1/3"
+        ],
+        "explication": "**Règle :** on remplace $n$ par $0$ dans la relation : $u_1 = \\frac13 u_0 + 4$.\n\n**Pas à pas :** $u_1 = \\frac13 \\times 1 + 4 = \\frac13 + \\frac{12}{3} = \\frac{13}{3} \\approx 4{,}33$.\n\n**Erreurs fréquentes :** $\\frac13 + 4 = 5$ (on additionne mal une fraction et un entier) ; oublier le $+4$.\n\n**À retenir :** pour ajouter un entier à une fraction, écris-le avec le même dénominateur ($4 = \\frac{12}{3}$)."
+      },
+      {
+        "intitule": "b) Valeur de $\\ell$",
+        "type": "nombre",
+        "reponse": 6,
+        "refuses": [
+          "3",
+          "12",
+          "-6"
+        ],
+        "explication": "**Règle :** le point fixe est la solution de $\\ell = a\\ell + b$ ; c'est la seule limite possible de la suite.\n\n**Pas à pas :**\n\n1. $\\ell = \\frac13 \\ell + 4$.\n2. $\\ell - \\frac13 \\ell = 4$, soit $\\frac23 \\ell = 4$.\n3. $\\ell = 4 \\times \\frac32 = 6$.\n\nVérification : $\\frac13 \\times 6 + 4 = 2 + 4 = 6$ ✓.\n\n**Erreurs fréquentes :** $\\frac23 \\ell = 4 \\Rightarrow \\ell = \\frac83$ (on multiplie par $\\frac23$ au lieu de diviser) ; oublier le $\\ell$ de droite ($\\ell = 4$… ou $12$).\n\n**À retenir :** $\\ell = \\dfrac{b}{1 - a}$ ; ici $\\dfrac{4}{1 - 1/3} = \\dfrac{4}{2/3} = 6$."
+      },
+      {
+        "intitule": "c) Rédige la preuve que $(v_n)$ est géométrique.",
+        "type": "auto",
+        "reponse": "Pour tout $n$ : $v_{n+1} = u_{n+1} - 6 = \\frac13 u_n + 4 - 6 = \\frac13 u_n - 2 = \\frac13 (u_n - 6) = \\frac13 v_n$.\n\nDonc $(v_n)$ est géométrique de raison $q = \\frac13$, de premier terme $v_0 = u_0 - 6 = 1 - 6 = -5$.",
+        "explication": "**Règle :** $(v_n)$ est géométrique de raison $q$ si $v_{n+1} = q\\,v_n$ pour tout $n$. On part de $v_{n+1}$, on remplace $u_{n+1}$ par sa formule, et on fait **réapparaître** $v_n = u_n - 6$.\n\n**Compare :**\n\n1. $v_{n+1} = u_{n+1} - 6$ (définition).\n2. $= \\frac13 u_n + 4 - 6 = \\frac13 u_n - 2$ (relation de récurrence).\n3. $-2 = \\frac13 \\times (-6)$, donc $\\frac13 u_n - 2 = \\frac13(u_n - 6) = \\frac13 v_n$.\n\n**Erreurs fréquentes :** écrire $v_{n+1} = \\frac13 v_n + 4$ (on oublie de retirer $6$) ; vérifier seulement sur $v_0$ et $v_1$.\n\n**À retenir :** le point fixe sert exactement à faire disparaître la constante : $v_{n+1} = a\\,v_n$."
+      },
+      {
+        "intitule": "c) Raison $q$ de $(v_n)$",
+        "type": "nombre",
+        "reponse": "1/3",
+        "refuses": [
+          "3",
+          "4",
+          "-1/3"
+        ],
+        "explication": "**Règle :** dans $v_{n+1} = q\\,v_n$, $q$ est le coefficient devant $v_n$.\n\n**Pas à pas :** on a montré $v_{n+1} = \\frac13 v_n$, donc $q = \\frac13$ (c'est le coefficient $a$ de $u_{n+1} = a u_n + b$).\n\n**Erreurs fréquentes :** donner $4$ (le terme constant $b$) ou $3$.\n\n**À retenir :** pour $u_{n+1} = a u_n + b$, la suite $u_n - \\ell$ a toujours pour raison $a$."
+      },
+      {
+        "intitule": "c) Premier terme $v_0$",
+        "type": "nombre",
+        "reponse": -5,
+        "refuses": [
+          "5",
+          "1",
+          "-6"
+        ],
+        "explication": "**Règle :** $v_0 = u_0 - \\ell$.\n\n**Pas à pas :** $v_0 = 1 - 6 = -5$.\n\n**Erreurs fréquentes :** $6 - 1 = 5$ (soustraction à l'envers) ; donner $u_0 = 1$.\n\n**À retenir :** $v_n = u_n - \\ell$, dans cet ordre."
+      },
+      {
+        "intitule": "d) $u_n$ en fonction de $n$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "6-5*(1/3)^n",
+        "acceptes": [
+          "6-5/3^n",
+          "6-5*3^(-n)",
+          "-5(1/3)^n+6"
+        ],
+        "refuses": [
+          "6+5(1/3)^n",
+          "6-5(1/3)^(n+1)",
+          "-5(1/3)^n",
+          "1+5(1/3)^n",
+          "6-5*3^n"
+        ],
+        "explication": "**Règle :** une suite géométrique vérifie $v_n = v_0 \\times q^n$ ; puis $u_n = v_n + \\ell$.\n\n**Pas à pas :**\n\n1. $v_n = -5 \\times \\left(\\frac13\\right)^n$.\n2. $u_n = v_n + 6 = 6 - 5\\left(\\frac13\\right)^n$.\n\nVérification : $n = 0$ : $6 - 5 = 1 = u_0$ ✓ ; $n = 1$ : $6 - \\frac53 = \\frac{13}{3} = u_1$ ✓.\n\n**Erreurs fréquentes :** oublier de rajouter $6$ ; mettre $+5$ au lieu de $-5$ ; mettre l'exposant $n + 1$.\n\n**À retenir :** $u_n = \\ell + (u_0 - \\ell)\\,a^n$ ; vérifie avec $n = 0$ et $n = 1$."
+      },
+      {
+        "intitule": "e) $\\lim_{n \\to +\\infty} u_n$",
+        "type": "nombre",
+        "reponse": 6,
+        "refuses": [
+          "0",
+          "1",
+          "-5"
+        ],
+        "explication": "**Règle :** si $-1 < q < 1$, alors $q^n \\to 0$.\n\n**Pas à pas :** $0 < \\frac13 < 1$, donc $\\left(\\frac13\\right)^n \\to 0$ et $u_n = 6 - 5\\left(\\frac13\\right)^n \\to 6 - 0 = 6$.\n\n**Erreurs fréquentes :** répondre $0$ (c'est la limite de $v_n$, pas de $u_n$).\n\n**À retenir :** une suite arithmético-géométrique avec $|a| < 1$ converge vers son point fixe $\\ell$."
+      }
+    ],
+    "indices": [
+      "Le point fixe vérifie $\\ell = \\frac13 \\ell + 4$.",
+      "Calcule $v_{n+1} = u_{n+1} - \\ell$ et fais apparaître $u_n - \\ell$.",
+      "$v_n = v_0 \\, q^n$, puis $u_n = v_n + \\ell$."
+    ],
+    "correction": "**a)** $u_1 = \\frac13 + 4 = \\frac{13}{3}$.\n\n**b)** $\\ell = \\frac13 \\ell + 4 \\iff \\frac23 \\ell = 4 \\iff \\ell = 6$.\n\n**c)** $v_{n+1} = u_{n+1} - 6 = \\frac13 u_n - 2 = \\frac13(u_n - 6) = \\frac13 v_n$ : $(v_n)$ est géométrique de raison $\\frac13$, $v_0 = 1 - 6 = -5$.\n\n**d)** $v_n = -5\\left(\\frac13\\right)^n$, donc $u_n = 6 - 5\\left(\\frac13\\right)^n$.\n\n**e)** $\\left(\\frac13\\right)^n \\to 0$ car $0 < \\frac13 < 1$, donc $\\lim u_n = 6$.\n\n> [!tip] À retenir\n> $u_{n+1} = a u_n + b$ : point fixe $\\ell = \\frac{b}{1-a}$, $v_n = u_n - \\ell$ géométrique de raison $a$, $u_n = \\ell + (u_0 - \\ell)a^n$."
+  },
+  {
+    "id": "ex14-series",
+    "titre": "Exercice 14 – Séries",
+    "difficulte": 3,
+    "enonce": "a) Calculer $\\displaystyle\\sum_{n=0}^{+\\infty} \\frac{2}{5^n}$.\n\nb) Calculer $\\displaystyle\\sum_{n=1}^{+\\infty} \\left(\\frac23\\right)^n$.\n\nc) Donner la nature des séries suivantes :\n\n- (i) $\\displaystyle\\sum_{n \\geq 1} \\frac{1}{n^{4/3}}$\n- (ii) $\\displaystyle\\sum_{n \\geq 1} \\frac{1}{\\sqrt[3]{n}}$\n- (iii) $\\displaystyle\\sum_{n \\geq 1} \\frac{n}{n^4 + 2}$\n- (iv) $\\displaystyle\\sum_{n \\geq 1} \\frac{3n + 2}{n + 5}$\n- (v) $\\displaystyle\\sum_{n \\geq 1} \\frac{n^2}{n^2 + 1}$\n\nd) Avec le critère de d'Alembert, étudier la nature des séries de termes généraux :\n\n- (i) $u_n = \\dfrac{n}{4^n}$\n- (ii) $u_n = \\dfrac{3^n}{n!}$\n- (iii) $u_n = \\dfrac{n!}{2^n}$",
+    "questions": [
+      {
+        "intitule": "a) $\\sum_{n=0}^{+\\infty} \\frac{2}{5^n}$",
+        "type": "nombre",
+        "reponse": "5/2",
+        "acceptes": [
+          "2.5",
+          "2/(1-1/5)"
+        ],
+        "refuses": [
+          "5/4",
+          "2",
+          "1/2",
+          "-1/2"
+        ],
+        "explication": "**Règle :** série géométrique, pour $|q| < 1$ : $\\displaystyle\\sum_{n=0}^{+\\infty} q^n = \\frac{1}{1 - q}$ ; plus généralement « premier terme sur $(1 - q)$ ».\n\n**Pas à pas :**\n\n1. $\\frac{2}{5^n} = 2 \\times \\left(\\frac15\\right)^n$ : $q = \\frac15$, $|q| < 1$, la série converge.\n2. $\\sum = 2 \\times \\dfrac{1}{1 - \\frac15} = 2 \\times \\dfrac{1}{\\frac45} = 2 \\times \\dfrac54 = \\dfrac52$.\n\n**Erreurs fréquentes :** oublier le facteur $2$ ($\\frac54$) ; utiliser $q = 5$ (la série diverge alors, la formule ne s'applique pas).\n\n**À retenir :** somme géométrique infinie = $\\dfrac{\\text{premier terme}}{1 - q}$, seulement si $|q| < 1$."
+      },
+      {
+        "intitule": "b) $\\sum_{n=1}^{+\\infty} \\left(\\frac23\\right)^n$",
+        "type": "nombre",
+        "reponse": 2,
+        "refuses": [
+          "3",
+          "2/3",
+          "1"
+        ],
+        "explication": "**Règle :** $\\displaystyle\\sum_{n \\geq n_0} q^n = \\frac{q^{n_0}}{1 - q}$ (premier terme sur $1 - q$).\n\n**Pas à pas :**\n\n1. $q = \\frac23$, $|q| < 1$ : convergente.\n2. La somme **commence à $n = 1$** : premier terme $\\frac23$.\n3. $\\sum = \\dfrac{\\frac23}{1 - \\frac23} = \\dfrac{\\frac23}{\\frac13} = 2$.\n\nAutre façon : $\\sum_{n \\geq 0} = \\frac{1}{1 - 2/3} = 3$, on enlève le terme $n = 0$ qui vaut $1$ : $3 - 1 = 2$ ✓.\n\n**Erreurs fréquentes :** répondre $3$ (on a pris la formule qui commence à $n = 0$).\n\n**À retenir :** regarde **où commence** la somme : le numérateur est le premier terme."
+      },
+      {
+        "intitule": "c) (i) Nature de $\\sum \\frac{1}{n^{4/3}}$",
+        "type": "choix",
+        "choix": [
+          "Converge",
+          "Diverge, bien que son terme général tende vers $0$",
+          "Diverge grossièrement : son terme général ne tend pas vers $0$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle (Riemann) :** $\\sum \\dfrac{1}{n^\\alpha}$ converge si et seulement si $\\alpha > 1$.\n\n**Pas à pas :** $\\alpha = \\frac43 \\approx 1{,}33 > 1$ : la série **converge**.\n\n**Les autres réponses :** « diverge bien que le terme tende vers $0$ » est le cas $\\alpha \\leq 1$ ; « diverge grossièrement » est faux, $\\frac{1}{n^{4/3}} \\to 0$.\n\n**À retenir :** Riemann : exposant $> 1$ → converge ; $\\leq 1$ → diverge."
+      },
+      {
+        "intitule": "c) (ii) Nature de $\\sum \\frac{1}{\\sqrt[3]{n}}$",
+        "type": "choix",
+        "choix": [
+          "Converge",
+          "Diverge, bien que son terme général tende vers $0$",
+          "Diverge grossièrement : son terme général ne tend pas vers $0$"
+        ],
+        "reponse": 1,
+        "explication": "**Règle (Riemann) :** $\\sum \\frac{1}{n^\\alpha}$ converge $\\iff \\alpha > 1$. Une racine est une puissance : $\\sqrt[3]{n} = n^{1/3}$.\n\n**Pas à pas :** $\\frac{1}{\\sqrt[3]{n}} = \\frac{1}{n^{1/3}}$, $\\alpha = \\frac13 \\leq 1$ : la série **diverge**, alors que son terme tend bien vers $0$.\n\n**Les autres réponses :** « converge » : un terme qui tend vers $0$ ne suffit **pas** ; « diverge grossièrement » : faux, $\\frac{1}{\\sqrt[3]{n}} \\to 0$, la divergence n'est pas grossière.\n\n**À retenir :** terme $\\to 0$ est nécessaire mais **pas suffisant** ; transforme les racines en puissances."
+      },
+      {
+        "intitule": "c) (iii) Nature de $\\sum \\frac{n}{n^4 + 2}$",
+        "type": "choix",
+        "choix": [
+          "Converge",
+          "Diverge, bien que son terme général tende vers $0$",
+          "Diverge grossièrement : son terme général ne tend pas vers $0$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle (équivalents) :** pour des séries à termes positifs, si $u_n \\sim v_n$, elles ont la même nature. Pour une fraction, on garde le terme de plus haut degré en haut et en bas.\n\n**Pas à pas :** $\\frac{n}{n^4 + 2} \\sim \\frac{n}{n^4} = \\frac{1}{n^3}$, Riemann avec $\\alpha = 3 > 1$ : **converge**.\n\n**Les autres réponses :** « diverge » : on se serait arrêté au $n$ du numérateur ; « diverge grossièrement » : le terme tend vers $0$.\n\n**À retenir :** fraction rationnelle → équivalent $\\frac{1}{n^{\\text{deg bas} - \\text{deg haut}}}$, puis Riemann."
+      },
+      {
+        "intitule": "c) (iv) Nature de $\\sum \\frac{3n + 2}{n + 5}$",
+        "type": "choix",
+        "choix": [
+          "Converge",
+          "Diverge, bien que son terme général tende vers $0$",
+          "Diverge grossièrement : son terme général ne tend pas vers $0$"
+        ],
+        "reponse": 2,
+        "explication": "**Règle (divergence grossière) :** si $u_n$ ne tend pas vers $0$, la série diverge.\n\n**Pas à pas :** $\\frac{3n + 2}{n + 5} \\sim \\frac{3n}{n} = 3$ : le terme tend vers $3 \\neq 0$. La série **diverge grossièrement** (on ajoute sans fin des nombres proches de $3$).\n\n**Les autres réponses :** « converge » : impossible si le terme ne tend pas vers $0$ ; « diverge bien que le terme tende vers $0$ » : ici il tend vers $3$.\n\n**À retenir :** premier réflexe : la limite du terme général. Si elle n'est pas $0$, c'est fini : divergence grossière."
+      },
+      {
+        "intitule": "c) (v) Nature de $\\sum \\frac{n^2}{n^2 + 1}$",
+        "type": "choix",
+        "choix": [
+          "Converge",
+          "Diverge, bien que son terme général tende vers $0$",
+          "Diverge grossièrement : son terme général ne tend pas vers $0$"
+        ],
+        "reponse": 2,
+        "explication": "**Règle :** si $u_n \\not\\to 0$, la série diverge grossièrement.\n\n**Pas à pas :** $\\frac{n^2}{n^2 + 1} \\to 1$ (même degré en haut et en bas : rapport des coefficients dominants $\\frac11$). $1 \\neq 0$ : **divergence grossière**.\n\n**Les autres réponses :** « converge » : un terme qui tend vers $1$ fait exploser la somme ; « diverge bien que le terme tende vers $0$ » : il ne tend pas vers $0$.\n\n**À retenir :** même degré en haut et en bas → limite non nulle → divergence grossière."
+      },
+      {
+        "intitule": "d) (i) Limite de $\\frac{u_{n+1}}{u_n}$ pour $u_n = \\frac{n}{4^n}$",
+        "type": "nombre",
+        "reponse": "1/4",
+        "acceptes": [
+          "0.25"
+        ],
+        "refuses": [
+          "4",
+          "1",
+          "0"
+        ],
+        "explication": "**Règle (d'Alembert) :** pour $u_n > 0$, si $\\dfrac{u_{n+1}}{u_n} \\to L$ : $L < 1$ → converge, $L > 1$ → diverge, $L = 1$ → on ne peut pas conclure.\n\n**Pas à pas :**\n\n$$\\frac{u_{n+1}}{u_n} = \\frac{n+1}{4^{n+1}} \\times \\frac{4^n}{n} = \\frac{n+1}{n} \\times \\frac{4^n}{4^{n+1}} = \\frac{n+1}{4n}$$\n\nQuand $n \\to +\\infty$, $\\frac{n+1}{n} \\to 1$, donc le rapport tend vers $\\frac14$.\n\n**Erreurs fréquentes :** écrire $\\frac{4^{n+1}}{4^n} = 4$ (fraction à l'envers) ; oublier le facteur $\\frac{n+1}{n}$.\n\n**À retenir :** diviser par une fraction = multiplier par l'inverse ; $\\frac{a^n}{a^{n+1}} = \\frac1a$."
+      },
+      {
+        "intitule": "d) (i) Nature de $\\sum \\frac{n}{4^n}$",
+        "type": "choix",
+        "choix": [
+          "Converge (limite du rapport $< 1$)",
+          "Diverge (limite du rapport $> 1$)",
+          "On ne peut pas conclure (limite du rapport $= 1$)"
+        ],
+        "reponse": 0,
+        "explication": "**Règle (d'Alembert) :** $L < 1$ → convergence.\n\n**Pas à pas :** $L = \\frac14 < 1$ : la série **converge**.\n\n**Les autres réponses :** « diverge » demanderait $L > 1$ ; « on ne peut pas conclure » seulement si $L = 1$.\n\n**À retenir :** puissance de $n$ divisée par une exponentielle $a^n$ ($a > 1$) → $L = \\frac1a < 1$ → converge."
+      },
+      {
+        "intitule": "d) (ii) Nature de $\\sum \\frac{3^n}{n!}$",
+        "type": "choix",
+        "choix": [
+          "Converge (limite du rapport $< 1$)",
+          "Diverge (limite du rapport $> 1$)",
+          "On ne peut pas conclure (limite du rapport $= 1$)"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** $(n+1)! = (n+1) \\times n!$, donc $\\dfrac{n!}{(n+1)!} = \\dfrac{1}{n+1}$.\n\n**Pas à pas :**\n\n$$\\frac{u_{n+1}}{u_n} = \\frac{3^{n+1}}{(n+1)!} \\times \\frac{n!}{3^n} = 3 \\times \\frac{1}{n+1} = \\frac{3}{n+1} \\to 0$$\n\n$L = 0 < 1$ : la série **converge**.\n\n**Les autres réponses :** « diverge » : $3^n$ grandit vite, mais $n!$ encore plus vite ; « on ne peut pas conclure » : $L = 0$, pas $1$.\n\n**À retenir :** la factorielle bat toutes les exponentielles : $\\frac{a^n}{n!}$ donne $L = 0$."
+      },
+      {
+        "intitule": "d) (iii) Nature de $\\sum \\frac{n!}{2^n}$",
+        "type": "choix",
+        "choix": [
+          "Converge (limite du rapport $< 1$)",
+          "Diverge (limite du rapport $> 1$)",
+          "On ne peut pas conclure (limite du rapport $= 1$)"
+        ],
+        "reponse": 1,
+        "explication": "**Règle (d'Alembert) :** $L > 1$ (ou $L = +\\infty$) → divergence.\n\n**Pas à pas :**\n\n$$\\frac{u_{n+1}}{u_n} = \\frac{(n+1)!}{2^{n+1}} \\times \\frac{2^n}{n!} = \\frac{n+1}{2} \\to +\\infty$$\n\n$L = +\\infty > 1$ : la série **diverge** (et même grossièrement : $\\frac{n!}{2^n} \\to +\\infty$).\n\n**Les autres réponses :** « converge » : c'est la fraction de (ii) renversée, l'effet est inverse ; « on ne peut pas conclure » : $L = +\\infty \\neq 1$.\n\n**À retenir :** $L > 1$ ou $+\\infty$ → diverge ; dans ce cas le terme ne tend même pas vers $0$."
+      }
+    ],
+    "indices": [
+      "a) et b) : séries géométriques, somme = premier terme / $(1 - q)$.",
+      "c) : regarde d'abord la limite du terme ; si elle vaut $0$, compare à $\\frac{1}{n^\\alpha}$ (Riemann, équivalents).",
+      "d) : calcule $\\frac{u_{n+1}}{u_n}$ en utilisant $(n+1)! = (n+1)\\,n!$ et $\\frac{a^{n+1}}{a^n} = a$."
+    ],
+    "correction": "**a)** $\\sum_{n \\geq 0} 2\\left(\\frac15\\right)^n = \\dfrac{2}{1 - \\frac15} = \\dfrac52$.\n\n**b)** $\\sum_{n \\geq 1} \\left(\\frac23\\right)^n = \\dfrac{\\frac23}{1 - \\frac23} = 2$.\n\n**c)**\n\n| Série | Argument | Nature |\n|---|---|---|\n| $\\sum \\frac{1}{n^{4/3}}$ | Riemann, $\\alpha = \\frac43 > 1$ | converge |\n| $\\sum \\frac{1}{\\sqrt[3]{n}}$ | Riemann, $\\alpha = \\frac13 \\leq 1$ | diverge |\n| $\\sum \\frac{n}{n^4 + 2}$ | $\\sim \\frac{1}{n^3}$, Riemann $\\alpha = 3$ | converge |\n| $\\sum \\frac{3n + 2}{n + 5}$ | terme $\\to 3 \\neq 0$ | diverge grossièrement |\n| $\\sum \\frac{n^2}{n^2 + 1}$ | terme $\\to 1 \\neq 0$ | diverge grossièrement |\n\n**d)**\n\n- (i) $\\frac{u_{n+1}}{u_n} = \\frac{n+1}{4n} \\to \\frac14 < 1$ : converge.\n- (ii) $\\frac{u_{n+1}}{u_n} = \\frac{3}{n+1} \\to 0 < 1$ : converge.\n- (iii) $\\frac{u_{n+1}}{u_n} = \\frac{n+1}{2} \\to +\\infty > 1$ : diverge.\n\n> [!tip] À retenir\n> Ordre des tests : 1) le terme tend-il vers $0$ ? 2) géométrique ou Riemann (éventuellement après équivalent) ? 3) factorielles ou exponentielles → d'Alembert."
+  },
+  {
+    "id": "ex15-polynomes-lagrange",
+    "titre": "Exercice 15 – Polynômes et interpolation de Lagrange",
+    "difficulte": 3,
+    "enonce": "**Partie 1.** Soit $P(x) = x^3 - 2x^2 - 5x + 6$.\n\na) Calculer $P(1)$. Que peut-on en déduire ?\n\nb) Effectuer la division euclidienne de $P$ par $(x - 1)$.\n\nc) Factoriser complètement $P$ et donner ses racines.\n\n**Partie 2.** On cherche le polynôme $Q$ de degré au plus $2$ qui passe par les points $(-1\\,;\\,2)$, $(0\\,;\\,1)$ et $(1\\,;\\,4)$.\n\nd) Calculer les polynômes de Lagrange $L_0$, $L_1$, $L_2$ associés aux abscisses $x_0 = -1$, $x_1 = 0$, $x_2 = 1$, puis $Q = 2L_0 + L_1 + 4L_2$ sous forme développée.",
+    "questions": [
+      {
+        "intitule": "a) $P(1)$",
+        "type": "nombre",
+        "reponse": 0,
+        "refuses": [
+          "2",
+          "-12",
+          "14"
+        ],
+        "explication": "**Règle :** si $P(a) = 0$, alors $a$ est une racine et $P$ se factorise par $(x - a)$.\n\n**Pas à pas :** $P(1) = 1 - 2 - 5 + 6 = 0$. Donc $1$ est racine de $P$, et $P(x) = (x - 1) \\times (\\text{un polynôme de degré } 2)$.\n\n**Erreurs fréquentes :** se tromper de signe en remplaçant ($1^3 = 1$, $-2 \\times 1^2 = -2$, $-5 \\times 1 = -5$).\n\n**À retenir :** teste toujours $1$, $-1$, $2$, $-2$… (diviseurs du terme constant $6$) pour trouver une racine évidente."
+      },
+      {
+        "intitule": "b) Le quotient de la division de $P$ par $(x - 1)$",
+        "type": "expression",
+        "reponse": "x^2-x-6",
+        "acceptes": [
+          "(x-3)(x+2)"
+        ],
+        "refuses": [
+          "x^2+x-6",
+          "x^2-3x-2",
+          "x^2-x+6",
+          "x^2-2x-5"
+        ],
+        "explication": "**Règle :** division euclidienne : on divise le terme de plus haut degré, on multiplie, on soustrait, et on recommence avec le reste.\n\n**Pas à pas :**\n\n1. $x^3 \\div x = x^2$ ; $x^2(x - 1) = x^3 - x^2$ ; reste : $(x^3 - 2x^2 - 5x + 6) - (x^3 - x^2) = -x^2 - 5x + 6$.\n2. $-x^2 \\div x = -x$ ; $-x(x - 1) = -x^2 + x$ ; reste : $(-x^2 - 5x + 6) - (-x^2 + x) = -6x + 6$.\n3. $-6x \\div x = -6$ ; $-6(x - 1) = -6x + 6$ ; reste : $0$.\n\nQuotient : $x^2 - x - 6$, reste $0$. Vérification : $(x - 1)(x^2 - x - 6) = x^3 - x^2 - 6x - x^2 + x + 6 = x^3 - 2x^2 - 5x + 6$ ✓.\n\n**Erreurs fréquentes :** soustraire $-x^2$ comme $+x^2$ dans l'étape 1 (on trouve $-3x^2$) ; recopier les coefficients de $P$ sans diviser.\n\n**À retenir :** à chaque étape, **soustrais toute la ligne entre parenthèses** ; le reste doit être $0$ si la racine est juste."
+      },
+      {
+        "intitule": "b) Rédige la division euclidienne posée.",
+        "type": "auto",
+        "reponse": "$$\\begin{array}{r|l} x^3 - 2x^2 - 5x + 6 & x - 1 \\\\ \\hline -(x^3 - x^2) & x^2 - x - 6 \\\\ -x^2 - 5x + 6 & \\\\ -(-x^2 + x) & \\\\ -6x + 6 & \\\\ -(-6x + 6) & \\\\ 0 & \\end{array}$$\n\nDonc $P(x) = (x - 1)(x^2 - x - 6)$, reste nul.",
+        "explication": "**Règle :** on aligne les étapes : terme dominant du reste ÷ $x$, on multiplie par $(x - 1)$, on soustrait.\n\n**Compare :** les trois quotients partiels sont $x^2$, $-x$, $-6$ ; les restes successifs $-x^2 - 5x + 6$, puis $-6x + 6$, puis $0$.\n\n**Erreurs fréquentes :** oublier les parenthèses dans la soustraction ; arrêter alors que le reste est encore de degré $\\geq 1$.\n\n**À retenir :** on s'arrête quand le reste a un degré strictement plus petit que le diviseur (ici : constante)."
+      },
+      {
+        "intitule": "c) Racines de $P$, au format `{a, b, c}`",
+        "type": "ensemble",
+        "reponse": [
+          -2,
+          1,
+          3
+        ],
+        "acceptes": [
+          "{3, 1, -2}"
+        ],
+        "refuses": [
+          "{2, 1, -3}",
+          "{1, 3}",
+          "{-2, 3}",
+          "{1, 2, 3}"
+        ],
+        "explication": "**Règle :** on factorise le quotient du second degré (racines évidentes ou discriminant).\n\n**Pas à pas :**\n\n1. $x^2 - x - 6$ : $\\Delta = 1 + 24 = 25$, $\\sqrt\\Delta = 5$, racines $\\frac{1 - 5}{2} = -2$ et $\\frac{1 + 5}{2} = 3$.\n2. Donc $x^2 - x - 6 = (x - 3)(x + 2)$ et $P(x) = (x - 1)(x - 3)(x + 2)$.\n3. Racines : $\\{-2, 1, 3\\}$.\n\nVérification : $P(3) = 27 - 18 - 15 + 6 = 0$ ✓, $P(-2) = -8 - 8 + 10 + 6 = 0$ ✓.\n\n**Erreurs fréquentes :** oublier la racine $1$ trouvée en a) ; se tromper de signe : le facteur $(x + 2)$ donne la racine $-2$, pas $2$.\n\n**À retenir :** $(x - a)$ ↔ racine $a$ ; n'oublie pas la racine qui a servi à diviser."
+      },
+      {
+        "intitule": "d) $L_0(x)$ (associé à $x_0 = -1$)",
+        "type": "expression",
+        "reponse": "x(x-1)/2",
+        "acceptes": [
+          "(x^2-x)/2"
+        ],
+        "refuses": [
+          "x(x-1)",
+          "-x(x-1)/2",
+          "x(x+1)/2"
+        ],
+        "explication": "**Règle :** $L_i(x) = \\displaystyle\\prod_{j \\neq i} \\frac{x - x_j}{x_i - x_j}$ : $L_i$ vaut $1$ en $x_i$ et $0$ aux autres abscisses.\n\n**Pas à pas :** pour $x_0 = -1$, les autres abscisses sont $0$ et $1$ :\n\n$$L_0(x) = \\frac{(x - 0)(x - 1)}{(-1 - 0)(-1 - 1)} = \\frac{x(x - 1)}{(-1)(-2)} = \\frac{x(x - 1)}{2}$$\n\nContrôle : $L_0(-1) = \\frac{(-1)(-2)}{2} = 1$ ✓, $L_0(0) = 0$ ✓, $L_0(1) = 0$ ✓.\n\n**Erreurs fréquentes :** oublier le dénominateur ; se tromper de signe : $(-1)(-2) = +2$.\n\n**À retenir :** numérateur = produit des $(x - x_j)$ pour les **autres** points ; dénominateur = le même produit évalué en $x_i$."
+      },
+      {
+        "intitule": "d) $L_1(x)$ (associé à $x_1 = 0$)",
+        "type": "expression",
+        "reponse": "1-x^2",
+        "acceptes": [
+          "-(x+1)(x-1)",
+          "(x+1)(x-1)/(-1)"
+        ],
+        "refuses": [
+          "x^2-1",
+          "(x+1)(x-1)",
+          "1+x^2"
+        ],
+        "explication": "**Règle :** même formule, avec les autres abscisses $-1$ et $1$.\n\n**Pas à pas :**\n\n$$L_1(x) = \\frac{(x + 1)(x - 1)}{(0 + 1)(0 - 1)} = \\frac{x^2 - 1}{-1} = 1 - x^2$$\n\nContrôle : $L_1(0) = 1$ ✓, $L_1(\\pm 1) = 0$ ✓.\n\n**Erreurs fréquentes :** oublier que le dénominateur vaut $-1$ (on trouve $x^2 - 1$, qui vaut $-1$ en $0$ au lieu de $1$).\n\n**À retenir :** contrôle toujours $L_i(x_i) = 1$."
+      },
+      {
+        "intitule": "d) $L_2(x)$ (associé à $x_2 = 1$)",
+        "type": "expression",
+        "reponse": "x(x+1)/2",
+        "acceptes": [
+          "(x^2+x)/2"
+        ],
+        "refuses": [
+          "x(x+1)",
+          "x(x-1)/2",
+          "-x(x+1)/2"
+        ],
+        "explication": "**Règle :** autres abscisses $-1$ et $0$.\n\n**Pas à pas :**\n\n$$L_2(x) = \\frac{(x + 1)(x - 0)}{(1 + 1)(1 - 0)} = \\frac{x(x + 1)}{2}$$\n\nContrôle : $L_2(1) = \\frac{1 \\times 2}{2} = 1$ ✓, $L_2(0) = 0$ ✓, $L_2(-1) = 0$ ✓.\n\n**Erreurs fréquentes :** oublier de diviser par $2$.\n\n**À retenir :** chaque $L_i$ a pour racines toutes les abscisses sauf $x_i$."
+      },
+      {
+        "intitule": "d) $Q(x)$ sous forme développée",
+        "type": "expression",
+        "reponse": "2x^2+x+1",
+        "acceptes": [
+          "2*x(x-1)/2+(1-x^2)+4*x(x+1)/2",
+          "1+x+2x^2"
+        ],
+        "refuses": [
+          "2x^2-x+1",
+          "x^2+x+1",
+          "2x^2+x",
+          "3x^2+x+1"
+        ],
+        "explication": "**Règle :** $Q = y_0 L_0 + y_1 L_1 + y_2 L_2$ passe par les trois points.\n\n**Pas à pas :**\n\n1. $2L_0 = x(x - 1) = x^2 - x$.\n2. $1 \\cdot L_1 = 1 - x^2$.\n3. $4L_2 = 2x(x + 1) = 2x^2 + 2x$.\n4. Somme : $(x^2 - x^2 + 2x^2) + (-x + 2x) + 1 = 2x^2 + x + 1$.\n\nVérification : $Q(-1) = 2 - 1 + 1 = 2$ ✓, $Q(0) = 1$ ✓, $Q(1) = 2 + 1 + 1 = 4$ ✓.\n\n**Erreurs fréquentes :** oublier de multiplier chaque $L_i$ par son $y_i$ ; erreur de signe dans $L_1$ (on trouve alors un autre polynôme qui ne passe pas par les points).\n\n**À retenir :** vérifie toujours le polynôme trouvé sur **les trois points** : c'est rapide et ça attrape toutes les erreurs."
+      }
+    ],
+    "indices": [
+      "a) Remplace $x$ par $1$. Si ça fait $0$, tu peux diviser par $(x - 1)$.",
+      "b) Pose la division : $x^3 \\div x = x^2$, puis multiplie et soustrais.",
+      "d) $L_i(x) = \\prod_{j \\neq i} \\frac{x - x_j}{x_i - x_j}$ ; contrôle $L_i(x_i) = 1$, puis vérifie $Q$ sur les trois points."
+    ],
+    "correction": "**a)** $P(1) = 1 - 2 - 5 + 6 = 0$ : $1$ est racine, $P$ est divisible par $(x - 1)$.\n\n**b)** $x^3 - 2x^2 - 5x + 6 = (x - 1)(x^2 - x - 6)$ (quotients partiels $x^2$, $-x$, $-6$ ; reste $0$).\n\n**c)** $x^2 - x - 6 = (x - 3)(x + 2)$, donc $P(x) = (x - 1)(x - 3)(x + 2)$, racines $-2$, $1$, $3$.\n\n**d)** $L_0(x) = \\dfrac{x(x - 1)}{2}$, $L_1(x) = 1 - x^2$, $L_2(x) = \\dfrac{x(x + 1)}{2}$.\n\n$Q = 2L_0 + L_1 + 4L_2 = (x^2 - x) + (1 - x^2) + (2x^2 + 2x) = 2x^2 + x + 1$.\n\nVérification : $Q(-1) = 2$, $Q(0) = 1$, $Q(1) = 4$ ✓.\n\n> [!tip] À retenir\n> Racine évidente → division par $(x - a)$ → second degré. Lagrange : un $L_i$ par point, $L_i(x_i) = 1$, $L_i(x_j) = 0$, puis $Q = \\sum y_i L_i$ et vérification sur les points."
+  },
+  {
+    "id": "ex16-developpements-limites",
+    "titre": "Exercice 16 – Développements limités",
+    "difficulte": 3,
+    "enonce": "a) Donner les développements limités à l'ordre $2$ en $0$ de $e^x$, $\\ln(1+x)$ et $\\dfrac{1}{1-x}$.\n\nb) En déduire, par substitution, les DL à l'ordre $2$ en $0$ de $e^{-x}$, $\\dfrac{1}{1+x}$ et $e^{2x}$.\n\nc) Donner le DL à l'ordre $2$ en $0$ de $f(x) = e^x - \\ln(1+x)$.\n\nd) Calculer $\\displaystyle\\lim_{x \\to 0} \\frac{\\ln(1+x) - x}{x^2}$.\n\ne) Donner une valeur approchée de $e^{0{,}2}$ à l'aide du DL de $e^x$ à l'ordre $2$.\n\n*Dans les réponses, écris seulement la partie polynomiale (sans le $o(x^2)$).*",
+    "questions": [
+      {
+        "intitule": "a) DL à l'ordre 2 de $e^x$",
+        "type": "expression",
+        "reponse": "1+x+x^2/2",
+        "acceptes": [
+          "1+x+0.5x^2"
+        ],
+        "refuses": [
+          "1+x+x^2",
+          "x+x^2/2",
+          "1+x",
+          "1-x+x^2/2"
+        ],
+        "explication": "**Règle :** $e^x = 1 + x + \\dfrac{x^2}{2!} + \\dots + \\dfrac{x^n}{n!} + o(x^n)$.\n\n**Pas à pas :** à l'ordre $2$ on s'arrête à $x^2$ : $e^x = 1 + x + \\frac{x^2}{2} + o(x^2)$ (car $2! = 2$).\n\n**Erreurs fréquentes :** oublier la factorielle ($x^2$ au lieu de $\\frac{x^2}{2}$) ; oublier le $1$.\n\n**À retenir :** $e^x$ : tous les coefficients $\\frac{1}{k!}$, tous positifs."
+      },
+      {
+        "intitule": "a) DL à l'ordre 2 de $\\ln(1+x)$",
+        "type": "expression",
+        "reponse": "x-x^2/2",
+        "refuses": [
+          "x+x^2/2",
+          "1+x-x^2/2",
+          "x-x^2",
+          "x"
+        ],
+        "explication": "**Règle :** $\\ln(1 + x) = x - \\dfrac{x^2}{2} + \\dfrac{x^3}{3} - \\dots + o(x^n)$ : signes alternés, **pas de factorielle**, pas de terme constant.\n\n**Pas à pas :** à l'ordre $2$ : $\\ln(1 + x) = x - \\frac{x^2}{2} + o(x^2)$.\n\n**Erreurs fréquentes :** mettre $+\\frac{x^2}{2}$ (on confond avec $e^x$) ; ajouter un $1$ ($\\ln(1) = 0$, pas $1$).\n\n**À retenir :** $\\ln(1+x)$ commence par $x$ (car $\\ln 1 = 0$) et alterne les signes."
+      },
+      {
+        "intitule": "a) DL à l'ordre 2 de $\\frac{1}{1-x}$",
+        "type": "expression",
+        "reponse": "1+x+x^2",
+        "refuses": [
+          "1-x+x^2",
+          "1+x+x^2/2",
+          "1+x"
+        ],
+        "explication": "**Règle :** $\\dfrac{1}{1 - x} = 1 + x + x^2 + \\dots + x^n + o(x^n)$ (somme géométrique).\n\n**Pas à pas :** à l'ordre $2$ : $1 + x + x^2 + o(x^2)$.\n\n**Erreurs fréquentes :** mettre des signes alternés (c'est le DL de $\\frac{1}{1+x}$) ; diviser par $2$ (confusion avec $e^x$).\n\n**À retenir :** $\\frac{1}{1-x}$ : que des $1$ comme coefficients."
+      },
+      {
+        "intitule": "b) DL à l'ordre 2 de $e^{-x}$",
+        "type": "expression",
+        "reponse": "1-x+x^2/2",
+        "refuses": [
+          "1-x-x^2/2",
+          "1+x+x^2/2",
+          "1-x+x^2"
+        ],
+        "explication": "**Règle :** on remplace $x$ par $-x$ **partout** dans le DL de $e^x$ (avec parenthèses).\n\n**Pas à pas :** $e^{-x} = 1 + (-x) + \\frac{(-x)^2}{2} = 1 - x + \\frac{x^2}{2} + o(x^2)$, car $(-x)^2 = x^2$.\n\n**Erreurs fréquentes :** écrire $-\\frac{x^2}{2}$ en oubliant que $(-x)^2 = +x^2$.\n\n**À retenir :** substitution $x \\to -x$ : seules les puissances **impaires** changent de signe."
+      },
+      {
+        "intitule": "b) DL à l'ordre 2 de $\\frac{1}{1+x}$",
+        "type": "expression",
+        "reponse": "1-x+x^2",
+        "refuses": [
+          "1+x+x^2",
+          "1-x-x^2",
+          "1-x"
+        ],
+        "explication": "**Règle :** $\\frac{1}{1 + x} = \\frac{1}{1 - (-x)}$ : on remplace $x$ par $-x$ dans le DL de $\\frac{1}{1-x}$.\n\n**Pas à pas :** $1 + (-x) + (-x)^2 = 1 - x + x^2 + o(x^2)$.\n\n**Erreurs fréquentes :** $-x^2$ (même oubli : $(-x)^2 = x^2$).\n\n**À retenir :** $\\frac{1}{1+x} = 1 - x + x^2 - x^3 + \\dots$ (signes alternés)."
+      },
+      {
+        "intitule": "b) DL à l'ordre 2 de $e^{2x}$",
+        "type": "expression",
+        "reponse": "1+2x+2x^2",
+        "refuses": [
+          "1+2x+x^2",
+          "1+2x+4x^2",
+          "1+2x+x^2/2",
+          "2+2x+2x^2"
+        ],
+        "explication": "**Règle :** on remplace $x$ par $2x$ dans le DL de $e^x$, **avec des parenthèses**.\n\n**Pas à pas :** $e^{2x} = 1 + (2x) + \\frac{(2x)^2}{2} = 1 + 2x + \\frac{4x^2}{2} = 1 + 2x + 2x^2 + o(x^2)$.\n\n**Erreurs fréquentes :** écrire $\\frac{2x^2}{2} = x^2$ (on n'a pas mis le $2$ au carré) ; oublier de diviser par $2$ ($4x^2$).\n\n**À retenir :** $(ax)^2 = a^2x^2$ : la parenthèse est obligatoire."
+      },
+      {
+        "intitule": "c) DL à l'ordre 2 de $f(x) = e^x - \\ln(1+x)$",
+        "type": "expression",
+        "reponse": "1+x^2",
+        "refuses": [
+          "1+2x",
+          "1+2x+x^2",
+          "1",
+          "1+x^2/2"
+        ],
+        "explication": "**Règle :** le DL d'une somme (ou différence) est la somme (ou différence) des DL, au même ordre.\n\n**Pas à pas :**\n\n$$f(x) = \\left(1 + x + \\frac{x^2}{2}\\right) - \\left(x - \\frac{x^2}{2}\\right) + o(x^2) = 1 + (x - x) + \\left(\\frac{x^2}{2} + \\frac{x^2}{2}\\right) = 1 + x^2 + o(x^2)$$\n\n**Erreurs fréquentes :** oublier de distribuer le $-$ sur $-\\frac{x^2}{2}$ (on trouve $1$) ; additionner au lieu de soustraire ($1 + 2x$).\n\n**À retenir :** mets le DL soustrait **entre parenthèses**, puis regroupe par puissance."
+      },
+      {
+        "intitule": "d) $\\lim_{x \\to 0} \\frac{\\ln(1+x) - x}{x^2}$",
+        "type": "nombre",
+        "reponse": "-1/2",
+        "acceptes": [
+          "-0.5"
+        ],
+        "refuses": [
+          "1/2",
+          "0",
+          "-1"
+        ],
+        "explication": "**Règle :** pour une forme $\\frac00$, on remplace le numérateur par son DL et on simplifie.\n\n**Pas à pas :**\n\n1. $\\ln(1 + x) - x = \\left(x - \\frac{x^2}{2} + o(x^2)\\right) - x = -\\frac{x^2}{2} + o(x^2)$.\n2. $\\dfrac{-\\frac{x^2}{2} + o(x^2)}{x^2} = -\\frac12 + o(1) \\to -\\frac12$.\n\n**Erreurs fréquentes :** répondre $\\frac12$ (signe du DL de $\\ln$ oublié) ; répondre $0$ (DL à l'ordre 1 seulement : $\\ln(1+x) - x \\approx 0$, il faut aller jusqu'à $x^2$).\n\n**À retenir :** pousse le DL jusqu'à l'ordre du dénominateur ($x^2$ → ordre $2$)."
+      },
+      {
+        "intitule": "e) Valeur approchée de $e^{0{,}2}$ (avec le DL d'ordre 2)",
+        "type": "nombre",
+        "reponse": 1.22,
+        "tolerance": 0.005,
+        "acceptes": [
+          "1+0.2+0.02"
+        ],
+        "refuses": [
+          "1.2",
+          "1.24",
+          "1.04"
+        ],
+        "explication": "**Règle :** près de $0$, $e^x \\approx 1 + x + \\frac{x^2}{2}$.\n\n**Pas à pas :** avec $x = 0{,}2$ : $x^2 = 0{,}04$, $\\frac{x^2}{2} = 0{,}02$. Donc $e^{0{,}2} \\approx 1 + 0{,}2 + 0{,}02 = 1{,}22$ (la vraie valeur est $1{,}2214\\dots$, l'erreur est de l'ordre de $\\frac{x^3}{6} \\approx 0{,}0013$).\n\n**Erreurs fréquentes :** s'arrêter à l'ordre 1 ($1{,}2$) ; oublier de diviser par $2$ ($1{,}24$) ; calculer $0{,}2^2 = 0{,}4$.\n\n**À retenir :** un DL donne une approximation polynomiale, d'autant meilleure que $x$ est proche de $0$."
+      }
+    ],
+    "indices": [
+      "Formulaire : $e^x = 1 + x + \\frac{x^2}{2}$, $\\ln(1+x) = x - \\frac{x^2}{2}$, $\\frac{1}{1-x} = 1 + x + x^2$.",
+      "Pour une substitution, remplace $x$ par $(-x)$ ou $(2x)$ **entre parenthèses**.",
+      "Pour d), remplace $\\ln(1+x)$ par son DL à l'ordre 2 : le $x$ s'annule."
+    ],
+    "correction": "**a)** $e^x = 1 + x + \\frac{x^2}{2} + o(x^2)$ ; $\\ln(1+x) = x - \\frac{x^2}{2} + o(x^2)$ ; $\\frac{1}{1-x} = 1 + x + x^2 + o(x^2)$.\n\n**b)** $e^{-x} = 1 - x + \\frac{x^2}{2} + o(x^2)$ ; $\\frac{1}{1+x} = 1 - x + x^2 + o(x^2)$ ; $e^{2x} = 1 + 2x + 2x^2 + o(x^2)$.\n\n**c)** $f(x) = \\left(1 + x + \\frac{x^2}{2}\\right) - \\left(x - \\frac{x^2}{2}\\right) + o(x^2) = 1 + x^2 + o(x^2)$.\n\n**d)** $\\frac{\\ln(1+x) - x}{x^2} = \\frac{-\\frac{x^2}{2} + o(x^2)}{x^2} \\to -\\frac12$.\n\n**e)** $e^{0{,}2} \\approx 1 + 0{,}2 + \\frac{0{,}04}{2} = 1{,}22$.\n\n> [!tip] À retenir\n> Connaître les 3 DL de base par cœur ; substitution avec parenthèses ; pour une limite $\\frac00$, DL jusqu'à l'ordre du dénominateur."
+  }
+]

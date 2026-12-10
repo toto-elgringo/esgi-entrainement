@@ -1,0 +1,167 @@
+[
+  {
+    "question": "Avec $A = \\{1, 3, 5, 7\\}$ et $B = \\{3, 6, 7, 9\\}$, que vaut $A \\setminus B$ ?",
+    "choix": [
+      "$\\{1, 5\\}$",
+      "$\\{6, 9\\}$",
+      "$\\{3, 7\\}$",
+      "$\\{1, 5, 6, 9\\}$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $A \\setminus B$ garde les éléments de $A$ qui ne sont pas dans $B$.\n\n**Pas à pas :** dans $A = \\{1, 3, 5, 7\\}$, on retire $3$ et $7$ (ils sont dans $B$). Il reste $\\{1, 5\\}$.\n\n**Les autres réponses :** $\\{6, 9\\}$ est $B \\setminus A$ (ordre inversé) ; $\\{3, 7\\}$ est $A \\cap B$ (ce qu'on retire) ; $\\{1, 5, 6, 9\\}$ est la différence symétrique (ce qui n'est que dans un des deux).\n\n**À retenir :** on part de l'ensemble de gauche et on barre ce qui est dans celui de droite."
+  },
+  {
+    "question": "Quelle est la négation de « Si $x > 2$, alors $x^2 > 4$ » ?",
+    "choix": [
+      "« $x > 2$ et $x^2 \\leq 4$ »",
+      "« Si $x > 2$, alors $x^2 \\leq 4$ »",
+      "« Si $x^2 \\leq 4$, alors $x \\leq 2$ »",
+      "« $x \\leq 2$ et $x^2 > 4$ »"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $\\text{non}(A \\Rightarrow B) = A \\text{ et non } B$ : une implication n'est fausse que si l'hypothèse est vraie et la conclusion fausse.\n\n**Pas à pas :** $A$ = « $x > 2$ », $\\text{non } B$ = « $x^2 \\leq 4$ » (la négation de $>$ est $\\leq$). Négation : « $x > 2$ et $x^2 \\leq 4$ ».\n\n**Les autres réponses :** « Si $x > 2$, alors $x^2 \\leq 4$ » garde une implication, ce n'est pas une négation ; « Si $x^2 \\leq 4$, alors $x \\leq 2$ » est la **contraposée** (même sens que la phrase de départ) ; « $x \\leq 2$ et $x^2 > 4$ » nie l'hypothèse au lieu de la garder.\n\n**À retenir :** négation d'une implication = « hypothèse **et** contraire de la conclusion »."
+  },
+  {
+    "question": "Laquelle de ces propositions est **vraie** ?",
+    "choix": [
+      "$\\forall x \\in \\mathbb{R}, \\exists y \\in \\mathbb{R}, \\; y < x$",
+      "$\\exists y \\in \\mathbb{R}, \\forall x \\in \\mathbb{R}, \\; y < x$",
+      "$\\exists x \\in \\mathbb{R}, \\forall y \\in \\mathbb{R}, \\; y < x$",
+      "$\\forall x \\in \\mathbb{R}, \\forall y \\in \\mathbb{R}, \\; y < x$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** avec « $\\forall x, \\exists y$ », $y$ peut dépendre de $x$ ; avec « $\\exists y, \\forall x$ », un même $y$ doit marcher pour tous les $x$.\n\n**Pas à pas :** « $\\forall x, \\exists y, y < x$ » : pour chaque $x$, on prend $y = x - 1$. **Vraie**.\n\n**Les autres réponses :**\n\n- « $\\exists y, \\forall x, y < x$ » : il faudrait un plus petit réel ; avec $x = y$ on aurait $y < y$. Fausse.\n- « $\\exists x, \\forall y, y < x$ » : il faudrait un plus grand réel ; avec $y = x$, $x < x$. Fausse.\n- « $\\forall x, \\forall y, y < x$ » : fausse avec $x = 0$, $y = 1$.\n\n**À retenir :** l'ordre des quantificateurs change le sens : $\\forall\\exists$ est plus facile à satisfaire que $\\exists\\forall$."
+  },
+  {
+    "question": "Sur $\\mathbb{Z}$, on pose $x \\, R \\, y \\iff x - y$ est un multiple de $4$. Combien y a-t-il de classes d'équivalence ?",
+    "choix": [
+      "$4$",
+      "$2$",
+      "$3$",
+      "Une infinité"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $x \\, R \\, y$ $\\iff$ $x$ et $y$ ont le même reste dans la division par $4$. Une classe par reste possible.\n\n**Pas à pas :** les restes possibles sont $0, 1, 2, 3$ : classes $\\overline{0} = \\{\\dots, -4, 0, 4, \\dots\\}$, $\\overline{1}$, $\\overline{2}$, $\\overline{3}$. Il y en a $4$.\n\n**Les autres réponses :** « $2$ » : on pense pair / impair ; « $3$ » : on oublie le reste $0$ ; « une infinité » : chaque classe est infinie, mais elles ne sont que $4$.\n\n**À retenir :** « $x - y$ multiple de $n$ » → exactement $n$ classes."
+  },
+  {
+    "question": "Que vaut $\\displaystyle\\sum_{k=1}^{n} (2k + 1)$ ?",
+    "choix": [
+      "$n^2 + 2n$",
+      "$n^2 + n + 1$",
+      "$(n + 1)^2$",
+      "$2n^2 + n$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** linéarité, $\\sum_{k=1}^{n} k = \\frac{n(n+1)}{2}$ et $\\sum_{k=1}^{n} 1 = n$.\n\n**Pas à pas :** $2 \\times \\frac{n(n+1)}{2} + n = n^2 + n + n = n^2 + 2n$. Contrôle $n = 1$ : $3 = 1 + 2$ ✓ ; $n = 2$ : $3 + 5 = 8 = 4 + 4$ ✓.\n\n**Les autres réponses :** « $n^2 + n + 1$ » : le $+1$ a été compté une fois au lieu de $n$ fois ; « $(n + 1)^2$ » : c'est la somme de $k = 0$ à $n$ (un terme de plus) ; « $2n^2 + n$ » : on a oublié de diviser par $2$.\n\n**À retenir :** une constante sommée de $1$ à $n$ vaut $n$ fois cette constante ; teste $n = 1$."
+  },
+  {
+    "question": "Quelle est la solution de $e^{2x - 1} = 3$ ?",
+    "choix": [
+      "$x = \\dfrac{1 + \\ln 3}{2}$",
+      "$x = \\dfrac{\\ln 3 - 1}{2}$",
+      "$x = \\dfrac{\\ln 3}{2} + 1$",
+      "$x = 2$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $e^a = b \\iff a = \\ln b$ (pour $b > 0$).\n\n**Pas à pas :** $2x - 1 = \\ln 3$, donc $2x = 1 + \\ln 3$ et $x = \\frac{1 + \\ln 3}{2} \\approx 1{,}05$.\n\n**Les autres réponses :** « $\\frac{\\ln 3 - 1}{2}$ » : le $-1$ a été passé de l'autre côté sans changer de signe ; « $\\frac{\\ln 3}{2} + 1$ » : on n'a pas divisé le $1$ par $2$ ; « $2$ » : on a oublié le $\\ln$ ($2x - 1 = 3$).\n\n**À retenir :** on applique $\\ln$, puis on isole $x$ comme dans une équation du 1er degré."
+  },
+  {
+    "question": "$P(x) = x^3 - x^2 - 4x + 4$ vérifie $P(1) = 0$. Quel est le quotient de la division de $P$ par $(x - 1)$ ?",
+    "choix": [
+      "$x^2 - 4$",
+      "$x^2 + 4$",
+      "$x^2 - 2x - 4$",
+      "$x^2 - 4x + 4$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** division euclidienne : terme dominant ÷ $x$, on multiplie par $(x - 1)$, on soustrait, et on recommence.\n\n**Pas à pas :**\n\n1. $x^3 \\div x = x^2$ ; $x^2(x - 1) = x^3 - x^2$ ; reste $-4x + 4$.\n2. $-4x \\div x = -4$ ; $-4(x - 1) = -4x + 4$ ; reste $0$.\n\nQuotient $x^2 - 4$. Vérification : $(x - 1)(x^2 - 4) = x^3 - 4x - x^2 + 4$ ✓. D'où $P = (x - 1)(x - 2)(x + 2)$.\n\n**Les autres réponses :** « $x^2 + 4$ » : erreur de signe ; « $x^2 - 2x - 4$ » : $-x^2$ soustrait comme $+x^2$ ; « $x^2 - 4x + 4$ » : on a recopié des coefficients de $P$.\n\n**À retenir :** vérifie en redéveloppant (diviseur × quotient + reste = $P$)."
+  },
+  {
+    "question": "Que vaut $\\displaystyle\\lim_{x \\to +\\infty} \\frac{x^5}{e^x}$ ?",
+    "choix": [
+      "$0$",
+      "$+\\infty$",
+      "$1$",
+      "$5$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle (croissances comparées) :** pour tout $n$, $\\frac{x^n}{e^x} \\to 0$ en $+\\infty$ : l'exponentielle l'emporte sur toute puissance.\n\n**Pas à pas :** forme $\\frac{\\infty}{\\infty}$, et c'est $e^x$ (au dénominateur) qui gagne : la limite vaut $0$.\n\n**Les autres réponses :** « $+\\infty$ » : on croit que $x^5$ gagne parce que $5$ est grand ; « $1$ » : $\\frac{\\infty}{\\infty}$ ne vaut pas $1$ ; « $5$ » : confusion avec l'exposant.\n\n**À retenir :** $\\ln x \\ll x^n \\ll e^x$ en $+\\infty$."
+  },
+  {
+    "question": "Quelle est la dérivée de $f(x) = e^{x^2}$ ?",
+    "choix": [
+      "$2x\\,e^{x^2}$",
+      "$e^{x^2}$",
+      "$x^2 e^{x^2 - 1}$",
+      "$2\\,e^{x^2}$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $(e^u)' = u'\\,e^u$.\n\n**Pas à pas :** $u = x^2$, $u' = 2x$, donc $f'(x) = 2x\\,e^{x^2}$.\n\n**Les autres réponses :** « $e^{x^2}$ » oublie $u'$ (c'est $(e^x)' = e^x$ seulement quand l'exposant est $x$) ; « $x^2 e^{x^2 - 1}$ » applique à tort la règle des puissances ; « $2e^{x^2}$ » dérive $x^2$ en $2$ au lieu de $2x$.\n\n**À retenir :** exponentielle d'une fonction : on garde $e^u$ et on multiplie par $u'$."
+  },
+  {
+    "question": "Une primitive de $f(x) = \\cos(x) - \\dfrac{1}{x^2}$ sur $]0, +\\infty[$ est :",
+    "choix": [
+      "$\\sin(x) + \\dfrac1x$",
+      "$\\sin(x) - \\dfrac1x$",
+      "$-\\sin(x) + \\dfrac1x$",
+      "$\\sin(x) - \\ln(x^2)$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** primitive de $\\cos$ = $\\sin$ ; $\\left(\\frac1x\\right)' = -\\frac{1}{x^2}$, donc une primitive de $-\\frac{1}{x^2}$ est $\\frac1x$.\n\n**Pas à pas :** $F(x) = \\sin x + \\frac1x$. Vérification : $F'(x) = \\cos x - \\frac{1}{x^2}$ ✓.\n\n**Les autres réponses :** « $\\sin x - \\frac1x$ » : sa dérivée est $\\cos x + \\frac{1}{x^2}$ ; « $-\\sin x + \\frac1x$ » : $(-\\sin)' = -\\cos$ ; « $\\sin x - \\ln(x^2)$ » : $\\ln$ est la primitive de $\\frac1x$, pas de $\\frac{1}{x^2}$.\n\n**À retenir :** vérifie toujours une primitive en la dérivant."
+  },
+  {
+    "question": "Pour $f(x) = x^3 - 3x^2$, où se trouve le point d'inflexion ?",
+    "choix": [
+      "En $x = 1$",
+      "En $x = 0$",
+      "En $x = 2$",
+      "Il n'y en a pas"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** point d'inflexion = $f''$ s'annule **en changeant de signe**.\n\n**Pas à pas :** $f'(x) = 3x^2 - 6x$, $f''(x) = 6x - 6 = 6(x - 1)$ : négative avant $1$, positive après. Inflexion en $x = 1$ (point $(1, -2)$).\n\n**Les autres réponses :** « $x = 0$ » et « $x = 2$ » sont les zéros de $f'$ (maximum et minimum locaux), pas de $f''$ ; « il n'y en a pas » : tout polynôme de degré $3$ en a exactement un.\n\n**À retenir :** extremums → $f'$ ; inflexion → $f''$."
+  },
+  {
+    "question": "Dans $\\mathbb{R}^3$, la famille $\\big((1, 2, -1), (-2, -4, 2)\\big)$ est :",
+    "choix": [
+      "liée, car le 2e vecteur vaut $-2$ fois le 1er",
+      "libre, car les vecteurs sont différents",
+      "une base de $\\mathbb{R}^3$",
+      "génératrice de $\\mathbb{R}^3$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** deux vecteurs sont liés si et seulement s'ils sont proportionnels.\n\n**Pas à pas :** $-2 \\times (1, 2, -1) = (-2, -4, 2)$ : c'est le 2e vecteur. Relation : $2v_1 + v_2 = 0$. La famille est **liée**.\n\n**Les autres réponses :** « libre car différents » : deux vecteurs différents peuvent être proportionnels ; « une base » : il faudrait $3$ vecteurs libres ; « génératrice » : $2$ vecteurs n'engendrent jamais $\\mathbb{R}^3$.\n\n**À retenir :** pour deux vecteurs, cherche un coefficient $k$ tel que $v_2 = k\\,v_1$."
+  },
+  {
+    "question": "Soit $u_0 = 2$ et $u_{n+1} = \\dfrac12 u_n + 3$. Vers quoi tend $(u_n)$ ?",
+    "choix": [
+      "$6$",
+      "$3$",
+      "$2$",
+      "$+\\infty$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** pour $u_{n+1} = a u_n + b$ avec $|a| < 1$, la suite tend vers le point fixe $\\ell = \\frac{b}{1 - a}$.\n\n**Pas à pas :** $\\ell = \\frac12 \\ell + 3 \\iff \\frac12 \\ell = 3 \\iff \\ell = 6$. Et $u_n = 6 - 4\\left(\\frac12\\right)^n \\to 6$.\n\n**Les autres réponses :** « $3$ » : c'est $b$, pas le point fixe ; « $2$ » : c'est $u_0$ ; « $+\\infty$ » : on ajoute $3$ à chaque fois, mais on divise aussi par $2$, ce qui stabilise la suite.\n\n**À retenir :** point fixe, puis $v_n = u_n - \\ell$ géométrique de raison $a$."
+  },
+  {
+    "question": "Quelle est la nature de la série $\\displaystyle\\sum_{n \\geq 1} \\frac{1}{\\sqrt{n}}$ ?",
+    "choix": [
+      "Divergente : Riemann avec $\\alpha = \\frac12 \\leq 1$",
+      "Convergente, car $\\frac{1}{\\sqrt n} \\to 0$",
+      "Convergente : Riemann avec $\\alpha = \\frac12$",
+      "Grossièrement divergente"
+    ],
+    "reponse": 0,
+    "explication": "**Règle (Riemann) :** $\\sum \\frac{1}{n^\\alpha}$ converge $\\iff \\alpha > 1$.\n\n**Pas à pas :** $\\sqrt n = n^{1/2}$, $\\alpha = \\frac12 \\leq 1$ : la série diverge.\n\n**Les autres réponses :** « convergente car le terme tend vers $0$ » : c'est nécessaire, pas suffisant ; « convergente : Riemann $\\alpha = \\frac12$ » : le critère demande $\\alpha > 1$ ; « grossièrement divergente » : faux, le terme tend bien vers $0$.\n\n**À retenir :** écris les racines comme des puissances, puis compare l'exposant à $1$."
+  },
+  {
+    "question": "Quel est le développement limité à l'ordre $2$ en $0$ de $e^{3x}$ ?",
+    "choix": [
+      "$1 + 3x + \\dfrac{9x^2}{2} + o(x^2)$",
+      "$1 + 3x + \\dfrac{3x^2}{2} + o(x^2)$",
+      "$1 + 3x + 9x^2 + o(x^2)$",
+      "$1 + 3x + \\dfrac{x^2}{2} + o(x^2)$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** on remplace $x$ par $(3x)$ dans $e^x = 1 + x + \\frac{x^2}{2} + o(x^2)$.\n\n**Pas à pas :** $1 + 3x + \\frac{(3x)^2}{2} = 1 + 3x + \\frac{9x^2}{2}$.\n\n**Les autres réponses :** « $\\frac{3x^2}{2}$ » : le $3$ n'a pas été mis au carré ; « $9x^2$ » : on a oublié de diviser par $2! = 2$ ; « $\\frac{x^2}{2}$ » : on n'a substitué que dans le terme de degré $1$.\n\n**À retenir :** substitution = remplacer **chaque** $x$ par $(3x)$, avec parenthèses : $(3x)^2 = 9x^2$."
+  }
+]
