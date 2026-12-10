@@ -1,0 +1,222 @@
+[
+  {
+    "question": "Une image satellite est…",
+    "choix": [
+      "un raster",
+      "un vecteur de type polygone",
+      "une table attributaire",
+      "un fichier de projet"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** un **raster** est une image composée de **pixels** ; chaque pixel porte une valeur. La fiche cite la photo aérienne, l'image satellite et le modèle d'élévation.\n\n**Les autres réponses :** un polygone est un objet vecteur ; la table attributaire accompagne une couche vecteur ; le fichier de projet est le `.qgz`.\n\n**À retenir :** image = raster."
+  },
+  {
+    "question": "Un cours d'eau, dans une couche vecteur, est représenté par…",
+    "choix": [
+      "une ligne",
+      "un point",
+      "un polygone",
+      "un pixel"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** point = un lieu (un arbre, une pharmacie), **ligne = un tracé** (une route, un cours d'eau), polygone = une surface (une commune, un bâtiment).\n\n**Les autres réponses :** un cours d'eau a une longueur, pas qu'une position (point) ; la fiche le range dans les lignes, pas les surfaces ; le pixel est l'unité du raster.\n\n**À retenir :** route et cours d'eau = lignes."
+  },
+  {
+    "question": "Qu'est-ce qu'une **entité** ?",
+    "choix": [
+      "Un objet d'une couche vecteur, par exemple une commune dans la couche des communes",
+      "Une colonne de la table attributaire",
+      "Un pixel d'un raster",
+      "Un fichier `.shp`"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** une **entité** est **un objet** d'une couche vecteur. Dans la table attributaire, elle occupe **une ligne**.\n\n**Les autres réponses :** une colonne est un champ ; un pixel appartient à un raster ; un `.shp` est un fichier qui contient toute une couche.\n\n**À retenir :** entité = un objet = une ligne de la table."
+  },
+  {
+    "question": "Quels sont les trois types de champ cités par la fiche ?",
+    "choix": [
+      "Texte, nombre, date",
+      "Point, ligne, polygone",
+      "Raster, vecteur, table",
+      "WMS, WFS, CSV"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** un champ peut être de type **texte**, **nombre** ou **date** ; ce type compte pour la symbologie.\n\n**Les autres réponses :** point, ligne, polygone sont des géométries ; raster et vecteur sont des formes de données ; WMS et WFS sont des flux, CSV un format.\n\n**À retenir :** champ = texte, nombre ou date."
+  },
+  {
+    "question": "Les formats `.geojson` et `.kml` sont…",
+    "choix": [
+      "des formats vecteur au format texte, très utilisés sur le web",
+      "des formats raster",
+      "des fichiers de projet QGIS",
+      "des flux en ligne"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** `.geojson` et `.kml` sont des **formats vecteur au format texte**, très utilisés **sur le web** (on peut les ouvrir dans un bloc-notes).\n\n**Les autres réponses :** le raster courant est le `.tif` ; le projet QGIS est le `.qgz` ; les flux en ligne sont WMS et WFS.\n\n**À retenir :** `.geojson` / `.kml` = vecteur texte, web."
+  },
+  {
+    "question": "Que fait la **projection à la volée** ?",
+    "choix": [
+      "Elle reprojette les couches à l'affichage seulement, sans modifier les fichiers",
+      "Elle réécrit tous les fichiers en Lambert 93",
+      "Elle transforme les rasters en vecteurs",
+      "Elle télécharge un fond de carte"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** QGIS affiche ensemble des couches de systèmes différents en les **reprojetant à l'affichage seulement**. Les **fichiers d'origine ne sont pas modifiés**.\n\n**Les autres réponses :** réécrire un fichier demande un export ; transformer un raster en vecteur est une autre opération ; un fond de carte s'ajoute avec QuickMapServices.\n\n**À retenir :** à la volée = affichage seulement."
+  },
+  {
+    "question": "Quelle **unité** utilise le Lambert 93 ?",
+    "choix": [
+      "Le mètre",
+      "Le degré",
+      "Le pixel",
+      "Le kilomètre"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** le **Lambert 93** est la projection officielle de la France métropolitaine, en **mètres**. Le **WGS84** (GPS) est en **degrés**.\n\n**Les autres réponses :** le degré est l'unité du WGS84 ; le pixel est celle d'une image ; les coordonnées ne sont pas en kilomètres.\n\n**À retenir :** Lambert 93 = mètres."
+  },
+  {
+    "question": "Tu veux créer une colonne remplie par une formule pour **toutes** les entités. Quel outil ?",
+    "choix": [
+      "La calculatrice de champs",
+      "Le mode édition",
+      "Le panneau Couches",
+      "Le filtre"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** la **calculatrice de champs** crée ou met à jour une colonne avec une **formule**, appliquée **automatiquement à toutes les entités**.\n\n**Les autres réponses :** le mode édition sert à modifier à la main ; le panneau Couches règle l'ordre d'affichage ; le filtre cache des entités.\n\n**À retenir :** formule sur toute la colonne = calculatrice de champs."
+  },
+  {
+    "question": "Dans le panneau Couches, la couche placée **le plus haut**…",
+    "choix": [
+      "s'affiche au-dessus des autres",
+      "s'affiche en dessous des autres",
+      "n'est pas affichée",
+      "est toujours un raster"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** l'ordre des couches dans le panneau Couches est l'**ordre d'affichage** : une couche placée **plus haut** s'affiche **au-dessus**.\n\n**Les autres réponses :** c'est l'inverse de « en dessous » ; une couche en haut est bien affichée ; n'importe quelle couche peut être en haut.\n\n**À retenir :** en haut du panneau = au-dessus sur la carte."
+  },
+  {
+    "question": "QuickMapServices sert à…",
+    "choix": [
+      "ajouter des fonds de carte (OSM, satellite…) sans les télécharger",
+      "télécharger des objets OSM filtrés par clé / valeur",
+      "exporter une carte web",
+      "écrire des requêtes SQL"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** **QuickMapServices** ajoute des **fonds de carte** sans avoir à les télécharger : c'est une image de fond.\n\n**Les autres réponses :** télécharger des objets OSM, c'est QuickOSM ; exporter vers le web, c'est qgis2web ; le SQL se fait dans le DB Manager.\n\n**À retenir :** QuickMapServices = fond de carte (image)."
+  },
+  {
+    "question": "Que montre la **légende** d'une carte ?",
+    "choix": [
+      "L'explication des symboles",
+      "L'orientation",
+      "Le rapport entre distance sur la carte et distance réelle",
+      "La valeur d'un champ sur chaque entité"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** dans le composeur d'impression, la **légende** est l'**explication des symboles**. L'**échelle** donne le rapport carte / réalité, la **flèche du Nord** l'orientation.\n\n**Les autres réponses :** l'orientation = flèche du Nord ; le rapport = échelle ; la valeur d'un champ sur chaque entité = étiquettes.\n\n**À retenir :** légende = ce que veulent dire les symboles."
+  },
+  {
+    "question": "Quel outil crée une zone à **une distance donnée** autour des entités ?",
+    "choix": [
+      "La zone tampon",
+      "La jointure spatiale",
+      "Le géocodage",
+      "La symbologie graduée"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** une **zone tampon** est une zone créée à une distance donnée autour des entités (500 m autour d'une usine). Menu Vecteur > Outils de géotraitement > Tampon.\n\n**Les autres réponses :** la jointure spatiale relie deux couches ; le géocodage place des adresses ; la graduée colore selon des classes.\n\n**À retenir :** « à moins de X m » = tampon."
+  },
+  {
+    "question": "Qu'est-ce que la **BAN** ?",
+    "choix": [
+      "La Base Adresse Nationale, utilisée pour le géocodage en France",
+      "La base topographique de l'IGN",
+      "Le découpage en parcelles",
+      "Un plugin de QGIS"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** la **BAN** (**Base Adresse Nationale**) est la base officielle des adresses en France. Le **géocodage** s'appuie dessus pour transformer une adresse en point.\n\n**Les autres réponses :** la base topographique de l'IGN est la BD TOPO ; les parcelles, c'est le cadastre ; la BAN n'est pas un plugin.\n\n**À retenir :** BAN = adresses = géocodage."
+  },
+  {
+    "question": "La distance **à vol d'oiseau**…",
+    "choix": [
+      "trace une ligne droite et ignore les obstacles",
+      "suit les routes et les chemins",
+      "se calcule toujours en degrés",
+      "est toujours plus longue que le plus court chemin"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** la distance à vol d'oiseau trace une **ligne droite** et **ignore les obstacles** ; le **plus court chemin** suit le **réseau** (routes, chemins).\n\n**Les autres réponses :** suivre les routes, c'est le plus court chemin ; on la mesure en mètres en Lambert 93 ; elle est au contraire **plus courte ou égale** au trajet sur le réseau.\n\n**À retenir :** vol d'oiseau = ligne droite, plus court chemin = réseau."
+  },
+  {
+    "question": "Quelle fonction SQL compte le nombre de lignes ?",
+    "choix": [
+      "`COUNT()`",
+      "`SUM()`",
+      "`AVG()`",
+      "`MAX()`"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** `COUNT()` **compte** le nombre de lignes (par groupe avec `GROUP BY`). `SUM()` fait la somme, `AVG()` la moyenne, `MAX()` le maximum.\n\n**Pas à pas :** 3 communes de 1 000, 2 000 et 3 000 habitants : `COUNT(*)` = 3, `SUM(population)` = 6 000, `AVG(population)` = 2 000, `MAX(population)` = 3 000.\n\n**À retenir :** compter = COUNT."
+  },
+  {
+    "question": "Quel mot-clé SQL garde seulement les lignes qui respectent une condition ?",
+    "choix": [
+      "`WHERE`",
+      "`FROM`",
+      "`ORDER BY`",
+      "`GROUP BY`"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** `WHERE` garde seulement les lignes qui respectent une condition. `FROM` donne la table, `ORDER BY` trie, `GROUP BY` regroupe.\n\n**À retenir :** condition = WHERE."
+  },
+  {
+    "question": "Le flux **WMS** renvoie…",
+    "choix": [
+      "une image de la carte déjà stylisée",
+      "les géométries et les attributs",
+      "un fichier `.gpkg`",
+      "une requête SQL"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** le **WMS** (*Web Map Service*) renvoie une **image** déjà stylisée : on peut l'afficher, pas modifier les objets. Le **WFS** renvoie les géométries et attributs.\n\n**Les autres réponses :** les données brutes, c'est le WFS ; un flux ne renvoie pas un fichier `.gpkg` ni une requête.\n\n**À retenir :** WMS = Map = image."
+  },
+  {
+    "question": "Comment est alimenté **OpenStreetMap** ?",
+    "choix": [
+      "Par des bénévoles : traces GPS, relevés terrain, imports de données publiques",
+      "Par l'IGN uniquement",
+      "Par la société Esri",
+      "Par le cadastre"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** **OpenStreetMap** est une base de données **collaborative**, alimentée par des **bénévoles** avec des traces GPS, des relevés terrain et des imports de données publiques.\n\n**Les autres réponses :** l'IGN produit la BD TOPO ; Esri fait ArcGIS ; le cadastre est le découpage en parcelles.\n\n**À retenir :** OSM = collaboratif."
+  },
+  {
+    "question": "Un site SEVESO est classé **seuil haut** ou **seuil bas** selon…",
+    "choix": [
+      "les quantités de substances dangereuses qu'il stocke ou utilise",
+      "son nombre d'employés",
+      "son altitude",
+      "la date de sa construction"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** la directive **SEVESO** encadre les sites à risque d'accident industriel majeur. **Selon les quantités** de substances dangereuses stockées ou utilisées, un site est **seuil haut** ou **seuil bas**.\n\n**Les autres réponses :** ni les employés, ni l'altitude, ni la date ne comptent dans ce classement.\n\n**À retenir :** seuil haut / bas = quantités de substances dangereuses."
+  },
+  {
+    "question": "Quelle phrase est juste sur **ArcGIS** ?",
+    "choix": [
+      "C'est un logiciel propriétaire et payant de la société Esri",
+      "C'est un logiciel libre et gratuit",
+      "C'est un plugin de QGIS",
+      "C'est une base de données de l'IGN"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** **ArcGIS**, de la société **Esri**, est un logiciel **propriétaire et payant** ; **QGIS** est **libre (open source) et gratuit**.\n\n**Les autres réponses :** libre et gratuit, c'est QGIS ; ArcGIS est un logiciel à part entière ; l'IGN produit la BD TOPO.\n\n**À retenir :** ArcGIS = Esri, payant ; QGIS = libre, gratuit."
+  }
+]

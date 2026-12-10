@@ -7,6 +7,8 @@
 > 3. Ensuite seulement, relis ce cours et les corrections détaillées pour comprendre tes erreurs.
 >
 > Les exemples ci-dessous utilisent **d'autres situations** que celles du sujet : ils montrent les méthodes sans donner les réponses.
+>
+> Le cours complet, notion par notion, est dans le chapitre **« Fiche de rappel du partiel : tout le cours SIG »** du Cours électif.
 
 ## 1. Raster, vecteur et table attributaire
 

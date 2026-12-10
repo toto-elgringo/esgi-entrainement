@@ -1,0 +1,509 @@
+[
+  {
+    "id": "reconnaitre-les-donnees",
+    "titre": "Reconnaître les données",
+    "difficulte": 1,
+    "enonce": "Un parc naturel te donne : une **carte des températures** (une valeur par carré de 100 m), la couche des **sentiers**, la couche des **refuges** et la couche des **lacs** (42 lacs).",
+    "questions": [
+      {
+        "intitule": "La carte des températures est…",
+        "type": "choix",
+        "choix": [
+          "un raster",
+          "un vecteur de type point",
+          "un vecteur de type ligne",
+          "une table attributaire"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un **raster** est une grille de **pixels** (cellules), chaque pixel porte une valeur (couleur, altitude, **température**…).\n\n**Pas à pas :** une valeur par carré de 100 m = une grille de cellules qui portent chacune une température : raster.\n\n**Les autres réponses :** un vecteur décrit des objets ; une table attributaire accompagne un vecteur.\n\n**À retenir :** une valeur par case de la grille = raster."
+      },
+      {
+        "intitule": "Quelle géométrie pour les sentiers ?",
+        "type": "texte",
+        "reponse": ["ligne", "lignes", "une ligne", "polyligne"],
+        "explication": "**Règle :** point = lieu, **ligne = tracé**, polygone = surface.\n\n**Pas à pas :** un sentier est un tracé long et étroit, comme une route : **ligne**.\n\n**À retenir :** route, cours d'eau, sentier = lignes."
+      },
+      {
+        "intitule": "Quelle géométrie pour les lacs ?",
+        "type": "texte",
+        "reponse": ["polygone", "polygones", "un polygone", "surface"],
+        "explication": "**Règle :** un **polygone** représente une **surface fermée** (une commune, un bâtiment, un lac).\n\n**Pas à pas :** un lac a un contour fermé et une surface qu'on peut mesurer : polygone.\n\n**À retenir :** une surface = polygone."
+      },
+      {
+        "intitule": "Combien de lignes compte la table attributaire des lacs ?",
+        "type": "nombre",
+        "reponse": 42,
+        "explication": "**Règle :** une ligne de la table = **une entité**.\n\n**Pas à pas :** 42 lacs = 42 entités = **42** lignes.\n\n**À retenir :** autant de lignes que d'entités."
+      },
+      {
+        "intitule": "Le champ `ALTITUDE` des refuges (par exemple 2 150) doit être de type…",
+        "type": "choix",
+        "choix": [
+          "nombre",
+          "texte",
+          "date",
+          "polygone"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un champ est **texte**, **nombre** ou **date**. Une quantité qu'on compare ou qu'on classe est un **nombre**.\n\n**Pas à pas :** 2 150 m est une mesure : nombre. On pourra faire une symbologie graduée (du clair au foncé selon l'altitude).\n\n**Les autres réponses :** en texte, on ne pourrait pas trier ni classer correctement ; ce n'est pas une date ; polygone est une géométrie, pas un type de champ.\n\n**À retenir :** une mesure = un champ nombre."
+      }
+    ],
+    "indices": [
+      "Une grille de valeurs = raster.",
+      "Tracé = ligne ; surface = polygone."
+    ],
+    "correction": "Températures : **raster** ; sentiers : **lignes** ; lacs : **polygones** ; **42** lignes dans la table des lacs ; `ALTITUDE` : **nombre**."
+  },
+  {
+    "id": "choisir-un-format",
+    "titre": "Choisir un format",
+    "difficulte": 1,
+    "enonce": "Pour chaque situation, choisis le bon format de fichier.",
+    "questions": [
+      {
+        "intitule": "Tu reçois un relevé de stations météo en tableau, avec une colonne longitude et une colonne latitude.",
+        "type": "choix",
+        "choix": [
+          "`.csv`, chargé en points grâce aux colonnes X / Y",
+          "`.tif`",
+          "`.qgz`",
+          "`.shp` obligatoirement"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un `.csv` est un simple tableau texte ; s'il a des colonnes **X / Y** (longitude / latitude), QGIS l'affiche **en points**.\n\n**Les autres réponses :** `.tif` est un raster ; `.qgz` est un projet ; rien n'oblige à passer par un Shapefile.\n\n**À retenir :** tableau + X / Y = CSV en points."
+      },
+      {
+        "intitule": "Tu veux partager les couches routes, bâtiments et rivières dans **un seul fichier** moderne. Quelle extension ?",
+        "type": "texte",
+        "reponse": [".gpkg", "gpkg", "GeoPackage"],
+        "explication": "**Règle :** le **GeoPackage** (`.gpkg`) est un format vecteur **moderne** qui stocke **plusieurs couches dans un seul fichier**.\n\n**Erreur fréquente :** le `.shp`, qui ne contient qu'**une** couche et se compose de plusieurs fichiers.\n\n**À retenir :** plusieurs couches, un fichier = `.gpkg`."
+      },
+      {
+        "intitule": "Tu veux mettre une couche de sentiers sur un site web, dans un format **texte**. Quel format ?",
+        "type": "choix",
+        "choix": [
+          "`.geojson`",
+          "`.tif`",
+          "`.qgz`",
+          "`.gpkg`"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** `.geojson` et `.kml` sont des formats vecteur **au format texte**, très utilisés **sur le web**.\n\n**Les autres réponses :** `.tif` est un raster ; `.qgz` un projet sans données ; `.gpkg` n'est pas un format texte.\n\n**À retenir :** vecteur texte pour le web = `.geojson` ou `.kml`."
+      },
+      {
+        "intitule": "Complète la phrase sur le fichier de projet.",
+        "type": "trous",
+        "trous": "Le fichier `.qgz` enregistre la liste des couches, leurs ___ et la mise en page, mais il ne contient pas les ___ elles-mêmes.",
+        "reponse": [["styles", "style"], ["données", "donnees", "data"]],
+        "explication": "**Règle :** le `.qgz` est le **fichier de projet** QGIS : la liste des couches, leurs **styles** et la mise en page, **mais pas les données**.\n\n**À retenir :** pour partager un projet, envoie le `.qgz` **et** les fichiers de données."
+      }
+    ],
+    "indices": [
+      "GeoPackage = moderne, plusieurs couches.",
+      "Le projet ne contient pas les données."
+    ],
+    "correction": "Stations : **`.csv`** en points ; trois couches dans un fichier : **`.gpkg`** ; web en texte : **`.geojson`** ; le `.qgz` garde les **styles** mais pas les **données**."
+  },
+  {
+    "id": "mesurer-en-metres",
+    "titre": "WGS84, Lambert 93 et mesures",
+    "difficulte": 2,
+    "enonce": "Un GPS a enregistré la position de 30 éoliennes. Tu dois calculer une zone de 300 m autour de chacune.",
+    "questions": [
+      {
+        "intitule": "Dans quel système sont les positions données par le GPS ?",
+        "type": "texte",
+        "reponse": ["WGS84", "WGS 84", "EPSG:4326", "4326"],
+        "explication": "**Règle :** le **WGS84** est le système utilisé par les **GPS** dans le monde entier, en latitude / longitude (**degrés**).\n\n**À retenir :** GPS = WGS84."
+      },
+      {
+        "intitule": "Si tu fais le tampon de 300 directement sur cette couche, que vaut 300 ?",
+        "type": "choix",
+        "choix": [
+          "300 degrés",
+          "300 mètres",
+          "300 kilomètres",
+          "300 pixels"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un outil de calcul utilise **l'unité de la couche**. Le WGS84 est en **degrés**.\n\n**Pas à pas :** 300 dans une couche en WGS84 = 300 degrés, presque le tour complet de la Terre (360°) : le tampon recouvre tout.\n\n**Les autres réponses :** les mètres, ce serait en Lambert 93 ; ni kilomètres ni pixels.\n\n**À retenir :** en WGS84, une distance est en degrés."
+      },
+      {
+        "intitule": "Que dois-tu faire avant le tampon ?",
+        "type": "choix",
+        "choix": [
+          "Enregistrer la couche en Lambert 93",
+          "Compter sur la projection à la volée",
+          "Changer la couleur de la couche",
+          "Passer la couche en mode édition"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le **Lambert 93** est la projection officielle de la France, en **mètres**, faite pour **mesurer**. La **projection à la volée** ne change que l'**affichage**, pas le fichier ni les calculs.\n\n**Pas à pas :** on exporte la couche (Enregistrer sous) en Lambert 93, puis on fait le tampon de 300 = 300 m.\n\n**Les autres réponses :** la projection à la volée ne modifie pas l'unité du fichier ; la couleur et le mode édition n'ont rien à voir.\n\n**À retenir :** avant de mesurer, enregistre en Lambert 93."
+      }
+    ],
+    "indices": [
+      "GPS = degrés.",
+      "La projection à la volée ne change que l'affichage."
+    ],
+    "correction": "Le GPS donne du **WGS84** ; un tampon de 300 y vaut **300 degrés** ; il faut d'abord **enregistrer la couche en Lambert 93** (mètres)."
+  },
+  {
+    "id": "outils-de-qgis",
+    "titre": "Le bon outil de QGIS",
+    "difficulte": 1,
+    "enonce": "Associe chaque besoin à l'outil de QGIS ou au plugin qui convient.",
+    "questions": [
+      {
+        "intitule": "Récupérer toutes les écoles de Toulouse comme une couche de points, depuis OpenStreetMap.",
+        "type": "texte",
+        "reponse": ["QuickOSM", "Quick OSM"],
+        "explication": "**Règle :** **QuickOSM** télécharge des données OpenStreetMap sur une zone, filtrées par **clé / valeur** (ici `amenity=school`).\n\n**Erreur fréquente :** QuickMapServices, qui n'ajoute qu'une image de fond.\n\n**À retenir :** objets OSM = QuickOSM."
+      },
+      {
+        "intitule": "Publier ta carte sous forme de page web interactive.",
+        "type": "texte",
+        "reponse": ["qgis2web", "qgis 2 web"],
+        "explication": "**Règle :** **qgis2web** exporte un projet QGIS en **carte interactive pour le web** (Leaflet ou OpenLayers).\n\n**À retenir :** vers le web = qgis2web."
+      },
+      {
+        "intitule": "Mettre à jour la colonne `surface_ha` de toutes les parcelles avec la formule `$area / 10000`.",
+        "type": "choix",
+        "choix": [
+          "La calculatrice de champs",
+          "Le mode édition, ligne par ligne",
+          "Le gestionnaire de styles",
+          "QuickMapServices"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** la **calculatrice de champs** crée ou met à jour une colonne avec une **formule**, appliquée à **toutes** les entités.\n\n**Pas à pas :** `$area` donne la surface en m² (couche en Lambert 93), divisée par 10 000 pour avoir des hectares, pour chaque parcelle d'un coup.\n\n**Les autres réponses :** le mode édition seul obligerait à tout taper à la main ; le gestionnaire de styles garde des symboles ; QuickMapServices ajoute un fond.\n\n**À retenir :** une formule pour toute la colonne = calculatrice de champs."
+      },
+      {
+        "intitule": "Lancer le même traitement sur 60 fichiers sans tout cliquer à la main.",
+        "type": "choix",
+        "choix": [
+          "Un script dans la console Python",
+          "La symbologie catégorisée",
+          "Le panneau Couches",
+          "Un flux WMS"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** la **console Python** permet d'écrire des scripts pour **automatiser** des traitements et manipuler les couches.\n\n**Les autres réponses :** la symbologie colore ; le panneau Couches range l'affichage ; un WMS affiche une image.\n\n**À retenir :** répéter un traitement = console Python."
+      },
+      {
+        "intitule": "Par quel menu installes-tu QuickOSM ?",
+        "type": "choix",
+        "choix": [
+          "Extensions > Installer/Gérer les extensions",
+          "Couche > Ajouter une couche de texte délimité",
+          "Vecteur > Outils de géotraitement",
+          "Projet > Mise en page"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** les plugins s'installent depuis le **dépôt officiel**, par **Extensions > Installer/Gérer les extensions**.\n\n**Les autres réponses :** le texte délimité charge un CSV ; le géotraitement contient le tampon ; la mise en page ouvre le composeur.\n\n**À retenir :** plugin = menu Extensions."
+      }
+    ],
+    "indices": [
+      "Les noms des plugins disent ce qu'ils font.",
+      "Une formule appliquée à tout = calculatrice ; automatiser = Python."
+    ],
+    "correction": "Écoles OSM : **QuickOSM** ; page web : **qgis2web** ; colonne calculée : **calculatrice de champs** ; 60 fichiers : **console Python** ; installation : **Extensions > Installer/Gérer les extensions**."
+  },
+  {
+    "id": "faire-une-carte-lisible",
+    "titre": "Faire une carte lisible",
+    "difficulte": 2,
+    "enonce": "Tu prépares la carte des communes d'un département pour un rapport.",
+    "questions": [
+      {
+        "intitule": "Tu colores les communes selon leur **revenu médian** (en euros). Quelle symbologie ?",
+        "type": "choix",
+        "choix": [
+          "Graduée",
+          "Catégorisée",
+          "Marqueur SVG",
+          "Étiquettes"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** **graduée** = des **classes de valeurs** du clair au foncé, sur un champ **numérique** ; **catégorisée** = une couleur par catégorie, sur un champ **texte**.\n\n**Pas à pas :** le revenu est un nombre : on fait des classes (moins de 18 000 €, 18 000 à 22 000 €…).\n\n**Les autres réponses :** une catégorisée donnerait une couleur par revenu exact ; le marqueur SVG est une icône pour des points ; les étiquettes écrivent du texte.\n\n**À retenir :** nombre = graduée."
+      },
+      {
+        "intitule": "Tu colores les communes selon leur **intercommunalité** (un nom écrit dans un champ texte). Quelle symbologie ?",
+        "type": "choix",
+        "choix": [
+          "Catégorisée",
+          "Graduée",
+          "Zone tampon",
+          "Jointure spatiale"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** la **catégorisée** donne **une couleur par catégorie**, sur un champ **texte**.\n\n**Pas à pas :** chaque intercommunalité est une catégorie : toutes les communes d'une même intercommunalité ont la même couleur.\n\n**Les autres réponses :** une graduée demande un nombre ; le tampon et la jointure ne sont pas des symbologies.\n\n**À retenir :** texte = catégorisée."
+      },
+      {
+        "intitule": "Échelle 1:200 000. Deux villes sont à 5 cm sur la carte. Quelle distance réelle, en kilomètres ?",
+        "type": "nombre",
+        "reponse": 10,
+        "refuses": ["1000000", "1000"],
+        "explication": "**Règle :** l'**échelle** est le rapport entre la distance sur la carte et la distance réelle : 1:200 000 = 1 cm sur la carte vaut 200 000 cm en vrai.\n\n**Pas à pas :**\n\n1. 5 × 200 000 = 1 000 000 cm.\n2. 1 000 000 cm ÷ 100 = 10 000 m.\n3. 10 000 m ÷ 1 000 = **10 km**.\n\n**Erreur fréquente :** oublier de convertir les centimètres.\n\n**À retenir :** multiplie par le nombre de l'échelle, puis convertis (÷ 100 000 pour passer des cm aux km)."
+      },
+      {
+        "intitule": "Quel élément de la mise en page indique l'orientation ?",
+        "type": "texte",
+        "reponse": ["flèche du Nord", "la flèche du Nord", "fleche du nord", "flèche nord", "nord"],
+        "explication": "**Règle :** dans le composeur d'impression : **titre**, **légende** (explication des symboles), **échelle** (rapport carte / réalité) et **flèche du Nord** (orientation).\n\n**À retenir :** orientation = flèche du Nord."
+      },
+      {
+        "intitule": "Quelle est la différence entre les étiquettes et la légende ?",
+        "type": "choix",
+        "choix": [
+          "Les étiquettes écrivent la valeur d'un champ sur chaque entité ; la légende explique les symboles",
+          "Les étiquettes expliquent les symboles ; la légende écrit les noms sur la carte",
+          "Ce sont deux noms pour la même chose",
+          "La légende n'existe que dans les rasters"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** les **étiquettes** affichent **sur la carte** la valeur d'un champ (le nom de chaque commune) ; la **légende** est l'**explication des symboles**, placée dans la mise en page.\n\n**Les autres réponses :** la deuxième inverse les deux ; ce ne sont pas la même chose ; la légende existe pour toute carte.\n\n**À retenir :** étiquette = sur l'entité ; légende = à côté, pour expliquer."
+      }
+    ],
+    "indices": [
+      "Nombre = graduée ; texte = catégorisée.",
+      "1:200 000 : 1 cm = 200 000 cm = 2 km."
+    ],
+    "correction": "Revenu : **graduée** ; intercommunalité : **catégorisée** ; 5 cm × 200 000 = 1 000 000 cm = **10 km** ; orientation : **flèche du Nord** ; étiquettes = valeur sur chaque entité, légende = explication des symboles."
+  },
+  {
+    "id": "choisir-l-analyse",
+    "titre": "Choisir la bonne analyse",
+    "difficulte": 2,
+    "enonce": "Une communauté de communes prépare plusieurs études. Pour chaque demande, choisis l'outil.",
+    "questions": [
+      {
+        "intitule": "Les maisons situées dans le périmètre d'un captage d'eau (une couche de polygones).",
+        "type": "choix",
+        "choix": [
+          "Sélection par localisation",
+          "Sélection par attributs",
+          "Jointure attributaire",
+          "Géocodage"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** la **sélection par localisation** sélectionne selon la **position** (à l'intérieur d'une zone).\n\n**Pas à pas :** « dans le périmètre » n'est écrit dans aucune colonne des maisons : on compare les deux couches.\n\n**Les autres réponses :** la sélection par attributs lit une colonne ; la jointure attributaire relie par un champ commun ; le géocodage place des adresses.\n\n**À retenir :** « dans » = sélection par localisation."
+      },
+      {
+        "intitule": "Les routes dont le champ `NATURE` vaut « Autoroute ».",
+        "type": "choix",
+        "choix": [
+          "Sélection par attributs",
+          "Sélection par localisation",
+          "Zone tampon",
+          "Jointure spatiale"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** la **sélection par attributs** sélectionne selon les **valeurs de la table attributaire**.\n\n**Pas à pas :** l'information « Autoroute » est écrite dans la colonne `NATURE` : condition `NATURE = 'Autoroute'`.\n\n**Les autres réponses :** pas de position en jeu, donc ni localisation, ni tampon, ni jointure spatiale.\n\n**À retenir :** une valeur de colonne = sélection par attributs."
+      },
+      {
+        "intitule": "Ajouter à chaque commune le nombre de chômeurs d'un fichier INSEE qui a aussi une colonne code INSEE.",
+        "type": "choix",
+        "choix": [
+          "Jointure attributaire",
+          "Jointure spatiale",
+          "Zone tampon",
+          "Filtre"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** la **jointure attributaire** relie deux tables grâce à un **champ commun** (le code INSEE).\n\n**Les autres réponses :** le fichier INSEE n'a pas de géométrie, donc pas de jointure spatiale ; le tampon et le filtre n'ajoutent pas de colonne.\n\n**À retenir :** champ commun = jointure attributaire."
+      },
+      {
+        "intitule": "Savoir dans quelle commune se trouve chaque arrêt de bus (aucune colonne commune).",
+        "type": "texte",
+        "reponse": ["jointure spatiale", "une jointure spatiale"],
+        "explication": "**Règle :** la **jointure spatiale** relie deux couches selon leur **position**, **sans champ commun**.\n\n**Pas à pas :** pour chaque arrêt (point), QGIS cherche le polygone de commune qui le contient et recopie ses attributs.\n\n**À retenir :** sans champ commun = jointure spatiale."
+      },
+      {
+        "intitule": "Placer sur la carte une liste d'adresses de médecins.",
+        "type": "texte",
+        "reponse": ["géocodage", "le géocodage", "geocodage", "géocoder"],
+        "explication": "**Règle :** le **géocodage** transforme une **adresse postale** en **coordonnées géographiques** (un point). En France, on s'appuie sur la **BAN** (Base Adresse Nationale).\n\n**À retenir :** adresse → point = géocodage."
+      },
+      {
+        "intitule": "Pourquoi utilise-t-on le code INSEE plutôt que le nom pour joindre les communes ?",
+        "type": "choix",
+        "choix": [
+          "Plusieurs communes peuvent porter le même nom, le code INSEE est unique",
+          "Le nom est trop long pour QGIS",
+          "Le code INSEE donne la position de la commune",
+          "Les noms sont dans un raster"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** on préfère un **identifiant unique** au nom de la commune, car **plusieurs communes peuvent porter le même nom**.\n\n**Pas à pas :** avec plusieurs « Saint-Martin », une jointure sur le nom donnerait le même chiffre à toutes ; le code INSEE est propre à chacune.\n\n**Les autres réponses :** la longueur ne pose pas de problème ; un code ne donne pas de position ; les noms sont dans une table.\n\n**À retenir :** joindre sur un identifiant unique."
+      }
+    ],
+    "indices": [
+      "Position → localisation ; colonne → attributs.",
+      "Champ commun → attributaire ; aucun champ commun → spatiale."
+    ],
+    "correction": "Maisons dans le périmètre : **sélection par localisation** ; autoroutes : **sélection par attributs** ; chômeurs : **jointure attributaire** ; arrêts → commune : **jointure spatiale** ; adresses : **géocodage** ; code INSEE car **plusieurs communes ont le même nom**."
+  },
+  {
+    "id": "distances-et-tampons",
+    "titre": "Tampon, vol d'oiseau et plus court chemin",
+    "difficulte": 2,
+    "enonce": "Une caserne de pompiers doit savoir quels villages elle peut atteindre rapidement. Un village est à 4 km à vol d'oiseau, mais un lac est entre les deux et la route en fait le tour sur 11 km.",
+    "questions": [
+      {
+        "intitule": "Quelle distance compte pour le camion de pompiers (en km) ?",
+        "type": "nombre",
+        "reponse": 11,
+        "refuses": ["4"],
+        "explication": "**Règle :** le **plus court chemin** est calculé sur le **réseau** (routes, chemins) ; le **vol d'oiseau** trace une ligne droite et **ignore les obstacles**.\n\n**Pas à pas :** le camion ne traverse pas le lac : il fait le tour par la route, **11 km**.\n\n**Erreur fréquente :** répondre 4 km, la ligne droite qui passe sur l'eau.\n\n**À retenir :** un trajet réel = plus court chemin sur le réseau."
+      },
+      {
+        "intitule": "Quel menu crée une zone de 5 km autour de la caserne ?",
+        "type": "choix",
+        "choix": [
+          "Vecteur > Outils de géotraitement > Tampon",
+          "Couche > Ajouter une couche de texte délimité",
+          "Extensions > Installer/Gérer les extensions",
+          "Projet > Propriétés"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une **zone tampon** se crée par **Vecteur > Outils de géotraitement > Tampon**, à une distance donnée autour des entités.\n\n**Les autres réponses :** le texte délimité charge un CSV ; le menu Extensions installe des plugins ; Projet > Propriétés règle le projet.\n\n**À retenir :** tampon = Vecteur > Outils de géotraitement."
+      },
+      {
+        "intitule": "Le tampon de 5 km contient ce village. Est-ce que ça prouve que le camion arrive en moins de 5 km de route ?",
+        "type": "choix",
+        "choix": [
+          "Non : le tampon mesure à vol d'oiseau, pas sur le réseau",
+          "Oui, toujours",
+          "Oui, si la couche est en WGS84",
+          "Non, car un tampon ne marche que sur des polygones"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** un tampon est une zone à une **distance en ligne droite** autour de l'entité : c'est du **vol d'oiseau**.\n\n**Pas à pas :** le village est à 4 km en ligne droite, donc dans le tampon de 5 km ; mais la route fait 11 km. Le tampon ne voit pas le lac.\n\n**Les autres réponses :** ce n'est pas toujours vrai (le lac le montre) ; le WGS84 rendrait le tampon faux (en degrés) ; un tampon marche aussi autour de points et de lignes.\n\n**À retenir :** tampon = vol d'oiseau ; pour un temps de trajet, il faut le réseau."
+      }
+    ],
+    "indices": [
+      "Le camion roule sur les routes.",
+      "Un tampon mesure en ligne droite."
+    ],
+    "correction": "Le camion fait **11 km** (plus court chemin) ; tampon : **Vecteur > Outils de géotraitement > Tampon** ; le tampon mesure **à vol d'oiseau**, il ne prouve rien sur le trajet."
+  },
+  {
+    "id": "sql-par-groupe",
+    "titre": "Requêtes SQL par groupe",
+    "difficulte": 3,
+    "enonce": "La table `ecoles` contient 6 lignes :\n\n| commune | secteur | eleves |\n|---|---|---|\n| Brest | public | 300 |\n| Brest | privé | 200 |\n| Brest | public | 100 |\n| Quimper | public | 250 |\n| Quimper | privé | 150 |\n| Morlaix | privé | 120 |",
+    "questions": [
+      {
+        "intitule": "Que renvoie `COUNT(*)` pour Brest avec la requête : `SELECT commune, COUNT(*) FROM ecoles WHERE secteur = 'public' GROUP BY commune;` ?",
+        "type": "nombre",
+        "reponse": 2,
+        "refuses": ["3"],
+        "explication": "**Règle :** `WHERE` filtre d'abord les lignes ; `COUNT(*)` compte ensuite les lignes de chaque groupe.\n\n**Pas à pas :**\n\n1. `WHERE secteur = 'public'` garde : Brest 300, Brest 100, Quimper 250.\n2. Groupe Brest : 2 lignes.\n\nRéponse : **2**.\n\n**Erreur fréquente :** 3, en comptant l'école privée de Brest.\n\n**À retenir :** COUNT compte après le WHERE."
+      },
+      {
+        "intitule": "Avec cette même requête, combien de lignes a le résultat ?",
+        "type": "nombre",
+        "reponse": 2,
+        "refuses": ["3"],
+        "explication": "**Règle :** une ligne par groupe, seulement pour les valeurs qui restent après le `WHERE`.\n\n**Pas à pas :** il reste Brest et Quimper. Morlaix n'a qu'une école privée : elle est jetée par le `WHERE` et **n'apparaît pas**.\n\nRéponse : **2**.\n\n**À retenir :** un groupe sans ligne restante disparaît du résultat."
+      },
+      {
+        "intitule": "Que vaut `SUM(eleves)` pour Quimper avec : `SELECT commune, SUM(eleves) FROM ecoles GROUP BY commune;` ?",
+        "type": "nombre",
+        "reponse": 400,
+        "explication": "**Règle :** `SUM()` additionne les valeurs d'une colonne dans chaque groupe. Ici, pas de `WHERE` : toutes les lignes comptent.\n\n**Pas à pas :** Quimper : 250 + 150 = **400**.\n\n**À retenir :** SUM additionne, groupe par groupe."
+      },
+      {
+        "intitule": "Complète la requête qui donne le **nombre moyen** d'élèves par commune, de la plus grande moyenne à la plus petite.",
+        "type": "trous",
+        "trous": "```sql\nSELECT commune, ___(eleves)\n___ ecoles\nGROUP BY commune\n___ AVG(eleves) DESC;\n```",
+        "reponse": [["AVG"], ["FROM"], ["ORDER BY"]],
+        "explication": "**Règle :** `AVG()` donne la **moyenne**, `FROM` la table, `ORDER BY … DESC` trie du plus grand au plus petit.\n\n**Pas à pas :** Brest (300 + 200 + 100) / 3 = 200 ; Quimper (250 + 150) / 2 = 200 ; Morlaix 120. Résultat trié : Brest et Quimper (200), puis Morlaix (120).\n\n**Erreurs fréquentes :** `SUM` (somme, pas moyenne) ; `GROUP BY` à la place de `ORDER BY` pour trier.\n\n**À retenir :** moyenne = AVG ; trier = ORDER BY."
+      },
+      {
+        "intitule": "Écris la requête qui affiche la commune et le nombre d'élèves des écoles de **plus de 200 élèves**.",
+        "type": "auto",
+        "reponse": "```sql\nSELECT commune, eleves\nFROM ecoles\nWHERE eleves > 200;\n```\n\nRésultat : Brest 300 et Quimper 250.",
+        "explication": "**Règle :** `SELECT` les colonnes, `FROM` la table, `WHERE` la condition.\n\n**Pas à pas :** colonnes `commune, eleves` ; table `ecoles` ; condition `eleves > 200`. Les lignes gardées : Brest 300 et Quimper 250 (200 n'est pas « plus de 200 »).\n\n**Erreurs fréquentes :** `>=` (garderait l'école de 200) ; ajouter un `GROUP BY` inutile.\n\n**À retenir :** SELECT quoi, FROM où, WHERE condition."
+      }
+    ],
+    "indices": [
+      "Applique le WHERE d'abord, puis fais les groupes.",
+      "COUNT compte, SUM additionne, AVG fait la moyenne."
+    ],
+    "correction": "Brest : **2** écoles publiques ; résultat : **2** lignes (Morlaix disparaît) ; Quimper : **400** élèves ; `AVG`, `FROM`, `ORDER BY` ; `SELECT commune, eleves FROM ecoles WHERE eleves > 200;`"
+  },
+  {
+    "id": "flux-et-sources",
+    "titre": "Flux et sources de données",
+    "difficulte": 2,
+    "enonce": "Tu prépares une étude sur les risques industriels dans ta ville.",
+    "questions": [
+      {
+        "intitule": "Un serveur te propose les bâtiments en WMS. Peux-tu sélectionner et compter les bâtiments ?",
+        "type": "choix",
+        "choix": [
+          "Non : le WMS ne renvoie qu'une image, il faut le WFS",
+          "Oui, le WMS renvoie les géométries",
+          "Oui, après une projection à la volée",
+          "Non, aucun flux ne permet de compter"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le **WMS** renvoie une **image** déjà stylisée (afficher seulement) ; le **WFS** renvoie les **données brutes** (géométries et attributs), qu'on peut analyser et modifier.\n\n**Les autres réponses :** les géométries, c'est le WFS ; la projection à la volée ne change pas une image en objets ; le WFS permet de compter.\n\n**À retenir :** compter, sélectionner = WFS."
+      },
+      {
+        "intitule": "Sur quel portail public consultes-tu les risques (inondation, ICPE, SEVESO) à l'adresse d'une école ?",
+        "type": "texte",
+        "reponse": ["Géorisques", "georisques", "georisques.gouv.fr", "géorisques.gouv.fr"],
+        "explication": "**Règle :** **Géorisques** (georisques.gouv.fr) est un portail public pour consulter les **risques naturels et technologiques** à une adresse (inondation, séisme, ICPE, SEVESO…).\n\n**À retenir :** risques à une adresse = Géorisques."
+      },
+      {
+        "intitule": "Une usine de produits chimiques stocke de très grandes quantités de substances dangereuses. Comment est-elle classée ?",
+        "type": "choix",
+        "choix": [
+          "ICPE et SEVESO seuil haut",
+          "ICPE seulement, jamais SEVESO",
+          "SEVESO mais pas ICPE",
+          "Ni ICPE ni SEVESO"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une **ICPE** est un site industriel ou agricole qui peut présenter des risques ou des nuisances. **SEVESO** (directive européenne) concerne les établissements à risque d'accident industriel majeur ; selon les **quantités** de substances dangereuses, **seuil haut** ou **seuil bas**. En France, ce sont les ICPE les plus dangereuses.\n\n**Pas à pas :** usine à risque = ICPE ; très grandes quantités = SEVESO seuil haut.\n\n**Les autres réponses :** une telle usine est SEVESO ; une SEVESO est toujours une ICPE ; elle est forcément ICPE.\n\n**À retenir :** très grandes quantités = SEVESO seuil haut (et ICPE)."
+      },
+      {
+        "intitule": "Pour les bâtiments, tu veux une donnée **officielle** de l'IGN. Quelle base ?",
+        "type": "texte",
+        "reponse": ["BD TOPO", "BDTOPO", "BD-TOPO", "la BD TOPO"],
+        "explication": "**Règle :** la **BD TOPO** est la base de données topographique **officielle et détaillée** produite par l'**IGN** (bâtiments, routes, hydrographie…). **OpenStreetMap**, lui, est collaboratif.\n\n**À retenir :** officiel + IGN = BD TOPO."
+      },
+      {
+        "intitule": "Tu veux savoir sur quelle parcelle est construite l'usine. Quelle source ?",
+        "type": "choix",
+        "choix": [
+          "Le cadastre",
+          "Le WMS",
+          "OpenStreetMap",
+          "La console Python"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** le **cadastre** est le **découpage officiel du territoire en parcelles**.\n\n**Les autres réponses :** un WMS est un type de flux, pas une source de parcelles ; OSM n'est pas la référence officielle des parcelles ; la console Python sert à automatiser.\n\n**À retenir :** parcelles = cadastre."
+      },
+      {
+        "intitule": "Ton école n'a pas de budget pour un logiciel. Lequel choisir ?",
+        "type": "choix",
+        "choix": [
+          "QGIS, libre et gratuit",
+          "ArcGIS, libre et gratuit",
+          "ArcGIS, car c'est le seul SIG",
+          "Aucun, un SIG est toujours payant"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** **QGIS** est un logiciel **libre** (open source) et **gratuit** ; **ArcGIS**, de la société **Esri**, est **propriétaire et payant**.\n\n**Les autres réponses :** ArcGIS n'est ni libre ni gratuit ; ce n'est pas le seul SIG ; QGIS est gratuit.\n\n**À retenir :** pas de budget = QGIS."
+      }
+    ],
+    "indices": [
+      "WMS = image ; WFS = objets.",
+      "Officiel IGN = BD TOPO ; parcelles = cadastre ; risques = Géorisques."
+    ],
+    "correction": "Compter des bâtiments demande le **WFS** ; risques à une adresse : **Géorisques** ; l'usine chimique : **ICPE et SEVESO seuil haut** ; bâtiments officiels : **BD TOPO** ; parcelle : **cadastre** ; sans budget : **QGIS**."
+  }
+]
