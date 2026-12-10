@@ -1,0 +1,178 @@
+[
+  {
+    "question": "Dans un **graphe orienté** $G = (X, U)$, que contient $U$ ?",
+    "choix": [
+      "Des couples ordonnés $(u, v)$ de sommets, parcourus de $u$ vers $v$",
+      "Des paires $\\{u, v\\}$ sans direction",
+      "Les degrés des sommets",
+      "Les chemins du graphe"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** un graphe orienté est un couple $G = (X, U)$ : $X$ = les sommets, $U$ = les **arcs**, chacun étant un **couple ordonné** $(u, v)$ qu'on parcourt seulement de $u$ vers $v$.\n\n**Pas à pas :** dans l'anneau $U = \\{(1,2), (2,3), (3,4), (4,5), (5,1)\\}$, l'arc $(1,2)$ permet d'aller de 1 à 2, mais pas de 2 à 1 : l'ordre compte.\n\n**Les autres réponses :** les paires $\\{u, v\\}$ sans direction sont les **arêtes** d'un graphe **non orienté** ; les degrés et les chemins se **calculent** à partir de $X$ et $U$, ils ne sont pas dans la définition.\n\n**À retenir :** orienté = arcs = couples ordonnés ; non orienté = arêtes = paires."
+  },
+  {
+    "question": "Quelle est la différence entre un chemin **hamiltonien** et un chemin **eulérien** ?",
+    "choix": [
+      "Hamiltonien passe une fois par chaque sommet, eulérien une fois par chaque arc",
+      "Hamiltonien passe une fois par chaque arc, eulérien une fois par chaque sommet",
+      "Hamiltonien revient au départ, eulérien non",
+      "Aucune, ce sont deux noms pour la même chose"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** un chemin **hamiltonien** passe une fois par chaque **sommet** ; un chemin **eulérien** passe une fois par chaque **arc** (chaque arête en non orienté).\n\n**Pas à pas :** dans le carré 1–2–3–4–1 (non orienté), la chaîne 1–2–3–4 visite les 4 sommets une fois : hamiltonienne. Elle n'utilise que 3 arêtes sur 4 : pas eulérienne. Le cycle 1–2–3–4–1 utilise les 4 arêtes : eulérien.\n\n**Les autres réponses :** l'inversion sommet / arc est le piège classique ; « revenir au départ » distingue **chemin** et **circuit**, pas Hamilton et Euler (on dit circuit hamiltonien, circuit eulérien).\n\n**À retenir :** **H**amilton compte les sommets (les villes), **E**uler compte les arcs (les routes)."
+  },
+  {
+    "question": "Un chemin **élémentaire** est un chemin qui…",
+    "choix": [
+      "ne passe pas deux fois par le même sommet",
+      "ne passe pas deux fois par le même arc",
+      "passe par tous les sommets",
+      "ne contient qu'un seul arc"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** **élémentaire** = pas deux fois le même **sommet** ; **simple** = pas deux fois le même **arc**.\n\n**Pas à pas :** dans un graphe avec les arcs $1 \\to 2$, $2 \\to 3$, $3 \\to 1$, $1 \\to 4$, le chemin $2, 3, 1, 4$ ne répète aucun sommet : élémentaire. Le chemin $1, 2, 3, 1, 4$ repasse par 1 : il n'est pas élémentaire, mais il n'utilise aucun arc deux fois, donc il est **simple**.\n\n**Les autres réponses :** « pas deux fois le même arc », c'est **simple** ; « tous les sommets », c'est **hamiltonien** ; un seul arc n'a rien à voir.\n\n**À retenir :** élémentaire → sommets distincts ; simple → arcs distincts. Un chemin élémentaire est toujours simple."
+  },
+  {
+    "question": "Dans un graphe orienté, une **boucle** sur le sommet $v$ compte combien dans le degré $\\delta(v)$ ?",
+    "choix": [
+      "2 : 1 dans $\\delta^+(v)$ et 1 dans $\\delta^-(v)$",
+      "1",
+      "0",
+      "Cela dépend du sens de la boucle"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $\\delta(v) = \\delta^-(v) + \\delta^+(v)$. Une boucle $(v, v)$ **part** de $v$ (elle compte dans $\\delta^+$) et **arrive** en $v$ (elle compte dans $\\delta^-$).\n\n**Pas à pas :** sommet 4 avec les arcs $(3,4)$ et $(4,4)$ : $\\delta^+(4) = 1$ (la boucle), $\\delta^-(4) = 2$ ($(3,4)$ et la boucle), donc $\\delta(4) = 3$. La boucle a apporté 2.\n\n**Les autres réponses :** « 1 » oublie qu'elle compte des deux côtés ; « 0 » l'ignore ; une boucle n'a pas de « sens » particulier, elle va de $v$ à $v$.\n\n**À retenir :** une boucle compte **2** dans le degré. Dans la matrice d'adjacence, les boucles sont sur la diagonale : la **trace** les compte."
+  },
+  {
+    "question": "Combien d'arêtes a le graphe **complet non orienté** à $N = 6$ sommets ?",
+    "choix": [
+      "15",
+      "30",
+      "36",
+      "6"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** complet non orienté à $N$ sommets : $\\dfrac{N(N-1)}{2}$ arêtes (chaque paire de sommets une fois, sans boucle).\n\n**Pas à pas :** $\\dfrac{6 \\times 5}{2} = \\dfrac{30}{2} = 15$.\n\n**Les autres réponses :** 30 = $N(N-1)$ est le nombre d'**arcs** du graphe complet **orienté** sans boucle (on n'a pas divisé par 2) ; 36 = $N^2$ est le complet orienté **avec** boucles ; 6 est l'ordre, pas le nombre d'arêtes.\n\n**À retenir :** non orienté → $\\frac{N(N-1)}{2}$ ; orienté → $N(N-1)$, ou $N^2$ avec les boucles."
+  },
+  {
+    "question": "Dans la **matrice d'adjacence** d'un graphe orienté, que donne la somme d'une **colonne** $j$ ?",
+    "choix": [
+      "Le degré entrant $\\delta^-(j)$",
+      "Le degré sortant $\\delta^+(j)$",
+      "Le nombre de boucles",
+      "Le nombre total d'arcs"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $A[i, j] = 1$ s'il y a un arc **de $i$ vers $j$** : la **ligne** est l'origine, la **colonne** l'extrémité.\n\n**Pas à pas :** la colonne $j$ contient un 1 pour chaque sommet $i$ qui a un arc **vers** $j$. Les additionner compte les arcs qui **arrivent** en $j$ : c'est $\\delta^-(j)$.\n\n**Les autres réponses :** la somme d'une **ligne** donne $\\delta^+$ (les arcs qui partent) ; la **trace** (la diagonale) donne les boucles ; la somme de **toute** la matrice donne le nombre d'arcs.\n\n**À retenir :** lignes → sortants, colonnes → entrants, trace → boucles, total → arcs."
+  },
+  {
+    "question": "Pour un très grand graphe **creux** (comme un réseau routier), quelle représentation choisir ?",
+    "choix": [
+      "Les listes d'adjacence",
+      "La matrice d'adjacence",
+      "La liste des degrés",
+      "Le dessin du graphe"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** la matrice prend toujours $N^2$ cases ; les listes prennent $N + \\lvert U \\rvert$ cellules en orienté ($N + 2\\lvert U \\rvert$ en non orienté). Un graphe est **creux** quand $\\lvert U \\rvert$ est bien plus petit que $N^2$.\n\n**Pas à pas :** $N = 10\\,000$ carrefours et $25\\,000$ routes : matrice $= 10^8$ cases ; listes $= 10\\,000 + 50\\,000 = 60\\,000$ cellules. Les listes gagnent largement, et énumérer les voisins d'un sommet coûte seulement son degré.\n\n**Les autres réponses :** la matrice gaspillerait de la mémoire en zéros ; la liste des degrés ne suffit pas à décrire un graphe (deux graphes différents peuvent avoir les mêmes degrés) ; un dessin n'est pas une représentation en machine.\n\n**À retenir :** graphe creux → listes d'adjacence ; graphe dense → matrice."
+  },
+  {
+    "question": "Un graphe non orienté a 12 arêtes. Que vaut la **somme des degrés** de ses sommets ?",
+    "choix": [
+      "24",
+      "12",
+      "6",
+      "On ne peut pas savoir sans le nombre de sommets"
+    ],
+    "reponse": 0,
+    "explication": "**Règle (lemme des poignées de main) :** $\\sum_{v} \\delta(v) = 2\\,\\lvert U \\rvert$, car chaque arête ajoute 1 au degré de chacun de ses **deux** bouts.\n\n**Pas à pas :** $2 \\times 12 = 24$.\n\n**Les autres réponses :** 12 oublie que chaque arête est comptée deux fois ; 6 divise au lieu de multiplier ; le nombre de sommets est inutile : la formule ne dépend que des arêtes.\n\n**À retenir :** somme des degrés = 2 × nombre d'arêtes, donc toujours **paire**."
+  },
+  {
+    "question": "La promenade de Königsberg (chaque pont une fois) est impossible parce que le multigraphe…",
+    "choix": [
+      "a quatre sommets de degré impair",
+      "n'est pas connexe",
+      "a plus d'arêtes que de sommets",
+      "contient des arêtes multiples"
+    ],
+    "reponse": 0,
+    "explication": "**Règle (théorème d'Euler) :** un graphe connexe a une chaîne eulérienne si et seulement s'il a **0 ou 2** sommets de degré impair.\n\n**Pas à pas :** les quatre quartiers ont pour degrés 5, 3, 3 et 3 : **quatre** sommets impairs. En marchant, chaque passage par un quartier utilise une arête pour entrer et une pour sortir ; seuls le départ et l'arrivée peuvent être impairs. Quatre, c'est deux de trop.\n\n**Les autres réponses :** le multigraphe **est** connexe (tous les quartiers sont reliés) ; avoir plus d'arêtes que de sommets n'empêche rien ; les arêtes multiples sont permises, Euler les compte normalement.\n\n**À retenir :** pour une chaîne eulérienne, compte les sommets impairs : 0 ou 2 seulement."
+  },
+  {
+    "question": "Un graphe **connexe** a exactement deux sommets de degré impair, $u$ et $v$. Que peut-on dire ?",
+    "choix": [
+      "Il a une chaîne eulérienne, qui va de $u$ à $v$",
+      "Il a un cycle eulérien",
+      "Il n'a ni chaîne ni cycle eulérien",
+      "Il a une chaîne eulérienne, qui peut partir de n'importe quel sommet"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** graphe connexe ; 0 sommet impair → cycle eulérien ; exactement 2 sommets impairs → chaîne eulérienne, dont ces deux sommets sont les **extrémités**.\n\n**Pas à pas :** la « maison » (carré A, B, C, D, toit E, diagonale B–D) a les degrés A 2, B 3, C 3, D 4, E 2. Deux impairs, B et C : on la dessine sans lever le crayon en partant de B et en finissant en C, par exemple B–A–D–B–C–D–E–C.\n\n**Les autres réponses :** un cycle eulérien demande **tous** les degrés pairs ; « ni l'un ni l'autre », c'est pour 4 sommets impairs ou plus ; la chaîne ne peut pas partir d'un sommet pair : un sommet impair garderait une arête sans partenaire au milieu du trajet.\n\n**À retenir :** 2 sommets impairs = chaîne eulérienne **entre** ces deux sommets."
+  },
+  {
+    "question": "Le parcours en largeur (BFS) range les sommets à visiter dans…",
+    "choix": [
+      "une file : premier entré, premier sorti",
+      "une pile : dernier entré, premier sorti",
+      "la matrice d'adjacence, ligne par ligne",
+      "un tableau trié par degré"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** BFS utilise une **file** (FIFO) ; DFS utilise une **pile** (LIFO), souvent la pile des appels récursifs.\n\n**Pas à pas :** avec les arêtes A–B, A–C, B–D : on enfile A ; on défile A et on enfile B puis C ; on défile **B** (le premier arrivé) et on enfile D ; puis C, puis D. On visite donc A, B, C, D : vague par vague.\n\n**Les autres réponses :** la pile donnerait un parcours en **profondeur** (on s'enfoncerait en D avant de voir C) ; la matrice ou un tri par degré ne disent pas dans quel ordre explorer.\n\n**À retenir :** **file** = largeur (BFS), **pile** = profondeur (DFS)."
+  },
+  {
+    "question": "Quel parcours donne directement la **distance en nombre d'arêtes** entre le départ et chaque sommet ?",
+    "choix": [
+      "Le BFS (parcours en largeur)",
+      "Le DFS (parcours en profondeur)",
+      "Les deux",
+      "Aucun des deux"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** le BFS visite les sommets par **distance croissante** : tous ceux à distance 1, puis à distance 2, etc. La profondeur d'un sommet dans l'arbre BFS est sa distance au départ.\n\n**Pas à pas :** arêtes A–B, A–C, B–D, B–E, C–F, E–F, départ A. BFS : B et C à profondeur 1, D, E, F à profondeur 2 : ce sont les distances. DFS (ordre alphabétique) : A, B, D, E, F, C ; il atteint C par A–B–E–F–C, soit 4 arêtes, alors que C est à distance 1.\n\n**Les autres réponses :** le DFS s'enfonce sans tenir compte des distances, son arbre peut faire de longs détours ; « aucun des deux » est faux puisque le BFS les donne.\n\n**À retenir :** distances en nombre d'arêtes (graphe non pondéré) → BFS."
+  },
+  {
+    "question": "Quel est le coût d'un BFS ou d'un DFS sur un graphe stocké en **listes d'adjacence** ?",
+    "choix": [
+      "$O(\\lvert X \\rvert + \\lvert U \\rvert)$",
+      "$O(\\lvert X \\rvert^2)$",
+      "$O(\\lvert X \\rvert \\times \\lvert U \\rvert)$",
+      "$O(2^{\\lvert X \\rvert})$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** chaque sommet est visité une fois et chaque arête est regardée au plus deux fois (une fois depuis chaque bout) : coût linéaire $O(\\lvert X \\rvert + \\lvert U \\rvert)$, ce qui est optimal (il faut bien lire le graphe).\n\n**Pas à pas :** pour 10 000 sommets et 25 000 arêtes, cela fait de l'ordre de $10\\,000 + 2 \\times 25\\,000 = 60\\,000$ opérations.\n\n**Les autres réponses :** $O(\\lvert X \\rvert^2)$ est le coût avec une **matrice** (il faut lire une ligne entière pour trouver les voisins) ; $O(\\lvert X \\rvert \\times \\lvert U \\rvert)$ est le coût de Bellman-Ford (chapitre suivant) ; $2^{\\lvert X \\rvert}$ serait une exploration exhaustive.\n\n**À retenir :** parcours = $O(\\lvert X \\rvert + \\lvert U \\rvert)$ avec des listes d'adjacence."
+  },
+  {
+    "question": "Que vaut le nombre chromatique d'un **cycle de longueur impaire** (par exemple $C_5$) ?",
+    "choix": [
+      "3",
+      "2",
+      "5",
+      "4"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** un cycle pair se colorie avec 2 couleurs en alternant ; un cycle **impair** en demande **3**.\n\n**Pas à pas :** $C_5$ = v1–v2–v3–v4–v5–v1. On alterne : v1 bleu, v2 vert, v3 bleu, v4 vert. v5 touche v4 (vert) et v1 (bleu) : il lui faut une 3ᵉ couleur. Et 3 suffisent (v5 orange). Donc $\\chi(C_5) = 3$.\n\n**Les autres réponses :** 2 marche seulement pour un cycle **pair** ; 5 ou 4 sont trop : on vient de colorier avec 3.\n\n**À retenir :** cycle pair → 2, cycle impair → 3, complet $K_n$ → $n$."
+  },
+  {
+    "question": "Pour tout graphe $G$, quel encadrement du nombre chromatique est vrai ($\\omega$ = taille de la plus grande clique, $\\Delta$ = degré maximal) ?",
+    "choix": [
+      "$\\omega(G) \\le \\chi(G) \\le \\Delta(G) + 1$",
+      "$\\Delta(G) \\le \\chi(G) \\le \\omega(G) + 1$",
+      "$\\chi(G) = \\omega(G)$",
+      "$\\chi(G) = \\Delta(G) + 1$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $\\omega \\le \\chi$ car les sommets d'une clique sont tous voisins (couleurs toutes différentes) ; $\\chi \\le \\Delta + 1$ car le glouton trouve toujours une couleur libre parmi $\\Delta + 1$ (un sommet a au plus $\\Delta$ voisins).\n\n**Pas à pas :** roue $W_5$ : $\\omega = 3$ (triangle moyeu + deux voisins de la jante), $\\Delta = 5$ (le moyeu), et $\\chi = 4$ : on a bien $3 \\le 4 \\le 6$.\n\n**Les autres réponses :** l'inversion $\\Delta \\le \\chi$ est fausse (une étoile a $\\Delta$ grand et $\\chi = 2$) ; $\\chi = \\omega$ est faux pour $W_5$ (4 ≠ 3) ; $\\chi = \\Delta + 1$ est faux pour une chaîne ($\\Delta = 2$, $\\chi = 2$).\n\n**À retenir :** clique en bas, degré max + 1 en haut ; ces bornes sont souvent grossières."
+  },
+  {
+    "question": "Décider si un graphe se colorie avec $k = 3$ couleurs est…",
+    "choix": [
+      "NP-difficile",
+      "facile grâce à un BFS",
+      "toujours possible pour un graphe connexe",
+      "possible en temps linéaire grâce au théorème d'Euler"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** décider si $\\chi(G) \\le k$ est **NP-difficile dès $k \\ge 3$**. Avec $k = 2$, c'est facile : un BFS colorie en alternant et échoue seulement s'il y a un cycle impair (graphe non biparti).\n\n**Pas à pas :** avec 2 couleurs, chaque couleur est **forcée** par celle du voisin ; avec 3, un voisin de « bleu » peut être vert **ou** orange : il faut faire des choix, et leur nombre explose.\n\n**Les autres réponses :** le BFS ne règle que le cas $k = 2$ ; un graphe connexe comme $K_4$ demande 4 couleurs ; le théorème d'Euler parle de parcours d'arêtes, pas de coloration.\n\n**À retenir :** 2 couleurs → facile (biparti) ; 3 couleurs ou plus → NP-difficile, on passe aux métaheuristiques à grande échelle."
+  }
+]

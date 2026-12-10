@@ -2,6 +2,11 @@
 
 ## Définitions
 
+- **Open data** : données **publiques**, **libres** et **réutilisables**, publiées par l'État, les collectivités, les organismes publics, en **formats ouverts** (GeoJSON, Shapefile, CSV), en général gratuites (parfois avec une licence). Exemples : IGN, INSEE, Paris Data, OSM, data.gouv.
+- **data.gouv** (data.gouv.fr) : portail open data du gouvernement, tous types de données, recherche par mot-clé, thématique, organisme.
+- **IGN / Géoportail** : référentiel géographique français (limites administratives, parcelles, bâti, topographie, orthophotos).
+- **INSEE** : statistiques géolocalisées (population, emploi, revenus) par **commune**, **IRIS** (quartiers) ou **carreaux**.
+- **Sources thématiques** : Cadastre.gouv.fr (parcelles), Géorisques (risques), **Corine Land Cover** (occupation des sols).
 - **Géoportail** (geoportail.gouv.fr) : **consulter** en ligne cartes, photos aériennes, données de référence.
 - **cartes.gouv.fr** : le **catalogue** de l'IGN pour chercher et **télécharger** (BD TOPO : jeu `IGNF_BD-TOPO`, fichiers hébergés sur `data.geopf.fr`).
 - **Institut Paris Region** : études et données ouvertes sur l'aménagement et l'urbanisme en Île-de-France.
@@ -9,7 +14,10 @@
 - **Millésime** : édition datée d'une même base.
 - **SCoT** (Schéma de cohérence territoriale) : grandes orientations d'aménagement d'un territoire intercommunal (logement, transports, espaces naturels). Exemple : Marne-et-Gondoire.
 - **Intercommunalité** : regroupement de communes voisines qui décident ensemble.
-- **OpenStreetMap (OSM)** : carte du monde libre, gratuite, faite par des contributeurs bénévoles (commerces, restaurants, gares…).
+- **OpenStreetMap (OSM)** : carte du monde libre, gratuite, faite par des contributeurs bénévoles (commerces, restaurants, gares…), avec des **traces GPS**, des **relevés terrain** et des **imports de données publiques**.
+- **Cadastre** : découpage officiel du territoire en **parcelles**.
+- **Géorisques** (georisques.gouv.fr) : risques naturels et technologiques à une adresse (inondation, séisme, ICPE, SEVESO).
+- **Flux** : données envoyées à la demande par un serveur (URL). **WMS** (*Web Map Service*) : **image** déjà stylisée, on regarde sans modifier. **WFS** (*Web Feature Service*) : **données brutes** (géométries + attributs), on analyse et on modifie.
 
 ## Nom d'un fichier BD TOPO
 
@@ -35,6 +43,17 @@
 - 30 ans de production de la ville (recyclage urbain).
 - MOS.
 
+## Projets perso du cours
+
+| Projet | Données |
+|---|---|
+| restaurants de ta ville | OSM |
+| démographie de ta région | INSEE |
+| risques d'inondation | Géorisques |
+| évolution urbaine | cadastre + photos aériennes historiques (IGN) |
+| sorties vélo / running | export GPS (Strava…) |
+| espaces verts accessibles | OSM + limites communales |
+
 ## Choisir la source
 
 | Besoin | Source |
@@ -45,6 +64,12 @@
 | études franciliennes (vélo, logement étudiant, social) | Institut Paris Region |
 | commerces, restaurants, points d'intérêt | OpenStreetMap |
 | orientations d'aménagement d'une intercommunalité | SCoT |
+| limites des parcelles | Cadastre |
+| risques à une adresse | Géorisques |
+| statistiques par commune, IRIS, carreau | INSEE |
+| jeu de données public, producteur inconnu | data.gouv |
+| occupation des sols hors Île-de-France | Corine Land Cover |
+| fond de plan à regarder / objets à analyser depuis un serveur | WMS / WFS |
 
 ## Méthodes
 
@@ -60,3 +85,4 @@
 - Shapefile (format), Lambert 93 (projection), QGIS (logiciel) ne sont pas des sources de données.
 - Le SCoT ne fixe ni projection, ni prix, ni noms de communes : c'est un projet.
 - La BD TOPO ne liste pas les commerces ; le MOS non plus.
+- L'INSEE donne des **chiffres** par territoire, pas des routes ni des bâtiments : on les joint à une couche de communes ou d'IRIS.

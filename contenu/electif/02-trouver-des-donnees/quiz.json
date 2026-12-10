@@ -64,5 +64,71 @@
     ],
     "reponse": 0,
     "explication": "**Règle :** un fichier `.7z` est une **archive compressée** (plusieurs fichiers rangés et réduits dans un seul). Il faut un logiciel de décompression comme **7-Zip** pour en sortir les fichiers.\n\n**Pas à pas :** on télécharge `BDTOPO_…_D075_….7z`, on l'ouvre avec 7-Zip (clic droit, « Extraire »), et on obtient les dossiers de couches Shapefile.\n\n**Les autres réponses :** un navigateur sert à télécharger le fichier, pas à l'ouvrir ; Excel ouvre des tableaux (CSV, XLSX), pas des archives ; le Bloc-notes (Notepad) n'afficherait que des caractères illisibles.\n\n**À retenir :** `.7z` = archive, à extraire avec 7-Zip avant d'ouvrir les couches."
+  },
+  {
+    "question": "Quelle est la différence entre un flux **WMS** et un flux **WFS** ?",
+    "choix": [
+      "Le WMS renvoie une image déjà stylisée ; le WFS renvoie les données brutes (géométries et attributs)",
+      "Le WMS renvoie les données brutes ; le WFS une image",
+      "Le WMS est payant, le WFS gratuit",
+      "Aucune : ce sont deux noms du même service"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** un **WMS** (*Web Map Service*) renvoie une **image** de carte déjà mise en couleurs : on la regarde, sans pouvoir modifier ses objets. Un **WFS** (*Web Feature Service*) renvoie les **données brutes** (géométries et attributs) : on peut les analyser et les modifier.\n\n**Pas à pas :** pour retenir, **M** = *Map* (une carte, donc une image), **F** = *Feature* (une entité, donc un vrai objet).\n\n**Les autres réponses :** c'est l'inverse pour la deuxième ; le prix n'a rien à voir avec le type de flux ; les deux services ne renvoient pas la même chose.\n\n**À retenir :** WMS = image pour voir ; WFS = données pour analyser."
+  },
+  {
+    "question": "Comment les bénévoles alimentent-ils OpenStreetMap ?",
+    "choix": [
+      "Avec des traces GPS, des relevés sur le terrain et des imports de données publiques",
+      "Seulement avec des photos satellites payantes",
+      "En recopiant la BD TOPO entière chaque année",
+      "Ils n'ajoutent rien : l'IGN remplit OSM"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** OSM est une base **collaborative** remplie par des bénévoles de trois façons : des **traces GPS** (le parcours enregistré d'une route), des **relevés terrain** (nom d'un commerce, horaires…) et des **imports de données publiques** (données ouvertes ajoutées en bloc).\n\n**Pas à pas :** un bénévole fait le tour de son quartier avec son GPS, puis dessine le chemin suivi et ajoute la boulangerie qu'il a vue : c'est une trace GPS et un relevé terrain.\n\n**Les autres réponses :** OSM n'achète pas de photos ; elle ne recopie pas la BD TOPO chaque année ; l'IGN produit la BD TOPO, pas OSM.\n\n**À retenir :** OSM = traces GPS + relevés terrain + imports publics, par des bénévoles."
+  },
+  {
+    "question": "Tu veux connaître les **limites exactes des parcelles** d'un terrain. Quelle source ?",
+    "choix": [
+      "Le cadastre",
+      "Géorisques",
+      "Le MOS",
+      "Un flux WMS de fond de plan"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** le **cadastre** est le découpage officiel du territoire en **parcelles**. **Géorisques** (georisques.gouv.fr) donne les **risques** à une adresse (inondation, séisme, ICPE, SEVESO).\n\n**Pas à pas :** « où s'arrête mon terrain ? » = une limite de parcelle → **cadastre**.\n\n**Les autres réponses :** Géorisques parle de risques, pas de propriété ; le MOS décrit l'occupation du sol (habitat, forêt…) en Île-de-France, pas les parcelles ; un fond WMS est une image pour se repérer.\n\n**À retenir :** parcelles → cadastre ; risques → Géorisques."
+  },
+  {
+    "question": "Qu'est-ce que l'**open data** ?",
+    "choix": [
+      "Des données publiques, librement accessibles et réutilisables, en formats ouverts",
+      "Des données vendues par des entreprises privées",
+      "Des données qu'on ne peut que regarder, sans les télécharger",
+      "Un format de fichier géographique"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** l'**open data** (données ouvertes), ce sont des **données publiques librement accessibles et réutilisables**, mises à disposition par l'État, les collectivités et les organismes publics, dans des **formats ouverts et standardisés** (GeoJSON, Shapefile, CSV…), **généralement gratuites** (certaines avec une licence spécifique).\n\n**Pas à pas :** « ouvert » = tout le monde peut les prendre **et** les réutiliser.\n\n**Les autres réponses :** des données vendues ne sont pas ouvertes ; des données qu'on ne peut que regarder ne sont pas réutilisables ; l'open data n'est pas un format, mais une façon de publier (dans plusieurs formats).\n\n**À retenir :** open data = public, libre, réutilisable, formats ouverts."
+  },
+  {
+    "question": "Tu veux le **revenu** et la **population** de chaque **quartier** d'une ville. Quelle source ?",
+    "choix": [
+      "L'INSEE, à l'échelle des IRIS",
+      "OpenStreetMap",
+      "Le cadastre",
+      "Géorisques"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** l'**INSEE** publie des **données statistiques géolocalisées** (population, emploi, revenus…) par **commune**, par **IRIS** (des quartiers) ou par **carreaux**.\n\n**Pas à pas :** revenu et population = des **statistiques** ; par quartier = l'échelle **IRIS**.\n\n**Les autres réponses :** OSM décrit des objets (routes, bâtiments, commerces), pas des revenus ; le cadastre donne les parcelles ; Géorisques les risques.\n\n**À retenir :** statistiques par territoire → INSEE (commune, IRIS, carreau)."
+  },
+  {
+    "question": "Tu cherches un jeu de données public sur les **bornes de recharge électrique**, sans savoir quel organisme le publie. Où chercher en premier ?",
+    "choix": [
+      "data.gouv, le portail open data du gouvernement (recherche par mot-clé)",
+      "Corine Land Cover",
+      "Le cadastre",
+      "Le MOS de l'Institut Paris Region"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** **data.gouv** est le **portail open data du gouvernement français** : il rassemble **tous types de données**, avec une recherche par **mot-clé**, **thématique** ou **organisme**.\n\n**Pas à pas :** on ne connaît pas le producteur → on passe par le portail qui regroupe tout et on tape « bornes de recharge ».\n\n**Les autres réponses :** Corine Land Cover décrit l'occupation des sols ; le cadastre les parcelles ; le MOS l'occupation du sol en Île-de-France : aucun ne liste des bornes.\n\n**À retenir :** producteur inconnu → data.gouv."
   }
 ]

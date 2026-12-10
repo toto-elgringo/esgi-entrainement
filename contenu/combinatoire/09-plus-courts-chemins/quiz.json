@@ -1,0 +1,190 @@
+[
+  {
+    "question": "Dans la **matrice de coûts** du cours, que veut dire le nombre $11$ en ligne $S_5$, colonne $S_1$ ?",
+    "choix": [
+      "Il existe un arc $S_5 \\to S_1$ de coût 11",
+      "Il existe un arc $S_1 \\to S_5$ de coût 11",
+      "Le plus court chemin de $S_5$ à $S_1$ coûte 11 en passant par plusieurs arcs",
+      "Il y a 11 chemins de $S_5$ à $S_1$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** comme la matrice d'adjacence, la matrice de coûts a la **ligne = origine** et la **colonne = extrémité** ; la case contient le **poids** de l'arc (0 = pas d'arc).\n\n**Pas à pas :** ligne $S_5$, colonne $S_1$ : il existe un arc $S_5 \\to S_1$ de coût 11.\n\n**Les autres réponses :** l'arc dans l'autre sens serait en ligne $S_1$, colonne $S_5$ (qui vaut 0) ; une case ne parle que d'**un** arc, pas d'un chemin de plusieurs arcs ; ce n'est pas un nombre de chemins.\n\n**À retenir :** case $(i, j)$ = coût de l'arc direct $i \\to j$."
+  },
+  {
+    "question": "Quel est le **coût** du chemin $S_5 \\to S_6 \\to S_7 \\to S_2$ (arcs de coûts 2, 9 et 6) ?",
+    "choix": ["17", "9", "6", "3"],
+    "reponse": 0,
+    "explication": "**Règle :** le coût d'un chemin est la **somme** des poids de ses arcs.\n\n**Pas à pas :** $2 + 9 + 6 = 17$.\n\n**Les autres réponses :** 9 est le plus gros arc seul, 6 le dernier arc seul, 3 le nombre d'arcs : aucun n'est un coût de chemin.\n\n**À retenir :** on additionne tous les poids, du premier au dernier arc."
+  },
+  {
+    "question": "Pourquoi le **glouton local** (prendre à chaque pas l'arc le moins cher) ne suffit-il pas ?",
+    "choix": [
+      "Un arc bon marché peut mener à une suite très chère : le meilleur premier pas n'est pas forcément sur le meilleur chemin",
+      "Il est trop lent : il essaie tous les chemins",
+      "Il ne marche qu'avec des poids négatifs",
+      "Il ne trouve jamais de chemin"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** le glouton local choisit le meilleur **premier pas**, pas le meilleur **chemin**.\n\n**Pas à pas :** arcs $D \\to B$ (1), $B \\to T$ (10), $D \\to C$ (3), $C \\to T$ (1). Le glouton prend $D \\to B$ (1 < 3) puis $B \\to T$ : total 11. Or $D \\to C \\to T$ coûte 4.\n\n**Les autres réponses :** le glouton est au contraire très rapide (il n'essaie qu'un chemin) ; il n'a rien à voir avec les poids négatifs ; il trouve bien **un** chemin, simplement pas le meilleur.\n\n**À retenir :** glouton local = rapide mais pas fiable."
+  },
+  {
+    "question": "Quelle hypothèse l'algorithme de **Dijkstra** exige-t-il sur les poids ?",
+    "choix": [
+      "Tous les poids sont positifs ou nuls",
+      "Tous les poids sont égaux",
+      "Le graphe n'a pas de circuit",
+      "Les poids sont des nombres entiers"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** Dijkstra suppose des poids **positifs ou nuls**.\n\n**Pas à pas :** son invariant dit qu'un nœud fixé a un score définitif : tout détour passe par un nœud de score au moins aussi grand, et des poids $\\ge 0$ ne peuvent qu'**augmenter** la facture. Avec un arc négatif, un détour pourrait faire baisser le coût après coup.\n\n**Les autres réponses :** des poids égaux, c'est le cas où un BFS suffit ; Dijkstra accepte les circuits (de poids positif) ; les poids peuvent être décimaux.\n\n**À retenir :** Dijkstra ⟺ poids $\\ge 0$."
+  },
+  {
+    "question": "À chaque itération de Dijkstra, quel nœud est **choisi** (puis fixé) ?",
+    "choix": [
+      "Le nœud non encore fixé de plus petit score",
+      "Le successeur du dernier nœud choisi relié par l'arc le moins cher",
+      "Le nœud le plus proche de la destination",
+      "Le nœud qui a le plus de successeurs"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** Dijkstra choisit dans $L$ le nœud de **plus petit score** (coût du meilleur chemin connu depuis le départ), le fixe, puis met à jour ses successeurs.\n\n**Pas à pas :** sur l'exemple du cours, après $S_5$ (0), les scores sont $S_1 = 11$, $S_6 = 2$ : on choisit $S_6$. On ne suit pas forcément le dernier nœud choisi : à l'itération 5, on choisit $S_1$ (11), qui n'est pas un successeur de $S_3$.\n\n**Les autres réponses :** « l'arc le moins cher depuis le dernier nœud », c'est le glouton local ; « le plus proche de la destination », c'est l'idée d'une heuristique (A*, glouton) ; le nombre de successeurs n'intervient pas.\n\n**À retenir :** Dijkstra = toujours le plus petit score, où qu'il soit dans le graphe."
+  },
+  {
+    "question": "Dans Dijkstra, $Y$ a le score 6. On fixe $X$ (score 1), et l'arc $X \\to Y$ coûte 2. Que devient le score de $Y$ ?",
+    "choix": ["3, prédécesseur $X$", "6, on ne change rien", "8", "2"],
+    "reponse": 0,
+    "explication": "**Règle (mise à jour) :** si $\\text{score}(X) + \\text{coût}(X \\to Y) < \\text{score}(Y)$, on remplace le score de $Y$ et on note $X$ comme prédécesseur.\n\n**Pas à pas :** $1 + 2 = 3 < 6$ : le score de $Y$ est **amélioré** à 3, prédécesseur $X$ (à la main, on barre 6).\n\n**Les autres réponses :** garder 6 oublie la mise à jour ; 8 additionne l'ancien score ($6 + 2$) ; 2 oublie le score de $X$ (on compte le coût **accumulé**, pas le dernier arc seul).\n\n**À retenir :** nouveau score = score du nœud fixé + coût de l'arc, si c'est plus petit."
+  },
+  {
+    "question": "Dans Dijkstra, le plus petit score restant dans $L$ vaut $\\infty$. Que conclut-on ?",
+    "choix": [
+      "La destination est inaccessible : il n'y a pas de chemin",
+      "Il y a un circuit de poids négatif",
+      "La destination est à un coût infini, il faut continuer",
+      "On a trouvé le plus court chemin"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** si le plus petit score de $L$ est $\\infty$, aucun nœud restant n'a été atteint : plus rien n'est accessible depuis le départ.\n\n**Pas à pas :** la destination est dans $L$ (sinon on se serait arrêté) avec un score $\\infty$ : il n'existe **pas de chemin**. On s'arrête au lieu de vider $L$ pour rien.\n\n**Les autres réponses :** les circuits négatifs, c'est Bellman-Ford qui les détecte ; continuer ne servirait à rien ; aucun chemin n'a été trouvé.\n\n**À retenir :** score minimal $= \\infty$ → destination inaccessible."
+  },
+  {
+    "question": "Sur l'exemple du cours ($S_5$ vers $S_2$), quel est le plus court chemin trouvé par Dijkstra ?",
+    "choix": [
+      "$S_5 \\to S_6 \\to S_4 \\to S_3 \\to S_2$, coût 14",
+      "$S_5 \\to S_1 \\to S_2$, coût 19",
+      "$S_5 \\to S_6 \\to S_7 \\to S_2$, coût 17",
+      "$S_5 \\to S_6 \\to S_4 \\to S_3 \\to S_7 \\to S_2$, coût 30"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** à la fin, on **remonte les prédécesseurs** depuis la destination.\n\n**Pas à pas :** $S_2$ a pour prédécesseur $S_3$ (score 14), $S_3$ vient de $S_4$ (10), $S_4$ de $S_6$ (9), $S_6$ de $S_5$ (2). Chemin $S_5 \\to S_6 \\to S_4 \\to S_3 \\to S_2$, coût $2 + 7 + 1 + 4 = 14$.\n\n**Les autres réponses :** $S_5 \\to S_1 \\to S_2$ (19) tente par son arc final de 8, mais atteindre $S_1$ coûte déjà 11 ; $S_5 \\to S_6 \\to S_7 \\to S_2$ coûte 17 ; le détour par $S_7$ en coûte 30.\n\n**À retenir :** c'est le coût **accumulé** qui compte, pas le dernier arc."
+  },
+  {
+    "question": "Arcs $S \\to A$ (2), $S \\to B$ (4), $B \\to A$ ($-3$), $A \\to T$ (1). Que répond **Dijkstra** pour aller de $S$ à $T$ ?",
+    "choix": [
+      "3, alors que le vrai minimum est 2",
+      "2, le bon coût",
+      "1",
+      "Il signale un circuit négatif"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** avec un arc négatif, un score fixé peut être faux.\n\n**Pas à pas :**\n\n1. Choix $S$ : $A = 2$, $B = 4$.\n2. Choix $A$ (2) : fixé à 2 ; $T = 3$.\n3. Choix $T$ (3) : destination, Dijkstra répond **3**.\n4. Or $S \\to B \\to A \\to T$ coûte $4 - 3 + 1 = 2$ : le vrai score de $A$ était 1, découvert trop tard.\n\n**Les autres réponses :** 2 est la bonne valeur, mais Dijkstra ne la trouve pas ; 1 est le vrai coût de $A$, pas de $T$ ; il n'y a pas de circuit ici, et Dijkstra ne détecte rien de toute façon.\n\n**À retenir :** arc négatif → Dijkstra peut se tromper sans prévenir."
+  },
+  {
+    "question": "Combien de **tours** de relâchement fait **Bellman-Ford** sur un graphe à $\\lvert X \\rvert$ sommets (avant le tour de détection) ?",
+    "choix": [
+      "$\\lvert X \\rvert - 1$",
+      "$\\lvert X \\rvert$",
+      "$\\lvert U \\rvert$",
+      "Un seul"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** un plus court chemin élémentaire a au plus $\\lvert X \\rvert - 1$ arcs, et le tour numéro $k$ rend juste tout chemin de $k$ arcs.\n\n**Pas à pas :** donc $\\lvert X \\rvert - 1$ tours suffisent ; chaque tour relâche **tous** les arcs. Coût total : $O(\\lvert X \\rvert \\cdot \\lvert U \\rvert)$. Un tour de plus sert à **détecter** un circuit négatif (si un score baisse encore).\n\n**Les autres réponses :** $\\lvert X \\rvert$ tours compte le tour de détection avec les autres ; $\\lvert U \\rvert$ est le nombre d'arcs relâchés **par** tour ; un seul tour ne suffit pas en général.\n\n**À retenir :** Bellman-Ford = $\\lvert X \\rvert - 1$ tours, puis un tour de détection."
+  },
+  {
+    "question": "Que se passe-t-il si le graphe contient un **circuit de poids total négatif** atteignable ?",
+    "choix": [
+      "Il n'y a plus de plus court chemin : chaque tour de circuit fait baisser le coût",
+      "Dijkstra le trouve quand même",
+      "Bellman-Ford donne un coût négatif exact",
+      "Le plus court chemin évite toujours le circuit"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** avec un circuit de poids négatif, on peut tourner indéfiniment : le coût n'a **pas de minimum**.\n\n**Pas à pas :** circuit $A \\to B \\to A$ de poids $1 - 3 = -2$ : chaque tour retire 2. Bellman-Ford s'en aperçoit : après ses $\\lvert X \\rvert - 1$ tours, un score baisse encore, il signale « circuit négatif ».\n\n**Les autres réponses :** Dijkstra ne gère même pas un arc négatif ; Bellman-Ford **signale** le problème au lieu de donner une valeur ; éviter le circuit n'est pas optimal, puisque le traverser fait baisser le coût.\n\n**À retenir :** circuit négatif → pas de solution ; Bellman-Ford le détecte."
+  },
+  {
+    "question": "Quel nœud **A\\*** choisit-il à chaque tour ?",
+    "choix": [
+      "Celui de plus petit $f = g + h$ (coût réel + estimation)",
+      "Celui de plus petit $g$ (coût réel) seulement",
+      "Celui de plus petit $h$ (estimation) seulement",
+      "Celui de plus grand $f$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** A* = Dijkstra + heuristique : même boucle, mais on choisit le plus petit $f(n) = g(n) + h(n)$.\n\n**Pas à pas :** $g$ = coût réel déjà payé depuis le départ (R dans la planche 3) ; $h$ = estimation du coût restant (E) ; $f$ = coût total estimé.\n\n**Les autres réponses :** trier sur $g$ seul, c'est **Dijkstra** ; trier sur $h$ seul, c'est la **recherche gloutonne**, sans garantie ; le plus grand $f$ n'a pas de sens.\n\n**À retenir :** Dijkstra → $g$ ; glouton → $h$ ; A* → $g + h$."
+  },
+  {
+    "question": "Sur une grille **sans diagonales**, quelle est l'heuristique naturelle d'A* entre une case $(x, y)$ et l'arrivée $(x_A, y_A)$ ?",
+    "choix": [
+      "$\\lvert x - x_A \\rvert + \\lvert y - y_A \\rvert$ (Manhattan)",
+      "$\\sqrt{(x - x_A)^2 + (y - y_A)^2}$ (vol d'oiseau)",
+      "$0$",
+      "$(x - x_A) \\times (y - y_A)$"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** sans diagonales, on se déplace seulement horizontalement et verticalement : il faut au moins $\\lvert x - x_A \\rvert + \\lvert y - y_A \\rvert$ pas. C'est la **distance de Manhattan**.\n\n**Pas à pas :** de $(3, 0)$ à $(1, 2)$ : $2 + 2 = 4$ pas au minimum.\n\n**Les autres réponses :** le vol d'oiseau sert quand les diagonales sont permises (il sous-estime sans diagonales, il reste admissible mais moins précis) ; $h = 0$ redonne Dijkstra ; un produit n'est pas une distance (il peut être nul ou négatif).\n\n**À retenir :** grille sans diagonales → Manhattan ; avec diagonales → vol d'oiseau."
+  },
+  {
+    "question": "Qu'est-ce qu'une heuristique **admissible** ?",
+    "choix": [
+      "Elle ne surestime jamais le coût restant jusqu'à l'objectif",
+      "Elle vérifie $h(u) \\le \\text{coût}(u \\to v) + h(v)$ pour tout arc",
+      "Elle vaut toujours exactement le coût restant",
+      "Elle est toujours égale à 0"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** $h$ est **admissible** si $h(u) \\le$ coût réel de $u$ jusqu'à l'objectif, pour tout $u$.\n\n**Pas à pas :** Manhattan sur une grille sans diagonales est admissible : on ne peut pas arriver en moins de pas.\n\n**Les autres réponses :** l'inégalité arc par arc est la définition de la **cohérence** (plus forte) ; valoir exactement le coût restant serait idéal mais n'est pas demandé ; $h = 0$ est admissible, mais ce n'est qu'un cas particulier.\n\n**À retenir :** admissible = optimiste (jamais trop grand)."
+  },
+  {
+    "question": "Laquelle de ces affirmations est **vraie** ?",
+    "choix": [
+      "Toute heuristique cohérente (avec $h = 0$ à l'objectif) est admissible, mais pas l'inverse",
+      "Toute heuristique admissible est cohérente",
+      "Admissible et cohérente veulent dire la même chose",
+      "La cohérence est une propriété de l'algorithme, pas de l'heuristique"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** cohérente ⇒ admissible ; la réciproque est **fausse**.\n\n**Pas à pas :** contre-exemple du cours : arcs $S \\to A$ (1), $A \\to B$ (1), $B \\to G$ (4), $S \\to B$ (3), $h(A) = 4$, $h(B) = 1$. Admissible (depuis $A$ le vrai coût est 5, depuis $B$ il est 4), mais pas cohérente : $h(A) = 4 > 1 + h(B) = 2$. Résultat : A* sans réouverture fixe $B$ à 3 et répond 7 au lieu de 6.\n\n**Les autres réponses :** « admissible ⇒ cohérente » est contredit par cet exemple ; les deux mots ne sont donc pas synonymes ; admissibilité et cohérence sont des propriétés de l'**heuristique**.\n\n**À retenir :** sans réouverture, A* n'est sûr d'être optimal qu'avec une heuristique **cohérente**."
+  },
+  {
+    "question": "Sur une grille sans obstacle, D au centre et A sept cases plus haut. Les cases explorées forment un grand **losange** de 85 cases autour de D. Quel algorithme a pu produire ce dessin ?",
+    "choix": [
+      "Dijkstra",
+      "A* avec la distance de Manhattan",
+      "Une recherche gloutonne",
+      "Aucun algorithme de plus court chemin"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** Dijkstra explore **toutes** les cases de coût réel inférieur à $C$ (tache d'huile, losange sans diagonales) ; A* seulement celles de $f < C$, près du trajet.\n\n**Pas à pas :** $C = 7$. Cases de coût réel $< 7$ : $1 + 4 \\times (1 + 2 + \\dots + 6) = 1 + 4 \\times 21 = 85$. Le dessin les contient toutes : c'est Dijkstra.\n\n**Les autres réponses :** A* n'aurait exploré que la colonne entre D et A ($f = 7$, ailleurs $f \\ge 9$) ; une recherche gloutonne irait tout droit ; le chemin est bien optimal, donc un algorithme de plus court chemin a pu le produire.\n\n**À retenir :** losange plein = Dijkstra ; exploration collée au trajet = A*."
+  },
+  {
+    "question": "Une exploration va **droit** vers A, contourne un mur au plus juste et trace un chemin de coût 18 alors que le plus court coûte moins. Qui a pu la produire ?",
+    "choix": [
+      "Une recherche gloutonne (ni Dijkstra ni A*)",
+      "Dijkstra",
+      "A* avec une heuristique cohérente",
+      "Dijkstra ou A*, selon les égalités"
+    ],
+    "reponse": 0,
+    "explication": "**Règle (méthode en 3 questions) :** 1. le chemin coûte-t-il $C$ ? Sinon, **ni l'un ni l'autre** : Dijkstra et A* (heuristique cohérente) trouvent toujours un plus court chemin.\n\n**Pas à pas :** le chemin tracé n'est pas le plus court : on élimine Dijkstra et A*. Aller droit au but en regardant seulement l'estimation $h$, sans le coût déjà payé, c'est la **recherche gloutonne** : peu de cases explorées, mais aucune garantie.\n\n**Les autres réponses :** Dijkstra et A* donnent toujours le coût optimal ; les égalités changent l'ordre d'exploration, jamais le coût trouvé.\n\n**À retenir :** chemin plus long que $C$ → ni Dijkstra ni A* (glouton ou DFS)."
+  },
+  {
+    "question": "Que dit la **sous-structure optimale** d'un plus court chemin ?",
+    "choix": [
+      "Tout morceau d'un plus court chemin est lui-même un plus court chemin entre ses extrémités",
+      "Le plus court chemin passe par le moins de sommets possible",
+      "On peut toujours prendre l'arc le moins cher à chaque pas",
+      "Le plus court chemin est unique"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** si $S_5 \\to S_6 \\to S_4 \\to S_3 \\to S_2$ est optimal, alors $S_5 \\to S_6 \\to S_4$ est le meilleur chemin de $S_5$ à $S_4$ : sinon on remplacerait ce morceau et le chemin entier serait moins cher.\n\n**Pas à pas :** Dijkstra s'en sert : le score définitif de $S_4$ (9) est réutilisé pour $S_3$ ($9 + 1 = 10$), puis pour $S_2$ ($10 + 4 = 14$). C'est la base de la **programmation dynamique**.\n\n**Les autres réponses :** le chemin optimal peut avoir plus d'arcs qu'un autre (4 arcs pour 14 contre 2 arcs pour 19) ; prendre l'arc le moins cher, c'est le glouton local, pas fiable ; plusieurs chemins peuvent avoir le même coût minimal.\n\n**À retenir :** un morceau d'un plus court chemin est un plus court chemin."
+  }
+]

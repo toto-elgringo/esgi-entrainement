@@ -1,0 +1,468 @@
+[
+  {
+    "id": "lire-la-matrice-de-couts",
+    "titre": "Lire une matrice de coûts",
+    "difficulte": 1,
+    "enonce": "Matrice de coûts du cours (ligne = origine, colonne = extrémité, 0 = pas d'arc) :\n\n$$\\begin{array}{c|ccccccc} & S_1 & S_2 & S_3 & S_4 & S_5 & S_6 & S_7 \\\\ \\hline S_1 & 0 & 8 & 0 & 0 & 0 & 0 & 0 \\\\ S_2 & 0 & 0 & 2 & 0 & 0 & 0 & 0 \\\\ S_3 & 0 & 4 & 0 & 5 & 0 & 0 & 14 \\\\ S_4 & 0 & 0 & 1 & 0 & 3 & 0 & 0 \\\\ S_5 & 11 & 0 & 0 & 0 & 0 & 2 & 0 \\\\ S_6 & 0 & 0 & 0 & 7 & 0 & 0 & 9 \\\\ S_7 & 0 & 6 & 0 & 0 & 0 & 0 & 0 \\end{array}$$",
+    "questions": [
+      {
+        "intitule": "Successeurs de $S_3$ (ensemble, comme `{S1, S2}`).",
+        "type": "ensemble",
+        "reponse": ["S2", "S4", "S7"],
+        "refuses": ["{S4}", "{S2, S4}"],
+        "explication": "**Règle :** les successeurs de $S_3$ se lisent sur la **ligne** $S_3$ : chaque case non nulle est un arc qui part de $S_3$.\n\n**Pas à pas :** ligne $S_3$ : 4 en colonne $S_2$, 5 en colonne $S_4$, 14 en colonne $S_7$. Successeurs : $\\{S_2, S_4, S_7\\}$.\n\n**Piège :** lire la **colonne** $S_3$ (on trouverait $S_2$ et $S_4$, ses **prédécesseurs**).\n\n**À retenir :** ligne = arcs qui partent ; colonne = arcs qui arrivent."
+      },
+      {
+        "intitule": "Nombre d'arcs du graphe.",
+        "type": "nombre",
+        "reponse": 12,
+        "explication": "**Règle :** un arc par case **non nulle**.\n\n**Pas à pas :** par ligne : $S_1$ : 1 ; $S_2$ : 1 ; $S_3$ : 3 ; $S_4$ : 2 ; $S_5$ : 2 ; $S_6$ : 2 ; $S_7$ : 1. Total $1 + 1 + 3 + 2 + 2 + 2 + 1 = 12$.\n\n**À retenir :** nombre d'arcs = nombre de cases non nulles (ici 0 veut dire « pas d'arc »)."
+      },
+      {
+        "intitule": "Coût du chemin $S_1 \\to S_2 \\to S_3 \\to S_4$.",
+        "type": "nombre",
+        "reponse": 15,
+        "explication": "**Règle :** coût d'un chemin = somme des poids de ses arcs, lus case par case.\n\n**Pas à pas :** $S_1 \\to S_2$ : case $(S_1, S_2) = 8$ ; $S_2 \\to S_3$ : case $(S_2, S_3) = 2$ ; $S_3 \\to S_4$ : case $(S_3, S_4) = 5$. Total $8 + 2 + 5 = 15$.\n\n**À retenir :** on lit chaque arc à la case (origine, extrémité) puis on additionne."
+      },
+      {
+        "intitule": "Le chemin $S_4 \\to S_5 \\to S_1$ existe-t-il ?",
+        "type": "choix",
+        "choix": ["Oui, il coûte 14", "Non : la case $(S_4, S_5)$ vaut 0", "Non : la case $(S_5, S_1)$ vaut 0", "Oui, il coûte 3"],
+        "reponse": 0,
+        "explication": "**Règle :** un chemin existe si **chaque** arc existe (case non nulle).\n\n**Pas à pas :** case $(S_4, S_5) = 3$ : l'arc existe ; case $(S_5, S_1) = 11$ : l'arc existe. Coût $3 + 11 = 14$.\n\n**Les autres réponses :** les deux cases sont non nulles (3 et 11) ; 3 n'est que le premier arc.\n\n**À retenir :** vérifie chaque arc dans la matrice, puis additionne."
+      }
+    ],
+    "indices": [
+      "La ligne donne l'origine de l'arc, la colonne son extrémité.",
+      "Une case à 0 veut dire qu'il n'y a pas d'arc ; le coût d'un chemin est la somme de ses cases."
+    ],
+    "correction": "Successeurs de $S_3$ : $\\{S_2, S_4, S_7\\}$ (ligne $S_3$). **12 arcs** (cases non nulles). $S_1 \\to S_2 \\to S_3 \\to S_4$ : $8 + 2 + 5 = 15$. $S_4 \\to S_5 \\to S_1$ existe : $3 + 11 = 14$."
+  },
+  {
+    "id": "glouton-local-piege",
+    "titre": "Le glouton local tombe dans le piège",
+    "difficulte": 1,
+    "enonce": "Arcs : $D \\to X$ (2), $X \\to T$ (9), $D \\to Y$ (4), $Y \\to T$ (3). On cherche le meilleur chemin de $D$ à $T$.",
+    "questions": [
+      {
+        "intitule": "Coût du chemin choisi par le **glouton local** (à chaque pas, l'arc sortant le moins cher).",
+        "type": "nombre",
+        "reponse": 11,
+        "explication": "**Règle :** le glouton local regarde seulement l'arc suivant, jamais la suite.\n\n**Pas à pas :** depuis $D$ : $D \\to X$ (2) est moins cher que $D \\to Y$ (4), il prend $X$. Depuis $X$, seul $X \\to T$ (9). Total $2 + 9 = 11$.\n\n**À retenir :** le glouton choisit le meilleur premier pas."
+      },
+      {
+        "intitule": "Coût du plus court chemin.",
+        "type": "nombre",
+        "reponse": 7,
+        "explication": "**Pas à pas :** seuls deux chemins : $D \\to X \\to T$ ($2 + 9 = 11$) et $D \\to Y \\to T$ ($4 + 3 = 7$). Le meilleur coûte **7**.\n\n**À retenir :** l'arc le plus cher au départ ($D \\to Y$) cachait la suite la moins chère."
+      },
+      {
+        "intitule": "Que trouve Dijkstra ?",
+        "type": "choix",
+        "choix": ["Le chemin $D \\to Y \\to T$, de coût 7", "Le chemin $D \\to X \\to T$, de coût 11", "Rien : il faut Bellman-Ford", "Les deux chemins, à égalité"],
+        "reponse": 0,
+        "explication": "**Règle :** Dijkstra choisit toujours le plus petit **score accumulé**, pas l'arc le moins cher.\n\n**Pas à pas :** choix $D$ (0) : $X = 2$, $Y = 4$. Choix $X$ (2) : $T = 2 + 9 = 11$. Choix $Y$ (4) : $T$ : $4 + 3 = 7 < 11$, **amélioré** à 7. Choix $T$ (7) : fin. Chemin $D \\to Y \\to T$.\n\n**Les autres réponses :** 11 est le résultat du glouton ; tous les poids sont positifs, Dijkstra suffit ; 7 et 11 ne sont pas à égalité.\n\n**À retenir :** Dijkstra corrige le score de $T$ dès qu'il trouve mieux."
+      }
+    ],
+    "indices": [
+      "Le glouton prend l'arc le moins cher à chaque pas, sans regarder la suite.",
+      "Il n'y a que deux chemins de D à T : calcule les deux."
+    ],
+    "correction": "Glouton : $D \\to X$ (2), puis $X \\to T$ (9) : **11**. Plus court chemin : $D \\to Y \\to T$, $4 + 3 = $ **7**. Dijkstra le trouve : $T$ reçoit 11 depuis $X$, puis est amélioré à 7 depuis $Y$."
+  },
+  {
+    "id": "dijkstra-sur-la-matrice",
+    "titre": "Dijkstra sur la matrice du cours",
+    "difficulte": 2,
+    "enonce": "On reprend la matrice de coûts du cours :\n\n$$\\begin{array}{c|ccccccc} & S_1 & S_2 & S_3 & S_4 & S_5 & S_6 & S_7 \\\\ \\hline S_1 & 0 & 8 & 0 & 0 & 0 & 0 & 0 \\\\ S_2 & 0 & 0 & 2 & 0 & 0 & 0 & 0 \\\\ S_3 & 0 & 4 & 0 & 5 & 0 & 0 & 14 \\\\ S_4 & 0 & 0 & 1 & 0 & 3 & 0 & 0 \\\\ S_5 & 11 & 0 & 0 & 0 & 0 & 2 & 0 \\\\ S_6 & 0 & 0 & 0 & 7 & 0 & 0 & 9 \\\\ S_7 & 0 & 6 & 0 & 0 & 0 & 0 & 0 \\end{array}$$\n\nOn applique Dijkstra de $S_1$ vers $S_4$.",
+    "questions": [
+      {
+        "intitule": "Ordre dans lequel les nœuds sont **explorés** (choisis), destination comprise (réponds comme `(S1, S2)`).",
+        "type": "vecteur",
+        "reponse": ["S1", "S2", "S3", "S4"],
+        "explication": "**Règle :** à chaque tour, on choisit le nœud non fixé de plus petit score, on le fixe et on met à jour ses successeurs ; on s'arrête quand la destination est choisie.\n\n**Pas à pas :**\n\n| Itération | choisi | mises à jour |\n|---|---|---|\n| 1 | $S_1$ (0) | $S_2 = 0 + 8 = 8$ |\n| 2 | $S_2$ (8) | $S_3 = 8 + 2 = 10$ |\n| 3 | $S_3$ (10) | $S_4 = 10 + 5 = 15$ ; $S_7 = 10 + 14 = 24$ ($S_2$ déjà fixé) |\n| 4 | $S_4$ (15) | destination : fin |\n\nOrdre : $(S_1, S_2, S_3, S_4)$.\n\n**À retenir :** depuis $S_1$, une seule sortie ($S_2$), puis une seule ($S_3$) : le début est forcé."
+      },
+      {
+        "intitule": "Coût du plus court chemin de $S_1$ à $S_4$.",
+        "type": "nombre",
+        "reponse": 15,
+        "explication": "**Pas à pas :** score définitif de $S_4$ : 15. Remontée : $S_4 \\leftarrow S_3 \\leftarrow S_2 \\leftarrow S_1$, chemin $S_1 \\to S_2 \\to S_3 \\to S_4$, $8 + 2 + 5 = 15$.\n\n**À retenir :** le coût est le score de la destination au moment où elle est choisie."
+      },
+      {
+        "intitule": "Quel score $S_7$ a-t-il reçu, sans jamais être exploré ?",
+        "type": "nombre",
+        "reponse": 24,
+        "explication": "**Règle :** un nœud est **atteint** quand il reçoit un score fini, **exploré** quand il est choisi.\n\n**Pas à pas :** en explorant $S_3$ (10), $S_7$ reçoit $10 + 14 = 24$. Mais $S_4$ (15) est choisi avant, et c'est la destination : on s'arrête. $S_7$ reste atteint, pas exploré.\n\n**À retenir :** des nœuds peuvent avoir un score sans jamais être choisis."
+      },
+      {
+        "intitule": "Toujours avec cette matrice, coût du plus court chemin de $S_5$ à $S_7$.",
+        "type": "nombre",
+        "reponse": 11,
+        "refuses": ["24", "13"],
+        "explication": "**Pas à pas (Dijkstra depuis $S_5$) :**\n\n1. $S_5$ (0) : $S_1 = 11$, $S_6 = 2$.\n2. $S_6$ (2) : $S_4 = 9$, $S_7 = 2 + 9 = 11$.\n3. $S_4$ (9) : $S_3 = 10$.\n4. $S_3$ (10) : $S_2 = 14$ ; $S_7$ : $10 + 14 = 24 > 11$, rien.\n5. $S_1$ et $S_7$ sont à 11 : on peut choisir $S_7$ (destination), fin.\n\nChemin $S_5 \\to S_6 \\to S_7$, coût $2 + 9 = 11$.\n\n**Piège :** 24 passe par $S_3 \\to S_7$ (arc de 14), bien trop cher.\n\n**À retenir :** à égalité, l'ordre de choix est libre et ne change pas le coût."
+      }
+    ],
+    "indices": [
+      "Lis les successeurs ligne par ligne : $S_1$ ne mène qu'à $S_2$, $S_2$ qu'à $S_3$.",
+      "Arrête-toi dès que la destination est choisie."
+    ],
+    "correction": "De $S_1$ à $S_4$ : explorés $S_1$ (0), $S_2$ (8), $S_3$ (10), $S_4$ (15) ; chemin $S_1 \\to S_2 \\to S_3 \\to S_4$, coût **15** ; $S_7$ a reçu 24 sans être exploré. De $S_5$ à $S_7$ : $S_5 \\to S_6 \\to S_7$, coût **11**."
+  },
+  {
+    "id": "dijkstra-non-oriente",
+    "titre": "Dijkstra pas à pas sur un graphe non orienté",
+    "difficulte": 2,
+    "enonce": "Graphe **non orienté** (chaque arête se parcourt dans les deux sens) : $A–B$ (2), $A–C$ (5), $B–C$ (1), $B–D$ (4), $C–D$ (2), $C–E$ (6), $D–E$ (1). On cherche le plus court chemin de $A$ à $E$.",
+    "questions": [
+      {
+        "intitule": "Score de $C$ juste après l'exploration de $B$.",
+        "type": "nombre",
+        "reponse": 3,
+        "refuses": ["5"],
+        "explication": "**Règle (mise à jour) :** si score(nœud fixé) + coût de l'arête < score du voisin, on remplace.\n\n**Pas à pas :**\n\n1. Choix $A$ (0) : $B = 2$, $C = 5$.\n2. Choix $B$ (2) : $C$ : $2 + 1 = 3 < 5$, **amélioré** à 3 (prédécesseur $B$) ; $D = 2 + 4 = 6$.\n\n**Piège :** garder 5, l'arête directe $A–C$ : passer par $B$ coûte moins cher.\n\n**À retenir :** un score peut baisser plusieurs fois avant d'être fixé."
+      },
+      {
+        "intitule": "Ordre d'exploration des nœuds (réponds comme `(A, B)`).",
+        "type": "vecteur",
+        "reponse": ["A", "B", "C", "D", "E"],
+        "explication": "**Pas à pas :**\n\n| Itération | choisi | $B$ | $C$ | $D$ | $E$ |\n|---|---|---|---|---|---|\n| 1 | $A$ (0) | 2 ($A$) | 5 ($A$) | ∞ | ∞ |\n| 2 | $B$ (2) | ✔ | 3 ($B$) | 6 ($B$) | ∞ |\n| 3 | $C$ (3) | ✔ | ✔ | 5 ($C$) | 9 ($C$) |\n| 4 | $D$ (5) | ✔ | ✔ | ✔ | 6 ($D$) |\n| 5 | $E$ (6) | ✔ | ✔ | ✔ | ✔ |\n\nOrdre : $(A, B, C, D, E)$.\n\n**À retenir :** en non orienté, on met à jour tous les voisins non fixés (l'arête marche dans les deux sens)."
+      },
+      {
+        "intitule": "Plus court chemin de $A$ à $E$ (suite de sommets).",
+        "type": "vecteur",
+        "reponse": ["A", "B", "C", "D", "E"],
+        "refuses": ["(A, C, D, E)", "(A, B, D, E)"],
+        "explication": "**Règle :** on remonte les prédécesseurs depuis la destination.\n\n**Pas à pas :** $E \\leftarrow D \\leftarrow C \\leftarrow B \\leftarrow A$ : chemin $A–B–C–D–E$.\n\n**Pièges :** $A–C–D–E$ coûte $5 + 2 + 1 = 8$ ; $A–B–D–E$ coûte $2 + 4 + 1 = 7$. Le chemin avec le plus d'arêtes est ici le moins cher.\n\n**À retenir :** le plus court en coût n'est pas forcément celui qui a le moins d'arêtes."
+      },
+      {
+        "intitule": "Coût de ce chemin.",
+        "type": "nombre",
+        "reponse": 6,
+        "explication": "**Pas à pas :** $2 + 1 + 2 + 1 = 6$, c'est bien le score définitif de $E$.\n\n**À retenir :** vérifie le coût en additionnant les arêtes du chemin remonté."
+      },
+      {
+        "intitule": "Combien de fois un score a-t-il été **amélioré** (un ancien score barré) ?",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Règle :** un score est amélioré quand une mise à jour remplace un score **fini** par un plus petit (passer de ∞ à une valeur, c'est juste atteindre le nœud).\n\n**Pas à pas :** $C$ : 5 → 3 (depuis $B$) ; $D$ : 6 → 5 (depuis $C$) ; $E$ : 9 → 6 (depuis $D$). Trois améliorations.\n\n**À retenir :** à la main, on barre l'ancien score sans l'effacer : on voit ainsi chaque amélioration."
+      }
+    ],
+    "indices": [
+      "Dresse un tableau : une ligne par itération, une colonne par nœud, avec score et prédécesseur.",
+      "Depuis B, passer à C coûte 2 + 1 = 3, moins que l'arête directe A–C."
+    ],
+    "correction": "| Itération | choisi | mises à jour |\n|---|---|---|\n| 1 | $A$ (0) | $B = 2$, $C = 5$ |\n| 2 | $B$ (2) | $C = 3$ (barré 5), $D = 6$ |\n| 3 | $C$ (3) | $D = 5$ (barré 6), $E = 9$ |\n| 4 | $D$ (5) | $E = 6$ (barré 9) |\n| 5 | $E$ (6) | fin |\n\nChemin $A \\to B \\to C \\to D \\to E$, coût **6**."
+  },
+  {
+    "id": "dijkstra-planche-3",
+    "titre": "Dijkstra avec ratures (planche 3)",
+    "difficulte": 3,
+    "enonce": "Graphe orienté de la planche 3 : $\\text{Départ} \\to A$ (3), $\\text{Départ} \\to F$ (10), $B \\to \\text{Départ}$ (1), $A \\to B$ (5), $A \\to E$ (5), $B \\to C$ (9), $B \\to D$ (4), $E \\to D$ (1), $E \\to F$ (1), $D \\to \\text{Arrivée}$ (6), $C \\to \\text{Arrivée}$ (5), $F \\to \\text{Arrivée}$ (3).\n\nÀ égalité, on choisit par ordre alphabétique.",
+    "questions": [
+      {
+        "intitule": "Coût du plus court chemin de Départ à Arrivée.",
+        "type": "nombre",
+        "reponse": 12,
+        "refuses": ["13", "15"],
+        "explication": "**Pas à pas :**\n\n| Itération | choisi | mises à jour |\n|---|---|---|\n| 1 | Départ (0) | $A = 3$, $F = 10$ |\n| 2 | $A$ (3) | $B = 8$, $E = 8$ |\n| 3 | $B$ (8) | $C = 17$, $D = 12$ (Départ déjà fixé) |\n| 4 | $E$ (8) | $D$ : $9 < 12$ → 9 ; $F$ : $9 < 10$ → 9 |\n| 5 | $D$ (9) | Arrivée $= 15$ |\n| 6 | $F$ (9) | Arrivée : $12 < 15$ → 12 |\n| 7 | Arrivée (12) | fin |\n\nCoût **12**.\n\n**Piège :** 15 est le premier score de l'Arrivée (par $D$), amélioré ensuite par $F$.\n\n**À retenir :** le coût est le score de l'Arrivée **au moment où on la choisit**."
+      },
+      {
+        "intitule": "Plus court chemin (réponds comme `(Départ, A, Arrivée)`).",
+        "type": "vecteur",
+        "reponse": ["Départ", "A", "E", "F", "Arrivée"],
+        "acceptes": ["(Depart, A, E, F, Arrivee)"],
+        "refuses": ["(Départ, A, E, D, Arrivée)", "(Départ, F, Arrivée)"],
+        "explication": "**Règle :** on remonte les prédécesseurs depuis l'Arrivée.\n\n**Pas à pas :** Arrivée ← $F$ (score 12 obtenu depuis $F$) ← $E$ ($F = 9$ depuis $E$) ← $A$ ($E = 8$ depuis $A$) ← Départ. Chemin Départ → $A$ → $E$ → $F$ → Arrivée : $3 + 5 + 1 + 3 = 12$.\n\n**Pièges :** par $D$ : $3 + 5 + 1 + 6 = 15$ ; l'arc direct Départ → $F$ : $10 + 3 = 13$.\n\n**À retenir :** suivre les prédécesseurs, pas les arcs les moins chers."
+      },
+      {
+        "intitule": "Nœuds dont le score a été **barré** (amélioré) au moins une fois (ensemble, comme `{A, B}`).",
+        "type": "ensemble",
+        "reponse": ["D", "F", "Arrivée"],
+        "acceptes": ["{D, F, Arrivee}"],
+        "refuses": ["{D, F}", "{F, Arrivée}"],
+        "explication": "**Pas à pas :** $D$ : 12 → 9 (par $E$) ; $F$ : 10 → 9 (par $E$) ; Arrivée : 15 → 12 (par $F$). Les autres n'ont reçu qu'un seul score.\n\n**À retenir :** on barre l'ancien score, on écrit le nouveau à côté."
+      },
+      {
+        "intitule": "Combien de nœuds sont **explorés** (choisis), Départ et Arrivée compris ?",
+        "type": "nombre",
+        "reponse": 7,
+        "refuses": ["8"],
+        "explication": "**Règle :** exploré = choisi par l'algorithme (score définitif).\n\n**Pas à pas :** Départ, $A$, $B$, $E$, $D$, $F$, Arrivée : **7**. Le graphe a 8 nœuds : $C$ n'est jamais choisi.\n\n**À retenir :** on s'arrête dès que l'Arrivée est choisie, même s'il reste des nœuds."
+      },
+      {
+        "intitule": "Quel nœud est **atteint** mais jamais exploré ?",
+        "type": "texte",
+        "reponse": ["C"],
+        "explication": "**Règle :** atteint = a reçu un score fini ; exploré = a été choisi.\n\n**Pas à pas :** $C$ reçoit $8 + 9 = 17$ en explorant $B$. Mais l'Arrivée (12) est choisie avant lui : $C$ reste atteint, sans être exploré.\n\n**À retenir :** un score fini ne veut pas dire que le nœud sera choisi."
+      }
+    ],
+    "indices": [
+      "Après A (3), B et E sont à égalité à 8 ; puis D et F à égalité à 9.",
+      "Trois scores sont améliorés : surveille D, F et l'Arrivée."
+    ],
+    "correction": "Explorés : Départ (0), $A$ (3), $B$ (8), $E$ (8), $D$ (9), $F$ (9), Arrivée (12). Ratures : $D$ 12 → 9, $F$ 10 → 9, Arrivée 15 → 12. $C$ atteint (17), jamais exploré. Chemin Départ → $A$ → $E$ → $F$ → Arrivée, coût **12**."
+  },
+  {
+    "id": "arc-negatif-bellman-ford",
+    "titre": "Arc négatif : Dijkstra contre Bellman-Ford",
+    "difficulte": 2,
+    "enonce": "Arcs : $S \\to A$ (4), $S \\to C$ (1), $A \\to C$ ($-4$), $C \\to T$ (1). On cherche le plus court chemin de $S$ à $T$.",
+    "questions": [
+      {
+        "intitule": "Que répond **Dijkstra** (coût trouvé) ?",
+        "type": "nombre",
+        "reponse": 2,
+        "explication": "**Règle :** Dijkstra fixe définitivement le nœud de plus petit score ; avec un arc négatif, ce score peut être faux.\n\n**Pas à pas :**\n\n1. Choix $S$ (0) : $A = 4$, $C = 1$.\n2. Choix $C$ (1) : **fixé** à 1 ; $T = 2$.\n3. Choix $T$ (2) : destination, Dijkstra répond **2**.\n\n**À retenir :** Dijkstra ne revient jamais sur un nœud fixé."
+      },
+      {
+        "intitule": "Vrai coût du plus court chemin.",
+        "type": "nombre",
+        "reponse": 1,
+        "explication": "**Pas à pas :** $S \\to A \\to C \\to T$ coûte $4 - 4 + 1 = 1$, moins que $S \\to C \\to T$ ($1 + 1 = 2$). Le vrai score de $C$ est $4 - 4 = 0$, découvert trop tard par Dijkstra.\n\n**À retenir :** un détour par un arc négatif peut faire baisser le coût après coup."
+      },
+      {
+        "intitule": "Combien de tours de relâchement fait **Bellman-Ford** ici (sans compter le tour de détection) ?",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Règle :** $\\lvert X \\rvert - 1$ tours, car un plus court chemin élémentaire a au plus $\\lvert X \\rvert - 1$ arcs.\n\n**Pas à pas :** 4 nœuds ($S, A, C, T$) : $4 - 1 = 3$ tours.\n\n**À retenir :** Bellman-Ford : $\\lvert X \\rvert - 1$ tours, chacun relâche tous les arcs."
+      },
+      {
+        "intitule": "Arcs relâchés dans l'ordre $S \\to A$, $S \\to C$, $A \\to C$, $C \\to T$. Score de $T$ à la fin du **tour 1**.",
+        "type": "nombre",
+        "reponse": 1,
+        "explication": "**Règle (relâcher $u \\to v$) :** si $\\text{score}(u) + \\text{coût}(u \\to v) < \\text{score}(v)$, on met à jour $v$.\n\n**Pas à pas (tour 1) :**\n\n1. $S \\to A$ : $A = 0 + 4 = 4$.\n2. $S \\to C$ : $C = 0 + 1 = 1$.\n3. $A \\to C$ : $4 - 4 = 0 < 1$, donc $C = 0$.\n4. $C \\to T$ : $T = 0 + 1 = 1$.\n\nLes tours 2 et 3 ne changent plus rien : $T = 1$, le bon coût.\n\n**À retenir :** Bellman-Ford revient sur tous les arcs à chaque tour : un score n'est jamais « fixé »."
+      },
+      {
+        "intitule": "On ajoute l'arc $T \\to A$ (1). Que se passe-t-il ?",
+        "type": "choix",
+        "choix": ["Le circuit $A \\to C \\to T \\to A$ pèse $-2$ : plus de plus court chemin, Bellman-Ford le signale", "Rien ne change, le coût reste 1", "Dijkstra trouve maintenant le bon coût", "Le coût devient 0"],
+        "reponse": 0,
+        "explication": "**Règle :** un circuit de poids total **négatif** supprime toute solution : chaque tour fait baisser le coût.\n\n**Pas à pas :** circuit $A \\to C \\to T \\to A$ : $-4 + 1 + 1 = -2$. Après les $\\lvert X \\rvert - 1$ tours, un tour de plus améliore encore un score : Bellman-Ford signale « circuit de poids négatif ».\n\n**Les autres réponses :** le coût n'a plus de minimum (on peut tourner sans fin), donc ni 1 ni 0 ; Dijkstra ne gère toujours pas les arcs négatifs.\n\n**À retenir :** circuit négatif → pas de plus court chemin ; Bellman-Ford le détecte."
+      }
+    ],
+    "indices": [
+      "Dijkstra fixe C à 1 avant d'avoir exploré A.",
+      "Bellman-Ford : |X| − 1 tours ; dans chaque tour, on relâche les arcs dans l'ordre donné."
+    ],
+    "correction": "Dijkstra fixe $C$ à 1 et répond **2**, alors que $S \\to A \\to C \\to T$ coûte $4 - 4 + 1 = $ **1**. Bellman-Ford : 3 tours ; dès le tour 1, $C = 0$ puis $T = 1$ ; les tours suivants ne changent rien. Avec $T \\to A$ (1), le circuit $A \\to C \\to T \\to A$ pèse $-2$ : pas de solution, Bellman-Ford le détecte au tour de vérification."
+  },
+  {
+    "id": "a-etoile-grille-4x4",
+    "titre": "A* contre Dijkstra sur une grille 4 × 4",
+    "difficulte": 2,
+    "enonce": "Grille $4 \\times 4$ sans obstacle, cases notées (ligne, colonne) de $(0, 0)$ en haut à gauche à $(3, 3)$ en bas à droite. Déplacements horizontaux et verticaux, chaque pas coûte 1. Départ $D = (3, 0)$, arrivée $A = (1, 2)$. Heuristique : distance de Manhattan jusqu'à $A$, $h = \\lvert l - 1 \\rvert + \\lvert c - 2 \\rvert$.",
+    "questions": [
+      {
+        "intitule": "$h(D)$.",
+        "type": "nombre",
+        "reponse": 4,
+        "explication": "**Règle :** Manhattan = écart de lignes + écart de colonnes.\n\n**Pas à pas :** $\\lvert 3 - 1 \\rvert + \\lvert 0 - 2 \\rvert = 2 + 2 = 4$. C'est aussi le coût optimal : sans obstacle, on ne fait jamais mieux que Manhattan, et on l'atteint.\n\n**À retenir :** sur une grille vide, Manhattan = coût exact."
+      },
+      {
+        "intitule": "$f = g + h$ de la case $(2, 1)$.",
+        "type": "nombre",
+        "reponse": 4,
+        "explication": "**Règle :** $g$ = pas déjà faits depuis $D$, $h$ = estimation jusqu'à $A$.\n\n**Pas à pas :** $g = \\lvert 2 - 3 \\rvert + \\lvert 1 - 0 \\rvert = 2$ ; $h = \\lvert 2 - 1 \\rvert + \\lvert 1 - 2 \\rvert = 2$ ; $f = 4$.\n\n**À retenir :** dans le rectangle entre $D$ et $A$, chaque pas fait gagner 1 à $g$ et perdre 1 à $h$ : $f$ reste égal au coût optimal."
+      },
+      {
+        "intitule": "$f$ du coin $(0, 0)$.",
+        "type": "nombre",
+        "reponse": 6,
+        "explication": "**Pas à pas :** $g = 3$ (trois pas vers le haut) ; $h = \\lvert 0 - 1 \\rvert + \\lvert 0 - 2 \\rvert = 3$ ; $f = 6$.\n\n**À retenir :** sortir du rectangle d'un pas coûte deux pas (s'écarter puis revenir) : $f$ passe de 4 à 6."
+      },
+      {
+        "intitule": "Combien de cases ont $f = 4$ ?",
+        "type": "nombre",
+        "reponse": 9,
+        "explication": "**Règle :** $f = 4$ exactement pour les cases sur un plus court chemin, c'est-à-dire dans le rectangle entre $D$ et $A$.\n\n**Pas à pas :** rectangle lignes 1 à 3, colonnes 0 à 2 : $3 \\times 3 = 9$ cases. Pour une telle case, $g = (3 - l) + c$ et $h = (l - 1) + (2 - c)$, donc $f = (3 - l) + c + (l - 1) + (2 - c) = 4$ : les $l$ et les $c$ s'annulent, quelle que soit la case.\n\n**À retenir :** A* n'explore que ces cases (toutes au plus), jamais une case de $f = 6$."
+      },
+      {
+        "intitule": "Combien de cases ont un coût réel $g < 4$ (celles que Dijkstra explore forcément avant de choisir $A$) ?",
+        "type": "nombre",
+        "reponse": 10,
+        "explication": "**Règle :** Dijkstra explore toutes les cases de coût réel inférieur au coût optimal $C = 4$.\n\n**Pas à pas :** $g = (3 - l) + c \\le 3$ :\n\n| Ligne | colonnes possibles | nombre |\n|---|---|---|\n| 3 | 0 à 3 | 4 |\n| 2 | 0 à 2 | 3 |\n| 1 | 0 à 1 | 2 |\n| 0 | 0 | 1 |\n\nTotal **10**, dont les coins $(0, 0)$ et $(3, 3)$ ($g = 3$), qui éloignent de $A$.\n\n**À retenir :** Dijkstra fait une tache d'huile autour de $D$, sans savoir où est $A$."
+      },
+      {
+        "intitule": "Lequel des deux algorithmes fixe le coin $(3, 3)$ avant d'atteindre $A$ ?",
+        "type": "choix",
+        "choix": ["Dijkstra seulement", "A* seulement", "Les deux", "Aucun"],
+        "reponse": 0,
+        "explication": "**Règle :** Dijkstra trie sur $g$ ; A* trie sur $f = g + h$.\n\n**Pas à pas :** coin $(3, 3)$ : $g = 3 < 4 = g(A)$ : Dijkstra le fixe avant $A$. Pour A*, $f(3, 3) = 3 + 3 = 6 > 4 = f(A)$ : A* choisit $A$ bien avant.\n\n**Les autres réponses :** A* ne le touche pas ; « les deux » et « aucun » sont donc faux.\n\n**À retenir :** l'heuristique ne change pas le résultat, elle change l'ordre d'exploration."
+      }
+    ],
+    "indices": [
+      "$g$ = nombre de pas depuis D = $\\lvert l - 3 \\rvert + \\lvert c - 0 \\rvert$ sur une grille vide.",
+      "Dijkstra explore toutes les cases de $g < 4$ ; A* seulement celles de $f = 4$ au plus."
+    ],
+    "correction": "$h(D) = 4$ = coût optimal. Dans le rectangle lignes 1 à 3 × colonnes 0 à 2 (**9** cases), $f = 4$ ; hors du rectangle, $f \\ge 6$ (coin $(0, 0)$ : $3 + 3 = 6$). Dijkstra explore les **10** cases de $g \\le 3$, coins compris ; A* reste dans le rectangle."
+  },
+  {
+    "id": "a-etoile-mur-planche-3",
+    "titre": "A* contourne un mur (planche 3)",
+    "difficulte": 3,
+    "enonce": "Grille $7 \\times 7$, cases (ligne, colonne) de $(0, 0)$ en haut à gauche à $(6, 6)$. Déplacements horizontaux et verticaux, coût 1 par pas. Obstacles : $(0, 3)$, et la colonne 4 de la ligne 0 à la ligne 5 : $(0, 4)$, $(1, 4)$, $(2, 4)$, $(3, 4)$, $(4, 4)$, $(5, 4)$. Départ $D = (5, 3)$, arrivée $A = (0, 5)$. Heuristique : Manhattan, $h = \\lvert l - 0 \\rvert + \\lvert c - 5 \\rvert$.",
+    "questions": [
+      {
+        "intitule": "Coût minimal de $D$ à $A$.",
+        "type": "nombre",
+        "reponse": 9,
+        "refuses": ["7"],
+        "explication": "**Règle :** le mur (colonne 4) n'est ouvert qu'en ligne 6 : il faut passer par là.\n\n**Pas à pas :** $D = (5, 3) \\to (6, 3)$ (1 pas vers le bas) $\\to (6, 4) \\to (6, 5)$ (2 pas à droite) $\\to$ remonter la colonne 5 jusqu'à $(0, 5)$ (6 pas). Total $1 + 2 + 6 = 9$.\n\n**Piège :** 7 est la distance de Manhattan, qui ignore le mur.\n\n**À retenir :** l'heuristique est une estimation : le vrai coût peut être plus grand."
+      },
+      {
+        "intitule": "$h(D)$.",
+        "type": "nombre",
+        "reponse": 7,
+        "explication": "**Pas à pas :** $\\lvert 5 - 0 \\rvert + \\lvert 3 - 5 \\rvert = 5 + 2 = 7$.\n\n**À retenir :** $h(D) = 7 \\le 9$ : Manhattan ne surestime pas, elle est admissible (et cohérente sur une grille sans diagonales)."
+      },
+      {
+        "intitule": "$f$ de la case $(4, 3)$, juste au-dessus de $D$.",
+        "type": "nombre",
+        "reponse": 7,
+        "explication": "**Pas à pas :** $g = 1$ (un pas vers le haut) ; $h = 4 + 2 = 6$ ; $f = 7$. Même chose pour $(3, 3)$, $(2, 3)$, $(1, 3)$ : chaque pas vers le haut fait $+1$ sur $g$ et $-1$ sur $h$.\n\n**À retenir :** monter vers $A$ semble prometteur ($f = 7$), mais c'est un cul-de-sac contre le mur."
+      },
+      {
+        "intitule": "$f$ de la case $(6, 3)$, juste sous $D$ (la bonne direction).",
+        "type": "nombre",
+        "reponse": 9,
+        "explication": "**Pas à pas :** $g = 1$ ; $h = 6 + 2 = 8$ ; $f = 9$.\n\n**À retenir :** la bonne case a un $f$ **plus grand** que les cases du cul-de-sac : A* les explore d'abord."
+      },
+      {
+        "intitule": "Pourquoi A* explore-t-il les cases au-dessus de $D$ avant de descendre ?",
+        "type": "choix",
+        "choix": [
+          "Leur $f = 7$ est plus petit que 9 : l'heuristique ignore le mur",
+          "A* explore toujours dans toutes les directions, comme Dijkstra",
+          "Ces cases ont un coût réel plus petit",
+          "C'est une erreur : A* devrait aller directement en $(6, 3)$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** A* choisit toujours le plus petit $f = g + h$, et explore toutes les cases de $f$ inférieur au coût optimal $C$.\n\n**Pas à pas :** $C = 9$ ; les cases $(4, 3)$ à $(1, 3)$ ont $f = 7 < 9$ : A* les explore forcément. Manhattan ne « voit » pas le mur, elle croit qu'on peut monter puis passer à droite.\n\n**Les autres réponses :** A* n'explore pas tout (seulement $f < C$, puis certaines de $f = C$) ; le coût réel de $(4, 3)$ (1) est égal à celui de $(6, 3)$ (1) ; ce n'est pas une erreur : A* reste optimal, il perd juste un peu de temps.\n\n**À retenir :** une heuristique qui ignore un obstacle fait explorer des culs-de-sac, sans fausser le résultat."
+      }
+    ],
+    "indices": [
+      "La colonne 4 n'est libre qu'en ligne 6 : le chemin doit passer par (6, 4).",
+      "Calcule $g$ et $h$ case par case ; monter vers A garde $f$ constant tant qu'on ne bute pas sur le mur."
+    ],
+    "correction": "Chemin optimal : $(5, 3) \\to (6, 3) \\to (6, 4) \\to (6, 5) \\to (5, 5) \\to \\dots \\to (0, 5)$, coût **9**. $h(D) = 7$. Les cases $(4, 3)$ à $(1, 3)$ ont $f = 7$ : A* les explore (cul-de-sac contre le mur) ; la bonne case $(6, 3)$ a $f = 9$. Selon les égalités à $f = 9$, A* explore de 14 à 20 cases."
+  },
+  {
+    "id": "admissible-ou-coherente",
+    "titre": "Heuristique admissible ou cohérente ?",
+    "difficulte": 3,
+    "enonce": "Arcs : $A \\to B$ (2), $B \\to G$ (3). L'objectif est $G$. Heuristique : $h(A) = 5$, $h(B) = 1$, $h(G) = 0$.",
+    "questions": [
+      {
+        "intitule": "L'heuristique est-elle **admissible** ?",
+        "type": "choix",
+        "choix": ["Oui", "Non"],
+        "reponse": 0,
+        "explication": "**Règle :** admissible = $h(u) \\le$ coût réel de $u$ jusqu'à l'objectif, pour tout $u$.\n\n**Pas à pas :** depuis $A$ : coût réel $2 + 3 = 5$, et $h(A) = 5 \\le 5$ ✔. Depuis $B$ : coût réel 3, $h(B) = 1 \\le 3$ ✔. Depuis $G$ : $0 \\le 0$ ✔. **Admissible**.\n\n**À retenir :** admissible = jamais trop grande (égale au vrai coût, c'est permis)."
+      },
+      {
+        "intitule": "L'heuristique est-elle **cohérente** ?",
+        "type": "choix",
+        "choix": ["Non : sur l'arc $A \\to B$, $h(A) = 5 > 2 + h(B) = 3$", "Oui, puisqu'elle est admissible", "Non : sur l'arc $B \\to G$, $h(B) > 3 + h(G)$", "Oui : $h(G) = 0$"],
+        "reponse": 0,
+        "explication": "**Règle :** cohérente = pour tout arc $u \\to v$, $h(u) \\le \\text{coût}(u \\to v) + h(v)$.\n\n**Pas à pas :** arc $A \\to B$ : $h(A) = 5$ et $2 + h(B) = 3$ : $5 > 3$, la condition est **violée**. (Arc $B \\to G$ : $1 \\le 3 + 0$, ça va.) **Pas cohérente**.\n\n**Les autres réponses :** admissible n'implique pas cohérente ; l'arc $B \\to G$ respecte la condition ; $h(G) = 0$ ne suffit pas.\n\n**À retenir :** cohérente ⇒ admissible, pas l'inverse ; on vérifie la cohérence **arc par arc**."
+      },
+      {
+        "intitule": "En gardant $h(A) = 5$ et $h(G) = 0$, quelle valeur de $h(B)$ rend l'heuristique **cohérente** (et admissible) ?",
+        "type": "nombre",
+        "reponse": 3,
+        "explication": "**Règle :** il faut à la fois la cohérence sur chaque arc et l'admissibilité.\n\n**Pas à pas :**\n\n1. Arc $A \\to B$ : $5 \\le 2 + h(B)$, donc $h(B) \\ge 3$.\n2. Arc $B \\to G$ : $h(B) \\le 3 + 0 = 3$.\n3. Donc $h(B) = 3$ exactement (c'est aussi le vrai coût de $B$ à $G$).\n\n**À retenir :** la cohérence est une inégalité triangulaire : l'estimation ne baisse jamais plus vite que le coût payé."
+      },
+      {
+        "intitule": "Sans réouverture des nœuds fermés, que garantit une heuristique seulement **admissible** ?",
+        "type": "choix",
+        "choix": ["Rien : A* peut rendre un chemin trop cher", "A* trouve toujours le plus court chemin", "A* devient Dijkstra", "A* détecte les circuits négatifs"],
+        "reponse": 0,
+        "explication": "**Règle :** dans la version du cours, un nœud sorti de la liste n'y revient jamais ; il faut alors une heuristique **cohérente** pour être sûr de l'optimum.\n\n**Pas à pas :** contre-exemple du cours : arcs $S \\to A$ (1), $A \\to B$ (1), $B \\to G$ (4), $S \\to B$ (3), $h(A) = 4$, $h(B) = 1$. A* fixe $B$ à 3 ($f = 4$) avant de voir $A$ ($f = 5$), puis ne rouvre pas $B$ : il répond 7 au lieu de 6.\n\n**Les autres réponses :** l'optimum n'est garanti qu'avec la cohérence (ou en rouvrant les nœuds) ; A* ne devient Dijkstra qu'avec $h = 0$ ; les circuits négatifs, c'est Bellman-Ford.\n\n**À retenir :** deux parades : heuristique cohérente, ou réouverture des nœuds dont le score baisse."
+      }
+    ],
+    "indices": [
+      "Admissible : compare $h$ au vrai coût restant. Cohérente : vérifie $h(u) \\le \\text{coût}(u \\to v) + h(v)$ sur chaque arc.",
+      "Pour la dernière valeur, écris une inégalité par arc."
+    ],
+    "correction": "Vrais coûts restants : $A$ : 5, $B$ : 3, $G$ : 0 → $h$ **admissible**. Arc $A \\to B$ : $5 > 2 + 1$ → **pas cohérente**. Pour être cohérente : $h(B) \\ge 3$ (arc $A \\to B$) et $h(B) \\le 3$ (arc $B \\to G$), donc $h(B) = 3$. Sans réouverture, seule la cohérence garantit l'optimum d'A*."
+  },
+  {
+    "id": "reconnaitre-une-exploration",
+    "titre": "Reconnaître un algorithme à son exploration (planche 2)",
+    "difficulte": 2,
+    "enonce": "Pour chaque dessin d'exploration sur une grille, dis quel algorithme a pu le produire : **Dijkstra**, **A\\*** (distance de Manhattan, ou à vol d'oiseau avec diagonales), **les deux**, ou **ni l'un ni l'autre**. On note $C$ le coût du plus court chemin.",
+    "questions": [
+      {
+        "intitule": "Grille sans obstacle, $A$ sept cases au-dessus de $D$ ($C = 7$). Seules les 8 cases de la colonne entre $D$ et $A$ (bouts compris) sont explorées, le chemin monte tout droit.",
+        "type": "choix",
+        "choix": ["Dijkstra", "A*", "Les deux", "Ni l'un ni l'autre"],
+        "reponse": 1,
+        "explication": "**Méthode :** 1. le chemin coûte-t-il $C$ ? 2. toutes les cases de coût réel $< C$ sont-elles explorées ? 3. toutes celles de $f < C$ ?\n\n**Pas à pas :** le chemin coûte 7 = $C$. Cases de coût réel $< 7$ : 85 en losange, or seules 8 sont explorées : ce n'est **pas Dijkstra**. Pour A*, $f = 7$ sur la colonne et $f \\ge 9$ ailleurs : il n'explore que la colonne. C'est **A\\***.\n\n**À retenir :** exploration collée au trajet = A*."
+      },
+      {
+        "intitule": "Un long **couloir** d'une case de large : on ne peut qu'avancer de $D$ vers $A$, et toutes les cases du couloir sont explorées.",
+        "type": "choix",
+        "choix": ["Dijkstra", "A*", "Les deux", "Ni l'un ni l'autre"],
+        "reponse": 2,
+        "explication": "**Règle :** deux « oui » à la méthode → les deux algorithmes ont pu produire le dessin.\n\n**Pas à pas :** il n'y a qu'un chemin, il est donc optimal. Toutes les cases du couloir ont un coût réel $\\le C$ et un $f \\le C$ : Dijkstra comme A* les explorent toutes. **Les deux**.\n\n**À retenir :** quand il n'y a pas le choix, l'heuristique n'aide pas."
+      },
+      {
+        "intitule": "Le chemin tracé coûte **50**, alors qu'un chemin de coût 10 existe. Il serpente en longeant les bords.",
+        "type": "choix",
+        "choix": ["Dijkstra", "A*", "Les deux", "Ni l'un ni l'autre"],
+        "reponse": 3,
+        "explication": "**Règle (question 1 de la méthode) :** Dijkstra et A* (heuristique cohérente) trouvent **toujours** un plus court chemin.\n\n**Pas à pas :** $50 > 10 = C$ : ni Dijkstra ni A*. Un chemin tordu qui avance tant qu'il peut fait penser à un **parcours en profondeur** (DFS), qui ne regarde pas les coûts.\n\n**À retenir :** chemin plus cher que $C$ → ni l'un ni l'autre."
+      },
+      {
+        "intitule": "Grille **avec diagonales** (pas diagonal $\\sqrt{2}$). Les cases explorées forment un **octogone** plein autour de $D$, et le chemin est optimal.",
+        "type": "choix",
+        "choix": ["Dijkstra", "A*", "Les deux", "Ni l'un ni l'autre"],
+        "reponse": 0,
+        "explication": "**Règle :** avec diagonales, la tache d'huile de Dijkstra (tout coût réel $< C$) prend la forme d'un **octogone** ; A* (vol d'oiseau) resterait près du trajet.\n\n**Pas à pas :** chemin optimal, exploration dans toutes les directions autour de $D$ : c'est **Dijkstra**. A* n'aurait pas exploré les cases de l'autre côté de $D$ ($f$ trop grand).\n\n**À retenir :** losange (sans diagonales) ou octogone (avec diagonales) = Dijkstra."
+      },
+      {
+        "intitule": "Grille sans obstacle, $C = 5$. Combien de cases ont un coût réel **strictement inférieur** à 5 (celles que Dijkstra explore forcément) ?",
+        "type": "nombre",
+        "reponse": 41,
+        "explication": "**Règle :** sans diagonales, il y a 1 case à distance 0 et $4d$ cases à distance $d \\ge 1$.\n\n**Pas à pas :** distances 0 à 4 : $1 + 4 \\times (1 + 2 + 3 + 4) = 1 + 4 \\times 10 = 41$.\n\n**À retenir :** losange de rayon $r$ : $1 + 4 \\times \\dfrac{r(r+1)}{2} = 1 + 2r(r+1)$ cases ($r = 4$ : 41 ; $r = 6$ : 85)."
+      }
+    ],
+    "indices": [
+      "Méthode en trois questions : le chemin coûte-t-il $C$ ? Tout coût réel $< C$ exploré ? Tout $f < C$ exploré ?",
+      "Losange ou octogone autour de D = Dijkstra ; exploration collée au trajet = A* ; chemin trop cher = ni l'un ni l'autre."
+    ],
+    "correction": "Colonne seule : **A\\*** (Dijkstra aurait exploré 85 cases). Couloir : **les deux**. Chemin de 50 pour $C = 10$ : **ni l'un ni l'autre** (DFS). Octogone avec diagonales : **Dijkstra**. Losange de rayon 4 : $1 + 4 \\times 10 = 41$ cases."
+  },
+  {
+    "id": "sous-structure-optimale",
+    "titre": "Sous-structure optimale",
+    "difficulte": 1,
+    "enonce": "Sur l'exemple du cours, le plus court chemin de $S_5$ à $S_2$ est $S_5 \\to S_6 \\to S_4 \\to S_3 \\to S_2$ (arcs de coûts 2, 7, 1, 4), de coût 14.",
+    "questions": [
+      {
+        "intitule": "Coût du plus court chemin de $S_5$ à $S_3$.",
+        "type": "nombre",
+        "reponse": 10,
+        "explication": "**Règle (sous-structure optimale) :** un morceau d'un plus court chemin est lui-même un plus court chemin entre ses extrémités.\n\n**Pas à pas :** le morceau $S_5 \\to S_6 \\to S_4 \\to S_3$ coûte $2 + 7 + 1 = 10$. S'il existait mieux pour aller de $S_5$ à $S_3$, on le mettrait à la place et le chemin vers $S_2$ coûterait moins de 14 : impossible.\n\n**À retenir :** on lit les coûts des sous-chemins directement sur le chemin optimal."
+      },
+      {
+        "intitule": "Coût du plus court chemin de $S_6$ à $S_2$.",
+        "type": "nombre",
+        "reponse": 12,
+        "explication": "**Pas à pas :** morceau $S_6 \\to S_4 \\to S_3 \\to S_2$ : $7 + 1 + 4 = 12$ (ou $14 - 2$).\n\n**À retenir :** la propriété vaut pour n'importe quel morceau, au début, au milieu ou à la fin."
+      },
+      {
+        "intitule": "Pour quel type d'algorithmes cette propriété est-elle essentielle ?",
+        "type": "choix",
+        "choix": ["La programmation dynamique", "Le tri topologique", "La coloration gloutonne", "Le parcours en profondeur"],
+        "reponse": 0,
+        "explication": "**Règle :** la sous-structure optimale permet de construire la solution globale à partir des solutions de sous-problèmes : c'est le principe de la **programmation dynamique**.\n\n**Pas à pas :** Dijkstra réutilise le score définitif de $S_4$ (9) pour $S_3$ ($9 + 1 = 10$), puis celui de $S_3$ pour $S_2$ ($10 + 4 = 14$).\n\n**Les autres réponses :** le tri topologique, la coloration gloutonne et le DFS ne cherchent pas de solution optimale construite par morceaux.\n\n**À retenir :** sous-structure optimale → programmation dynamique."
+      }
+    ],
+    "indices": [
+      "Un morceau du chemin optimal est optimal : additionne seulement ses arcs.",
+      "Dijkstra construit chaque score définitif à partir d'un score définitif précédent."
+    ],
+    "correction": "$S_5 \\to S_3$ : $2 + 7 + 1 = $ **10** ; $S_6 \\to S_2$ : $7 + 1 + 4 = $ **12**. Ces morceaux sont optimaux (sinon le chemin entier ne le serait pas) : c'est la sous-structure optimale, base de la **programmation dynamique**."
+  }
+]

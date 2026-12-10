@@ -1,0 +1,101 @@
+[
+  {
+    "question": "Comment afficher le nom de chaque commune directement sur la carte ?",
+    "choix": [
+      "Propriétés > Étiquettes > Étiquettes simples > Champ : NOM",
+      "Propriétés > Symbologie > Catégorisé > NOM",
+      "Mise en page > Ajouter une légende",
+      "Vecteur > Géotraitement > Tampon"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** une **étiquette** écrit sur la carte la valeur d'un champ, pour chaque objet. Elle se règle dans **Propriétés > Étiquettes**.\n\n**Pas à pas :**\n\n1. Le nom des communes est dans le champ `NOM`.\n2. Double-clic sur `COMMUNE` > onglet Étiquettes > **Étiquettes simples**.\n3. Valeur : `NOM`. Chaque commune affiche son nom.\n\n**Les autres réponses :** la symbologie catégorisée sur NOM donnerait une **couleur** différente par commune, sans écrire le nom ; la légende explique les couleurs dans la mise en page, elle n'écrit rien sur chaque commune ; le tampon trace une zone autour des objets.\n\n**À retenir :** écrire une valeur sur la carte = Propriétés > Étiquettes > Étiquettes simples > Champ : NOM."
+  },
+  {
+    "question": "La population est un champ **numérique**. Quelle symbologie le TP demande-t-il ?",
+    "choix": [
+      "Graduée, mode Jenks, 10 classes",
+      "Catégorisée, une couleur par commune",
+      "Symbole unique",
+      "Marqueur SVG"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** sur un champ **numérique**, on utilise la symbologie **graduée** (des classes de valeurs, du clair au foncé). La symbologie **catégorisée** sert aux champs **texte**.\n\n**Pas à pas :**\n\n1. `POPULATION` contient des nombres : symbologie **graduée**.\n2. Le TP précise le mode : ruptures naturelles de **Jenks**.\n3. Et le nombre de classes : **10**.\n\n**Les autres réponses :** catégorisée donnerait une couleur au hasard par valeur, sans ordre du clair au foncé ; un symbole unique colorie tout pareil, on ne voit plus la population ; le marqueur SVG est une icône pour des **points** (les hôpitaux), pas un mode de classes.\n\n**À retenir :** nombre → Gradué ; texte → Catégorisé."
+  },
+  {
+    "question": "Que fait le mode **ruptures naturelles de Jenks** ?",
+    "choix": [
+      "Il coupe les classes là où il y a les plus grands sauts entre les valeurs",
+      "Il fait des classes de même largeur",
+      "Il met le même nombre de communes dans chaque classe",
+      "Il donne une couleur différente à chaque commune"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** Jenks range les valeurs dans l'ordre et place les limites des classes aux **plus grands sauts** : chaque classe regroupe des valeurs proches, et deux classes voisines sont bien différentes.\n\n**Pas à pas (exemple) :** 1 200, 1 500, 1 800, 9 000, 9 500, 30 000 en 3 classes. Écarts : 300, 300, 7 200, 500, 20 500. On coupe aux deux plus grands (7 200 et 20 500) : {1 200 ; 1 500 ; 1 800}, {9 000 ; 9 500}, {30 000}.\n\n**Les autres réponses :** les classes de même largeur, c'est le mode « intervalles égaux » ; le même nombre de communes par classe, c'est le mode « quantiles » ; une couleur par commune, c'est une symbologie catégorisée.\n\n**À retenir :** Jenks = coupe aux grands sauts entre valeurs."
+  },
+  {
+    "question": "Quelle expression du filtre garde seulement les hôpitaux ?",
+    "choix": [
+      "`\"NATURE\" = 'Hôpital'`",
+      "`'NATURE' = \"Hôpital\"`",
+      "`\"NATURE\" = 'hopital'`",
+      "`NATURE = Hôpital`"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** dans une expression QGIS, un **champ** s'écrit entre **guillemets doubles** et un **texte** entre **apostrophes**, recopié exactement comme dans la table (majuscules et accents compris).\n\n**Pas à pas :**\n\n1. Le champ : `\"NATURE\"`.\n2. La valeur dans la table : `Hôpital`, avec un H majuscule et un accent circonflexe.\n3. Expression : `\"NATURE\" = 'Hôpital'`.\n\n**Les autres réponses :** `'NATURE' = \"Hôpital\"` inverse les guillemets (on compare le texte « NATURE » à un champ Hôpital qui n'existe pas) ; `'hopital'` sans majuscule ni accent ne correspond à aucune valeur : 0 objet ; `NATURE = Hôpital` sans apostrophes fait de Hôpital un nom de champ.\n\n**À retenir :** `\"champ\" = 'valeur exacte'`."
+  },
+  {
+    "question": "Ton CSV s'affiche avec **une seule colonne** dans QGIS, chaque ligne ressemblant à `code;libelle;an;indice`. Que corriges-tu ?",
+    "choix": [
+      "Le séparateur : point-virgule",
+      "Le système de coordonnées",
+      "La symbologie",
+      "Le nombre de classes de Jenks"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** à l'import d'un CSV (Couche > Ajouter une couche > Ajouter une couche de texte délimité), il faut indiquer le **séparateur** des colonnes. Un Excel français enregistre souvent avec des **points-virgules**.\n\n**Pas à pas :**\n\n1. Les `;` sont restés dans le texte : QGIS n'a pas coupé dessus.\n2. Il cherchait donc un autre séparateur (la virgule).\n3. On rouvre la fenêtre et on choisit le **point-virgule** : quatre colonnes apparaissent.\n\n**Les autres réponses :** le système de coordonnées ne concerne pas un tableau sans géométrie ; la symbologie et les classes de Jenks changent les couleurs, pas le découpage des colonnes.\n\n**À retenir :** une seule colonne à l'import = mauvais séparateur."
+  },
+  {
+    "question": "Pourquoi filtrer le CSV sur `\"an\" = '2021'` **avant** la jointure ?",
+    "choix": [
+      "Pour qu'il n'y ait plus qu'une ligne par commune",
+      "Pour alléger le fond de carte",
+      "Pour changer la projection du CSV",
+      "Parce qu'une jointure refuse les nombres"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** une jointure associe à chaque commune **une** ligne du tableau. Si le tableau a plusieurs lignes pour le même code (une par année), QGIS n'en prend qu'une, sans qu'on sache laquelle.\n\n**Pas à pas :**\n\n1. Le fichier de l'Observatoire donne l'indice pour plusieurs années.\n2. La commune 75056 apparaît donc sur plusieurs lignes (2011, 2016, 2021…).\n3. Avec le filtre `\"an\" = '2021'`, il ne reste qu'une ligne par commune : la jointure est sans ambiguïté.\n\n**Les autres réponses :** le CSV n'a rien à voir avec le fond de carte ; il n'a pas de géométrie, donc pas de projection ; une jointure accepte très bien des colonnes de nombres.\n\n**À retenir :** une seule ligne par code avant de joindre."
+  },
+  {
+    "question": "Quel outil relie les communes aux tampons des hôpitaux **sans champ commun** ?",
+    "choix": [
+      "Vecteur > Gestion de données > Joindre les attributs par localisation",
+      "Propriétés > Jointures > +",
+      "Couche > Ajouter une couche de texte délimité",
+      "Styles > Coller le style"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** une **jointure par localisation** (jointure spatiale) relie deux couches selon leur **position** : chaque commune reçoit les attributs du tampon qu'elle touche. Pas besoin de champ commun.\n\n**Pas à pas :**\n\n1. Les communes et les tampons n'ont aucune colonne en commun.\n2. Ce qui les relie, c'est la carte : une commune touche (ou non) un tampon.\n3. Outil : **Vecteur > Gestion de données > Joindre les attributs par localisation**, en cochant « Ne garder que les entités correspondantes ».\n\n**Les autres réponses :** Propriétés > Jointures fait une jointure **attributaire**, qui exige un champ commun ; le texte délimité sert à importer un CSV ; coller le style ne change que les couleurs.\n\n**À retenir :** champ commun → Jointures ; position commune → Joindre les attributs par localisation."
+  },
+  {
+    "question": "Dans le bonus, quelle formule donne la densité en habitants par km² (la surface est en hectares) ?",
+    "choix": [
+      "`\"POPULATION\" / (\"SURFACE_HA\" / 100)`",
+      "`\"POPULATION\" / \"SURFACE_HA\" / 100`",
+      "`\"POPULATION\" * \"SURFACE_HA\"`",
+      "`\"SURFACE_HA\" / \"POPULATION\"`"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** densité = population / surface en km², et **1 km² = 100 ha**. Donc la surface en km² vaut `\"SURFACE_HA\" / 100`.\n\n**Pas à pas (12 000 habitants, 400 ha) :**\n\n1. Surface : 400 / 100 = 4 km².\n2. Densité : 12 000 / 4 = 3 000 habitants par km².\n\n**Les autres réponses :** sans parenthèses, `\"POPULATION\" / \"SURFACE_HA\" / 100` calcule 12 000 / 400 / 100 = 0,3, cent fois trop petit ; multiplier population et surface n'a pas de sens ; surface / population donne des km² par habitant, l'inverse d'une densité.\n\n**À retenir :** `\"POPULATION\" / (\"SURFACE_HA\" / 100)`, avec les parenthèses."
+  },
+  {
+    "question": "Dans la calculatrice de champs, quelle expression remplit une colonne avec la coordonnée X de chaque point ?",
+    "choix": [
+      "`$x`",
+      "`\"X\"`",
+      "`'x'`",
+      "`$area`"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** dans une expression QGIS, `$x` et `$y` donnent la coordonnée X et Y de chaque point, dans le système de la couche.\n\n**Pas à pas :**\n\n1. Table d'attributs > **Calculatrice de champs** > Nouveau champ `X`.\n2. Expression : `$x`. QGIS la calcule pour chaque hôpital.\n3. Même chose avec `$y` pour le champ `Y`.\n\n**Les autres réponses :** `\"X\"` lit un champ nommé X (celui qu'on est en train de créer, encore vide) ; `'x'` est simplement la lettre x écrite comme texte ; `$area` donne la surface d'un polygone, pas une coordonnée.\n\n**À retenir :** coordonnées d'un point = `$x` et `$y`."
+  }
+]

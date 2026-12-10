@@ -7,6 +7,8 @@
 - **Zone tampon** (*buffer*) : surface à une distance donnée autour d'un objet ; crée une **nouvelle couche** de surfaces, l'originale n'est pas modifiée.
 - **Étiquette OSM** (*tag*) : `clé=valeur` en **anglais** et en **minuscules** (clé = de quoi on parle, valeur = précision).
 - **QuickOSM** : charge des objets OSM comme une couche. **QuickMapServices** : seulement des fonds de carte (images).
+- **Géocodage** : transforme une **adresse postale** en **point** (coordonnées) ; en France avec la **BAN** (Base Adresse Nationale, couche `ADRESSE_BAN` de la BD TOPO).
+- **Distance à vol d'oiseau** : ligne droite, ignore les obstacles. **Plus court chemin** : suit le réseau (routes, chemins), toujours au moins aussi long.
 
 ## Menus et outils
 
@@ -81,3 +83,5 @@ PDF, PNG, JPEG = **images** de carte, pas des données.
 - OSM : valeur en français (`japonais`), majuscule, ou boulangerie avec `amenity` → rien ne sort.
 - Un restaurant sans clé `cuisine` n'est pas trouvé comme « italien ».
 - Sans la case « objets sélectionnés », on exporte toute la couche.
+- Un tableau d'adresses sans X / Y ne se place pas : il faut d'abord le géocoder.
+- Temps de trajet réel = plus court chemin, pas vol d'oiseau (qui traverse fleuves et bâtiments).

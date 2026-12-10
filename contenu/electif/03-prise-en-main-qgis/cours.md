@@ -6,16 +6,17 @@ Le logiciel se télécharge sur **qgis.org/download**. L'installation est longue
 
 ## Les extensions
 
-Une **extension** (plugin) ajoute des fonctions à QGIS, comme une application qu'on installe sur un téléphone. Menu **Extensions > Installer/Gérer les extensions**, puis on cherche par nom.
+Une **extension** (plugin) ajoute des fonctions à QGIS, comme une application qu'on installe sur un téléphone. On les installe depuis le **dépôt officiel de plugins** de QGIS (la « boutique » des extensions), par le menu **Extensions > Installer/Gérer les extensions**, puis on cherche par nom.
 
 Une extension n'est pas faite pour changer le format d'un fichier, sauvegarder ou supprimer une couche : ces actions existent déjà dans QGIS. Elle **ajoute** quelque chose qui manque.
 
-Deux extensions ont été demandées en cours :
+Les trois extensions à connaître (fiche de rappel du partiel) :
 
 | Extension | Usage | Ce qu'on obtient |
 |---|---|---|
-| **QuickMapServices** | ajouter un fond de carte (dont OpenStreetMap) en quelques clics | une **image** sous les couches, juste pour se repérer |
-| **QuickOSM** | télécharger des données OpenStreetMap (restaurants, gares…) directement dans QGIS | une vraie **couche** d'objets, avec leurs attributs |
+| **QuickMapServices** | ajouter un fond de carte (OSM, satellite…) en quelques clics, sans le télécharger | une **image** sous les couches, juste pour se repérer |
+| **QuickOSM** | télécharger des données OpenStreetMap sur une zone, filtrées par clé / valeur (par exemple `amenity=pharmacy`) | une vraie **couche** d'objets, avec leurs attributs |
+| **qgis2web** | exporter le projet en **carte interactive pour le web** (Leaflet ou OpenLayers) | une page web à ouvrir dans un navigateur (exercice 3) |
 
 **Exemple résolu : tu veux compter les gares d'une ville. Quelle extension ?**
 
@@ -25,7 +26,7 @@ Deux extensions ont été demandées en cours :
 
 Réponse : **QuickOSM**. Piège : son nom ressemble à OSM, mais ce n'est pas lui qui affiche le fond OpenStreetMap ; c'est QuickMapServices.
 
-**À retenir :** pour **voir** un fond → QuickMapServices ; pour **récupérer des objets** OSM → QuickOSM.
+**À retenir :** pour **voir** un fond → QuickMapServices ; pour **récupérer des objets** OSM → QuickOSM ; pour **publier** une carte cliquable sur le web → qgis2web.
 
 > [!info] À savoir
 > Si tu ne trouves pas une extension, vérifie l'orthographe dans la barre de recherche et que l'onglet « Toutes » est sélectionné. Les noms exacts sont dans les supports du cours.
@@ -49,7 +50,7 @@ Une **clé d'API** est un mot de passe que certains services de cartes demandent
 
 ## Le système de coordonnées du projet
 
-Le fond de carte web est en **EPSG:3857** (mètres, projection du web), les données de la BD TOPO en **EPSG:2154**. QGIS les superpose en les convertissant « à la volée », mais pour **mesurer** (distances, zones tampons) il faut des couches en **mètres** : travaille en EPSG:2154.
+Le fond de carte web est en **EPSG:3857** (mètres, projection du web), les données de la BD TOPO en **EPSG:2154**. QGIS les superpose en les convertissant « à la volée » (à l'affichage seulement : les fichiers d'origine ne sont pas modifiés, voir le chapitre « SIG, QGIS et BD TOPO »), mais pour **mesurer** (distances, zones tampons) il faut des couches en **mètres** : travaille en EPSG:2154.
 
 Une **zone tampon** (*buffer*) est la zone qui entoure un objet jusqu'à une certaine distance : par exemple, tout ce qui est à moins de 300 m d'un arrêt de bus. On donne la distance dans **l'unité de la couche**.
 
@@ -66,6 +67,28 @@ Ce n'est pas que le WGS 84 soit trop précis, ancien ou réservé à un usage : 
 ## La table d'attributs
 
 Clic droit sur la couche > **Ouvrir la table d'attributs**. Chaque ligne est un objet. On peut trier, sélectionner, filtrer et calculer des champs.
+
+## Trois outils à connaître : mode édition, bibliothèque de styles, console Python
+
+| Outil | Où le trouver | À quoi il sert |
+|---|---|---|
+| **Mode édition** | clic droit sur la couche > **Basculer en mode édition** (icône crayon) | **modifier**, **ajouter** ou **supprimer** des entités et leurs attributs. Sans lui, on peut seulement **consulter** |
+| **Bibliothèque de styles** (gestionnaire de styles) | menu **Préférences > Gestionnaire de styles** | **enregistrer** des symboles, des couleurs ou des étiquettes pour les **réutiliser dans d'autres projets** |
+| **Console Python** | menu **Extensions > Console Python** | écrire des **scripts** pour **automatiser** des traitements et manipuler les couches |
+
+Le mode édition protège les données : tant qu'il est éteint, un clic malheureux ne peut rien changer. Quand on a fini, on rebascule (le crayon) et QGIS demande d'**enregistrer** les modifications.
+
+**Exemple résolu : quel outil pour chaque besoin ?**
+
+| Besoin | Outil | Pourquoi |
+|---|---|---|
+| corriger le nom d'une commune mal écrit dans la table | mode édition | on **modifie** un attribut : impossible sans le crayon |
+| garder le joli dégradé de la carte des populations pour le projet du mois prochain | bibliothèque de styles | on **réutilise** un style dans un autre projet |
+| appliquer le même tampon à 40 couches sans cliquer 40 fois | console Python | on **automatise** un traitement répétitif |
+
+Piège : « Copier le style / Coller le style » (exercice 1) recopie un style d'une couche à une autre, sur le moment ; la bibliothèque de styles l'**enregistre** pour le retrouver dans d'autres projets.
+
+**À retenir :** modifier des données = mode édition ; réutiliser un style ailleurs = bibliothèque de styles ; automatiser = console Python.
 
 ## Couleurs et symbologie
 

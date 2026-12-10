@@ -10,7 +10,8 @@
 - [x] Examens blancs : matière avec chrono, feuille d’entraînement aux examens finaux (4 sujets, 21 exercices) le 03/12/2026
 - [ ] Examens blancs : ajouter les prochains sujets d’entraînement (et ceux des autres matières), vidéos complémentaires des sujets 17 à 20
 - [ ] Examens blancs : sujets des domaines de code (Rust, Python, C) : leur matière est fixée dans `DOMAINES_CODE`, il faudra lire `matieres` dans leur `chapitre.json`
-- [ ] Combinatoire : chapitre 3 (théorie des graphes) et trimestre 2 (programmation linéaire, simplexe, PLNE) quand les supports arrivent
+- [x] Combinatoire : chapitre 3 (théorie des graphes) en deux chapitres, 08 théorie des graphes et 09 plus courts chemins (09/12/2026)
+- [ ] Combinatoire : trimestre 2 (programmation linéaire, simplexe, PLNE) quand les supports arrivent
 - [ ] Combinatoire : transformer en exercices Rust le code de la descente, du recuit et de l'algorithme génétique quand il sera distribué
 - [x] Combinatoire : petites animations (recuit, roulette, tournoi) comme dans les slides
 - [ ] Animations : en ajouter aux chapitres qui n'en ont pas (maths séries / Lagrange / PCA, Rust structs / enums / collections, Python chaînes, anglais 01-03)
@@ -29,7 +30,8 @@
 - [x] Vidéos refaites le 01/12/2026 : 218 vidéos vérifiées par transcription, une notion = une vidéo ou un extrait (`debut` / `fin`)
 - [ ] Vidéos : notions encore sans vidéo (recuit : loi linéaire, T0 = −ΔE/ln P0, Hajek ; maths : tan, det = 0 ⇔ valeur propre 0, détection d'anomalies ; combinatoire : comparaison de méthodes sur 30 lancements, Ladner ; électif : thèmes de la BD TOPO, Géoportail sans sous-titres), à compléter si de bonnes vidéos sortent
 - [ ] Cours : réécrire chaque cours dans le style du recuit simulé (comparé section par section aux diapos et supports du prof), après validation du recuit
-- [ ] Cours électif : compléter avec les vrais supports (chapitres 02 à 07 faits d après le chat ; vérifier les noms des champs BD TOPO et des extensions QGIS)
+- [x] Cours électif : cours d'introduction aux SIG, fiche de rappel du partiel et 3 TP guidés intégrés le 09/12/2026 (chapitres 01, 02, 03, 05, 07 complétés ; 08 à 10 = exercices 1 à 3)
+- [ ] Cours électif : vérifier les noms des champs BD TOPO et des extensions QGIS (chapitres 02 à 07 faits d'après le chat)
 - [x] Explications « bêtes mais complètes » partout (23/11/2026) : `explication` dans chaque question d'exercice, explications de quiz et cours réécrits pas à pas avec « À retenir » (règle dans `CONTENU.md`, « Style des explications »)
 - [ ] Rust 06 (enums) : plusieurs anciens blocs du cours sont des extraits qui ne compilent pas seuls avec « Essayer » (et l'inventaire du §5 donne des avertissements)
 - [ ] Anglais : réponses acceptées discutables à revoir (`hereunder` au lieu de *hereinafter* dans `02/contrat-vocabulaire`, *in behalf of* dans `03/vocabulaire-mini-test`, *recorded* dans `04/le-courrier`, *up to* pour « jusqu'à » dans `01/vocabulary-review-2`)
@@ -67,5 +69,5 @@
 - [ ] Schooding : installer `ffmpeg` (`scoop install ffmpeg`) pour avoir les vidéos en 720p au lieu de 360p
 - [ ] Schooding : retélécharger un document modifié par le prof (aujourd'hui un document n'est lu qu'une fois)
 
-- Captures : Électif (SIG) sans support PDF, et Algo C sans schéma hors listes chaînées (seulement des vidéos .mp4) : à reprendre si de nouveaux supports arrivent.
-- Captures anglais : vérifier les phrases de la partie 1 inventées (02-the-workplace) et les réponses déduites du mini test Sales (11).
+- Captures : Algo C sans schéma hors listes chaînées (seulement des vidéos .mp4) : à reprendre si de nouveaux supports arrivent. Électif : captures du cours d'introduction aux SIG dans 01 et 07 (09/12/2026).
+- Captures anglais : vérifier les phrases de la partie 1 inventées (02-the-workplace) et les réponses déduites des mini tests Sales (11) et Technology (14, sans corrigé).

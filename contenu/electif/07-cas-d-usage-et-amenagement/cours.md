@@ -26,6 +26,60 @@ Dans les trois cas, la question porte sur des **déplacements** entre des **lieu
 
 **À retenir :** un SIG sert à décider en croisant des lieux (adresses, positions) avec un réseau (routes) ; pompiers et police sont les deux exemples du cours.
 
+## Les thématiques du cours d'introduction
+
+Le cours d'introduction montre de vraies cartes faites avec un SIG, rangées par **thématique** :
+
+| Thématique | Exemple montré | Source |
+|---|---|---|
+| **Urbanisme et aménagement** | situation des documents d'urbanisme du Rhône ; logements pour étudiants en Île-de-France ; zonage des plans d'urbanisme sur le Géoportail de l'urbanisme | DDT du Rhône, Institut Paris Region, geoportail-urbanisme.gouv.fr |
+| **Environnement** | l'occupation du sol francilien (édition 2025, le MOS vu plus bas) ; une carte pour préserver et renforcer le fonctionnement écologique d'un territoire | Institut Paris Region, Citadia Conseil |
+| **Transports** | carte interactive des lignes de transport | Kardinal |
+| **Commerces** | **isochrone** des salariés à 30 minutes en transport en commun ; **zone de chalandise** d'un centre commercial | Comexposium, Carmila |
+| **Accessibilité** | appli de guidage pour les personnes malvoyantes | N-vibe |
+| **Running** | appli de parcours de course à pied | My Jungly |
+
+![Carte de l'Île-de-France avec les résidences étudiantes en carrés de couleur et les établissements d'enseignement supérieur en ronds](images/logements-etudiants.webp "Les logements pour étudiants en Île-de-France : un exemple de carte thématique d'urbanisme (Institut Paris Region)")
+
+Cette carte croise plusieurs couches : les résidences étudiantes (points, couleur selon le type de gestionnaire, taille selon le nombre de lits), les établissements d'enseignement supérieur, les lignes de RER et de Transilien, l'espace urbain. Elle répond à une question d'aménagement : les étudiants logent-ils près de leurs écoles et des transports ?
+
+Un **isochrone** est la zone qu'on peut atteindre en un temps donné (ici 30 minutes en transport en commun) depuis un lieu : sur la carte de Comexposium, il montre d'où les salariés peuvent venir travailler en moins de 30 minutes. Contrairement au tampon (une distance à vol d'oiseau), il suit le réseau de transport.
+
+Une **zone de chalandise** est la zone d'où viennent les clients d'un magasin ou d'un centre commercial. On la découpe souvent en plusieurs anneaux selon la part d'habitants qui viennent (la « pénétration ») ou le temps de trajet.
+
+![Carte autour de La Rochelle avec une zone orange foncé près du centre commercial et une zone orange clair plus large autour](images/zone-de-chalandise.webp "La zone de chalandise d'un centre commercial : plus la couleur est foncée, plus la part d'habitants clients est forte")
+
+**Exemple résolu : lire la zone de chalandise.** Le centre commercial est marqué d'une épingle. La zone la plus foncée l'entoure de près : c'est là que la plus grande part des habitants vient y faire ses courses. Plus on s'éloigne, plus la couleur s'éclaircit : les habitants vont ailleurs. Une enseigne s'en sert pour savoir où faire sa publicité ou où ouvrir un autre magasin (là où aucune zone ne couvre les habitants).
+
+**À retenir :** zone de chalandise = d'où viennent les clients ; foncé = beaucoup de clients.
+
+Le cours cite aussi d'**autres thématiques** :
+
+| Domaine | Usage du SIG |
+|---|---|
+| Archéologie | détecter des sites enfouis, reconstituer des paysages anciens |
+| Marketing et commerce | implanter des magasins, zones de chalandise, **géomarketing** (le marketing qui tient compte du lieu) |
+| Santé publique | propagation d'épidémies, **déserts médicaux**, facteurs environnementaux |
+| Criminalité et sécurité | prédire les points chauds (*hotspots*), optimiser les patrouilles |
+| Agriculture de précision | rendements par parcelle, irrigation optimisée |
+| Immobilier | estimer un prix selon la localisation, analyser le marché |
+| Assurance | évaluer des risques géolocalisés (inondations, cambriolages…) |
+| Télécommunications | planifier des antennes, la couverture du réseau |
+| Sport | analyser des performances, planifier des événements |
+| Énergie | implanter des éoliennes ou des panneaux solaires, gérer des réseaux |
+| Tourisme et culture | circuits optimisés, gestion des flux de visiteurs |
+
+**Exemple résolu : quelle thématique ?**
+
+| Question | Thématique |
+|---|---|
+| Quels villages sont à plus de 30 minutes d'un médecin ? | santé publique (déserts médicaux) |
+| Où placer une antenne pour couvrir une vallée ? | télécommunications |
+| Quelles maisons assurer plus cher car proches d'une rivière ? | assurance (risque d'inondation) |
+| Où ouvrir une nouvelle boulangerie ? | marketing et commerce (implantation) |
+
+**À retenir :** dès qu'une question commence par « où ? », un SIG peut aider, quel que soit le métier.
+
 ## L'aménagement en Île-de-France
 
 L'**aménagement du territoire**, c'est décider où construire, où garder la nature, où faire passer les routes et les transports. Les publications de l'Institut Paris Region (l'agence d'urbanisme de la région) donnent des sujets d'analyse réels :

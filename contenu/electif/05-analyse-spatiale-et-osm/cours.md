@@ -164,6 +164,29 @@ Dans QuickOSM : on saisit la première clé et sa valeur, on ajoute une ligne po
 > [!info] À savoir
 > OpenStreetMap n'est pas toujours rempli : un restaurant sans la clé `cuisine` ne sera pas trouvé comme « italien ».
 
+## Deux autres analyses : géocodage et plus court chemin
+
+### Le géocodage
+
+Le **géocodage** transforme une **adresse postale** (« 10 rue de Rivoli, Paris ») en **coordonnées géographiques** : un **point** sur la carte. En France, on s'appuie sur la **BAN** (**B**ase **A**dresse **N**ationale), la liste officielle des adresses avec leur position (c'est la couche `ADRESSE_BAN` de la BD TOPO).
+
+**Exemple résolu : un fichier de 300 clients avec seulement leur adresse.** Le tableau n'a ni X ni Y : QGIS ne peut pas placer les clients. On **géocode** les adresses (chaque adresse est cherchée dans la BAN, qui renvoie sa position) : chaque client devient un point, et on peut ensuite faire des tampons ou compter les clients par commune.
+
+**À retenir :** géocodage = adresse → point ; en France, avec la BAN.
+
+### Plus court chemin ou vol d'oiseau ?
+
+| Distance | Comment on la calcule | Ce qu'elle ignore |
+|---|---|---|
+| **À vol d'oiseau** | une **ligne droite** entre les deux points (Pythagore en Lambert 93) | les **obstacles** : bâtiments, fleuves, voies ferrées… |
+| **Plus court chemin** | en **suivant le réseau existant** (routes, chemins) | rien : c'est le trajet qu'on peut vraiment faire |
+
+Le plus court chemin est donc **toujours au moins aussi long** que le vol d'oiseau : la ligne droite est le trajet le plus court possible, le réseau fait des détours.
+
+**Exemple résolu : une caserne de pompiers et un incendie de l'autre côté d'un fleuve.** À vol d'oiseau, 1,2 km. Mais le seul pont est 2 km plus loin : par les routes, le trajet fait 4,5 km. Pour savoir combien de temps mettront les pompiers, c'est le **plus court chemin** qui compte ; le vol d'oiseau traverse le fleuve comme s'il n'existait pas.
+
+**À retenir :** vol d'oiseau = ligne droite, ignore les obstacles ; plus court chemin = suit les routes, toujours au moins aussi long.
+
 ## Exporter le résultat
 
 Clic droit sur la couche > **Exporter > Sauvegarder les objets sélectionnés sous…**

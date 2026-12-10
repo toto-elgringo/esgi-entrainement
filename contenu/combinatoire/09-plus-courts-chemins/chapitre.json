@@ -1,0 +1,25 @@
+{
+  "titre": "Plus courts chemins",
+  "description": "Graphes pondérés et matrice de coûts, algorithme de Dijkstra pas à pas, poids négatifs et Bellman-Ford, algorithme A* (heuristiques de Manhattan et à vol d'oiseau, admissible, cohérente), reconnaître Dijkstra, A* ou une recherche gloutonne à son exploration, sous-structure optimale.",
+  "source": "Chapitre 3",
+  "matieres": [
+    "combinatoire"
+  ],
+  "supports": [
+    {"titre": "Support de cours", "fichier": "Combinatoire et complexité/Sources/[Support] Théorie des graphes.html"},
+    {"titre": "Slides", "fichier": "Combinatoire et complexité/Sources/[Slides] Théorie des graphes.html"},
+    {"titre": "Exercices, planche 2", "fichier": "Combinatoire et complexité/Sources/[Exercices] Théorie des graphes 2.html"},
+    {"titre": "Exercices, planche 3", "fichier": "Combinatoire et complexité/Sources/[Exercices] Théorie des graphes 3.html"}
+  ],
+  "videos": [
+    {"id": "JPeCmKFrKio", "titre": "Algorithme de Dijkstra", "chaine": "À la découverte des graphes", "duree": "8:59", "explique": "Graphe pondéré et coût d'un chemin (somme des poids, à ne pas confondre avec le nombre d'arcs), puis Dijkstra : scores à l'infini sauf le départ à 0, on traite le sommet non traité de plus petit score, on met à jour ses successeurs, un score amélioré change aussi l'arc d'arrivée retenu (le prédécesseur)."},
+    {"id": "rHylCtXtdNs", "titre": "Utiliser l'algorithme de Dijkstra - PostBac", "chaine": "Yvan Monka", "duree": "11:33", "explique": "Dijkstra déroulé à la main dans un tableau : une colonne par sommet, à chaque étape le plus petit total est fixé et sa colonne barrée, on note d'où l'on vient, on s'arrête quand l'arrivée est choisie puis on remonte les prédécesseurs pour lire le plus court chemin."},
+    {"id": "EgFC0dZuumc", "titre": "Dijkstra et les poids négatifs", "chaine": "À la découverte des graphes", "duree": "8:17", "explique": "Poids négatifs : un circuit de poids total négatif (circuit absorbant) fait baisser le coût sans fin, il n'y a plus de plus court chemin ; puis un petit graphe sans circuit où un arc négatif fait répondre 3 à Dijkstra au lieu de 2."},
+    {"id": "Pn7rCyqwZbQ", "titre": "Algorithme de Bellman Ford et les poids négatifs", "chaine": "À la découverte des graphes", "duree": "11:21", "debut": "2:00", "explique": "Bellman-Ford : relâcher un arc (si passer par u améliore v, on met à jour le score et le prédécesseur de v), |X| − 1 tours qui relâchent tous les arcs, déroulé complet sur un exemple, puis la détection : si un arc améliore encore un score, il y a un circuit négatif."},
+    {"id": "A60q6dcoCjw", "titre": "The hidden beauty of the A* algorithm", "chaine": "Polylog", "duree": "19:22", "fin": "1:10", "explique": "Pourquoi Dijkstra est trop long : il explore dans toutes les directions toutes les villes plus proches du départ que l'arrivée, alors qu'A* n'explore qu'une petite partie de la carte autour du trajet (en anglais)."},
+    {"id": "b5sidCpsuqI", "titre": "L'algorithme A* expliqué par les étudiants (avec exercice pas à pas) | Pathfinding", "chaine": "Tutoriels pédagogiques ESAIP", "duree": "13:54", "fin": "12:48", "explique": "A* pas à pas sur une grille sans diagonales : heuristique = estimation du coût restant, f = g + h, on choisit toujours le plus petit f (égalité : au choix), distance de Manhattan |x − xA| + |y − yA|, distance à vol d'oiseau (Pythagore), remontée du chemin par les cases précédentes."},
+    {"id": "2Ej8ZufX-w8", "titre": "Intelligence Artificielle [2.5] : Recherche heuristique - propriétés théoriques", "chaine": "Hugo Larochelle", "duree": "11:29", "debut": "1:00", "fin": "8:05", "explique": "Heuristique admissible (ne surestime jamais le coût restant), h = 0 qui redonne Dijkstra, heuristique cohérente ou monotone h(n1) ≤ coût(n1 → n2) + h(n2), cohérente ⇒ admissible, et avec une heuristique cohérente un nœud sorti de la liste n'est jamais revu. Sa version d'A* rouvre les nœuds : c'est pour cela que l'admissibilité y suffit, ce qui n'est pas le cas sans réouverture."},
+    {"id": "5RcAYMzT6jY", "titre": "Intelligence Artificielle [2.4] : Recherche heuristique - exemple", "chaine": "Hugo Larochelle", "duree": "12:25", "debut": "10:00", "fin": "11:55", "explique": "La recherche gloutonne (meilleur d'abord) choisit le plus petit h sans tenir compte du coût déjà payé : sur une grille avec un obstacle, elle rend un chemin plus long que celui d'A*, rien ne garantit l'optimum."},
+    {"id": "_zE5z-KZGRw", "titre": "Principle of Optimality - Dynamic Programming", "chaine": "CSBreakdown", "duree": "9:25", "fin": "6:58", "explique": "Sous-structure optimale : un morceau d'un plus court chemin est lui-même un plus court chemin (preuve par l'absurde), un glouton local qui trouve 13 alors que l'optimum vaut 11, et le calcul en réutilisant les meilleurs coûts déjà trouvés, base de la programmation dynamique (en anglais)."}
+  ]
+}

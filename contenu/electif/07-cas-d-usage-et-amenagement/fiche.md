@@ -10,6 +10,21 @@
 - **Recyclage urbain** : reconstruire sur des terrains **déjà urbanisés** ; limite la consommation d'espaces agricoles et naturels (enjeu d'un SCoT).
 - **Étalement urbain** : construire sur des champs ou des forêts en périphérie.
 - **SCoT** : grandes règles d'aménagement d'un groupe de communes.
+- **Zone de chalandise** : zone d'où viennent les clients d'un magasin ; foncé = forte part d'habitants clients.
+- **Isochrone** : zone atteignable en un temps donné (ex. 30 min en transport en commun), en suivant le réseau.
+- **Géomarketing** : marketing qui tient compte du lieu (implantation de magasins, zones de chalandise).
+
+## Thématiques du cours d'introduction
+
+| Thématique | Exemple |
+|---|---|
+| Urbanisme et aménagement | documents d'urbanisme, logements étudiants, Géoportail de l'urbanisme |
+| Environnement | occupation du sol francilien, fonctionnement écologique |
+| Transports | lignes de transport (Kardinal) |
+| Commerces | isochrone des salariés, zone de chalandise |
+| Accessibilité, running | applis N-vibe, My Jungly |
+
+Autres : archéologie, marketing, santé publique (déserts médicaux, épidémies), criminalité (*hotspots*, patrouilles), agriculture de précision, immobilier, assurance (risques géolocalisés), télécommunications (antennes), sport, énergie (éoliennes, solaire), tourisme.
 
 ## Usages d'un SIG
 

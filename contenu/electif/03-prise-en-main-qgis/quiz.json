@@ -64,5 +64,38 @@
     ],
     "reponse": 0,
     "explication": "**Règle :** par convention, l'**eau** est en **bleu** sur les cartes (vert pour la végétation, gris pour le bâti, rouge ou orange pour les grands axes routiers).\n\n**Pas à pas :** le lecteur reconnaît une rivière bleue sans regarder la légende : c'est tout l'intérêt d'une convention.\n\n**Les autres réponses :** le rouge sert plutôt aux grands axes routiers ; le jaune et le noir n'évoquent pas l'eau et obligeraient à lire la légende.\n\n**À retenir :** bleu = eau."
+  },
+  {
+    "question": "Tu veux corriger le nom d'une commune dans la table attributaire, mais QGIS refuse de le modifier. Que fais-tu ?",
+    "choix": [
+      "Je passe la couche en mode édition (clic droit > Basculer en mode édition)",
+      "J'ouvre la console Python",
+      "J'installe QuickOSM",
+      "Je change le système de coordonnées du projet"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** le **mode édition** permet de **modifier, ajouter ou supprimer** des entités et leurs attributs. Sans lui, on peut seulement **consulter** les données.\n\n**Pas à pas :**\n\n1. Clic droit sur la couche > **Basculer en mode édition** (le crayon).\n2. On corrige le nom dans la table.\n3. On rebascule (le crayon) et on **enregistre** les modifications.\n\n**Les autres réponses :** la console Python sert à automatiser avec des scripts, pas à débloquer une correction à la main ; QuickOSM télécharge des données OSM ; le système de coordonnées n'a rien à voir avec les attributs.\n\n**À retenir :** modifier des données = mode édition."
+  },
+  {
+    "question": "À quoi sert la **bibliothèque de styles** (gestionnaire de styles) ?",
+    "choix": [
+      "Enregistrer des symboles, couleurs ou étiquettes pour les réutiliser dans d'autres projets",
+      "Télécharger des fonds de carte",
+      "Écrire des scripts d'automatisation",
+      "Exporter la carte en page web"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** la **bibliothèque de styles** (Préférences > Gestionnaire de styles) **enregistre** des symboles, des couleurs ou des étiquettes pour les **réutiliser** dans d'autres projets.\n\n**Pas à pas :** tu as réglé un beau dégradé pour la population ; tu l'enregistres dans la bibliothèque et tu le retrouves dans ton projet suivant, sans tout refaire.\n\n**Les autres réponses :** les fonds de carte viennent de QuickMapServices ; les scripts de la **console Python** ; la page web de **qgis2web**.\n\n**À retenir :** réutiliser un style ailleurs = bibliothèque de styles."
+  },
+  {
+    "question": "Quelle extension exporte un projet QGIS en **carte interactive pour le web** ?",
+    "choix": [
+      "qgis2web",
+      "QuickOSM",
+      "QuickMapServices",
+      "DB Manager"
+    ],
+    "reponse": 0,
+    "explication": "**Règle :** les trois extensions à connaître : **QuickOSM** (télécharger des données OSM par clé / valeur), **QuickMapServices** (ajouter des fonds de carte sans les télécharger), **qgis2web** (exporter le projet en carte web, avec Leaflet ou OpenLayers).\n\n**Pas à pas :** « carte interactive pour le web » → **qgis2web**, qui produit une page `index.html` à ouvrir dans un navigateur.\n\n**Les autres réponses :** QuickOSM et QuickMapServices font entrer des données ou des fonds **dans** QGIS, elles n'exportent rien ; DB Manager est l'outil des bases de données SQL.\n\n**À retenir :** QuickOSM = données OSM ; QuickMapServices = fonds ; qgis2web = carte web."
   }
 ]
