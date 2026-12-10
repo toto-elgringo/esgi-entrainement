@@ -1,0 +1,1170 @@
+[
+  {
+    "id": "ex01-taille-et-produit",
+    "titre": "Exercice 1 – Taille et produit de matrices",
+    "difficulte": 1,
+    "enonce": "On donne\n\n$$A = \\begin{pmatrix} 2 & 1 & 0 \\\\ -1 & 0 & 3 \\end{pmatrix} \\qquad B = \\begin{pmatrix} 1 & 2 \\\\ 0 & -1 \\\\ 2 & 1 \\end{pmatrix}$$\n\na) Donner la taille de $A$ et celle de $B$.\n\nb) Le produit $AB$ est-il défini ? Si oui, donner sa taille puis le calculer.\n\nc) Le produit $BA$ est-il défini ? Si oui, donner sa taille puis le calculer.",
+    "questions": [
+      {
+        "intitule": "a) La taille de $A$, au format `(lignes, colonnes)`",
+        "type": "vecteur",
+        "reponse": [
+          2,
+          3
+        ],
+        "refuses": [
+          "(3, 2)",
+          "(2, 2)",
+          "(6)"
+        ],
+        "explication": "**Règle :** la taille d'une matrice s'écrit « nombre de **lignes** $\\times$ nombre de **colonnes** », toujours dans cet ordre.\n\n**Pas à pas :** $A$ a 2 lignes ($(2, 1, 0)$ et $(-1, 0, 3)$) et 3 colonnes. Sa taille est $2 \\times 3$. De la même façon, $B$ a 3 lignes et 2 colonnes : $3 \\times 2$.\n\n**Erreur fréquente :** écrire $(3, 2)$ pour $A$, c'est-à-dire colonnes puis lignes. On lit d'abord les lignes (de haut en bas), puis les colonnes.\n\n**À retenir :** taille = lignes $\\times$ colonnes (« LiCo »)."
+      },
+      {
+        "intitule": "b) La taille de $AB$, au format `(lignes, colonnes)`",
+        "type": "vecteur",
+        "reponse": [
+          2,
+          2
+        ],
+        "refuses": [
+          "(3, 3)",
+          "(2, 3)",
+          "(3, 2)"
+        ],
+        "explication": "**Règle :** le produit d'une matrice $n \\times p$ par une matrice $p \\times q$ est défini (les nombres « du milieu » sont égaux) et donne une matrice $n \\times q$ (les nombres « du bord »).\n\n**Pas à pas :** $A$ est $2 \\times \\mathbf{3}$ et $B$ est $\\mathbf{3} \\times 2$. Les nombres du milieu valent $3$ et $3$ : le produit est défini. On garde ceux du bord : $AB$ est $2 \\times 2$.\n\n**Erreur fréquente :** répondre $3 \\times 3$, c'est la taille de $BA$ (on a pris les nombres du milieu au lieu de ceux du bord).\n\n**À retenir :** $(n \\times p)(p \\times q) = n \\times q$ : le milieu doit être égal et disparaît."
+      },
+      {
+        "intitule": "b) $AB$, ligne par ligne au format `(a, b, c, d)`",
+        "type": "vecteur",
+        "reponse": [
+          2,
+          3,
+          5,
+          1
+        ],
+        "refuses": [
+          "(2, 5, 3, 1)",
+          "(2, 3, 5, -1)",
+          "(0, 1, 6, 1)"
+        ],
+        "explication": "**Règle :** le coefficient (ligne $i$, colonne $j$) de $AB$ est le produit « ligne $i$ de $A$ » par « colonne $j$ de $B$ » : on multiplie terme à terme et on additionne.\n\n**Pas à pas :** les lignes de $A$ sont $(2, 1, 0)$ et $(-1, 0, 3)$ ; les colonnes de $B$ sont $(1, 0, 2)$ et $(2, -1, 1)$.\n\n| Case | Calcul | Résultat |\n|---|---|---|\n| $(1,1)$ | $2 \\times 1 + 1 \\times 0 + 0 \\times 2$ | $2$ |\n| $(1,2)$ | $2 \\times 2 + 1 \\times (-1) + 0 \\times 1$ | $3$ |\n| $(2,1)$ | $-1 \\times 1 + 0 \\times 0 + 3 \\times 2$ | $5$ |\n| $(2,2)$ | $-1 \\times 2 + 0 \\times (-1) + 3 \\times 1$ | $1$ |\n\nDonc $AB = \\begin{pmatrix} 2 & 3 \\\\ 5 & 1 \\end{pmatrix}$, soit `(2, 3, 5, 1)`.\n\n**Erreurs fréquentes :** écrire le résultat colonne par colonne `(2, 5, 3, 1)` (on obtient la transposée) ; oublier un signe $-$ dans la 2e ligne.\n\n**À retenir :** case $(i, j)$ = ligne $i$ de la 1re matrice $\\cdot$ colonne $j$ de la 2e."
+      },
+      {
+        "intitule": "c) Le produit $BA$ est-il défini ?",
+        "type": "choix",
+        "choix": [
+          "Oui : $B$ a 2 colonnes et $A$ a 2 lignes, et $BA$ est une matrice $3 \\times 3$",
+          "Non : on ne peut multiplier que deux matrices de même taille",
+          "Non : comme $AB$ existe, $BA$ ne peut pas exister",
+          "Oui, et $BA = AB$ car le produit de matrices est commutatif"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** $BA$ est défini si le nombre de **colonnes de $B$** est égal au nombre de **lignes de $A$**.\n\n**Pas à pas :** $B$ est $3 \\times \\mathbf{2}$, $A$ est $\\mathbf{2} \\times 3$ : $2 = 2$, le produit existe. Sa taille est donnée par les bords : $3 \\times 3$.\n\n**Les autres réponses :**\n\n- « Même taille » : c'est la règle de l'**addition**, pas du produit.\n- « Comme $AB$ existe, $BA$ non » : les deux peuvent exister en même temps (c'est le cas ici), il faut vérifier chaque ordre.\n- « $BA = AB$ » : impossible ici, $AB$ est $2 \\times 2$ et $BA$ est $3 \\times 3$. Et en général le produit n'est pas commutatif.\n\n**À retenir :** on vérifie la compatibilité pour **chaque** ordre ; $AB$ et $BA$ peuvent même avoir des tailles différentes."
+      },
+      {
+        "intitule": "c) $BA$, ligne par ligne (9 nombres) au format `(a, b, c, …)`",
+        "type": "vecteur",
+        "reponse": [
+          0,
+          1,
+          6,
+          1,
+          0,
+          -3,
+          3,
+          2,
+          3
+        ],
+        "refuses": [
+          "(0, 1, 3, 1, 0, 2, 6, -3, 3)",
+          "(2, 3, 5, 1)",
+          "(0, 1, 6, 1, 0, 3, 3, 2, 3)"
+        ],
+        "explication": "**Règle :** case $(i, j)$ de $BA$ = ligne $i$ de $B$ $\\cdot$ colonne $j$ de $A$.\n\n**Pas à pas :** les lignes de $B$ sont $(1, 2)$, $(0, -1)$, $(2, 1)$ ; les colonnes de $A$ sont $(2, -1)$, $(1, 0)$, $(0, 3)$.\n\n- Ligne 1 $(1, 2)$ : $1 \\times 2 + 2 \\times (-1) = 0$ ; $1 \\times 1 + 2 \\times 0 = 1$ ; $1 \\times 0 + 2 \\times 3 = 6$.\n- Ligne 2 $(0, -1)$ : $0 + (-1)(-1) = 1$ ; $0 + 0 = 0$ ; $0 + (-1) \\times 3 = -3$.\n- Ligne 3 $(2, 1)$ : $4 - 1 = 3$ ; $2 + 0 = 2$ ; $0 + 3 = 3$.\n\n$$BA = \\begin{pmatrix} 0 & 1 & 6 \\\\ 1 & 0 & -3 \\\\ 3 & 2 & 3 \\end{pmatrix}$$\n\n**Erreurs fréquentes :** remplir colonne par colonne (transposée) ; $(-1) \\times 3 = -3$ et non $3$.\n\n**À retenir :** $AB$ et $BA$ n'ont rien à voir : ici l'une est $2 \\times 2$, l'autre $3 \\times 3$."
+      }
+    ],
+    "indices": [
+      "Taille = lignes $\\times$ colonnes. $(n \\times p)(p \\times q)$ donne $n \\times q$.",
+      "Pour chaque case $(i, j)$ du produit, prends la ligne $i$ de la matrice de gauche et la colonne $j$ de celle de droite.",
+      "Pour $BA$ : $B$ est $3 \\times 2$ et $A$ est $2 \\times 3$, le résultat a 3 lignes et 3 colonnes."
+    ],
+    "correction": "**a)** $A$ est de taille $2 \\times 3$, $B$ de taille $3 \\times 2$.\n\n**b)** $(2 \\times 3)(3 \\times 2)$ : le milieu est égal, $AB$ est défini et de taille $2 \\times 2$.\n\n$$AB = \\begin{pmatrix} 2 \\cdot 1 + 1 \\cdot 0 + 0 \\cdot 2 & 2 \\cdot 2 + 1 \\cdot (-1) + 0 \\cdot 1 \\\\ -1 \\cdot 1 + 0 \\cdot 0 + 3 \\cdot 2 & -1 \\cdot 2 + 0 \\cdot (-1) + 3 \\cdot 1 \\end{pmatrix} = \\begin{pmatrix} 2 & 3 \\\\ 5 & 1 \\end{pmatrix}$$\n\n**c)** $(3 \\times 2)(2 \\times 3)$ : le milieu est égal, $BA$ est défini et de taille $3 \\times 3$.\n\n$$BA = \\begin{pmatrix} 0 & 1 & 6 \\\\ 1 & 0 & -3 \\\\ 3 & 2 & 3 \\end{pmatrix}$$\n\n> [!tip] À retenir\n> Taille d'un produit : $(n \\times p)(p \\times q) = n \\times q$. $AB$ et $BA$ peuvent exister tous les deux sans avoir la même taille."
+  },
+  {
+    "id": "ex02-non-commutativite",
+    "titre": "Exercice 2 – Le produit n’est pas commutatif",
+    "difficulte": 1,
+    "enonce": "On donne\n\n$$A = \\begin{pmatrix} 1 & 3 \\\\ 0 & 2 \\end{pmatrix} \\qquad B = \\begin{pmatrix} 2 & 0 \\\\ 1 & 1 \\end{pmatrix}$$\n\na) Calculer $AB$.\n\nb) Calculer $BA$.\n\nc) Que peut-on conclure ?",
+    "questions": [
+      {
+        "intitule": "a) $AB$, ligne par ligne au format `(a, b, c, d)`",
+        "type": "vecteur",
+        "reponse": [
+          5,
+          3,
+          2,
+          2
+        ],
+        "refuses": [
+          "(2, 0, 0, 2)",
+          "(2, 6, 1, 5)",
+          "(5, 2, 3, 2)"
+        ],
+        "explication": "**Règle :** case $(i, j)$ = ligne $i$ de $A$ $\\cdot$ colonne $j$ de $B$.\n\n**Pas à pas :** lignes de $A$ : $(1, 3)$ et $(0, 2)$ ; colonnes de $B$ : $(2, 1)$ et $(0, 1)$.\n\n- $(1,1)$ : $1 \\times 2 + 3 \\times 1 = 5$\n- $(1,2)$ : $1 \\times 0 + 3 \\times 1 = 3$\n- $(2,1)$ : $0 \\times 2 + 2 \\times 1 = 2$\n- $(2,2)$ : $0 \\times 0 + 2 \\times 1 = 2$\n\n$AB = \\begin{pmatrix} 5 & 3 \\\\ 2 & 2 \\end{pmatrix}$.\n\n**Erreurs fréquentes :** multiplier case par case (`(2, 0, 0, 2)`), ce n'est pas le produit matriciel ; donner $BA$ à la place.\n\n**À retenir :** le produit matriciel se fait toujours « ligne × colonne »."
+      },
+      {
+        "intitule": "b) $BA$, ligne par ligne au format `(a, b, c, d)`",
+        "type": "vecteur",
+        "reponse": [
+          2,
+          6,
+          1,
+          5
+        ],
+        "refuses": [
+          "(5, 3, 2, 2)",
+          "(2, 0, 0, 2)",
+          "(2, 1, 6, 5)"
+        ],
+        "explication": "**Règle :** cette fois on prend les lignes de $B$ et les colonnes de $A$.\n\n**Pas à pas :** lignes de $B$ : $(2, 0)$ et $(1, 1)$ ; colonnes de $A$ : $(1, 0)$ et $(3, 2)$.\n\n- $(1,1)$ : $2 \\times 1 + 0 \\times 0 = 2$\n- $(1,2)$ : $2 \\times 3 + 0 \\times 2 = 6$\n- $(2,1)$ : $1 \\times 1 + 1 \\times 0 = 1$\n- $(2,2)$ : $1 \\times 3 + 1 \\times 2 = 5$\n\n$BA = \\begin{pmatrix} 2 & 6 \\\\ 1 & 5 \\end{pmatrix}$.\n\n**Erreur fréquente :** recopier $AB$ en pensant que l'ordre ne compte pas.\n\n**À retenir :** dans $BA$, c'est $B$ qui donne les lignes."
+      },
+      {
+        "intitule": "c) Que peut-on conclure ?",
+        "type": "choix",
+        "choix": [
+          "$AB \\neq BA$ : le produit de matrices n'est pas commutatif, l'ordre compte",
+          "On s'est trompé : on doit toujours avoir $AB = BA$",
+          "$AB \\neq BA$, donc $A$ ou $B$ n'est pas inversible",
+          "$AB$ et $BA$ ont la même trace, donc elles sont égales"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** pour des matrices, en général $AB \\neq BA$. Un seul contre-exemple suffit à montrer que le produit n'est pas commutatif.\n\n**Pas à pas :** $AB = \\begin{pmatrix} 5 & 3 \\\\ 2 & 2 \\end{pmatrix}$ et $BA = \\begin{pmatrix} 2 & 6 \\\\ 1 & 5 \\end{pmatrix}$ : dès la case $(1,1)$, $5 \\neq 2$. Donc $AB \\neq BA$.\n\n**Les autres réponses :**\n\n- « On doit toujours avoir $AB = BA$ » : c'est vrai pour les nombres, pas pour les matrices.\n- « Donc pas inversible » : aucun lien. Ici $\\det A = 2$ et $\\det B = 2$, les deux sont inversibles.\n- « Même trace donc égales » : les traces sont bien égales ($7$ et $7$), mais deux matrices de même trace ne sont pas égales pour autant.\n\n**À retenir :** avec des matrices, on ne change **jamais** l'ordre d'un produit ; $(A + B)^2 = A^2 + AB + BA + B^2$, et pas $A^2 + 2AB + B^2$."
+      }
+    ],
+    "indices": [
+      "Calcule chaque case « ligne × colonne », 4 cases par produit.",
+      "Compare case par case : une seule différence suffit."
+    ],
+    "correction": "**a)** $AB = \\begin{pmatrix} 1 \\cdot 2 + 3 \\cdot 1 & 1 \\cdot 0 + 3 \\cdot 1 \\\\ 0 \\cdot 2 + 2 \\cdot 1 & 0 \\cdot 0 + 2 \\cdot 1 \\end{pmatrix} = \\begin{pmatrix} 5 & 3 \\\\ 2 & 2 \\end{pmatrix}$.\n\n**b)** $BA = \\begin{pmatrix} 2 \\cdot 1 + 0 \\cdot 0 & 2 \\cdot 3 + 0 \\cdot 2 \\\\ 1 \\cdot 1 + 1 \\cdot 0 & 1 \\cdot 3 + 1 \\cdot 2 \\end{pmatrix} = \\begin{pmatrix} 2 & 6 \\\\ 1 & 5 \\end{pmatrix}$.\n\n**c)** $AB \\neq BA$ : le produit de matrices n'est pas commutatif.\n\n> [!tip] À retenir\n> Un contre-exemple suffit pour montrer qu'une propriété est fausse. Avec des matrices, l'ordre d'un produit compte toujours."
+  },
+  {
+    "id": "ex03-puissances",
+    "titre": "Exercice 3 – Puissances d’une matrice",
+    "difficulte": 2,
+    "enonce": "On pose\n\n$$K = \\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$$\n\na) Calculer $K^2$, puis $K^4$.\n\nb) En déduire $K^{2026}$ et $K^{2027}$.",
+    "questions": [
+      {
+        "intitule": "a) $K^2$, ligne par ligne au format `(a, b, c, d)`",
+        "type": "vecteur",
+        "reponse": [
+          -1,
+          0,
+          0,
+          -1
+        ],
+        "refuses": [
+          "(0, 1, 1, 0)",
+          "(1, 0, 0, 1)",
+          "(0, -1, 1, 0)"
+        ],
+        "explication": "**Règle :** $K^2 = K \\times K$, calculé ligne × colonne (et pas en mettant chaque coefficient au carré).\n\n**Pas à pas :** lignes de $K$ : $(0, -1)$ et $(1, 0)$ ; colonnes de $K$ : $(0, 1)$ et $(-1, 0)$.\n\n- $(1,1)$ : $0 \\times 0 + (-1) \\times 1 = -1$\n- $(1,2)$ : $0 \\times (-1) + (-1) \\times 0 = 0$\n- $(2,1)$ : $1 \\times 0 + 0 \\times 1 = 0$\n- $(2,2)$ : $1 \\times (-1) + 0 \\times 0 = -1$\n\n$K^2 = \\begin{pmatrix} -1 & 0 \\\\ 0 & -1 \\end{pmatrix} = -I_2$.\n\n**Erreur fréquente :** mettre chaque coefficient au carré, ce qui donne `(0, 1, 1, 0)` : faux.\n\n**À retenir :** $K^2 = K \\times K$, toujours ligne × colonne."
+      },
+      {
+        "intitule": "a) $K^4$, ligne par ligne au format `(a, b, c, d)`",
+        "type": "vecteur",
+        "reponse": [
+          1,
+          0,
+          0,
+          1
+        ],
+        "refuses": [
+          "(-1, 0, 0, -1)",
+          "(0, 1, 1, 0)",
+          "(4, 0, 0, 4)"
+        ],
+        "explication": "**Règle :** $K^4 = K^2 \\times K^2$.\n\n**Pas à pas :** $K^2 = -I_2$, donc $K^4 = (-I_2)(-I_2) = (-1)^2 I_2 = I_2 = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}$.\n\n**Erreur fréquente :** $-I_2 \\times -I_2 = -I_2$ : non, « moins par moins donne plus », comme pour les nombres.\n\n**À retenir :** dès qu'une puissance vaut $I$, les puissances se répètent en boucle."
+      },
+      {
+        "intitule": "b) Le reste de la division euclidienne de $2026$ par $4$",
+        "type": "nombre",
+        "reponse": 2,
+        "refuses": [
+          "0",
+          "1",
+          "3",
+          "506"
+        ],
+        "explication": "**Règle :** on écrit $2026 = 4q + r$ avec $0 \\leq r < 4$.\n\n**Pas à pas :** $4 \\times 506 = 2024$, et $2026 - 2024 = 2$. Donc $2026 = 4 \\times 506 + 2$ : le reste est $2$.\n\n**Erreurs fréquentes :** donner le quotient $506$ au lieu du reste ; croire que $2026$ est multiple de $4$ (il est pair, mais $26$ n'est pas divisible par $4$).\n\n**À retenir :** pour savoir si un nombre est multiple de $4$, on regarde ses deux derniers chiffres."
+      },
+      {
+        "intitule": "b) $K^{2026}$, ligne par ligne au format `(a, b, c, d)`",
+        "type": "vecteur",
+        "reponse": [
+          -1,
+          0,
+          0,
+          -1
+        ],
+        "refuses": [
+          "(1, 0, 0, 1)",
+          "(0, -1, 1, 0)",
+          "(0, 1, -1, 0)"
+        ],
+        "explication": "**Règle :** si $K^4 = I_2$, alors $K^{4q + r} = (K^4)^q \\times K^r = I_2^q \\times K^r = K^r$.\n\n**Pas à pas :** $2026 = 4 \\times 506 + 2$, donc $K^{2026} = (K^4)^{506} \\times K^2 = I_2 \\times K^2 = K^2 = -I_2$.\n\n**Erreurs fréquentes :** répondre $I_2$ en pensant « $2026$ est pair donc $K^{2026} = I_2$ » : c'est $K^2$ qui vaut $-I_2$, il faut une puissance multiple de $4$ pour obtenir $I_2$.\n\n**À retenir :** on cherche la première puissance qui vaut $I$ (ici $4$), puis on prend le **reste** de l'exposant."
+      },
+      {
+        "intitule": "b) $K^{2027}$, ligne par ligne au format `(a, b, c, d)`",
+        "type": "vecteur",
+        "reponse": [
+          0,
+          1,
+          -1,
+          0
+        ],
+        "refuses": [
+          "(0, -1, 1, 0)",
+          "(-1, 0, 0, -1)",
+          "(1, 0, 0, 1)"
+        ],
+        "explication": "**Règle :** $K^{2027} = K^{2026} \\times K$.\n\n**Pas à pas :** $K^{2026} = -I_2$, donc $K^{2027} = -I_2 \\times K = -K = \\begin{pmatrix} 0 & 1 \\\\ -1 & 0 \\end{pmatrix}$. (Autre façon : $2027 = 4 \\times 506 + 3$, et $K^3 = K^2 K = -K$.)\n\n**Erreur fréquente :** oublier le signe et répondre $K$ (`(0, -1, 1, 0)`).\n\n**À retenir :** une fois $K^{2026}$ connu, une multiplication de plus donne $K^{2027}$."
+      }
+    ],
+    "indices": [
+      "Calcule $K^2$ ligne × colonne : tu dois reconnaître une matrice très simple.",
+      "$K^4 = (K^2)^2$. Que vaut $(-I_2)^2$ ?",
+      "Écris $2026 = 4 \\times 506 + 2$ et utilise $K^{4q} = I_2$."
+    ],
+    "correction": "**a)** $K^2 = \\begin{pmatrix} 0 \\cdot 0 + (-1) \\cdot 1 & 0 \\cdot (-1) + (-1) \\cdot 0 \\\\ 1 \\cdot 0 + 0 \\cdot 1 & 1 \\cdot (-1) + 0 \\cdot 0 \\end{pmatrix} = \\begin{pmatrix} -1 & 0 \\\\ 0 & -1 \\end{pmatrix} = -I_2$, puis $K^4 = (K^2)^2 = (-I_2)^2 = I_2$.\n\n**b)** $2026 = 4 \\times 506 + 2$, donc $K^{2026} = (K^4)^{506} K^2 = K^2 = -I_2 = \\begin{pmatrix} -1 & 0 \\\\ 0 & -1 \\end{pmatrix}$.\n\n$K^{2027} = K^{2026} K = -K = \\begin{pmatrix} 0 & 1 \\\\ -1 & 0 \\end{pmatrix}$.\n\n> [!tip] À retenir\n> Trouve la plus petite puissance égale à $I$ (ici $K^4 = I_2$) : les puissances se répètent avec cette période, on ne garde que le reste de l'exposant."
+  },
+  {
+    "id": "ex04-inversibilite-parametre",
+    "titre": "Exercice 4 – Inversibilité avec un paramètre",
+    "difficulte": 1,
+    "enonce": "Pour $m \\in \\mathbb{R}$, on pose\n\n$$M_m = \\begin{pmatrix} m & 3 \\\\ 3 & m \\end{pmatrix}$$\n\na) Calculer $\\det M_m$ en fonction de $m$ et le factoriser.\n\nb) Pour quelles valeurs de $m$ la matrice $M_m$ est-elle inversible ?",
+    "questions": [
+      {
+        "intitule": "a) $\\det M_m$ en fonction de $m$",
+        "type": "expression",
+        "variable": "m",
+        "reponse": "m^2-9",
+        "acceptes": [
+          "(m-3)(m+3)",
+          "(m+3)(m-3)",
+          "m*m-3*3"
+        ],
+        "refuses": [
+          "m^2+9",
+          "m^2-6",
+          "(m-3)^2",
+          "2m-9"
+        ],
+        "explication": "**Règle :** $\\begin{vmatrix} a & b \\\\ c & d \\end{vmatrix} = ad - bc$ (diagonale moins l'autre diagonale).\n\n**Pas à pas :** $a = m$, $b = 3$, $c = 3$, $d = m$. Donc $\\det M_m = m \\times m - 3 \\times 3 = m^2 - 9$. On reconnaît $a^2 - b^2 = (a - b)(a + b)$ : $m^2 - 9 = (m - 3)(m + 3)$.\n\n**Erreurs fréquentes :** $m^2 + 9$ (on a ajouté au lieu de soustraire) ; $m^2 - 6$ (on a fait $3 + 3$ au lieu de $3 \\times 3$).\n\n**À retenir :** $\\det = ad - bc$, puis on factorise pour trouver facilement où il s'annule."
+      },
+      {
+        "intitule": "b) L'ensemble des valeurs de $m$ pour lesquelles $M_m$ n'est **pas** inversible, au format `{a, b}`",
+        "type": "ensemble",
+        "reponse": [
+          -3,
+          3
+        ],
+        "refuses": [
+          "{3}",
+          "{9}",
+          "{-9, 9}",
+          "{}"
+        ],
+        "explication": "**Règle :** une matrice carrée est inversible si et seulement si son déterminant est **non nul**.\n\n**Pas à pas :** $\\det M_m = (m - 3)(m + 3) = 0$ quand $m - 3 = 0$ ou $m + 3 = 0$, soit $m = 3$ ou $m = -3$. Vérification : $M_3 = \\begin{pmatrix} 3 & 3 \\\\ 3 & 3 \\end{pmatrix}$ a deux lignes égales, son déterminant est bien nul.\n\n**Erreurs fréquentes :** oublier la solution négative ($m^2 = 9$ a **deux** solutions) ; répondre $9$ (c'est $m^2$, pas $m$).\n\n**À retenir :** « pas inversible » $\\iff \\det = 0$ ; un produit est nul si l'un des facteurs est nul."
+      },
+      {
+        "intitule": "b) Pour quelles valeurs de $m$ la matrice $M_m$ est-elle inversible ?",
+        "type": "choix",
+        "choix": [
+          "Pour tout réel $m$ sauf $-3$ et $3$",
+          "Seulement pour $m = -3$ et $m = 3$",
+          "Pour tout réel $m \\neq 3$",
+          "Pour tout réel $m$, car $m^2 \\geq 0$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** $M_m$ inversible $\\iff \\det M_m \\neq 0 \\iff (m - 3)(m + 3) \\neq 0$.\n\n**Pas à pas :** le déterminant ne s'annule qu'en $m = 3$ et $m = -3$. Pour toutes les autres valeurs il est non nul : $M_m$ est inversible pour $m \\in \\mathbb{R} \\setminus \\{-3, 3\\}$.\n\n**Les autres réponses :**\n\n- « Seulement pour $-3$ et $3$ » : c'est l'inverse, ce sont les deux valeurs **interdites**.\n- « Pour tout $m \\neq 3$ » : on oublie $m = -3$, qui annule aussi le déterminant ($9 - 9 = 0$).\n- « Car $m^2 \\geq 0$ » : le déterminant est $m^2 - 9$, pas $m^2$ ; il peut valoir $0$.\n\n**À retenir :** on résout $\\det = 0$, puis on **exclut** ces valeurs."
+      }
+    ],
+    "indices": [
+      "Déterminant $2 \\times 2$ : $ad - bc$.",
+      "$m^2 - 9$ est une identité remarquable $a^2 - b^2$.",
+      "Inversible $\\iff$ déterminant non nul : cherche d'abord où il s'annule."
+    ],
+    "correction": "**a)** $\\det M_m = m \\cdot m - 3 \\cdot 3 = m^2 - 9 = (m - 3)(m + 3)$.\n\n**b)** $M_m$ est inversible $\\iff \\det M_m \\neq 0 \\iff m \\neq 3$ et $m \\neq -3$. Donc $M_m$ est inversible pour tout $m \\in \\mathbb{R} \\setminus \\{-3, 3\\}$.\n\n> [!tip] À retenir\n> Inversibilité avec paramètre : calcule le déterminant, factorise, résous $\\det = 0$ et exclus ces valeurs."
+  },
+  {
+    "id": "ex05-determinants-3x3",
+    "titre": "Exercice 5 – Déterminants 3 × 3",
+    "difficulte": 2,
+    "enonce": "On donne\n\n$$N = \\begin{pmatrix} 2 & 0 & 1 \\\\ 1 & 0 & -3 \\\\ 4 & 2 & 5 \\end{pmatrix} \\qquad M = \\begin{pmatrix} 3 & 1 & 0 \\\\ 1 & 2 & 1 \\\\ 0 & 1 & 2 \\end{pmatrix}$$\n\na) Calculer $\\det N$ en développant selon la deuxième colonne.\n\nb) Calculer $\\det M$ en développant selon la première ligne. La matrice $M$ est-elle inversible ?",
+    "questions": [
+      {
+        "intitule": "a) Rédige le développement de $\\det N$ selon la deuxième colonne.",
+        "type": "auto",
+        "reponse": "La 2e colonne est $(0, 0, 2)$ : seul le coefficient $a_{32} = 2$ est non nul, les deux autres termes valent $0$.\n\nSigne de la case $(3, 2)$ : $(-1)^{3+2} = -1$. Mineur : on barre la ligne 3 et la colonne 2, il reste $\\begin{vmatrix} 2 & 1 \\\\ 1 & -3 \\end{vmatrix} = 2 \\times (-3) - 1 \\times 1 = -7$.\n\n$$\\det N = -2 \\times (-7) = 14$$",
+        "explication": "**Règle :** on peut développer un déterminant selon **n'importe quelle** ligne ou colonne. Chaque coefficient est multiplié par son mineur (on barre sa ligne et sa colonne) et par le signe $(-1)^{i+j}$, donné par le damier $\\begin{pmatrix} + & - & + \\\\ - & + & - \\\\ + & - & + \\end{pmatrix}$.\n\n**Compare ton calcul, étape par étape :**\n\n1. 2e colonne de $N$ : $(0, 0, 2)$. Les cases $(1,2)$ et $(2,2)$ valent $0$ : leurs termes sont nuls, pas besoin de calculer leurs mineurs.\n2. Case $(3,2)$ : signe $(-1)^{5} = -1$ (dans le damier, ligne 3 colonne 2 est un $-$).\n3. Mineur : on barre la ligne 3 et la colonne 2, il reste les lignes $(2, 1)$ et $(1, -3)$ : $2 \\times (-3) - 1 \\times 1 = -6 - 1 = -7$.\n4. $\\det N = -1 \\times 2 \\times (-7) = 14$.\n\n**Erreurs fréquentes :** oublier le signe $-$ de la case $(3, 2)$ (on trouve $-14$) ; garder la colonne 2 dans le mineur.\n\n**À retenir :** une colonne avec deux zéros réduit le calcul à **un seul** mineur $2 \\times 2$ ; attention au signe du damier."
+      },
+      {
+        "intitule": "a) $\\det N$",
+        "type": "nombre",
+        "reponse": 14,
+        "refuses": [
+          "-14",
+          "-7",
+          "7",
+          "2"
+        ],
+        "explication": "**Règle :** développement selon la 2e colonne, signes $-, +, -$ pour cette colonne.\n\n**Pas à pas :** seul le $2$ de la case $(3,2)$ compte. $\\det N = -2 \\times \\begin{vmatrix} 2 & 1 \\\\ 1 & -3 \\end{vmatrix} = -2 \\times (-6 - 1) = -2 \\times (-7) = 14$.\n\nVérification par Sarrus : $2 \\cdot 0 \\cdot 5 + 0 \\cdot (-3) \\cdot 4 + 1 \\cdot 1 \\cdot 2 - \\big(1 \\cdot 0 \\cdot 4 + 2 \\cdot (-3) \\cdot 2 + 0 \\cdot 1 \\cdot 5\\big) = 2 - (-12) = 14$ ✓.\n\n**Erreurs fréquentes :** $-14$ (signe du damier oublié) ; $-7$ (on s'arrête au mineur sans multiplier par le coefficient $2$).\n\n**À retenir :** vérifie un déterminant $3 \\times 3$ par une seconde méthode (Sarrus ou une autre ligne)."
+      },
+      {
+        "intitule": "b) $\\det M$",
+        "type": "nombre",
+        "reponse": 7,
+        "refuses": [
+          "11",
+          "9",
+          "-7",
+          "5"
+        ],
+        "explication": "**Règle :** développement selon la 1re ligne $(3, 1, 0)$, signes $+, -, +$.\n\n**Pas à pas :**\n\n1. $+3 \\times \\begin{vmatrix} 2 & 1 \\\\ 1 & 2 \\end{vmatrix} = 3 \\times (4 - 1) = 9$.\n2. $-1 \\times \\begin{vmatrix} 1 & 1 \\\\ 0 & 2 \\end{vmatrix} = -1 \\times (2 - 0) = -2$.\n3. $+0 \\times (\\dots) = 0$.\n\nTotal : $\\det M = 9 - 2 + 0 = 7$.\n\n**Erreurs fréquentes :** $11$ (signe $-$ du 2e terme oublié : $9 + 2$) ; $9$ (2e terme oublié).\n\n**À retenir :** sur la 1re ligne, les signes sont $+, -, +$ ; un coefficient nul supprime son terme."
+      },
+      {
+        "intitule": "b) La matrice $M$ est-elle inversible ?",
+        "type": "choix",
+        "choix": [
+          "Oui, car $\\det M = 7 \\neq 0$",
+          "Non, car $M$ contient un coefficient nul",
+          "Oui, car $M$ est symétrique",
+          "On ne peut pas savoir sans calculer $M^{-1}$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une matrice carrée est inversible si et seulement si son déterminant est non nul.\n\n**Pas à pas :** $\\det M = 7$, et $7 \\neq 0$ : $M$ est inversible.\n\n**Les autres réponses :**\n\n- « Un coefficient nul » : les zéros dans la matrice n'empêchent pas l'inversibilité ($I_3$ en a six et elle est inversible).\n- « Car symétrique » : une matrice symétrique peut ne pas être inversible (par exemple $\\begin{pmatrix} 1 & 1 \\\\ 1 & 1 \\end{pmatrix}$).\n- « Calculer $M^{-1}$ » : inutile, le déterminant suffit pour conclure.\n\n**À retenir :** inversible $\\iff \\det \\neq 0$, et c'est le seul critère à citer."
+      }
+    ],
+    "indices": [
+      "Signes en damier : $\\begin{pmatrix} + & - & + \\\\ - & + & - \\\\ + & - & + \\end{pmatrix}$.",
+      "Pour $N$, la 2e colonne est $(0, 0, 2)$ : un seul terme à calculer.",
+      "Pour $M$, la 1re ligne est $(3, 1, 0)$ : deux termes, signes $+$ puis $-$."
+    ],
+    "correction": "**a)** 2e colonne $(0, 0, 2)$, seul $a_{32} = 2$ est non nul, signe $(-1)^{3+2} = -1$ :\n\n$$\\det N = -2 \\begin{vmatrix} 2 & 1 \\\\ 1 & -3 \\end{vmatrix} = -2 \\times (-6 - 1) = 14$$\n\n**b)** 1re ligne $(3, 1, 0)$ :\n\n$$\\det M = 3 \\begin{vmatrix} 2 & 1 \\\\ 1 & 2 \\end{vmatrix} - 1 \\begin{vmatrix} 1 & 1 \\\\ 0 & 2 \\end{vmatrix} + 0 = 3 \\times 3 - 1 \\times 2 = 7$$\n\n$\\det M = 7 \\neq 0$, donc $M$ est inversible.\n\n> [!tip] À retenir\n> Développe selon la ligne ou la colonne qui a le plus de zéros, avec les signes du damier."
+  },
+  {
+    "id": "ex06-inverse",
+    "titre": "Exercice 6 – Inverse d’une matrice 2 × 2",
+    "difficulte": 2,
+    "enonce": "On donne\n\n$$A = \\begin{pmatrix} 5 & 2 \\\\ 7 & 3 \\end{pmatrix} \\qquad B = \\begin{pmatrix} 3 & -2 \\\\ -7 & 5 \\end{pmatrix} \\qquad C = \\begin{pmatrix} 2 & 1 \\\\ 4 & 3 \\end{pmatrix}$$\n\na) Calculer $\\det A$. La matrice $A$ est-elle inversible ?\n\nb) Calculer $AB$ et $BA$. Que peut-on en conclure ?\n\nc) Rappeler la formule de l'inverse d'une matrice $2 \\times 2$, puis l'appliquer pour calculer $C^{-1}$.",
+    "questions": [
+      {
+        "intitule": "a) $\\det A$",
+        "type": "nombre",
+        "reponse": 1,
+        "refuses": [
+          "29",
+          "-1",
+          "0"
+        ],
+        "explication": "**Règle :** $\\det\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} = ad - bc$.\n\n**Pas à pas :** $5 \\times 3 - 2 \\times 7 = 15 - 14 = 1$. Comme $1 \\neq 0$, $A$ est inversible.\n\n**Erreurs fréquentes :** $29$ (on a ajouté $15 + 14$) ; $-1$ (on a fait $bc - ad$).\n\n**À retenir :** diagonale principale **moins** l'autre diagonale."
+      },
+      {
+        "intitule": "b) $AB$, ligne par ligne au format `(a, b, c, d)`",
+        "type": "vecteur",
+        "reponse": [
+          1,
+          0,
+          0,
+          1
+        ],
+        "refuses": [
+          "(15, -4, -49, 15)",
+          "(29, 0, 0, 29)",
+          "(1, 0, 0, -1)"
+        ],
+        "explication": "**Règle :** case $(i, j)$ = ligne $i$ de $A$ $\\cdot$ colonne $j$ de $B$.\n\n**Pas à pas :** lignes de $A$ : $(5, 2)$, $(7, 3)$ ; colonnes de $B$ : $(3, -7)$, $(-2, 5)$.\n\n- $(1,1)$ : $5 \\times 3 + 2 \\times (-7) = 15 - 14 = 1$\n- $(1,2)$ : $5 \\times (-2) + 2 \\times 5 = -10 + 10 = 0$\n- $(2,1)$ : $7 \\times 3 + 3 \\times (-7) = 21 - 21 = 0$\n- $(2,2)$ : $7 \\times (-2) + 3 \\times 5 = -14 + 15 = 1$\n\n$AB = I_2$. De même, $BA = \\begin{pmatrix} 15 - 14 & 6 - 6 \\\\ -35 + 35 & -14 + 15 \\end{pmatrix} = I_2$.\n\n**Erreur fréquente :** multiplier case par case (`(15, -4, -49, 15)`).\n\n**À retenir :** quand on te donne une matrice « candidate » à être l'inverse, on calcule le produit : s'il vaut $I$, c'est gagné."
+      },
+      {
+        "intitule": "b) Que peut-on conclure de $AB = BA = I_2$ ?",
+        "type": "choix",
+        "choix": [
+          "$A$ est inversible et $A^{-1} = B$",
+          "$A = B$",
+          "$A$ et $B$ ne sont pas inversibles",
+          "$A^{-1} = \\begin{pmatrix} 1/5 & 1/2 \\\\ 1/7 & 1/3 \\end{pmatrix}$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** par définition, $A$ est inversible d'inverse $B$ si $AB = BA = I$.\n\n**Pas à pas :** on a vérifié $AB = I_2$ et $BA = I_2$, donc $B = A^{-1}$ (et aussi $A = B^{-1}$). C'est cohérent avec la formule : $\\frac{1}{1}\\begin{pmatrix} 3 & -2 \\\\ -7 & 5 \\end{pmatrix} = B$.\n\n**Les autres réponses :**\n\n- « $A = B$ » : les coefficients sont différents ; $AB = I$ veut dire « inverses », pas « égales ».\n- « Pas inversibles » : c'est le contraire, $AB = I$ prouve qu'elles le sont.\n- « Matrice des $\\frac{1}{a}$ » : l'inverse d'une matrice n'est **jamais** la matrice des inverses des coefficients.\n\n**À retenir :** $AB = BA = I \\Rightarrow B = A^{-1}$."
+      },
+      {
+        "intitule": "c) $\\det C$",
+        "type": "nombre",
+        "reponse": 2,
+        "refuses": [
+          "10",
+          "-2",
+          "6"
+        ],
+        "explication": "**Règle :** $ad - bc$.\n\n**Pas à pas :** $2 \\times 3 - 1 \\times 4 = 6 - 4 = 2 \\neq 0$ : $C$ est inversible.\n\n**Erreurs fréquentes :** $10$ ($6 + 4$) ; $-2$ ($4 - 6$).\n\n**À retenir :** calcule toujours le déterminant **avant** l'inverse : s'il est nul, il n'y a pas d'inverse."
+      },
+      {
+        "intitule": "c) $C^{-1}$, ligne par ligne au format `(a, b, c, d)` (fractions ou décimaux)",
+        "type": "vecteur",
+        "reponse": [
+          "3/2",
+          "-1/2",
+          -2,
+          1
+        ],
+        "acceptes": [
+          "(1.5, -0.5, -2, 1)",
+          "(3/2; -1/2; -2; 1)"
+        ],
+        "refuses": [
+          "(3, -1, -4, 2)",
+          "(1/2, 1, 1/4, 1/3)",
+          "(1.5, 0.5, 2, 1)",
+          "(1, -1/2, -2, 3/2)"
+        ],
+        "explication": "**Règle :** si $ad - bc \\neq 0$,\n\n$$\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}^{-1} = \\frac{1}{ad - bc}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$$\n\nOn **échange** $a$ et $d$, on **change le signe** de $b$ et $c$, on **divise** par le déterminant.\n\n**Pas à pas :**\n\n1. $\\det C = 2$.\n2. On échange $2$ et $3$, on change les signes de $1$ et $4$ : $\\begin{pmatrix} 3 & -1 \\\\ -4 & 2 \\end{pmatrix}$.\n3. On divise par $2$ : $C^{-1} = \\begin{pmatrix} 3/2 & -1/2 \\\\ -2 & 1 \\end{pmatrix}$.\n4. Vérification : $CC^{-1} = \\begin{pmatrix} 3 - 2 & -1 + 1 \\\\ 6 - 6 & -2 + 3 \\end{pmatrix} = I_2$ ✓.\n\n**Erreurs fréquentes :** oublier de diviser par $2$ (`(3, -1, -4, 2)`) ; changer le signe de la diagonale au lieu de l'anti-diagonale ; prendre les inverses des coefficients.\n\n**À retenir :** échange, change les signes, divise, puis vérifie $CC^{-1} = I_2$."
+      }
+    ],
+    "indices": [
+      "$\\det = ad - bc$ ; inversible $\\iff \\det \\neq 0$.",
+      "Si $AB = BA = I_2$, que représente $B$ pour $A$ ?",
+      "$\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}^{-1} = \\frac{1}{ad - bc}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$."
+    ],
+    "correction": "**a)** $\\det A = 5 \\times 3 - 2 \\times 7 = 1 \\neq 0$ : $A$ est inversible.\n\n**b)** $AB = \\begin{pmatrix} 15 - 14 & -10 + 10 \\\\ 21 - 21 & -14 + 15 \\end{pmatrix} = I_2$ et $BA = \\begin{pmatrix} 15 - 14 & 6 - 6 \\\\ -35 + 35 & -14 + 15 \\end{pmatrix} = I_2$. Donc $A$ est inversible et $A^{-1} = B$.\n\n**c)** Si $ad - bc \\neq 0$ : $\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}^{-1} = \\dfrac{1}{ad - bc}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$.\n\n$\\det C = 6 - 4 = 2$, donc $C^{-1} = \\dfrac12\\begin{pmatrix} 3 & -1 \\\\ -4 & 2 \\end{pmatrix} = \\begin{pmatrix} 3/2 & -1/2 \\\\ -2 & 1 \\end{pmatrix}$.\n\n> [!tip] À retenir\n> Inverse $2 \\times 2$ : échange $a$ et $d$, change le signe de $b$ et $c$, divise par le déterminant ; vérifie avec le produit."
+  },
+  {
+    "id": "ex07-systemes",
+    "titre": "Exercice 7 – Systèmes linéaires et pivot de Gauss",
+    "difficulte": 2,
+    "enonce": "a) Résoudre le système\n\n$$\\begin{cases} 3x + 2y = 7 \\\\ x - y = -1 \\end{cases}$$\n\nb) Résoudre par la méthode du pivot de Gauss le système\n\n$$\\begin{cases} x + y + z = 6 \\\\ 2x - y + z = 3 \\\\ x + 2y - z = 2 \\end{cases}$$",
+    "questions": [
+      {
+        "intitule": "a) La solution $(x, y)$, au format `(x, y)`",
+        "type": "vecteur",
+        "reponse": [
+          1,
+          2
+        ],
+        "refuses": [
+          "(2, 1)",
+          "(7, -1)",
+          "(1, -2)"
+        ],
+        "explication": "**Règle :** on exprime une inconnue avec la 2e équation (la plus simple), puis on remplace dans la 1re (substitution).\n\n**Pas à pas :**\n\n1. $x - y = -1$ donne $x = y - 1$.\n2. Dans la 1re : $3(y - 1) + 2y = 7$, soit $5y - 3 = 7$, donc $y = 2$.\n3. $x = 2 - 1 = 1$.\n4. Vérification : $3 + 4 = 7$ ✓ et $1 - 2 = -1$ ✓.\n\n**Erreurs fréquentes :** inverser $x$ et $y$ dans la réponse (`(2, 1)`) ; oublier de distribuer le $3$ : $3(y - 1) = 3y - 3$.\n\n**À retenir :** isole l'inconnue la plus facile, remplace, puis **vérifie** dans les deux équations."
+      },
+      {
+        "intitule": "b) Rédige les étapes du pivot de Gauss.",
+        "type": "auto",
+        "reponse": "On garde $L_1$ comme ligne pivot et on élimine $x$ des lignes 2 et 3 :\n\n- $L_2 \\leftarrow L_2 - 2L_1$ : $(2x - y + z) - 2(x + y + z) = 3 - 12$, soit $-3y - z = -9$.\n- $L_3 \\leftarrow L_3 - L_1$ : $(x + 2y - z) - (x + y + z) = 2 - 6$, soit $y - 2z = -4$.\n\nOn élimine $y$ de la ligne 3 : $L_3 \\leftarrow 3L_3 + L_2$ : $(3y - 6z) + (-3y - z) = -12 - 9$, soit $-7z = -21$.\n\nSystème triangulaire :\n\n$$\\begin{cases} x + y + z = 6 \\\\ -3y - z = -9 \\\\ -7z = -21 \\end{cases}$$\n\nOn remonte : $z = 3$, puis $-3y - 3 = -9$ donc $y = 2$, puis $x = 6 - 2 - 3 = 1$.\n\nSolution : $(x, y, z) = (1, 2, 3)$.",
+        "explication": "**Règle :** le pivot de Gauss transforme le système en système **triangulaire** avec des opérations $L_i \\leftarrow L_i - kL_j$ (qui ne changent pas les solutions), puis on remonte de la dernière ligne vers la première.\n\n**Compare ta rédaction :**\n\n1. Tu dois annoncer chaque opération ($L_2 \\leftarrow L_2 - 2L_1$…), pas seulement le résultat.\n2. Après la 1re étape, $x$ n'apparaît plus que dans $L_1$.\n3. Après la 2e étape, la dernière ligne ne contient plus que $z$.\n4. La remontée donne $z$, puis $y$, puis $x$.\n\n**Erreurs fréquentes :** soustraire seulement le membre de gauche (il faut aussi faire $3 - 12$ à droite) ; se tromper de signe dans $-1 - 2 = -3$.\n\n**À retenir :** pivot = éliminer $x$ sous la 1re ligne, puis $y$ sous la 2e, puis remonter."
+      },
+      {
+        "intitule": "b) La solution $(x, y, z)$, au format `(x, y, z)`",
+        "type": "vecteur",
+        "reponse": [
+          1,
+          2,
+          3
+        ],
+        "refuses": [
+          "(3, 2, 1)",
+          "(6, 3, 2)",
+          "(1, 3, 2)"
+        ],
+        "explication": "**Règle :** après la triangulation, on remonte : la dernière ligne donne $z$, puis on remplace.\n\n**Pas à pas :**\n\n1. $-7z = -21$ donne $z = 3$.\n2. $-3y - z = -9$ donne $-3y = -6$, donc $y = 2$.\n3. $x + y + z = 6$ donne $x = 1$.\n4. Vérification dans les trois équations de départ : $1 + 2 + 3 = 6$ ✓ ; $2 - 2 + 3 = 3$ ✓ ; $1 + 4 - 3 = 2$ ✓.\n\n**Erreurs fréquentes :** donner le second membre `(6, 3, 2)` ; vérifier seulement dans une équation.\n\n**À retenir :** une solution se vérifie dans **toutes** les équations du système de départ."
+      }
+    ],
+    "indices": [
+      "Pour a), la 2e équation donne $x = y - 1$.",
+      "Pour b), commence par $L_2 \\leftarrow L_2 - 2L_1$ et $L_3 \\leftarrow L_3 - L_1$.",
+      "Ensuite $L_3 \\leftarrow 3L_3 + L_2$ fait disparaître $y$ de la dernière ligne."
+    ],
+    "correction": "**a)** $x = y - 1$, donc $3(y - 1) + 2y = 7$, $5y = 10$, $y = 2$ et $x = 1$. Solution $(1, 2)$.\n\n**b)** $L_2 \\leftarrow L_2 - 2L_1$ : $-3y - z = -9$ ; $L_3 \\leftarrow L_3 - L_1$ : $y - 2z = -4$ ; puis $L_3 \\leftarrow 3L_3 + L_2$ : $-7z = -21$.\n\n$$\\begin{cases} x + y + z = 6 \\\\ -3y - z = -9 \\\\ -7z = -21 \\end{cases}$$\n\nRemontée : $z = 3$, $y = 2$, $x = 1$. Solution $(1, 2, 3)$, vérifiée dans les trois équations.\n\n> [!tip] À retenir\n> Pivot de Gauss : on écrit chaque opération sur les lignes, on obtient un système triangulaire, on remonte, on vérifie."
+  },
+  {
+    "id": "ex08-diagonalisation-2x2",
+    "titre": "Exercice 8 – Diagonalisation 2 × 2 et puissances",
+    "difficulte": 3,
+    "enonce": "On pose\n\n$$A = \\begin{pmatrix} 6 & -2 \\\\ 2 & 1 \\end{pmatrix}$$\n\na) Calculer $\\det(A - \\lambda I_2)$ et en déduire les valeurs propres de $A$.\n\nb) Déterminer un vecteur propre associé à chaque valeur propre.\n\nc) Écrire la matrice $P$ (vecteurs propres en colonnes, dans l'ordre croissant des valeurs propres) et la matrice diagonale $D$. Vérifier que $AP = PD$.\n\nd) Calculer $P^{-1}$, puis $A^n = PD^nP^{-1}$ pour tout $n \\in \\mathbb{N}$.",
+    "questions": [
+      {
+        "intitule": "a) Développe $\\det(A - \\lambda I_2)$. Écris $\\lambda$ avec la lettre `x`.",
+        "type": "expression",
+        "reponse": "x^2-7x+10",
+        "acceptes": [
+          "(x-2)(x-5)",
+          "(6-x)(1-x)+4",
+          "(2-x)(5-x)"
+        ],
+        "refuses": [
+          "x^2-7x+2",
+          "x^2-7x+6",
+          "x^2+7x+10",
+          "(6-x)(1-x)-4"
+        ],
+        "explication": "**Règle :** $A - \\lambda I_2$ s'obtient en retirant $\\lambda$ sur la diagonale ; pour une $2 \\times 2$, $\\det(A - \\lambda I) = \\lambda^2 - (\\text{trace})\\lambda + \\det A$.\n\n**Pas à pas :**\n\n1. $A - \\lambda I_2 = \\begin{pmatrix} 6 - \\lambda & -2 \\\\ 2 & 1 - \\lambda \\end{pmatrix}$.\n2. $\\det = (6 - \\lambda)(1 - \\lambda) - (-2) \\times 2 = (6 - 7\\lambda + \\lambda^2) + 4 = \\lambda^2 - 7\\lambda + 10$.\n3. Contrôle : trace $= 6 + 1 = 7$ ✓, $\\det A = 6 + 4 = 10$ ✓.\n\n**Erreurs fréquentes :** $\\lambda^2 - 7\\lambda + 2$ (on a fait $- (-2) \\times 2 = -4$ au lieu de $+4$) ; retirer $\\lambda$ partout et pas seulement sur la diagonale.\n\n**À retenir :** $-bc$ avec $b = -2$ et $c = 2$ donne $-(-4) = +4$ : attention aux signes."
+      },
+      {
+        "intitule": "a) L'ensemble des valeurs propres de $A$, au format `{a, b}`",
+        "type": "ensemble",
+        "reponse": [
+          2,
+          5
+        ],
+        "refuses": [
+          "{6, 1}",
+          "{-2, -5}",
+          "{2}",
+          "{7, 10}"
+        ],
+        "explication": "**Règle :** les valeurs propres sont les racines de $\\det(A - \\lambda I) = 0$.\n\n**Pas à pas :** $\\lambda^2 - 7\\lambda + 10 = 0$. On cherche deux nombres de somme $7$ et de produit $10$ : $2$ et $5$. (Avec $\\Delta$ : $49 - 40 = 9$, $\\lambda = \\frac{7 \\pm 3}{2}$, soit $2$ ou $5$.)\n\n**Erreurs fréquentes :** lire la diagonale $\\{6, 1\\}$ : ça ne marche que pour une matrice triangulaire ; changer les signes des racines (`{-2, -5}`).\n\n**À retenir :** contrôle gratuit : somme des valeurs propres = trace, produit = déterminant."
+      },
+      {
+        "intitule": "b) Un vecteur propre pour $\\lambda = 2$, de la forme `(1, b)`",
+        "type": "vecteur",
+        "reponse": [
+          1,
+          2
+        ],
+        "refuses": [
+          "(1, -2)",
+          "(2, 1)",
+          "(1, 1/2)"
+        ],
+        "explication": "**Règle :** on résout $(A - 2I_2)X = 0$ ; les deux lignes donnent la même équation, on en garde une.\n\n**Pas à pas :**\n\n1. $A - 2I_2 = \\begin{pmatrix} 4 & -2 \\\\ 2 & -1 \\end{pmatrix}$.\n2. 2e ligne : $2x - y = 0$, donc $y = 2x$. (La 1re, $4x - 2y = 0$, est la même multipliée par $2$.)\n3. Avec $x = 1$ : $v_1 = (1, 2)$.\n4. Vérification : $A(1, 2) = (6 - 4, 2 + 2) = (2, 4) = 2 \\times (1, 2)$ ✓.\n\n**Erreurs fréquentes :** $(1, -2)$ (erreur de signe en isolant $y$) ; $(2, 1)$ (c'est le vecteur de l'autre valeur propre).\n\n**À retenir :** vérifie toujours $Av = \\lambda v$ : une multiplication suffit."
+      },
+      {
+        "intitule": "b) Un vecteur propre pour $\\lambda = 5$, de la forme `(2, b)`",
+        "type": "vecteur",
+        "reponse": [
+          2,
+          1
+        ],
+        "refuses": [
+          "(2, -1)",
+          "(2, 4)",
+          "(1, 2)"
+        ],
+        "explication": "**Règle :** on résout $(A - 5I_2)X = 0$.\n\n**Pas à pas :**\n\n1. $A - 5I_2 = \\begin{pmatrix} 1 & -2 \\\\ 2 & -4 \\end{pmatrix}$.\n2. 1re ligne : $x - 2y = 0$, donc $x = 2y$.\n3. Avec $x = 2$ : $y = 1$, $v_2 = (2, 1)$.\n4. Vérification : $A(2, 1) = (12 - 2, 4 + 1) = (10, 5) = 5 \\times (2, 1)$ ✓.\n\n**Erreurs fréquentes :** $(2, 4)$ en écrivant $y = 2x$ au lieu de $x = 2y$ ; $(2, -1)$ (signe).\n\n**À retenir :** un vecteur propre est défini à un facteur près ; ici on impose la 1re coordonnée $2$ pour avoir des entiers."
+      },
+      {
+        "intitule": "c) $P$ (vecteur de $2$ en 1re colonne, vecteur de $5$ en 2e), ligne par ligne au format `(a, b, c, d)`",
+        "type": "vecteur",
+        "reponse": [
+          1,
+          2,
+          2,
+          1
+        ],
+        "refuses": [
+          "(2, 1, 1, 2)",
+          "(1, 2, 1, 2)",
+          "(2, 0, 0, 5)"
+        ],
+        "explication": "**Règle :** les vecteurs propres sont rangés en **colonnes** de $P$, dans le même ordre que les valeurs propres dans $D$.\n\n**Pas à pas :** 1re colonne $v_1 = (1, 2)$, 2e colonne $v_2 = (2, 1)$ :\n\n$$P = \\begin{pmatrix} 1 & 2 \\\\ 2 & 1 \\end{pmatrix}, \\qquad D = \\begin{pmatrix} 2 & 0 \\\\ 0 & 5 \\end{pmatrix}$$\n\nLigne par ligne : $(1, 2, 2, 1)$. (Ici la matrice est symétrique par hasard : lignes et colonnes se ressemblent, mais c'est bien la colonne $1$ qui vaut $(1, 2)$.)\n\n**Erreurs fréquentes :** ranger les vecteurs en lignes ; inverser l'ordre par rapport à $D$ (`(2, 1, 1, 2)`).\n\n**À retenir :** colonne $k$ de $P$ ↔ case $k$ de la diagonale de $D$."
+      },
+      {
+        "intitule": "c) Vérification : $AP$, ligne par ligne au format `(a, b, c, d)`",
+        "type": "vecteur",
+        "reponse": [
+          2,
+          10,
+          4,
+          5
+        ],
+        "refuses": [
+          "(2, 4, 10, 5)",
+          "(6, -4, 4, 1)",
+          "(2, 10, 4, -5)"
+        ],
+        "explication": "**Règle :** $AP = PD$ dit exactement « chaque colonne de $P$ est un vecteur propre » : la colonne $k$ de $AP$ vaut $\\lambda_k \\times$ colonne $k$ de $P$.\n\n**Pas à pas :**\n\n- $AP$ : lignes de $A$ $(6, -2)$, $(2, 1)$ ; colonnes de $P$ $(1, 2)$, $(2, 1)$. On trouve $(6 - 4, 12 - 2) = (2, 10)$ pour la 1re ligne et $(2 + 2, 4 + 1) = (4, 5)$ pour la 2e.\n- $PD = \\begin{pmatrix} 1 \\times 2 & 2 \\times 5 \\\\ 2 \\times 2 & 1 \\times 5 \\end{pmatrix} = \\begin{pmatrix} 2 & 10 \\\\ 4 & 5 \\end{pmatrix}$ ✓.\n\n**Erreur fréquente :** calculer $PA$ au lieu de $AP$.\n\n**À retenir :** $PD$ se calcule en multipliant chaque colonne de $P$ par sa valeur propre."
+      },
+      {
+        "intitule": "d) $P^{-1}$, ligne par ligne au format `(a, b, c, d)` (fractions exactes)",
+        "type": "vecteur",
+        "reponse": [
+          "-1/3",
+          "2/3",
+          "2/3",
+          "-1/3"
+        ],
+        "refuses": [
+          "(1/3, -2/3, -2/3, 1/3)",
+          "(-1, 2, 2, -1)",
+          "(1, 1/2, 1/2, 1)"
+        ],
+        "explication": "**Règle :** $\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}^{-1} = \\frac{1}{ad - bc}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$.\n\n**Pas à pas :**\n\n1. $\\det P = 1 \\times 1 - 2 \\times 2 = -3$.\n2. On échange $1$ et $1$, on change les signes de $2$ et $2$ : $\\begin{pmatrix} 1 & -2 \\\\ -2 & 1 \\end{pmatrix}$.\n3. On divise par $-3$ : $P^{-1} = \\frac{1}{3}\\begin{pmatrix} -1 & 2 \\\\ 2 & -1 \\end{pmatrix}$.\n4. Vérification : $PP^{-1} = \\frac13\\begin{pmatrix} -1 + 4 & 2 - 2 \\\\ -2 + 2 & 4 - 1 \\end{pmatrix} = I_2$ ✓.\n\n**Erreurs fréquentes :** diviser par $3$ au lieu de $-3$ (`(1/3, -2/3, -2/3, 1/3)`) ; oublier de diviser.\n\n**À retenir :** un déterminant négatif change tous les signes à la fin."
+      },
+      {
+        "intitule": "d) Le coefficient $(1, 1)$ de $A^n$, en fonction de $n$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "(-2^n+4*5^n)/3",
+        "acceptes": [
+          "(4*5^n-2^n)/3",
+          "4/3*5^n-1/3*2^n"
+        ],
+        "refuses": [
+          "(2^n+4*5^n)/3",
+          "6^n",
+          "(-2^n+4*5^n)",
+          "(4*2^n-5^n)/3"
+        ],
+        "explication": "**Règle :** $A^n = PD^nP^{-1}$ avec $D^n = \\begin{pmatrix} 2^n & 0 \\\\ 0 & 5^n \\end{pmatrix}$ (on élève chaque coefficient diagonal à la puissance $n$).\n\n**Pas à pas :**\n\n1. $PD^n = \\begin{pmatrix} 2^n & 2 \\cdot 5^n \\\\ 2 \\cdot 2^n & 5^n \\end{pmatrix}$ (colonne $1$ multipliée par $2^n$, colonne $2$ par $5^n$).\n2. Case $(1,1)$ de $PD^n \\times \\frac13\\begin{pmatrix} -1 & 2 \\\\ 2 & -1 \\end{pmatrix}$ : $\\frac13\\big(2^n \\times (-1) + 2 \\cdot 5^n \\times 2\\big) = \\frac{-2^n + 4 \\cdot 5^n}{3}$.\n3. Contrôle $n = 1$ : $\\frac{-2 + 20}{3} = 6$ ✓ ; $n = 0$ : $\\frac{-1 + 4}{3} = 1$ ✓.\n\n**Erreurs fréquentes :** élever les coefficients de $A$ à la puissance $n$ ($6^n$) : faux ; oublier le facteur $\\frac13$.\n\n**À retenir :** contrôle ta formule avec $n = 0$ (doit donner $I$) et $n = 1$ (doit donner $A$)."
+      },
+      {
+        "intitule": "d) Le coefficient $(1, 2)$ de $A^n$, en fonction de $n$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "(2^(n+1)-2*5^n)/3",
+        "acceptes": [
+          "(2*2^n-2*5^n)/3",
+          "2/3*(2^n-5^n)"
+        ],
+        "refuses": [
+          "(2*5^n-2^(n+1))/3",
+          "(-2)^n",
+          "(2^n-5^n)/3"
+        ],
+        "explication": "**Règle :** case $(1,2)$ = ligne $1$ de $PD^n$ $\\cdot$ colonne $2$ de $P^{-1}$.\n\n**Pas à pas :** ligne $1$ de $PD^n$ : $(2^n, 2 \\cdot 5^n)$ ; colonne $2$ de $P^{-1}$ : $\\frac13(2, -1)$. Donc $\\frac13\\big(2 \\cdot 2^n - 2 \\cdot 5^n\\big) = \\frac{2^{n+1} - 2 \\cdot 5^n}{3}$.\n\nContrôle $n = 1$ : $\\frac{4 - 10}{3} = -2$ ✓ ; $n = 0$ : $\\frac{2 - 2}{3} = 0$ ✓.\n\n**Erreur fréquente :** inverser les signes (on a pris la colonne de $P^{-1}$ sans le $-$ de $\\det P$).\n\n**À retenir :** $2 \\cdot 2^n = 2^{n+1}$."
+      },
+      {
+        "intitule": "d) Le coefficient $(2, 1)$ de $A^n$, en fonction de $n$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "(-2^(n+1)+2*5^n)/3",
+        "acceptes": [
+          "2/3*(5^n-2^n)",
+          "(2*5^n-2*2^n)/3"
+        ],
+        "refuses": [
+          "(2^(n+1)-2*5^n)/3",
+          "2^n",
+          "(5^n-2^n)/3"
+        ],
+        "explication": "**Règle :** case $(2,1)$ = ligne $2$ de $PD^n$ $\\cdot$ colonne $1$ de $P^{-1}$.\n\n**Pas à pas :** ligne $2$ de $PD^n$ : $(2 \\cdot 2^n, 5^n)$ ; colonne $1$ de $P^{-1}$ : $\\frac13(-1, 2)$. Donc $\\frac13\\big(-2 \\cdot 2^n + 2 \\cdot 5^n\\big) = \\frac{-2^{n+1} + 2 \\cdot 5^n}{3}$.\n\nContrôle $n = 1$ : $\\frac{-4 + 10}{3} = 2$ ✓ ; $n = 0$ : $0$ ✓.\n\n**Erreur fréquente :** croire que $A^n$ est symétrique : $(1, 2)$ et $(2, 1)$ sont opposés ici, pas égaux.\n\n**À retenir :** calcule chaque case séparément, puis contrôle avec $n = 1$."
+      },
+      {
+        "intitule": "d) Le coefficient $(2, 2)$ de $A^n$, en fonction de $n$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "(2^(n+2)-5^n)/3",
+        "acceptes": [
+          "(4*2^n-5^n)/3",
+          "4/3*2^n-5^n/3"
+        ],
+        "refuses": [
+          "(4*5^n-2^n)/3",
+          "1",
+          "(2^(n+2)+5^n)/3"
+        ],
+        "explication": "**Règle :** case $(2,2)$ = ligne $2$ de $PD^n$ $\\cdot$ colonne $2$ de $P^{-1}$.\n\n**Pas à pas :** ligne $2$ de $PD^n$ : $(2 \\cdot 2^n, 5^n)$ ; colonne $2$ de $P^{-1}$ : $\\frac13(2, -1)$. Donc $\\frac13\\big(4 \\cdot 2^n - 5^n\\big) = \\frac{2^{n+2} - 5^n}{3}$.\n\nContrôle $n = 1$ : $\\frac{8 - 5}{3} = 1$ ✓ ; $n = 0$ : $\\frac{4 - 1}{3} = 1$ ✓. Et pour $n = 2$ : $\\frac{16 - 25}{3} = -3$, comme $A^2 = \\begin{pmatrix} 32 & -14 \\\\ 14 & -3 \\end{pmatrix}$ ✓.\n\n**Erreur fréquente :** échanger les rôles de $2^n$ et $5^n$ avec la case $(1, 1)$.\n\n**À retenir :** $4 \\cdot 2^n = 2^{n+2}$ ; une formule de $A^n$ se contrôle sur $n = 0, 1, 2$."
+      }
+    ],
+    "indices": [
+      "$\\det(A - \\lambda I_2) = \\lambda^2 - (\\text{trace})\\lambda + \\det A$, avec trace $7$ et $\\det A = 10$.",
+      "Pour $\\lambda = 2$, $A - 2I_2 = \\begin{pmatrix} 4 & -2 \\\\ 2 & -1 \\end{pmatrix}$ ; pour $\\lambda = 5$, $A - 5I_2 = \\begin{pmatrix} 1 & -2 \\\\ 2 & -4 \\end{pmatrix}$.",
+      "$D^n = \\begin{pmatrix} 2^n & 0 \\\\ 0 & 5^n \\end{pmatrix}$ ; calcule d'abord $PD^n$, puis multiplie par $P^{-1} = \\frac13\\begin{pmatrix} -1 & 2 \\\\ 2 & -1 \\end{pmatrix}$."
+    ],
+    "correction": "**a)** $\\det(A - \\lambda I_2) = (6 - \\lambda)(1 - \\lambda) + 4 = \\lambda^2 - 7\\lambda + 10 = (\\lambda - 2)(\\lambda - 5)$. Valeurs propres : $2$ et $5$.\n\n**b)** $\\lambda = 2$ : $2x - y = 0$, $v_1 = (1, 2)$. $\\lambda = 5$ : $x - 2y = 0$, $v_2 = (2, 1)$.\n\n**c)** $P = \\begin{pmatrix} 1 & 2 \\\\ 2 & 1 \\end{pmatrix}$, $D = \\begin{pmatrix} 2 & 0 \\\\ 0 & 5 \\end{pmatrix}$. $AP = \\begin{pmatrix} 2 & 10 \\\\ 4 & 5 \\end{pmatrix} = PD$ ✓.\n\n**d)** $\\det P = -3$, $P^{-1} = \\dfrac13\\begin{pmatrix} -1 & 2 \\\\ 2 & -1 \\end{pmatrix}$.\n\n$$A^n = PD^nP^{-1} = \\frac13\\begin{pmatrix} -2^n + 4 \\cdot 5^n & 2^{n+1} - 2 \\cdot 5^n \\\\ -2^{n+1} + 2 \\cdot 5^n & 2^{n+2} - 5^n \\end{pmatrix}$$\n\nContrôle $n = 1$ : $\\frac13\\begin{pmatrix} 18 & -6 \\\\ 6 & 3 \\end{pmatrix} = A$ ✓.\n\n> [!tip] À retenir\n> Diagonaliser : valeurs propres (racines de $\\det(A - \\lambda I)$), vecteurs propres en colonnes de $P$, $D$ dans le même ordre, puis $A^n = PD^nP^{-1}$ contrôlé avec $n = 0$ et $n = 1$."
+  },
+  {
+    "id": "ex09-non-diagonalisable",
+    "titre": "Exercice 9 – Une matrice non diagonalisable",
+    "difficulte": 2,
+    "enonce": "On pose\n\n$$B = \\begin{pmatrix} 3 & 1 \\\\ 0 & 3 \\end{pmatrix}$$\n\na) Déterminer les valeurs propres de $B$.\n\nb) Déterminer les vecteurs propres de $B$ et la dimension de chaque espace propre.\n\nc) La matrice $B$ est-elle diagonalisable ? Justifier.\n\nd) Comparer avec $\\begin{pmatrix} 2 & 1 \\\\ 0 & 5 \\end{pmatrix}$ et $3I_2$.",
+    "questions": [
+      {
+        "intitule": "a) L'ensemble des valeurs propres de $B$, au format `{a, b}`",
+        "type": "ensemble",
+        "reponse": [
+          3
+        ],
+        "refuses": [
+          "{3, 1}",
+          "{1}",
+          "{3, 0}",
+          "{9}"
+        ],
+        "explication": "**Règle :** pour une matrice **triangulaire**, les valeurs propres se lisent sur la diagonale, car $\\det(B - \\lambda I)$ est le produit des coefficients diagonaux de $B - \\lambda I$.\n\n**Pas à pas :** $B - \\lambda I_2 = \\begin{pmatrix} 3 - \\lambda & 1 \\\\ 0 & 3 - \\lambda \\end{pmatrix}$, de déterminant $(3 - \\lambda)^2 - 1 \\times 0 = (3 - \\lambda)^2$. Il s'annule seulement pour $\\lambda = 3$ (racine double, multiplicité $2$). L'ensemble des valeurs propres est $\\{3\\}$.\n\n**Erreurs fréquentes :** ajouter le $1$ du coin (`{3, 1}`) : il n'est pas sur la diagonale ; répondre $9$ (le déterminant).\n\n**À retenir :** triangulaire $\\Rightarrow$ valeurs propres = coefficients diagonaux (ici $3$ deux fois)."
+      },
+      {
+        "intitule": "b) Un vecteur propre associé à $3$, de la forme `(1, b)`",
+        "type": "vecteur",
+        "reponse": [
+          1,
+          0
+        ],
+        "refuses": [
+          "(1, 1)",
+          "(0, 1)",
+          "(1, 3)"
+        ],
+        "explication": "**Règle :** on résout $(B - 3I_2)X = 0$.\n\n**Pas à pas :**\n\n1. $B - 3I_2 = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$.\n2. 1re ligne : $0 \\cdot x + 1 \\cdot y = 0$, donc $y = 0$ ; la 2e ligne donne $0 = 0$ (aucune condition sur $x$).\n3. Les vecteurs propres sont les $(x, 0)$ avec $x \\neq 0$, par exemple $(1, 0)$.\n4. Vérification : $B(1, 0) = (3, 0) = 3 \\times (1, 0)$ ✓.\n\n**Erreurs fréquentes :** $(0, 1)$ : $B(0, 1) = (1, 3)$, qui n'est pas proportionnel à $(0, 1)$ ; $(1, 1)$ : $B(1, 1) = (4, 3)$, non plus.\n\n**À retenir :** une ligne de zéros dans $B - \\lambda I$ ne donne aucune condition ; l'autre ligne fixe la coordonnée."
+      },
+      {
+        "intitule": "b) La dimension de l'espace propre $E_3$",
+        "type": "nombre",
+        "reponse": 1,
+        "refuses": [
+          "2",
+          "0",
+          "3"
+        ],
+        "explication": "**Règle :** la dimension d'un espace propre est le nombre de vecteurs d'une de ses bases (le nombre de paramètres libres).\n\n**Pas à pas :** $E_3 = \\{(x, 0) \\mid x \\in \\mathbb{R}\\} = \\text{Vect}\\big((1, 0)\\big)$ : un seul paramètre $x$, donc $\\dim E_3 = 1$.\n\n**Erreur fréquente :** répondre $2$ en confondant avec la multiplicité de la valeur propre $3$ (racine double).\n\n**À retenir :** multiplicité (dans le polynôme) et dimension de l'espace propre peuvent être différentes ; c'est cet écart qui empêche de diagonaliser."
+      },
+      {
+        "intitule": "c) Rédige pourquoi $B$ n'est pas diagonalisable.",
+        "type": "auto",
+        "reponse": "La seule valeur propre de $B$ est $3$ (multiplicité $2$), et $E_3 = \\text{Vect}\\big((1, 0)\\big)$ est de dimension $1$.\n\nPour diagonaliser une matrice $2 \\times 2$, il faut **deux** vecteurs propres non colinéaires (les deux colonnes de $P$). Ici tous les vecteurs propres sont colinéaires à $(1, 0)$ : $\\dim E_3 = 1 < 2$.\n\n(Autre rédaction, par l'absurde : si $B = PDP^{-1}$, la diagonale de $D$ ne contient que $3$, donc $D = 3I_2$ et $B = P(3I_2)P^{-1} = 3I_2$ ; or $B \\neq 3I_2$, contradiction.)\n\nDonc $B$ n'est pas diagonalisable.",
+        "explication": "**Règle :** une matrice $n \\times n$ est diagonalisable si et seulement si la somme des dimensions de ses espaces propres vaut $n$.\n\n**Compare ta rédaction :**\n\n1. Tu as donné la valeur propre et sa multiplicité.\n2. Tu as donné la dimension de l'espace propre (ici $1$).\n3. Tu as comparé à la taille de la matrice : $1 < 2$.\n4. Tu as conclu clairement.\n\n**Erreurs fréquentes :** « triangulaire donc diagonalisable » (faux) ; « inversible donc diagonalisable » ($\\det B = 9 \\neq 0$, et pourtant elle n'est pas diagonalisable : les deux notions sont indépendantes).\n\n**À retenir :** une seule valeur propre $\\lambda$ et $B \\neq \\lambda I$ $\\Rightarrow$ pas diagonalisable."
+      },
+      {
+        "intitule": "c) La matrice $B$ est-elle diagonalisable ?",
+        "type": "choix",
+        "choix": [
+          "Non : la somme des dimensions des espaces propres vaut $1$, pas $2$",
+          "Oui : elle est triangulaire",
+          "Oui : elle est inversible car $\\det B = 9 \\neq 0$",
+          "Oui : sa valeur propre $3$ est de multiplicité $2$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** diagonalisable $\\iff$ on peut trouver assez de vecteurs propres indépendants pour remplir $P$ (ici $2$).\n\n**Pas à pas :** $\\dim E_3 = 1$ : on ne trouve qu'une direction propre, impossible de remplir les deux colonnes de $P$. $B$ n'est pas diagonalisable.\n\n**Les autres réponses :**\n\n- « Triangulaire » : triangulaire permet seulement de **lire** les valeurs propres, pas de conclure.\n- « Inversible » : aucun rapport ; inversible veut dire $0$ n'est pas valeur propre.\n- « Multiplicité $2$ » : justement, la multiplicité $2$ demanderait un espace propre de dimension $2$, et on n'a que $1$.\n\n**À retenir :** compare multiplicité et dimension de l'espace propre pour chaque valeur propre."
+      },
+      {
+        "intitule": "d) Parmi $B$, $\\begin{pmatrix} 2 & 1 \\\\ 0 & 5 \\end{pmatrix}$ et $3I_2$, lesquelles sont diagonalisables ?",
+        "type": "choix",
+        "choix": [
+          "$\\begin{pmatrix} 2 & 1 \\\\ 0 & 5 \\end{pmatrix}$ et $3I_2$, mais pas $B$",
+          "Seulement $B$, car elle est triangulaire",
+          "Aucune des trois, car elles sont toutes triangulaires",
+          "Seulement $3I_2$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une $2 \\times 2$ qui a **deux valeurs propres différentes** est toujours diagonalisable ; une matrice déjà diagonale l'est évidemment.\n\n**Pas à pas :**\n\n- $\\begin{pmatrix} 2 & 1 \\\\ 0 & 5 \\end{pmatrix}$ : triangulaire, valeurs propres $2$ et $5$, **distinctes** : diagonalisable.\n- $3I_2 = \\begin{pmatrix} 3 & 0 \\\\ 0 & 3 \\end{pmatrix}$ : déjà diagonale ($P = I_2$, $D = 3I_2$), et tout vecteur non nul est propre ($\\dim E_3 = 2$).\n- $B$ : une seule valeur propre, $\\dim E_3 = 1$ : pas diagonalisable.\n\n**Les autres réponses :** « seulement $B$ » et « aucune » confondent triangulaire et diagonalisable ; « seulement $3I_2$ » oublie la règle des valeurs propres distinctes.\n\n**À retenir :** valeurs propres distinctes $\\Rightarrow$ diagonalisable ; valeur propre double $\\Rightarrow$ il faut vérifier la dimension de l'espace propre."
+      }
+    ],
+    "indices": [
+      "$B$ est triangulaire : lis les valeurs propres sur la diagonale.",
+      "$B - 3I_2 = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$ : quelle condition sur $(x, y)$ ?",
+      "Pour remplir $P$ ($2 \\times 2$), il faut deux vecteurs propres non colinéaires."
+    ],
+    "correction": "**a)** $\\det(B - \\lambda I_2) = (3 - \\lambda)^2$ : seule valeur propre $3$, de multiplicité $2$.\n\n**b)** $(B - 3I_2)X = 0 \\iff y = 0$. Vecteurs propres : $(x, 0)$ avec $x \\neq 0$. $E_3 = \\text{Vect}\\big((1, 0)\\big)$, $\\dim E_3 = 1$.\n\n**c)** $\\dim E_3 = 1 < 2$ : on ne peut pas former une base de $\\mathbb{R}^2$ avec des vecteurs propres. $B$ n'est pas diagonalisable.\n\n**d)** $\\begin{pmatrix} 2 & 1 \\\\ 0 & 5 \\end{pmatrix}$ a deux valeurs propres distinctes ($2$ et $5$) : diagonalisable. $3I_2$ est déjà diagonale. Seule $B$ ne l'est pas.\n\n> [!tip] À retenir\n> Une seule valeur propre $\\lambda$ et $B \\neq \\lambda I$ : jamais diagonalisable. Triangulaire ou inversible ne suffit pas."
+  },
+  {
+    "id": "ex10-endomorphisme-3x3",
+    "titre": "Exercice 10 – Diagonalisation d’un endomorphisme de ℝ³",
+    "difficulte": 3,
+    "enonce": "Soit $f$ l'endomorphisme de $\\mathbb{R}^3$ défini par\n\n$$f(x, y, z) = (2x + z,\\ x + 3y - z,\\ x + 2z)$$\n\na) Écrire la matrice $A$ de $f$ dans la base canonique $(e_1, e_2, e_3)$.\n\nb) Calculer le polynôme caractéristique $P_A(\\lambda) = \\det(A - \\lambda I_3)$ et en déduire les valeurs propres de $A$.\n\nc) Déterminer une base de chaque espace propre.\n\nd) $A$ est-elle diagonalisable ? Si oui, donner $P$, $D$ et $P^{-1}$ (on prendra $P = \\begin{pmatrix} -1 & 1 & 0 \\\\ 1 & 0 & 1 \\\\ 1 & 1 & 0 \\end{pmatrix}$, colonnes $v_1, v_2, v_3$ trouvées en c)).\n\ne) En déduire $A^n$ pour tout $n \\in \\mathbb{N}$.",
+    "questions": [
+      {
+        "intitule": "a) $A$, ligne par ligne (9 nombres) au format `(a, b, c, …)`",
+        "type": "vecteur",
+        "reponse": [
+          2,
+          0,
+          1,
+          1,
+          3,
+          -1,
+          1,
+          0,
+          2
+        ],
+        "refuses": [
+          "(2, 1, 1, 0, 3, 0, 1, -1, 2)",
+          "(2, 1, 0, 1, 3, -1, 1, 2, 0)",
+          "(2, 0, 1, 1, 3, 1, 1, 0, 2)"
+        ],
+        "explication": "**Règle :** la colonne $j$ de la matrice de $f$ contient les coordonnées de $f(e_j)$. En pratique, la ligne $i$ contient les coefficients de $x$, $y$, $z$ dans la $i$-ème coordonnée de $f(x, y, z)$.\n\n**Pas à pas :**\n\n- $f(e_1) = f(1, 0, 0) = (2, 1, 1)$ : 1re colonne.\n- $f(e_2) = f(0, 1, 0) = (0, 3, 0)$ : 2e colonne.\n- $f(e_3) = f(0, 0, 1) = (1, -1, 2)$ : 3e colonne.\n\n$$A = \\begin{pmatrix} 2 & 0 & 1 \\\\ 1 & 3 & -1 \\\\ 1 & 0 & 2 \\end{pmatrix}$$\n\nContrôle par les lignes : $2x + 0y + 1z$, $1x + 3y - 1z$, $1x + 0y + 2z$ ✓.\n\n**Erreurs fréquentes :** ranger les $f(e_j)$ en lignes (on obtient la transposée `(2, 1, 1, 0, 3, 0, 1, -1, 2)`) ; oublier les coefficients nuls (le $y$ absent de la 1re coordonnée donne un $0$).\n\n**À retenir :** colonnes = images des vecteurs de base ; lignes = coefficients de chaque coordonnée."
+      },
+      {
+        "intitule": "b) Rédige le calcul du polynôme caractéristique.",
+        "type": "auto",
+        "reponse": "$$A - \\lambda I_3 = \\begin{pmatrix} 2 - \\lambda & 0 & 1 \\\\ 1 & 3 - \\lambda & -1 \\\\ 1 & 0 & 2 - \\lambda \\end{pmatrix}$$\n\nOn développe selon la **2e colonne** $(0, 3 - \\lambda, 0)$ : seul le terme $(2, 2)$ reste, de signe $+$.\n\n$$P_A(\\lambda) = (3 - \\lambda)\\begin{vmatrix} 2 - \\lambda & 1 \\\\ 1 & 2 - \\lambda \\end{vmatrix} = (3 - \\lambda)\\big[(2 - \\lambda)^2 - 1\\big]$$\n\nOr $(2 - \\lambda)^2 - 1 = (2 - \\lambda - 1)(2 - \\lambda + 1) = (1 - \\lambda)(3 - \\lambda)$, donc\n\n$$P_A(\\lambda) = (1 - \\lambda)(3 - \\lambda)^2$$\n\nValeurs propres : $1$ (simple) et $3$ (double).",
+        "explication": "**Règle :** on choisit la ligne ou la colonne qui a le plus de zéros ; ici la 2e colonne de $A - \\lambda I_3$ est $(0, 3 - \\lambda, 0)$.\n\n**Compare ta rédaction :**\n\n1. Tu as retiré $\\lambda$ **seulement** sur la diagonale.\n2. Tu as développé selon la 2e colonne (signe $+$ pour la case $(2, 2)$).\n3. Tu as factorisé $(2 - \\lambda)^2 - 1$ avec $a^2 - b^2 = (a - b)(a + b)$ au lieu de tout développer.\n4. Tu as lu les racines et leur multiplicité.\n\n**Erreur fréquente :** développer en polynôme de degré 3 sans factoriser : on obtient $-\\lambda^3 + 7\\lambda^2 - 15\\lambda + 9$, juste mais difficile à résoudre.\n\n**À retenir :** garde les facteurs le plus longtemps possible : un polynôme caractéristique se **factorise**, il ne se développe pas."
+      },
+      {
+        "intitule": "b) $\\det(A - \\lambda I_3)$ en fonction de $\\lambda$. Écris $\\lambda$ avec la lettre `x`.",
+        "type": "expression",
+        "reponse": "(1-x)(3-x)^2",
+        "acceptes": [
+          "-x^3+7x^2-15x+9",
+          "(3-x)((2-x)^2-1)",
+          "-(x-1)(x-3)^2"
+        ],
+        "refuses": [
+          "(x-1)(x-3)^2",
+          "(1-x)(3-x)",
+          "(2-x)^2(3-x)",
+          "(1-x)^2(3-x)"
+        ],
+        "explication": "**Règle :** développement selon la 2e colonne $(0, 3 - \\lambda, 0)$.\n\n**Pas à pas :** $P_A(\\lambda) = (3 - \\lambda)\\big[(2 - \\lambda)^2 - 1\\big] = (3 - \\lambda)(1 - \\lambda)(3 - \\lambda) = (1 - \\lambda)(3 - \\lambda)^2$.\n\nContrôle avec $\\lambda = 0$ : $P_A(0) = \\det A$. La formule donne $1 \\times 9 = 9$, et $\\det A = 3 \\times (4 - 1) = 9$ (développement selon la 2e colonne) ✓.\n\n**Erreurs fréquentes :** $(x - 1)(x - 3)^2$ : c'est $\\det(\\lambda I - A)$, l'opposé (en dimension $3$, le signe change) ; $(2 - \\lambda)^2(3 - \\lambda)$ : on a oublié le « $- 1$ » du mineur.\n\n**À retenir :** $P_A(0) = \\det A$ : un contrôle rapide du polynôme caractéristique."
+      },
+      {
+        "intitule": "b) L'ensemble des valeurs propres de $A$, au format `{a, b}`",
+        "type": "ensemble",
+        "reponse": [
+          1,
+          3
+        ],
+        "refuses": [
+          "{2, 3}",
+          "{1}",
+          "{-1, -3}",
+          "{2, 3, 2}"
+        ],
+        "explication": "**Règle :** les valeurs propres sont les racines du polynôme caractéristique.\n\n**Pas à pas :** $(1 - \\lambda)(3 - \\lambda)^2 = 0 \\iff \\lambda = 1$ ou $\\lambda = 3$. La valeur $1$ est simple (multiplicité $1$), la valeur $3$ est double (multiplicité $2$).\n\nContrôle : somme avec multiplicités $1 + 3 + 3 = 7 = $ trace $(2 + 3 + 2)$ ✓ ; produit $1 \\times 3 \\times 3 = 9 = \\det A$ ✓.\n\n**Erreurs fréquentes :** lire la diagonale $\\{2, 3\\}$ : $A$ n'est pas triangulaire ; changer les signes.\n\n**À retenir :** somme des valeurs propres (comptées avec multiplicité) = trace ; produit = déterminant."
+      },
+      {
+        "intitule": "c) Le vecteur $v_1$ de la base de $E_1$, avec la 3e coordonnée égale à $1$, au format `(a, b, 1)`",
+        "type": "vecteur",
+        "reponse": [
+          -1,
+          1,
+          1
+        ],
+        "refuses": [
+          "(1, 1, 1)",
+          "(-1, -1, 1)",
+          "(1, -1, 1)"
+        ],
+        "explication": "**Règle :** $E_1$ est l'ensemble des solutions de $(A - I_3)X = 0$.\n\n**Pas à pas :**\n\n1. $A - I_3 = \\begin{pmatrix} 1 & 0 & 1 \\\\ 1 & 2 & -1 \\\\ 1 & 0 & 1 \\end{pmatrix}$.\n2. Lignes 1 et 3 : $x + z = 0$, donc $x = -z$.\n3. Ligne 2 : $x + 2y - z = 0$, soit $-z + 2y - z = 0$, donc $y = z$.\n4. Avec $z = 1$ : $v_1 = (-1, 1, 1)$. Un seul paramètre : $\\dim E_1 = 1$.\n5. Vérification : $A(-1, 1, 1) = (-2 + 1,\\ -1 + 3 - 1,\\ -1 + 2) = (-1, 1, 1)$ ✓.\n\n**Erreurs fréquentes :** $(1, 1, 1)$ (signe de $x$) ; $(-1, -1, 1)$ (erreur dans la ligne 2).\n\n**À retenir :** exprime toutes les inconnues avec une seule, puis donne-lui la valeur $1$."
+      },
+      {
+        "intitule": "c) La dimension de l'espace propre $E_3$",
+        "type": "nombre",
+        "reponse": 2,
+        "refuses": [
+          "1",
+          "3",
+          "0"
+        ],
+        "explication": "**Règle :** on résout $(A - 3I_3)X = 0$ et on compte les paramètres libres.\n\n**Pas à pas :**\n\n1. $A - 3I_3 = \\begin{pmatrix} -1 & 0 & 1 \\\\ 1 & 0 & -1 \\\\ 1 & 0 & -1 \\end{pmatrix}$.\n2. Les trois lignes disent la même chose : $-x + z = 0$, soit $z = x$. Le $y$ n'apparaît pas : il est **libre**.\n3. $X = (x, y, x) = x(1, 0, 1) + y(0, 1, 0)$ : deux paramètres, $\\dim E_3 = 2$.\n\n**Erreur fréquente :** oublier que $y$ est libre (sa colonne est nulle) et répondre $1$.\n\n**À retenir :** une colonne nulle dans $A - \\lambda I$ veut dire que l'inconnue correspondante est libre."
+      },
+      {
+        "intitule": "c) Un vecteur $v_2$ de $E_3$ de la forme `(1, 0, c)`",
+        "type": "vecteur",
+        "reponse": [
+          1,
+          0,
+          1
+        ],
+        "refuses": [
+          "(1, 0, -1)",
+          "(1, 0, 0)",
+          "(1, 0, 2)"
+        ],
+        "explication": "**Règle :** dans $E_3$, $z = x$ et $y$ est libre.\n\n**Pas à pas :** avec $x = 1$ et $y = 0$ : $z = 1$, $v_2 = (1, 0, 1)$. Vérification : $A(1, 0, 1) = (2 + 1,\\ 1 - 1,\\ 1 + 2) = (3, 0, 3) = 3 \\times (1, 0, 1)$ ✓.\n\n**Erreur fréquente :** $(1, 0, -1)$ en lisant $x + z = 0$ (c'est l'équation de $E_1$, pas de $E_3$).\n\n**À retenir :** chaque espace propre a sa propre équation : refais le calcul avec la bonne valeur propre."
+      },
+      {
+        "intitule": "c) Un vecteur $v_3$ de $E_3$ de la forme `(0, 1, c)`",
+        "type": "vecteur",
+        "reponse": [
+          0,
+          1,
+          0
+        ],
+        "refuses": [
+          "(0, 1, 1)",
+          "(0, 1, -1)",
+          "(0, 1, 3)"
+        ],
+        "explication": "**Règle :** dans $E_3$, $z = x$ et $y$ est libre.\n\n**Pas à pas :** avec $x = 0$ et $y = 1$ : $z = x = 0$, $v_3 = (0, 1, 0)$. Vérification : $A(0, 1, 0)$ est la 2e colonne de $A$, $(0, 3, 0) = 3 \\times (0, 1, 0)$ ✓.\n\n$v_2 = (1, 0, 1)$ et $v_3 = (0, 1, 0)$ ne sont pas colinéaires : ils forment une base de $E_3$.\n\n**Erreur fréquente :** $(0, 1, 1)$ : on a mis $z = 1$ sans tenir compte de $z = x = 0$.\n\n**À retenir :** pour une base d'un espace de dimension $2$, on donne tour à tour la valeur $1$ à un paramètre et $0$ à l'autre."
+      },
+      {
+        "intitule": "d) La matrice $A$ est-elle diagonalisable ?",
+        "type": "choix",
+        "choix": [
+          "Oui : $\\dim E_1 + \\dim E_3 = 1 + 2 = 3$, on a une base de vecteurs propres",
+          "Non : la valeur propre $3$ est double",
+          "Non : $A$ n'est pas symétrique",
+          "On ne peut pas savoir sans calculer $A^n$"
+        ],
+        "reponse": 0,
+        "explication": "**Règle :** une matrice $n \\times n$ est diagonalisable si et seulement si la somme des dimensions de ses espaces propres vaut $n$.\n\n**Pas à pas :** $\\dim E_1 = 1$ et $\\dim E_3 = 2$ : $1 + 2 = 3$, la taille de $A$. Les trois vecteurs $v_1, v_2, v_3$ forment une base de $\\mathbb{R}^3$ : $A$ est diagonalisable, avec $D = \\text{diag}(1, 3, 3)$.\n\n**Les autres réponses :**\n\n- « Valeur propre double » : une valeur double n'empêche rien si son espace propre est de dimension $2$ (c'est le cas ici). Comparer avec l'exercice 9, où la dimension n'était que $1$.\n- « Pas symétrique » : symétrique suffit à être diagonalisable, mais n'est pas nécessaire.\n- « Calculer $A^n$ » : c'est l'inverse, on diagonalise **pour** calculer $A^n$.\n\n**À retenir :** pour une valeur propre multiple, la dimension de l'espace propre doit être égale à la multiplicité."
+      },
+      {
+        "intitule": "d) $P^{-1}$, ligne par ligne (9 nombres) au format `(a, b, c, …)`",
+        "type": "vecteur",
+        "reponse": [
+          "-1/2",
+          0,
+          "1/2",
+          "1/2",
+          0,
+          "1/2",
+          "1/2",
+          1,
+          "-1/2"
+        ],
+        "acceptes": [
+          "(-0.5, 0, 0.5, 0.5, 0, 0.5, 0.5, 1, -0.5)"
+        ],
+        "refuses": [
+          "(-1, 1, 0, 1, 0, 1, 1, 1, 0)",
+          "(-1/2, 1/2, 1/2, 0, 0, 1, 1/2, 1/2, -1/2)",
+          "(1/2, 0, -1/2, -1/2, 0, -1/2, -1/2, -1, 1/2)"
+        ],
+        "explication": "**Règle :** on peut trouver $P^{-1}$ en résolvant $PX = Y$ (exprimer $x, y, z$ en fonction de $a, b, c$), ou par le pivot de Gauss sur $(P \\mid I_3)$. On vérifie toujours $PP^{-1} = I_3$.\n\n**Pas à pas (résolution de $PX = Y$) :** $P(x, y, z) = (-x + y,\\ x + z,\\ x + y) = (a, b, c)$.\n\n1. 1re et 3e lignes : $(x + y) - (-x + y) = c - a$, donc $x = \\frac{c - a}{2}$.\n2. $y = c - x = \\frac{a + c}{2}$.\n3. $z = b - x = \\frac{a + 2b - c}{2}$.\n\nLes coefficients de $a, b, c$ donnent les lignes de $P^{-1}$ :\n\n$$P^{-1} = \\begin{pmatrix} -1/2 & 0 & 1/2 \\\\ 1/2 & 0 & 1/2 \\\\ 1/2 & 1 & -1/2 \\end{pmatrix}$$\n\nVérification de la 1re ligne de $PP^{-1}$ : $(-1, 1, 0) \\cdot$ colonnes $= (1/2 + 1/2,\\ 0,\\ -1/2 + 1/2) = (1, 0, 0)$ ✓.\n\n**Erreurs fréquentes :** donner $P$ elle-même ; écrire $P^{-1}$ colonne par colonne (transposée) ; changer tous les signes.\n\n**À retenir :** $P^{-1}$ se vérifie toujours par $PP^{-1} = I_3$."
+      },
+      {
+        "intitule": "e) Le coefficient $(1, 1)$ de $A^n$, en fonction de $n$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "(3^n+1)/2",
+        "acceptes": [
+          "3^n/2+1/2",
+          "(1+3^n)/2"
+        ],
+        "refuses": [
+          "2^n",
+          "(3^n-1)/2",
+          "3^n+1",
+          "3^n"
+        ],
+        "explication": "**Règle :** $A^n = PD^nP^{-1}$ avec $D^n = \\text{diag}(1^n, 3^n, 3^n) = \\text{diag}(1, 3^n, 3^n)$.\n\n**Pas à pas :**\n\n1. $PD^n$ : on multiplie la colonne $1$ de $P$ par $1$, les colonnes $2$ et $3$ par $3^n$ : $PD^n = \\begin{pmatrix} -1 & 3^n & 0 \\\\ 1 & 0 & 3^n \\\\ 1 & 3^n & 0 \\end{pmatrix}$.\n2. Case $(1, 1)$ : ligne $1$ de $PD^n$, $(-1, 3^n, 0)$, par colonne $1$ de $P^{-1}$, $(-\\frac12, \\frac12, \\frac12)$ : $\\frac12 + \\frac{3^n}{2} = \\frac{3^n + 1}{2}$.\n3. Contrôle $n = 1$ : $\\frac{3 + 1}{2} = 2$ ✓ ; $n = 0$ : $1$ ✓.\n\n**Erreurs fréquentes :** $2^n$ (puissance du coefficient de $A$) ; oublier le $\\frac12$.\n\n**À retenir :** multiplier par $D^n$ à droite revient à multiplier chaque **colonne** de $P$ par la puissance de sa valeur propre."
+      },
+      {
+        "intitule": "e) Le coefficient $(1, 3)$ de $A^n$, en fonction de $n$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "(3^n-1)/2",
+        "acceptes": [
+          "3^n/2-1/2"
+        ],
+        "refuses": [
+          "(3^n+1)/2",
+          "(1-3^n)/2",
+          "1",
+          "3^n-1"
+        ],
+        "explication": "**Règle :** case $(1, 3)$ = ligne $1$ de $PD^n$ $\\cdot$ colonne $3$ de $P^{-1}$.\n\n**Pas à pas :** $(-1, 3^n, 0) \\cdot (\\frac12, \\frac12, -\\frac12) = -\\frac12 + \\frac{3^n}{2} = \\frac{3^n - 1}{2}$.\n\nContrôle $n = 1$ : $\\frac{3 - 1}{2} = 1$ ✓ (coefficient $(1, 3)$ de $A$) ; $n = 0$ : $0$ ✓ ; $n = 2$ : $4$, comme dans $A^2 = \\begin{pmatrix} 5 & 0 & 4 \\\\ 4 & 9 & -4 \\\\ 4 & 0 & 5 \\end{pmatrix}$ ✓.\n\n**Erreur fréquente :** $\\frac{1 - 3^n}{2}$ (signe inversé : c'est le coefficient $(2, 3)$).\n\n**À retenir :** contrôle sur $n = 0$, $1$ et $2$."
+      },
+      {
+        "intitule": "e) Le coefficient $(2, 2)$ de $A^n$, en fonction de $n$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "3^n",
+        "acceptes": [
+          "3*3^(n-1)"
+        ],
+        "refuses": [
+          "(3^n+1)/2",
+          "3n",
+          "1"
+        ],
+        "explication": "**Règle :** case $(2, 2)$ = ligne $2$ de $PD^n$ $\\cdot$ colonne $2$ de $P^{-1}$.\n\n**Pas à pas :** $(1, 0, 3^n) \\cdot (0, 0, 1) = 3^n$. C'est logique : $e_2 = (0, 1, 0)$ est un vecteur propre de valeur propre $3$, donc $A^n e_2 = 3^n e_2$, et la 2e colonne de $A^n$ est $(0, 3^n, 0)$.\n\n**Erreur fréquente :** $3n$ (multiplication au lieu de puissance).\n\n**À retenir :** si un vecteur de base est propre, la colonne correspondante de $A^n$ se lit directement."
+      },
+      {
+        "intitule": "e) Le coefficient $(2, 3)$ de $A^n$, en fonction de $n$",
+        "type": "expression",
+        "variable": "n",
+        "reponse": "-(3^n-1)/2",
+        "acceptes": [
+          "(1-3^n)/2",
+          "1/2-3^n/2"
+        ],
+        "refuses": [
+          "(3^n-1)/2",
+          "-(3^n+1)/2",
+          "-1"
+        ],
+        "explication": "**Règle :** case $(2, 3)$ = ligne $2$ de $PD^n$ $\\cdot$ colonne $3$ de $P^{-1}$.\n\n**Pas à pas :** $(1, 0, 3^n) \\cdot (\\frac12, \\frac12, -\\frac12) = \\frac12 - \\frac{3^n}{2} = -\\frac{3^n - 1}{2}$.\n\nContrôle $n = 1$ : $-1$ ✓ (coefficient $(2, 3)$ de $A$) ; $n = 0$ : $0$ ✓.\n\n**Erreur fréquente :** oublier le signe $-$ venant du $-\\frac12$ de $P^{-1}$.\n\n**À retenir :** au final,\n\n$$A^n = \\begin{pmatrix} \\frac{3^n + 1}{2} & 0 & \\frac{3^n - 1}{2} \\\\ \\frac{3^n - 1}{2} & 3^n & -\\frac{3^n - 1}{2} \\\\ \\frac{3^n - 1}{2} & 0 & \\frac{3^n + 1}{2} \\end{pmatrix}$$"
+      }
+    ],
+    "indices": [
+      "Colonne $j$ de $A$ = coordonnées de $f(e_j)$ : calcule $f(1, 0, 0)$, $f(0, 1, 0)$, $f(0, 0, 1)$.",
+      "Dans $A - \\lambda I_3$, la 2e colonne est $(0, 3 - \\lambda, 0)$ : développe selon elle, puis factorise $(2 - \\lambda)^2 - 1$.",
+      "$D^n = \\text{diag}(1, 3^n, 3^n)$ ; calcule $PD^n$ (colonnes multipliées) puis multiplie par $P^{-1}$."
+    ],
+    "correction": "**a)** $f(e_1) = (2, 1, 1)$, $f(e_2) = (0, 3, 0)$, $f(e_3) = (1, -1, 2)$ :\n\n$$A = \\begin{pmatrix} 2 & 0 & 1 \\\\ 1 & 3 & -1 \\\\ 1 & 0 & 2 \\end{pmatrix}$$\n\n**b)** Développement selon la 2e colonne : $P_A(\\lambda) = (3 - \\lambda)\\big[(2 - \\lambda)^2 - 1\\big] = (1 - \\lambda)(3 - \\lambda)^2$. Valeurs propres : $1$ (simple), $3$ (double).\n\n**c)** $E_1$ : $x + z = 0$ et $x + 2y - z = 0$, base $v_1 = (-1, 1, 1)$, $\\dim E_1 = 1$.\n\n$E_3$ : $-x + z = 0$ ($y$ libre), base $v_2 = (1, 0, 1)$, $v_3 = (0, 1, 0)$, $\\dim E_3 = 2$.\n\n**d)** $1 + 2 = 3$ : $A$ est diagonalisable.\n\n$$P = \\begin{pmatrix} -1 & 1 & 0 \\\\ 1 & 0 & 1 \\\\ 1 & 1 & 0 \\end{pmatrix}, \\quad D = \\begin{pmatrix} 1 & 0 & 0 \\\\ 0 & 3 & 0 \\\\ 0 & 0 & 3 \\end{pmatrix}, \\quad P^{-1} = \\begin{pmatrix} -1/2 & 0 & 1/2 \\\\ 1/2 & 0 & 1/2 \\\\ 1/2 & 1 & -1/2 \\end{pmatrix}$$\n\n**e)** $A^n = PD^nP^{-1}$ avec $D^n = \\text{diag}(1, 3^n, 3^n)$ :\n\n$$A^n = \\begin{pmatrix} \\frac{3^n + 1}{2} & 0 & \\frac{3^n - 1}{2} \\\\ \\frac{3^n - 1}{2} & 3^n & -\\frac{3^n - 1}{2} \\\\ \\frac{3^n - 1}{2} & 0 & \\frac{3^n + 1}{2} \\end{pmatrix}$$\n\nContrôles : $n = 0$ donne $I_3$, $n = 1$ donne $A$ ✓.\n\n> [!tip] À retenir\n> Matrice d'un endomorphisme : images des vecteurs de base en colonnes. Diagonalisable $\\iff$ somme des dimensions des espaces propres = taille de la matrice."
+  },
+  {
+    "id": "ex11-acp",
+    "titre": "Exercice 11 – Analyse en composantes principales",
+    "difficulte": 3,
+    "enonce": "On observe $n = 4$ individus décrits par 2 variables $x_1$ et $x_2$ :\n\n| Individu | $x_1$ | $x_2$ |\n|---|---|---|\n| 1 | 4 | 3 |\n| 2 | 0 | 1 |\n| 3 | 3 | 4 |\n| 4 | 1 | 0 |\n\na) Calculer la moyenne de chaque variable, puis la matrice $X$ des données centrées.\n\nb) Calculer la matrice de covariance $\\Sigma = \\frac{1}{n - 1}X^TX$.\n\nc) Déterminer les valeurs propres de $\\Sigma$ et un vecteur propre associé à chacune.\n\nd) Quelle part de la variance totale la première composante principale explique-t-elle ?\n\ne) Projeter les individus sur l'axe $u_1 = \\frac{1}{\\sqrt2}(1, 1)$ (coordonnées $z_i = \\langle p_i, u_1 \\rangle$, où $p_i$ est la ligne $i$ de $X$), puis vérifier que la variance des $z_i$ vaut $\\lambda_1$.",
+    "questions": [
+      {
+        "intitule": "a) Les moyennes $(\\bar x_1, \\bar x_2)$, au format `(a, b)`",
+        "type": "vecteur",
+        "reponse": [
+          2,
+          2
+        ],
+        "refuses": [
+          "(8, 8)",
+          "(2.67, 2.67)",
+          "(4, 4)"
+        ],
+        "explication": "**Règle :** moyenne = somme des valeurs divisée par le nombre d'individus $n$.\n\n**Pas à pas :** $\\bar x_1 = \\frac{4 + 0 + 3 + 1}{4} = \\frac84 = 2$ ; $\\bar x_2 = \\frac{3 + 1 + 4 + 0}{4} = \\frac84 = 2$.\n\n**Erreurs fréquentes :** donner la somme ($8$) sans diviser ; diviser par $n - 1 = 3$ (le $n - 1$ sert pour la covariance, pas pour la moyenne).\n\n**À retenir :** la moyenne se divise toujours par $n$."
+      },
+      {
+        "intitule": "a) $X$ (données centrées), ligne par ligne (8 nombres) au format `(a, b, c, …)`",
+        "type": "vecteur",
+        "reponse": [
+          2,
+          1,
+          -2,
+          -1,
+          1,
+          2,
+          -1,
+          -2
+        ],
+        "refuses": [
+          "(4, 3, 0, 1, 3, 4, 1, 0)",
+          "(2, -2, 1, -1, 1, -1, 2, -2)",
+          "(-2, -1, 2, 1, -1, -2, 1, 2)"
+        ],
+        "explication": "**Règle :** centrer = retirer à chaque valeur la moyenne de **sa** colonne.\n\n**Pas à pas :** on retire $2$ partout (les deux moyennes valent $2$).\n\n| Individu | $x_1 - 2$ | $x_2 - 2$ |\n|---|---|---|\n| 1 | $2$ | $1$ |\n| 2 | $-2$ | $-1$ |\n| 3 | $1$ | $2$ |\n| 4 | $-1$ | $-2$ |\n\nContrôle : chaque colonne a une somme nulle ($2 - 2 + 1 - 1 = 0$ et $1 - 1 + 2 - 2 = 0$) ✓.\n\n**Erreurs fréquentes :** oublier de centrer (données brutes) ; faire « moyenne − valeur » (tous les signes inversés) ; écrire colonne par colonne.\n\n**À retenir :** après centrage, la somme de chaque colonne vaut $0$ : c'est le contrôle immédiat."
+      },
+      {
+        "intitule": "b) $X^TX$, ligne par ligne au format `(a, b, c, d)`",
+        "type": "vecteur",
+        "reponse": [
+          10,
+          8,
+          8,
+          10
+        ],
+        "refuses": [
+          "(10, 0, 0, 10)",
+          "(4, 1, 1, 4)",
+          "(10, -8, -8, 10)"
+        ],
+        "explication": "**Règle :** $X^TX$ est une matrice $2 \\times 2$ : case $(j, k)$ = somme sur les individus de (colonne $j$) × (colonne $k$).\n\n**Pas à pas :**\n\n- $(1,1)$ : $2^2 + (-2)^2 + 1^2 + (-1)^2 = 4 + 4 + 1 + 1 = 10$.\n- $(1,2)$ et $(2,1)$ : $2 \\times 1 + (-2)(-1) + 1 \\times 2 + (-1)(-2) = 2 + 2 + 2 + 2 = 8$.\n- $(2,2)$ : $1 + 1 + 4 + 4 = 10$.\n\n$X^TX = \\begin{pmatrix} 10 & 8 \\\\ 8 & 10 \\end{pmatrix}$.\n\n**Erreurs fréquentes :** calculer $XX^T$ (matrice $4 \\times 4$) ; se tromper de signe dans les produits $(-2)(-1) = 2$.\n\n**À retenir :** $X^TX$ est carrée de la taille du **nombre de variables**, et symétrique."
+      },
+      {
+        "intitule": "b) $\\Sigma$, ligne par ligne au format `(a, b, c, d)` (fractions exactes)",
+        "type": "vecteur",
+        "reponse": [
+          "10/3",
+          "8/3",
+          "8/3",
+          "10/3"
+        ],
+        "acceptes": [
+          "(10/3; 8/3; 8/3; 10/3)"
+        ],
+        "refuses": [
+          "(10, 8, 8, 10)",
+          "(5/2, 2, 2, 5/2)",
+          "(10/4, 8/4, 8/4, 10/4)"
+        ],
+        "explication": "**Règle :** $\\Sigma = \\frac{1}{n - 1}X^TX$ (covariance empirique corrigée, avec $n - 1$ comme dans le cours).\n\n**Pas à pas :** $n - 1 = 3$, donc $\\Sigma = \\frac13\\begin{pmatrix} 10 & 8 \\\\ 8 & 10 \\end{pmatrix} = \\begin{pmatrix} 10/3 & 8/3 \\\\ 8/3 & 10/3 \\end{pmatrix}$.\n\nLecture : la variance de chaque variable est $\\frac{10}{3}$, et leur covariance $\\frac83 > 0$ : quand $x_1$ est grand, $x_2$ a tendance à l'être aussi.\n\n**Erreurs fréquentes :** diviser par $n = 4$ (`(5/2, 2, 2, 5/2)`) ; oublier de diviser.\n\n**À retenir :** covariance de l'énoncé : $\\frac{1}{n - 1}X^TX$ sur les données **centrées**."
+      },
+      {
+        "intitule": "c) L'ensemble des valeurs propres de $\\Sigma$, au format `{a, b}`",
+        "type": "ensemble",
+        "reponse": [
+          6,
+          "2/3"
+        ],
+        "refuses": [
+          "{18, 2}",
+          "{6, 2}",
+          "{10/3, 8/3}",
+          "{6}"
+        ],
+        "explication": "**Règle :** pour une matrice de la forme $\\begin{pmatrix} a & b \\\\ b & a \\end{pmatrix}$, les vecteurs $(1, 1)$ et $(1, -1)$ sont propres, de valeurs propres $a + b$ et $a - b$.\n\n**Pas à pas :**\n\n1. $\\Sigma(1, 1) = \\left(\\frac{10}{3} + \\frac83, \\frac83 + \\frac{10}{3}\\right) = (6, 6) = 6(1, 1)$ : $\\lambda_1 = 6$.\n2. $\\Sigma(1, -1) = \\left(\\frac{10}{3} - \\frac83, \\frac83 - \\frac{10}{3}\\right) = \\left(\\frac23, -\\frac23\\right) = \\frac23(1, -1)$ : $\\lambda_2 = \\frac23$.\n3. Contrôle : $6 + \\frac23 = \\frac{20}{3} = $ trace ✓ ; $6 \\times \\frac23 = 4 = \\det\\Sigma = \\frac{100 - 64}{9}$ ✓.\n\n**Erreurs fréquentes :** donner les valeurs propres de $X^TX$ ($18$ et $2$) sans diviser par $3$ ; lire la diagonale.\n\n**À retenir :** les valeurs propres de $\\frac1c M$ sont celles de $M$ divisées par $c$."
+      },
+      {
+        "intitule": "c) Un vecteur propre pour $\\lambda_1$ (la plus grande valeur propre), de la forme `(1, b)`",
+        "type": "vecteur",
+        "reponse": [
+          1,
+          1
+        ],
+        "refuses": [
+          "(1, -1)",
+          "(1, 0)",
+          "(1, 2)"
+        ],
+        "explication": "**Règle :** on résout $(\\Sigma - 6I_2)X = 0$.\n\n**Pas à pas :** $\\Sigma - 6I_2 = \\begin{pmatrix} -8/3 & 8/3 \\\\ 8/3 & -8/3 \\end{pmatrix}$ : $-\\frac83 x + \\frac83 y = 0$, donc $y = x$. Avec $x = 1$ : $(1, 1)$.\n\n**Erreur fréquente :** $(1, -1)$, c'est le vecteur de $\\lambda_2 = \\frac23$.\n\n**À retenir :** l'axe principal $u_1$ est la direction du vecteur propre de la **plus grande** valeur propre."
+      },
+      {
+        "intitule": "c) Un vecteur propre pour $\\lambda_2$ (la plus petite valeur propre), de la forme `(1, b)`",
+        "type": "vecteur",
+        "reponse": [
+          1,
+          -1
+        ],
+        "refuses": [
+          "(1, 1)",
+          "(1, 0)",
+          "(-1, 1)"
+        ],
+        "explication": "**Règle :** on résout $\\left(\\Sigma - \\frac23 I_2\\right)X = 0$.\n\n**Pas à pas :** $\\Sigma - \\frac23 I_2 = \\begin{pmatrix} 8/3 & 8/3 \\\\ 8/3 & 8/3 \\end{pmatrix}$ : $\\frac83 x + \\frac83 y = 0$, donc $y = -x$. Avec $x = 1$ : $(1, -1)$.\n\nRemarque : $(1, 1) \\cdot (1, -1) = 0$, les deux axes sont **orthogonaux**, comme toujours pour une matrice symétrique.\n\n**Erreur fréquente :** `(-1, 1)` est aussi un vecteur propre, mais n'a pas la forme demandée (1re coordonnée $1$).\n\n**À retenir :** les vecteurs propres d'une matrice de covariance sont orthogonaux."
+      },
+      {
+        "intitule": "d) La variance totale (trace de $\\Sigma$), en fraction",
+        "type": "nombre",
+        "reponse": "20/3",
+        "refuses": [
+          "20",
+          "6",
+          "10/3",
+          "5"
+        ],
+        "explication": "**Règle :** la variance totale est la somme des variances des variables = trace de $\\Sigma$ = somme des valeurs propres.\n\n**Pas à pas :** $\\frac{10}{3} + \\frac{10}{3} = \\frac{20}{3}$, et aussi $6 + \\frac23 = \\frac{20}{3}$ ✓.\n\n**Erreurs fréquentes :** donner la trace de $X^TX$ ($20$) ; ne prendre qu'une variance.\n\n**À retenir :** trace de $\\Sigma$ = somme des valeurs propres = variance totale."
+      },
+      {
+        "intitule": "d) La part de variance expliquée par la 1re composante, en pourcentage",
+        "type": "nombre",
+        "reponse": 90,
+        "tolerance": 0.01,
+        "refuses": [
+          "0.9",
+          "6",
+          "50",
+          "10"
+        ],
+        "explication": "**Règle :** part de la 1re composante = $\\dfrac{\\lambda_1}{\\lambda_1 + \\lambda_2}$ = $\\dfrac{\\lambda_1}{\\text{trace}}$.\n\n**Pas à pas :** $\\dfrac{6}{20/3} = 6 \\times \\dfrac{3}{20} = \\dfrac{18}{20} = 0{,}9$, soit $90\\ \\%$. La 2e composante n'explique que $10\\ \\%$.\n\n**Erreurs fréquentes :** donner $0{,}9$ alors qu'on demande un pourcentage ; diviser par $\\lambda_2$ au lieu de la somme.\n\n**À retenir :** avec $90\\ \\%$, garder un seul axe résume presque toute l'information : on passe de 2 dimensions à 1."
+      },
+      {
+        "intitule": "e) Les coordonnées $(z_1, z_2, z_3, z_4)$ sur $u_1$, valeurs exactes (écris `sqrt(2)` pour $\\sqrt2$)",
+        "type": "vecteur",
+        "reponse": [
+          "3/sqrt(2)",
+          "-3/sqrt(2)",
+          "3/sqrt(2)",
+          "-3/sqrt(2)"
+        ],
+        "acceptes": [
+          "(3sqrt(2)/2, -3sqrt(2)/2, 3sqrt(2)/2, -3sqrt(2)/2)"
+        ],
+        "refuses": [
+          "(3, -3, 3, -3)",
+          "(5/sqrt(2), 1/sqrt(2), 7/sqrt(2), 1/sqrt(2))",
+          "(1/sqrt(2), -1/sqrt(2), -1/sqrt(2), 1/sqrt(2))"
+        ],
+        "explication": "**Règle :** la coordonnée d'un individu sur l'axe $u_1$ est le produit scalaire de sa ligne **centrée** avec $u_1$ (vecteur de norme $1$).\n\n**Pas à pas :** $u_1 = \\frac{1}{\\sqrt2}(1, 1)$, donc $z_i = \\frac{x_{i1} + x_{i2}}{\\sqrt2}$ avec les valeurs centrées.\n\n| Individu | ligne centrée | $z_i$ |\n|---|---|---|\n| 1 | $(2, 1)$ | $\\frac{3}{\\sqrt2}$ |\n| 2 | $(-2, -1)$ | $-\\frac{3}{\\sqrt2}$ |\n| 3 | $(1, 2)$ | $\\frac{3}{\\sqrt2}$ |\n| 4 | $(-1, -2)$ | $-\\frac{3}{\\sqrt2}$ |\n\n$\\frac{3}{\\sqrt2} = \\frac{3\\sqrt2}{2} \\approx 2{,}12$.\n\n**Erreurs fréquentes :** prendre $(1, 1)$ au lieu du vecteur normé (`(3, -3, 3, -3)`) ; projeter les données brutes au lieu des données centrées ; prendre $u_2$.\n\n**À retenir :** on projette les données **centrées** sur un vecteur **normé**."
+      },
+      {
+        "intitule": "e) La variance des $z_i$ (avec $\\frac{1}{n-1}$)",
+        "type": "nombre",
+        "reponse": 6,
+        "refuses": [
+          "4.5",
+          "18",
+          "2/3",
+          "3"
+        ],
+        "explication": "**Règle :** la variance des coordonnées sur l'axe $u_1$ vaut la valeur propre $\\lambda_1$ : c'est ce qui fait de $u_1$ l'axe « qui garde le plus de variance ».\n\n**Pas à pas :** la moyenne des $z_i$ est $0$ (données centrées). Chaque $z_i^2 = \\frac92$. Variance $= \\frac{1}{3} \\times 4 \\times \\frac92 = \\frac{18}{3} = 6 = \\lambda_1$ ✓.\n\n**Erreurs fréquentes :** diviser par $n = 4$ ($4{,}5$) alors que $\\Sigma$ utilise $n - 1$ ; oublier de diviser ($18$).\n\n**À retenir :** variance sur l'axe $k$ = $\\lambda_k$ ; c'est le contrôle final d'une ACP."
+      }
+    ],
+    "indices": [
+      "Centre chaque colonne : retire sa moyenne. Vérifie que chaque colonne centrée a une somme nulle.",
+      "$\\Sigma = \\frac13 X^TX$ ; teste $(1, 1)$ et $(1, -1)$ comme vecteurs propres.",
+      "Part de la 1re composante = $\\lambda_1 / (\\lambda_1 + \\lambda_2)$ ; projection = produit scalaire avec $u_1$ normé."
+    ],
+    "correction": "**a)** $\\bar x_1 = \\bar x_2 = 2$. Données centrées : $X = \\begin{pmatrix} 2 & 1 \\\\ -2 & -1 \\\\ 1 & 2 \\\\ -1 & -2 \\end{pmatrix}$ (somme de chaque colonne nulle).\n\n**b)** $X^TX = \\begin{pmatrix} 10 & 8 \\\\ 8 & 10 \\end{pmatrix}$, $\\Sigma = \\dfrac13\\begin{pmatrix} 10 & 8 \\\\ 8 & 10 \\end{pmatrix}$.\n\n**c)** $\\Sigma(1, 1) = 6(1, 1)$ : $\\lambda_1 = 6$, vecteur $(1, 1)$. $\\Sigma(1, -1) = \\frac23(1, -1)$ : $\\lambda_2 = \\frac23$, vecteur $(1, -1)$.\n\n**d)** Variance totale $= \\text{tr}\\,\\Sigma = \\frac{20}{3}$. Part de la 1re composante : $\\dfrac{6}{20/3} = 0{,}9 = 90\\ \\%$.\n\n**e)** $u_1 = \\frac{1}{\\sqrt2}(1, 1)$, $z = \\left(\\frac{3}{\\sqrt2}, -\\frac{3}{\\sqrt2}, \\frac{3}{\\sqrt2}, -\\frac{3}{\\sqrt2}\\right)$, soit $\\pm\\frac{3\\sqrt2}{2}$. Variance des $z$ : $\\frac{4 \\times 9/2}{3} = 6 = \\lambda_1$ ✓.\n\n> [!tip] À retenir\n> ACP : centrer, $\\Sigma = \\frac{1}{n-1}X^TX$, diagonaliser $\\Sigma$, part $= \\lambda_1 / \\text{trace}$, projeter les données centrées sur le vecteur propre normé."
+  }
+]
