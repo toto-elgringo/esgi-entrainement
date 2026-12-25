@@ -117,6 +117,15 @@ describe('enfermement des programmes', () => {
     assert.equal(secrets, 'False False False');
   });
 
+  it('arrête un programme qui prend trop de mémoire ou écrit un fichier énorme, sans arrêter le site', { skip: enfermementReel || !process.env.ESGI_ESSAI_LIMITES && 'à lancer dans un groupe limité en mémoire' }, async () => {
+    const memoire = await executerPython('blocs = []\nprint("début", flush=True)\nwhile True:\n    blocs.append(bytearray(10_000_000))\n');
+    assert.equal(memoire.statut, 'erreur_execution');
+    assert.match(memoire.sortie, /trop de mémoire/);
+    const fichier = await executerC('#include <stdio.h>\nstatic char bloc[1000000];\nint main(void) {\n  FILE *f = fopen("gros", "w");\n  while (fwrite(bloc, 1, sizeof bloc, f) > 0);\n  return 0;\n}\n');
+    assert.match(fichier.sortie, /fichier beaucoup trop gros/);
+    assert.equal((await executerPython('print("vivant")')).sortie.trim(), 'vivant');
+  });
+
   it('coupe le réseau d’un programme Python', { skip: enfermementReel }, async () => {
     const resultat = await executerPython('import socket\nsocket.create_connection(("1.1.1.1", 53), timeout=2)\nprint("connecte")\n');
     assert.doesNotMatch(resultat.sortie, /connecte/);

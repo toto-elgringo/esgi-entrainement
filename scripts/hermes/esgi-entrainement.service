@@ -15,6 +15,13 @@ Environment=ESGI_QUIZ_DU_JOUR=%h/.local/share/esgi-entrainement/quiz-du-jour
 Environment=PATH=%h/.cargo/bin:/usr/local/bin:/usr/bin:/bin
 Restart=always
 RestartSec=5
+MemoryMax=3G
+MemorySwapMax=0
+TasksMax=512
+CPUWeight=50
+LimitFSIZE=256M
+LimitCORE=0
+OOMPolicy=continue
 
 [Install]
 WantedBy=default.target

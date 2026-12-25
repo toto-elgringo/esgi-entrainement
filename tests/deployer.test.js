@@ -114,6 +114,14 @@ describe('déploiement sur hermes', () => {
     assert.match(service, /^Environment=PORT=3000$/m);
   });
 
+  it('le service de hermes limite la mémoire, les processus et la taille des fichiers sans s’arrêter lui-même', async () => {
+    const service = await fs.readFile(new URL('../scripts/hermes/esgi-entrainement.service', import.meta.url), 'utf8');
+    const section = service.slice(service.indexOf('[Service]'), service.indexOf('[Install]'));
+    for (const reglage of ['MemoryMax=3G', 'MemorySwapMax=0', 'TasksMax=512', 'LimitFSIZE=256M', 'OOMPolicy=continue']) {
+      assert.ok(section.split('\n').includes(reglage), reglage);
+    }
+  });
+
   it('refuse une autre branche que main', () => {
     assert.throws(() => verifierBranche('dev'), { message: 'Déploiement refusé : branche "dev", il faut être sur main.' });
     assert.doesNotThrow(() => verifierBranche('main'));

@@ -124,6 +124,17 @@ describe('processus : lancement des programmes', () => {
     assert.equal(problemeCompilation(resultat, 'absent').statut, 'lancement_bloque');
   });
 
+  it('explique un programme arrêté par les limites de hermes', () => {
+    const execution = { code: 137, signal: 'SIGKILL', stdout: 'début\n', stderr: '' };
+    assert.deepEqual(problemeExecution(execution), {
+      statut: 'erreur_execution',
+      sortie: 'début\n\nLe programme a été arrêté : il utilisait trop de mémoire (malloc, liste ou vecteur qui grossit sans fin ?).',
+    });
+    assert.match(problemeExecution({ ...execution, signal: 'SIGXFSZ' }).sortie, /fichier beaucoup trop gros/);
+    assert.equal(problemeExecution({ ...execution, delaiDepasse: true }).statut, 'delai_depasse');
+    assert.equal(problemeExecution({ ...execution, signal: 'SIGSEGV' }), null);
+  });
+
   it('arrête tout l’arbre de processus quand le délai est dépassé', { timeout: 20_000 }, async () => {
     const script = 'require("child_process").spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { stdio: "inherit" }); setInterval(() => {}, 1000);';
     const debut = Date.now();

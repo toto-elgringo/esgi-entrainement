@@ -14,6 +14,8 @@ const TAILLE_MAX_SORTIE = 2 * 1024 * 1024;
 const NB_ATELIERS = 4;
 const MENTION_COUPEE = '… (sortie coupée)';
 const MESSAGE_BLOQUE = 'Windows a bloqué le lancement du programme (Smart App Control ?). Réessaie.';
+const MESSAGE_MEMOIRE = 'Le programme a été arrêté : il utilisait trop de mémoire (malloc, liste ou vecteur qui grossit sans fin ?).';
+const MESSAGE_FICHIER = 'Le programme a été arrêté : il écrivait un fichier beaucoup trop gros (boucle infinie ?).';
 
 export class TropDeDemandes extends Error {
   constructor() {
@@ -225,6 +227,12 @@ export function problemeExecution(execution) {
       statut: 'delai_depasse',
       sortie: `${execution.stdout}\nLe programme a dépassé ${DELAI_EXECUTION / 1000} secondes : boucle infinie ?`.trim(),
     };
+  }
+  if (execution.signal === 'SIGKILL') {
+    return { statut: 'erreur_execution', sortie: `${execution.stdout}\n${MESSAGE_MEMOIRE}`.trim() };
+  }
+  if (execution.signal === 'SIGXFSZ') {
+    return { statut: 'erreur_execution', sortie: `${execution.stdout}\n${MESSAGE_FICHIER}`.trim() };
   }
   if (execution.sortieTropLongue) {
     return { statut: 'erreur_execution', sortie: 'Le programme affiche beaucoup trop de texte : boucle infinie ?' };
