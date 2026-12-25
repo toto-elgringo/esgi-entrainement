@@ -26,9 +26,9 @@ export function creerControleurChrono({ zone, stockage, chapitres, sujetOuvert, 
   }
 
   const actions = {
-    demarrer: (chapitre, actuel) => demarrer(actuel, maintenant()),
-    reprendre: (chapitre, actuel) => demarrer(actuel, maintenant()),
-    pause: (chapitre, actuel) => mettreEnPause(actuel, maintenant()),
+    demarrer: (_, actuel) => demarrer(actuel, maintenant()),
+    reprendre: (_, actuel) => demarrer(actuel, maintenant()),
+    pause: (_, actuel) => mettreEnPause(actuel, maintenant()),
     terminer(chapitre, actuel) {
       const instant = maintenant();
       const duree = formaterDuree(tempsEcoule(actuel, instant));
@@ -37,8 +37,8 @@ export function creerControleurChrono({ zone, stockage, chapitres, sujetOuvert, 
       notifier(`Sujet terminé en ${duree} : ${compte.reussis} / ${compte.total} exercices réussis.`, { type: 'succes' });
       return terminer(actuel, instant, compte);
     },
-    abandonner: (chapitre, actuel) => (confirmer('Abandonner cet essai ? Le temps en cours ne sera pas gardé.') ? abandonner(actuel) : null),
-    'supprimer-essai': (chapitre, actuel, bouton) => (confirmer('Supprimer cet essai de ton historique ?') ? supprimerEssai(actuel, Number(bouton.dataset.essai)) : null),
+    abandonner: (_, actuel) => (confirmer('Abandonner cet essai ? Le temps en cours ne sera pas gardé.') ? abandonner(actuel) : null),
+    'supprimer-essai': (_, actuel, bouton) => (confirmer('Supprimer cet essai de ton historique ?') ? supprimerEssai(actuel, Number(bouton.dataset.essai)) : null),
   };
 
   function effacerReponses(chapitre) {

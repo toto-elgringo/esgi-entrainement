@@ -1,4 +1,5 @@
-import { colorerLigne, creerLecteur } from './lecteur.js';
+import { echapper } from '../outils.js';
+import { creerLecteur, enrichir } from './lecteur.js';
 import { aleatoire, bouton, choix, cliquable, commandes, creerSvg, curseur, html, marquerActif, svg, vider } from './outils.js';
 
 const cloner = (valeur) => structuredClone(valeur);

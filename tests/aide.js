@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -13,6 +14,10 @@ export const PYTHON_TESTS = 'def test_double_de_deux():\n    assert double(2) ==
 export const C_DEPART = '#include <stdio.h>\n\nint double_de(int x) {\n    return 0;\n}\n\nint main(void) {\n    printf("%d\\n", double_de(21));\n    return 0;\n}\n';
 export const C_SOLUTION = '#include <stdio.h>\n\nint double_de(int x) {\n    return x * 2;\n}\n\nint main(void) {\n    printf("%d\\n", double_de(21));\n    return 0;\n}\n';
 export const C_TESTS = 'int main(void) {\n    VERIFIER(double_de(2) == 4, "double_de(2) doit valoir 4");\n    VERIFIER(double_de(0) == 0, "double_de(0) doit valoir 0");\n    return BILAN();\n}\n';
+
+export const sansZip = process.platform === 'win32' || /bsdtar/.test(spawnSync('tar', ['--version'], { encoding: 'utf8' }).stdout ?? '')
+  ? false
+  : 'ce tar (GNU) n’ouvre pas les .zip : la synchro ne sert que sous Windows et macOS';
 
 async function ecrire(fichier, contenu) {
   await fs.mkdir(path.dirname(fichier), { recursive: true });

@@ -1,4 +1,3 @@
-import fs from 'node:fs/promises';
 import path from 'node:path';
 import { creerAteliers, creerVerificateurs, DELAI_EXECUTION, ecrireFichierNeuf, lancer, problemeCompilation, problemeExecution, recreerDossier, statutDesTests } from './processus.js';
 import { analyserTestsRust } from './tests-rust.js';

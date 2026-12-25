@@ -28,7 +28,7 @@ export async function enregistrerFlux(reponse, chemin, { nomSite, tailleMax = TA
   let taille = 0;
   let debut = Buffer.alloc(0);
   const compteur = new Transform({
-    transform(morceau, codage, suite) {
+    transform(morceau, _codage, suite) {
       taille += morceau.length;
       if (taille > tailleMax) return suite(tropGros(tailleMax));
       if (debut.length < LONGUEUR_DEBUT) debut = Buffer.concat([debut, morceau]).subarray(0, LONGUEUR_DEBUT);

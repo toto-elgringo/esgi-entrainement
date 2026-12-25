@@ -1112,7 +1112,6 @@ function creerCroisement(zone, options) {
   });
   const rangeesOx = html('div', { classe: 'combi-croisement' }, panneauOx);
   const ligneManquants = html('p', { classe: 'anim-info combi-manquants' }, panneauOx);
-  let cellulesP1 = [];
   let cellulesP2 = [];
   let cellulesEnfant = [];
 
@@ -1125,7 +1124,7 @@ function creerCroisement(zone, options) {
     enfantOx = Array(perm1.length).fill(null);
     rangeesOx.replaceChildren();
     const dansSegment = (i) => i >= debut && i <= fin;
-    cellulesP1 = rangeeGenes(rangeesOx, 'Parent 1', perm1, (i) => `combi-origine-1${dansSegment(i) ? ' surligne' : ''}`);
+    rangeeGenes(rangeesOx, 'Parent 1', perm1, (i) => `combi-origine-1${dansSegment(i) ? ' surligne' : ''}`);
     cellulesP2 = rangeeGenes(rangeesOx, 'Parent 2', perm2, () => 'combi-origine-2');
     cellulesEnfant = rangeeGenes(rangeesOx, 'Enfant', enfantOx, () => 'combi-vide');
     ligneManquants.textContent = '';

@@ -104,7 +104,7 @@ export const OPERATIONS_VENN = [
   { cle: 'b-sauf-a', nom: 'B \\ A', lecture: 'les éléments de B qui ne sont pas dans A : ce n’est pas A \\ B', sql: 'B EXCEPT A', garde: (a, b) => b && !a },
   { cle: 'delta', nom: 'A Δ B', lecture: 'dans A ou dans B, mais pas dans les deux (différence symétrique)', garde: (a, b) => a !== b },
   { cle: 'non-a', nom: barre('A'), lecture: 'les éléments de E qui ne sont pas dans A', garde: (a) => !a },
-  { cle: 'non-b', nom: barre('B'), lecture: 'les éléments de E qui ne sont pas dans B', garde: (a, b) => !b },
+  { cle: 'non-b', nom: barre('B'), lecture: 'les éléments de E qui ne sont pas dans B', garde: (_, b) => !b },
   { cle: 'non-union', nom: barre('A ∪ B'), lecture: 'ni dans A, ni dans B', garde: (a, b) => !(a || b) },
   { cle: 'non-inter', nom: barre('A ∩ B'), lecture: 'pas dans les deux à la fois', garde: (a, b) => !(a && b) },
   { cle: 'inter-non', nom: `${barre('A')} ∩ ${barre('B')}`, lecture: 'hors de A et hors de B', garde: (a, b) => !a && !b },

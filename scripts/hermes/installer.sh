@@ -5,7 +5,7 @@ SOURCE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APPLIQUER="$HOME/.local/bin/sites-hermes-appliquer"
 SITES="$HOME/.config/sites"
 UNITES="$HOME/.config/systemd/user"
-ADRESSE="https://hermes.tail8c471a.ts.net/esgi-entrainement/"
+ADRESSE="$(/usr/bin/node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).adresse' "$SOURCE/../deployer.json")"
 
 if [[ ! -x "$APPLIQUER" ]]; then
   echo "Installer d'abord hermes-sites" >&2
@@ -29,4 +29,4 @@ if ! curl -fsS -o /dev/null --retry 10 --retry-connrefused --retry-delay 1 --ret
   exit 1
 fi
 
-echo "ESGI Entraînement en ligne : https://hermes.tail8c471a.ts.net/esgi-entrainement/"
+echo "ESGI Entraînement en ligne : $ADRESSE"

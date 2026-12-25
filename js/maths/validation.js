@@ -168,3 +168,12 @@ export function validerExercices(exercices, { formules = true } = {}) {
   });
   return problemes;
 }
+
+export function problemesFiche(texte, { formules = false } = {}) {
+  if (texte === null || texte === undefined) return [];
+  if (texte.trim() === '') return ['fiche.md vide'];
+  const problemes = [];
+  if (!/^# \S/.test(texte.trimStart())) problemes.push('fiche.md : doit commencer par « # Titre du chapitre »');
+  if (formules && !dollarsEquilibres(texte)) problemes.push('fiche.md : un « $ » n’est pas fermé');
+  return problemes;
+}
