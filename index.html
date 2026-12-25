@@ -11,12 +11,22 @@
       if (JSON.parse(localStorage.getItem('esgi-entrainement'))?.theme === 'clair') document.documentElement.dataset.theme = 'clair';
     } catch {}
   </script>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/entete-menu.css">
+  <link rel="stylesheet" href="css/texte.css">
+  <link rel="stylesheet" href="css/cours.css">
+  <link rel="stylesheet" href="css/quiz.css">
+  <link rel="stylesheet" href="css/exercices.css">
+  <link rel="stylesheet" href="css/matieres.css">
+  <link rel="stylesheet" href="css/encadres.css">
+  <link rel="stylesheet" href="css/quiz-du-jour.css">
+  <link rel="stylesheet" href="css/chrono.css">
+  <link rel="stylesheet" href="css/sections.css">
   <script defer src="vendor/marked/marked.min.js"></script>
-  <script defer src="vendor/highlight/highlight.min.js"></script>
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
+  <a class="lien-contenu" id="lien-contenu" href="#contenu">Aller au contenu</a>
   <header class="entete">
     <button class="bouton-menu" id="bouton-menu" aria-label="Ranger ou afficher le menu" title="Ranger ou afficher le menu (Ctrl+B)" aria-controls="menu-lateral">☰</button>
     <a class="logo" href="#/">
@@ -34,11 +44,11 @@
       <a class="lien-quiz-du-jour" id="lien-quiz-du-jour" href="#/quiz-du-jour" hidden>🧠 Quiz du jour<span class="badge-quiz" data-badge hidden></span></a>
       <div id="menu"></div>
     </nav>
-    <main class="contenu" id="contenu" aria-busy="true">
+    <main class="contenu" id="contenu" tabindex="-1" aria-busy="true">
       <p class="chargement-initial">Chargement…</p>
     </main>
     <aside class="panneau-fiches" id="panneau-fiches" aria-label="Fiches de révision" inert>
-      <div class="poignee-fiches" data-poignee-fiches title="Glisser pour changer la largeur (double-clic : largeur normale)"></div>
+      <div class="poignee-fiches" data-poignee-fiches role="separator" aria-orientation="vertical" aria-label="Largeur des fiches" tabindex="0" title="Glisser, ou flèches gauche et droite, pour changer la largeur (double-clic : largeur normale)"></div>
       <div class="panneau-fiches-entete">
         <strong>Fiche de révision</strong>
         <a class="panneau-fiches-lien" data-fiche-page href="#/">Pleine page</a>

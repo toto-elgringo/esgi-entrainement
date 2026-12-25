@@ -1,11 +1,12 @@
 import { estObjet } from './commun.js';
-import { PARTIES, appliquerChangement, changementValide, progressionVide } from './fusion-progression.js';
+import { PARTIES, appliquerChangement, changementValide, clesModifiees, progressionVide } from './fusion-progression.js';
 
 const CLE_ATTENTE = 'esgi-entrainement-attente';
 const CLE_SYNCHRONISE = 'esgi-entrainement-synchronise';
+const CLE_VU = 'esgi-entrainement-modifie-le';
 const MAX_PAR_ENVOI = 2000;
 const MAX_OCTETS_PAR_ENVOI = 256 * 1024;
-const DELAI_ENVOI = 300;
+const DELAI_ENVOI = 2000;
 const LIMITE_KEEPALIVE = 64 * 1024;
 const FAIT_LE_PREMIERE_SYNCHRO = 1;
 
@@ -96,11 +97,24 @@ export function creerSynchroProgression({
     ecrire(CLE_ATTENTE, JSON.stringify(reste));
   }
 
-  function contenuLocal() {
+  function contenuLocal(faitLe) {
     const progression = stockage.progression();
-    const faitLe = FAIT_LE_PREMIERE_SYNCHRO;
     return PARTIES.flatMap((partie) => Object.entries(estObjet(progression[partie]) ? progression[partie] : {})
       .map(([cle, valeur]) => ({ partie, cle, valeur, faitLe })));
+  }
+
+  const progressionVideIci = () => PARTIES.every((partie) => Object.keys(stockage.progression()[partie] ?? {}).length === 0);
+
+  function dateAEnvoyer({ existe, reprise }) {
+    if (lire(CLE_SYNCHRONISE) !== '1' || existe === false) return FAIT_LE_PREMIERE_SYNCHRO;
+    if (!estObjet(reprise)) return null;
+    const vu = lire(CLE_VU);
+    if (reprise.depuis === null) return !vu || vu < reprise.le ? FAIT_LE_PREMIERE_SYNCHRO : null;
+    return vu && vu > reprise.depuis && vu < reprise.le ? Date.parse(reprise.depuis) + 1 : null;
+  }
+
+  function noterVu(modifieLe) {
+    if (typeof modifieLe === 'string' && stockage.estSauvegarde()) ecrire(CLE_VU, modifieLe);
   }
 
   function recopier(retenus) {
@@ -152,6 +166,7 @@ export function creerSynchroProgression({
     reponsesTraitees += 1;
     retirerEnvoyes(lot);
     recopier(reponse.donnees?.retenus);
+    if ((reponse.donnees?.precedent ?? '') === (lire(CLE_VU) ?? '')) noterVu(reponse.donnees?.modifieLe);
     return true;
   }
 
@@ -220,7 +235,7 @@ export function creerSynchroProgression({
       enMemoire.push(...changements);
       return;
     }
-    if (!mettreEnAttente(changements)) echec();
+    if (!mettreEnAttente(changements) || !changements.every(changementValide)) echec();
     if (immediat) envoyer();
     else planifier();
   }
@@ -245,7 +260,9 @@ export function creerSynchroProgression({
 
   async function demanderEtat() {
     try {
-      return await requete('GET');
+      const vu = lire(CLE_VU);
+      const depuis = vu && lire(CLE_SYNCHRONISE) === '1' && !progressionVideIci() ? vu : undefined;
+      return await requete('GET', undefined, { depuis });
     } catch {
       return null;
     }
@@ -284,8 +301,13 @@ export function creerSynchroProgression({
       echec();
       return;
     }
-    if (lire(CLE_SYNCHRONISE) !== '1') {
-      if (!mettreEnAttente(contenuLocal(), { remplacer: false })) {
+    if (reponse.donnees.inchange === true) {
+      await envoyer();
+      return;
+    }
+    const faitLe = dateAEnvoyer(reponse.donnees);
+    if (faitLe !== null) {
+      if (!mettreEnAttente(contenuLocal(faitLe), { remplacer: false })) {
         echec();
         return;
       }
@@ -297,9 +319,12 @@ export function creerSynchroProgression({
     }
     const etat = etatDuServeur(reponse.donnees);
     for (const changement of lireAttente()) appliquerChangement(etat, changement);
-    if (stockage.remplacerParties(etat.progression)) {
+    const avant = stockage.progression();
+    const change = stockage.remplacerParties(etat.progression);
+    noterVu(reponse.donnees.modifieLe);
+    if (change) {
       try {
-        apresRelecture();
+        apresRelecture(clesModifiees(avant, etat.progression));
       } catch {}
     }
     await envoyer();
@@ -333,5 +358,5 @@ export function creerSynchroProgression({
     if (mode === 'actif') brancherPage();
   }
 
-  return { demarrer, envoyer };
+  return { demarrer, envoyer, estActive: () => mode === 'actif' };
 }

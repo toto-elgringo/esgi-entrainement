@@ -43,11 +43,11 @@ describe('vidéos des cours', () => {
 
   it('n’affiche rien sans vidéo', () => {
     assert.equal(sectionVideos(chapitre), '');
-    assert.equal(sectionVideos({ ...chapitre, videos: [] }), '');
+    assert.equal(sectionVideos(chapitre, []), '');
   });
 
   it('affiche chaque vidéo avec sa miniature et un lien vers YouTube', () => {
-    const html = sectionVideos({ ...chapitre, videos: [video] });
+    const html = sectionVideos(chapitre, [video]);
     assert.match(html, /Pour aller plus loin : vidéos/);
     assert.match(html, /data-video="aBc-12_xYz9"/);
     assert.match(html, /src="contenu\/maths\/06-matrices\/images\/videos\/aBc-12_xYz9\.jpg"/);
@@ -64,7 +64,7 @@ describe('vidéos des cours', () => {
 
   it('démarre et arrête la vidéo sur l’extrait choisi', () => {
     assert.equal(adresseLecteur('aBc-12_xYz9', { debut: '3:20', fin: '7:05' }), 'https://www.youtube-nocookie.com/embed/aBc-12_xYz9?autoplay=1&rel=0&start=200&end=425');
-    const html = sectionVideos({ ...chapitre, videos: [{ ...video, debut: '3:20', fin: '7:05' }] });
+    const html = sectionVideos(chapitre, [{ ...video, debut: '3:20', fin: '7:05' }]);
     assert.match(html, /data-debut="3:20" data-fin="7:05"/);
     assert.match(html, /watch\?v=aBc-12_xYz9&t=200s/);
     assert.match(html, /extrait de 3:20 à 7:05/);
@@ -78,7 +78,7 @@ describe('vidéos des cours', () => {
   });
 
   it('ignore une vidéo à l’identifiant invalide', () => {
-    const html = sectionVideos({ ...chapitre, videos: [{ ...video, id: '"><script>' }] });
+    const html = sectionVideos(chapitre, [{ ...video, id: '"><script>' }]);
     assert.equal(html, '');
   });
 });

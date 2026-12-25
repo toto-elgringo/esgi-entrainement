@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { idValide } from '../js/commun.js';
 import { DOMAINES_CODE, DOMAINES_REPONSES, LANGAGES } from '../js/domaines.js';
+import { taillesDesImages } from './tailles-images.js';
 
 export class ContenuIntrouvable extends Error {
   constructor(message = 'Contenu introuvable') {
@@ -189,6 +190,8 @@ const aUneFiche = (dossier) => existe(path.join(dossier, 'fiche.md'));
 
 const marqueFiche = (fiche) => (fiche ? { fiche: true } : {});
 
+const marqueImages = (tailles) => (Object.keys(tailles).length > 0 ? { taillesImages: tailles } : {});
+
 const marqueVideos = (videos) => (Array.isArray(videos) && videos.length > 0 ? { avecVideos: true } : {});
 
 const exerciceAReponsesLeger = ({ id, titre, difficulte }) => ({ id, titre, difficulte, aReponses: true });
@@ -214,9 +217,10 @@ async function lireChapitres(dossier, ids, lireUn, signaler) {
 
 export async function sommaireDomaineCode(dossierContenu, { signaler = signalerDansLeJournal } = {}) {
   return lireChapitres(dossierContenu, await listerIdsChapitres(dossierContenu), async (id) => {
-    const [{ chapitre, quiz, exercicesDeCode, exercicesAReponses }, fiche] = await Promise.all([
+    const [{ chapitre, quiz, exercicesDeCode, exercicesAReponses }, fiche, tailles] = await Promise.all([
       chapitreCode(dossierContenu, id),
       aUneFiche(dossierChapitre(dossierContenu, id)),
+      taillesDesImages(dossierChapitre(dossierContenu, id)),
     ]);
     const { videos, ...leger } = chapitre;
     return {
@@ -225,6 +229,7 @@ export async function sommaireDomaineCode(dossierContenu, { signaler = signalerD
       exercices: [...exercicesAReponses.map(exerciceAReponsesLeger), ...exercicesDeCode],
       nombreQuestions: nombreQuestions(quiz),
       ...marqueFiche(fiche),
+      ...marqueImages(tailles),
     };
   }, signaler);
 }
@@ -234,7 +239,7 @@ async function chapitreReponses(dossierDomaine, id) {
   const dossier = path.join(dossierDomaine, id);
   const meta = await lireJsonContenu(path.join(dossier, 'chapitre.json'));
   if (!meta || typeof meta !== 'object') return null;
-  const [exercices, quiz, fiche] = await Promise.all([lireJsonContenu(path.join(dossier, 'exercices.json')), lireJsonContenu(path.join(dossier, 'quiz.json')), aUneFiche(dossier)]);
+  const [exercices, quiz, fiche, tailles] = await Promise.all([lireJsonContenu(path.join(dossier, 'exercices.json')), lireJsonContenu(path.join(dossier, 'quiz.json')), aUneFiche(dossier), taillesDesImages(dossier)]);
   const { videos, ...leger } = meta;
   return {
     ...leger,
@@ -243,6 +248,7 @@ async function chapitreReponses(dossierDomaine, id) {
     exercices: (exercices ?? []).map(exerciceAReponsesLeger),
     nombreQuestions: nombreQuestions(quiz),
     ...marqueFiche(fiche),
+    ...marqueImages(tailles),
   };
 }
 

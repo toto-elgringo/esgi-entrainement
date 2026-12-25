@@ -1,8 +1,11 @@
-import { bornerLargeur, choixPanneau } from './fiches.js';
+import { bornerLargeur, choixPanneau, LARGEUR_PANNEAU } from './fiches.js';
 import { echapper } from './outils.js';
-import { lienFiche, lireFiche, rendreFiche } from './vues/fiches.js';
+import { lireFiche, rendreFiche } from './rendu-fiche.js';
+import { lienFiche } from './vues/menu-fiches.js';
 
-export function creerPanneauFiches({ panneau, bouton, stockage, sections, chapitreOuvert, matiereOuverte, ecranEtroit }) {
+const PAS_CLAVIER = 20;
+
+export function creerPanneauFiches({ panneau, bouton, stockage, sections, chapitreOuvert, matiereOuverte, ecranEtroit, surOuverture = () => {} }) {
   const choixMatiere = panneau.querySelector('[data-fiches-matiere]');
   const choixCours = panneau.querySelector('[data-fiches-cours]');
   const boutonCourant = panneau.querySelector('[data-fiche-courante]');
@@ -15,7 +18,11 @@ export function creerPanneauFiches({ panneau, bouton, stockage, sections, chapit
   const ouvert = () => (ecranEtroit.matches ? document.body.classList.contains('fiches-visibles') : stockage.fiches().ouvert);
 
   function appliquerLargeur(largeur = stockage.fiches().largeur) {
-    document.documentElement.style.setProperty('--largeur-fiches', `${bornerLargeur(largeur, window.innerWidth)}px`);
+    const bornee = bornerLargeur(largeur, window.innerWidth);
+    document.documentElement.style.setProperty('--largeur-fiches', `${bornee}px`);
+    poignee.setAttribute('aria-valuenow', String(bornee));
+    poignee.setAttribute('aria-valuemin', String(LARGEUR_PANNEAU.min));
+    poignee.setAttribute('aria-valuemax', String(Math.round(window.innerWidth * LARGEUR_PANNEAU.maxPart)));
   }
 
   function appliquerOuverture() {
@@ -24,6 +31,7 @@ export function creerPanneauFiches({ panneau, bouton, stockage, sections, chapit
     bouton.setAttribute('aria-expanded', String(etat));
     bouton.classList.toggle('actif', etat);
     panneau.inert = !etat;
+    surOuverture();
   }
 
   function choixActuel() {
@@ -85,6 +93,7 @@ export function creerPanneauFiches({ panneau, bouton, stockage, sections, chapit
     else stockage.reglerFiches({ ouvert: !stockage.fiches().ouvert });
     appliquerOuverture();
     if (ouvert()) afficher();
+    if (ecranEtroit.matches && ouvert()) panneau.querySelector('[data-fermer-fiches]').focus();
   }
 
   function fermerSurTelephone() {
@@ -134,6 +143,16 @@ export function creerPanneauFiches({ panneau, bouton, stockage, sections, chapit
     };
     poignee.addEventListener('pointermove', deplacer);
     poignee.addEventListener('lostpointercapture', finir, { once: true });
+  });
+
+  poignee.addEventListener('keydown', (evenement) => {
+    const pas = { ArrowLeft: PAS_CLAVIER, ArrowRight: -PAS_CLAVIER }[evenement.key];
+    if (!pas) return;
+    evenement.preventDefault();
+    const largeur = bornerLargeur(bornerLargeur(stockage.fiches().largeur, window.innerWidth) + pas, window.innerWidth);
+    stockage.reglerFiches({ largeur });
+    appliquerLargeur(largeur);
+    window.dispatchEvent(new Event('resize'));
   });
 
   poignee.addEventListener('dblclick', () => {

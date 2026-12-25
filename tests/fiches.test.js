@@ -95,7 +95,7 @@ describe('vérification d’une fiche', () => {
 });
 
 describe('menu des fiches', async () => {
-  const { dessinerMenuFiches, lienFiche } = await import('../js/vues/fiches.js');
+  const { dessinerMenuFiches, lienFiche } = await import('../js/vues/menu-fiches.js');
   const chapitresMenu = [{ cle: 'maths/01-a', titre: 'Ensembles' }, { cle: 'maths/02-b', titre: 'Sommes <b>' }];
 
   it('dessine une section repliable par matière et marque la fiche ouverte', () => {

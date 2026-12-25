@@ -123,7 +123,7 @@ export function rendreEtatSynchro(etat, source) {
   const { texte, details = '', actions } = contenu(etat, source);
   const classe = etat.etape === 'erreur' ? ' myges-erreur' : ETAPES_ACTIVES.includes(etat.etape) ? ' myges-actif' : '';
   return `
-    <div class="myges${classe}">
+    <div class="encadre myges${classe}">
       <div class="myges-texte">
         <strong>${source.nom}</strong>
         <span>${echapper(texte)}</span>
@@ -176,7 +176,7 @@ export function brancherSynchro(zone, source) {
     dernierEtat = null;
     clearTimeout(minuteur);
     dessiner(`
-      <div class="myges myges-erreur">
+      <div class="encadre myges myges-erreur">
         <div class="myges-texte"><strong>${source.nom}</strong><span>${echapper(message)}</span></div>
         <div class="myges-actions"><button class="bouton" data-${source.cle}-action="rafraichir">Réessayer</button></div>
       </div>`);

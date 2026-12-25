@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   abandonner, demarrer, depasse, ESSAIS_GARDES, etatChrono, formaterChrono, formaterDuree, lireChrono,
-  meilleurTemps, mettreEnPause, tempsEcoule, terminer, texteDureeConseillee,
+  meilleurEssai, mettreEnPause, supprimerEssai, tempsEcoule, terminer, texteDureeConseillee,
 } from '../js/chrono.js';
 
 describe('chrono des examens blancs', () => {
@@ -53,10 +53,17 @@ describe('chrono des examens blancs', () => {
     assert.equal(chrono.essais.length, 1);
   });
 
-  it('trouve le meilleur temps', () => {
-    const essais = [{ duree: 30 }, { duree: 10 }, { duree: 20 }];
-    assert.equal(meilleurTemps(essais), essais[1]);
-    assert.equal(meilleurTemps([]), null);
+  it('trouve le meilleur essai : d’abord les exercices réussis, puis le temps', () => {
+    const essai = (duree, reussis, total = 6) => ({ duree, reussis, total });
+    const essais = [essai(10, 0), essai(300, 5), essai(200, 5), essai(5, 2)];
+    assert.equal(meilleurEssai(essais), essais[2]);
+    assert.equal(meilleurEssai([essai(20, 0, 0), essai(10, 0)]).duree, 10);
+    assert.equal(meilleurEssai([]), null);
+  });
+
+  it('supprime un seul essai et garde le chrono en cours', () => {
+    const chrono = { cumul: 5, demarreLe: 7, essais: [{ finiLe: 1 }, { finiLe: 2 }] };
+    assert.deepEqual(supprimerEssai(chrono, 1), { cumul: 5, demarreLe: 7, essais: [{ finiLe: 2 }] });
   });
 
   it('formate le temps du chrono et les durées', () => {

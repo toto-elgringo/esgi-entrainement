@@ -1,0 +1,386 @@
+h1,
+h2,
+h3 {
+  line-height: 1.3;
+}
+
+h1 {
+  font-size: 28px;
+  margin: 0 0 8px;
+}
+
+.fil {
+  margin: 0 0 6px;
+  color: var(--texte-doux);
+  font-size: 13px;
+}
+
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--panneau-clair);
+  color: var(--texte);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.bouton:hover {
+  border-color: var(--texte-tres-doux);
+  text-decoration: none;
+}
+
+.bouton:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.bouton.grise,
+.bouton.grise:hover {
+  border-color: var(--bordure);
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.bouton.principal {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--texte-sur-accent);
+}
+
+.bouton.principal:hover {
+  filter: brightness(1.12);
+}
+
+.bouton.succes {
+  background: var(--succes);
+  border-color: var(--succes);
+  color: var(--texte-sur-succes);
+}
+
+.bouton.discret {
+  background: none;
+  color: var(--texte-doux);
+}
+
+.bouton kbd {
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.bouton.principal kbd {
+  opacity: 1;
+}
+
+.markdown h1 {
+  margin-bottom: 20px;
+}
+
+.markdown h2 {
+  margin-top: 36px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--bordure);
+  font-size: 21px;
+}
+
+.markdown h3 {
+  margin-top: 24px;
+  font-size: 17px;
+}
+
+.markdown p,
+.markdown li {
+  color: var(--texte-liste);
+}
+
+.markdown :not(pre) > code {
+  overflow-wrap: anywhere;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--panneau-clair);
+  color: var(--texte-code);
+  font-size: 0.9em;
+}
+
+.markdown pre {
+  margin: 14px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--code-fond);
+  overflow-x: auto;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.markdown pre code.hljs {
+  padding: 0;
+  background: none;
+}
+
+pre code.hljs {
+  display: block;
+  overflow-x: auto;
+}
+
+.hljs,
+.hljs-subst,
+.hljs-emphasis,
+.hljs-strong {
+  color: var(--code-texte);
+}
+
+.hljs-doctag,
+.hljs-keyword,
+.hljs-meta .hljs-keyword,
+.hljs-template-tag,
+.hljs-template-variable,
+.hljs-type,
+.hljs-variable.language_ {
+  color: var(--code-mot-cle);
+}
+
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.class_.inherited__,
+.hljs-title.function_ {
+  color: var(--code-fonction);
+}
+
+.hljs-attr,
+.hljs-attribute,
+.hljs-literal,
+.hljs-meta,
+.hljs-number,
+.hljs-operator,
+.hljs-selector-attr,
+.hljs-selector-class,
+.hljs-selector-id,
+.hljs-variable {
+  color: var(--code-nombre);
+}
+
+.hljs-meta .hljs-string,
+.hljs-regexp,
+.hljs-string {
+  color: var(--code-chaine);
+}
+
+.hljs-built_in,
+.hljs-symbol {
+  color: var(--code-type);
+}
+
+.hljs-code,
+.hljs-comment,
+.hljs-formula {
+  color: var(--code-commentaire);
+}
+
+.hljs-name,
+.hljs-quote,
+.hljs-selector-pseudo,
+.hljs-selector-tag {
+  color: var(--code-balise);
+}
+
+.hljs-section {
+  color: var(--code-titre);
+  font-weight: 700;
+}
+
+.hljs-bullet {
+  color: var(--code-puce);
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: 700;
+}
+
+.hljs-addition {
+  color: var(--code-ajout);
+  background: var(--code-ajout-fond);
+}
+
+.hljs-deletion {
+  color: var(--code-retrait);
+  background: var(--code-retrait-fond);
+}
+
+.markdown table {
+  width: 100%;
+  margin: 14px 0;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.markdown th,
+.markdown td {
+  padding: 8px 12px;
+  border: 1px solid var(--bordure);
+  text-align: left;
+  vertical-align: top;
+}
+
+.markdown th {
+  background: var(--panneau);
+}
+
+.markdown blockquote {
+  margin: 16px 0;
+  padding: 10px 16px;
+  border-left: 3px solid var(--texte-tres-doux);
+  border-radius: 0 var(--rayon) var(--rayon) 0;
+  background: var(--panneau);
+}
+
+.markdown blockquote p {
+  margin: 6px 0;
+}
+
+.markdown figure.capture {
+  margin: 22px 0;
+  padding: 0;
+}
+
+.capture-cadre {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: #fff;
+  cursor: zoom-in;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.capture-cadre:hover,
+.capture-cadre:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-doux);
+}
+
+.capture-cadre img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  max-height: 520px;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+.markdown figure.capture figcaption {
+  margin-top: 8px;
+  color: var(--texte-doux);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.capture-badge {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-doux);
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 600;
+  vertical-align: 1px;
+}
+
+.markdown p img {
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+}
+
+.capture-agrandie {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 24px;
+  border: 0;
+  background: rgba(0, 0, 0, 0.82);
+  cursor: zoom-out;
+}
+
+.capture-agrandie[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.capture-agrandie::backdrop {
+  background: none;
+}
+
+.capture-agrandie img {
+  max-width: 100%;
+  max-height: 100%;
+  padding: 12px;
+  border-radius: var(--rayon);
+  background: #fff;
+}
+
+.capture-fermer {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--bordure);
+  border-radius: 50%;
+  background: var(--panneau);
+  color: var(--texte);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.encart-titre {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+
+.markdown blockquote.encart-tip {
+  border-color: var(--succes);
+  background: var(--succes-doux);
+}
+
+.markdown blockquote.encart-tip .encart-titre {
+  color: var(--succes);
+}
+
+.markdown blockquote.encart-warning {
+  border-color: var(--attention);
+  background: var(--attention-doux);
+}
+
+.markdown blockquote.encart-warning .encart-titre {
+  color: var(--attention);
+}
+
+.markdown blockquote.encart-info {
+  border-color: var(--info);
+  background: var(--info-doux);
+}
+
+.markdown blockquote.encart-info .encart-titre {
+  color: var(--info);
+}
+
+.accueil-intro {
+  color: var(--texte-doux);
+  font-size: 16px;
+}

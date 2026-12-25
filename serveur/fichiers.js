@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 
-const FICHIERS_RACINE = new Set(['index.html', 'style.css', 'favicon.svg', 'favicon.ico']);
+const FICHIERS_RACINE = new Set(['index.html', 'favicon.svg', 'favicon.ico']);
 const DOSSIERS_PUBLICS = new Set(['css', 'js', 'contenu', 'vendor']);
 
 export const TYPES_MIME = {

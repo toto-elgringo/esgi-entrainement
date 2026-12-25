@@ -98,7 +98,7 @@ export function rendreResultat(brut, { langage, suivant }) {
   const resultat = { ...brut, sortie: couperTexte(brut.sortie), attendu: couperTexte(brut.attendu), avertissements: couperTexte(brut.avertissements) };
   const statut = statutPour(resultat, langage);
   const resume = resultat.resume;
-  const detail = resume ? `${resume.reussis} / ${resume.reussis + resume.echoues} vérifications réussies` : '';
+  const detail = resume ? `${Number(resume.reussis) || 0} / ${(Number(resume.reussis) || 0) + (Number(resume.echoues) || 0)} vérifications réussies` : '';
   const comparer = resultat.statut === 'echec' && typeof resultat.attendu === 'string';
 
   const avecTests = Array.isArray(resultat.tests) && resultat.tests.length > 0 && (resultat.statut === 'echec' || resultat.statut === 'reussi');

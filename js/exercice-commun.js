@@ -2,17 +2,21 @@ import { echapper } from './outils.js';
 import { lienExercice } from './parcours.js';
 
 export function etoiles(difficulte) {
-  return `<span class="difficulte" title="Difficulté ${difficulte} sur 3">${'●'.repeat(difficulte)}${'○'.repeat(3 - difficulte)}</span>`;
+  return `<span class="difficulte" role="img" aria-label="Difficulté ${difficulte} sur 3" title="Difficulté ${difficulte} sur 3">${'●'.repeat(difficulte)}${'○'.repeat(3 - difficulte)}</span>`;
 }
 
-export function lienVoisin(exercice, sens) {
-  if (!exercice) return '<span></span>';
-  const texte = sens === 'precedent' ? `← ${echapper(exercice.titre)}` : `${echapper(exercice.titre)} →`;
-  return `<a class="bouton discret" href="${lienExercice(exercice)}">${texte}</a>`;
+export function lienVoisin(voisin, sens, adresse = lienExercice) {
+  if (!voisin) return '<span></span>';
+  const texte = sens === 'precedent' ? `← ${echapper(voisin.titre)}` : `${echapper(voisin.titre)} →`;
+  return `<a class="bouton discret" href="${adresse(voisin)}">${texte}</a>`;
+}
+
+export function navigationVoisins(precedent, suivant, { nom, adresse }) {
+  return `<nav class="navigation-exercices" aria-label="${nom}">${lienVoisin(precedent, 'precedent', adresse)}${lienVoisin(suivant, 'suivant', adresse)}</nav>`;
 }
 
 export function navigationExercices(precedent, suivant) {
-  return `<nav class="navigation-exercices" aria-label="Exercices voisins">${lienVoisin(precedent, 'precedent')}${lienVoisin(suivant, 'suivant')}</nav>`;
+  return navigationVoisins(precedent, suivant, { nom: 'Exercices voisins', adresse: lienExercice });
 }
 
 export const CONFIRMATION_RECOMMENCER = 'Recommencer l’exercice à zéro ?\nTes réponses, les indices affichés, la correction et la mention « Réussi » seront effacés.';

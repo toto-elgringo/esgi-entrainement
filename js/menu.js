@@ -33,14 +33,16 @@ function dessinerChapitre(chapitre, numero, progression, ouvert, actif, matiere)
     lien(`#/cours/${chapitre.cle}`, 'Cours', { classes: 'special', actif }),
     supports.length > 0 ? lien(`#/supports/${chapitre.cle}`, 'Supports originaux', { classes: 'special', detail: String(supports.length), actif }) : '',
     chapitre.nombreQuestions > 0
-      ? lien(`#/quiz/${chapitre.cle}`, 'Quiz', { classes: 'special', detail: quiz ? `${quiz.score}/${quiz.total}` : '', actif })
+      ? lien(`#/quiz/${chapitre.cle}`, 'Quiz', { classes: 'special', detail: quiz ? `${echapper(quiz.score)}/${echapper(quiz.total)}` : '', actif })
       : '',
-    ...chapitre.exercices.map((exercice) =>
-      lien(`#/exercice/${chapitre.cle}/${exercice.id}`, `<span class="pastille"></span>${echapper(exercice.titre)}`, {
-        classes: estReussi(progression, chapitre.cle, exercice.id) ? 'reussi' : '',
+    ...chapitre.exercices.map((exercice) => {
+      const reussi = estReussi(progression, chapitre.cle, exercice.id);
+      const pastille = `<span class="pastille" aria-hidden="true">${reussi ? '✓' : ''}</span>`;
+      return lien(`#/exercice/${chapitre.cle}/${exercice.id}`, `${pastille}${echapper(exercice.titre)}${reussi ? '<span class="pour-lecteur"> (réussi)</span>' : ''}`, {
+        classes: reussi ? 'reussi' : '',
         actif,
-      }),
-    ),
+      });
+    }),
   ].join('');
 
   return `
@@ -52,6 +54,14 @@ function dessinerChapitre(chapitre, numero, progression, ouvert, actif, matiere)
       </button>
       <div class="chapitre-liens">${liens}</div>
     </div>`;
+}
+
+export function garderFocus(conteneur, dessiner) {
+  const actif = conteneur.contains(document.activeElement) ? document.activeElement : null;
+  const attribut = actif?.dataset.chapitre ? 'data-chapitre' : 'href';
+  const valeur = actif?.getAttribute(attribut);
+  dessiner();
+  if (valeur) conteneur.querySelector(`[${attribut}="${CSS.escape(valeur)}"]`)?.focus({ preventScroll: true });
 }
 
 export function dessinerMenu(conteneur, chapitres, progression, ouverts, actif, matiere, { sections = false } = {}) {

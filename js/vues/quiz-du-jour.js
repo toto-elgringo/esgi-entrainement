@@ -1,4 +1,4 @@
-import { avecFormules, estDomaineCode, langageDe, langueDe, LANGAGES } from '../domaines.js';
+import { optionsRendu } from '../domaines.js';
 import { chargerFormules, colorerCode, echapper, rendreMarkdown } from '../outils.js';
 import {
   chargerListeQuiz,
@@ -8,12 +8,12 @@ import {
   libelleCreneau,
   messageFinQuizDuJour,
   nombreAFaire,
+  texteAFaire,
   texteEtat,
   titreQuiz,
 } from '../quiz-du-jour.js';
 import { lancerQuiz, nouvellePartie, partieValide, questionsDeLaPartie } from '../quiz-moteur.js';
 
-const DELAI_ENREGISTRE = 400;
 const LIEN_LISTE = '<a class="bouton" href="#/quiz-du-jour">← Retour aux quiz du jour</a>';
 
 function domaineDe(question) {
@@ -21,22 +21,13 @@ function domaineDe(question) {
 }
 
 function optionsDe(question) {
-  const domaine = domaineDe(question);
-  return {
-    formules: avecFormules(domaine),
-    langue: langueDe(domaine),
-    surligneur: estDomaineCode(domaine) ? LANGAGES[langageDe(domaine)].surligneur : undefined,
-  };
+  return optionsRendu(domaineDe(question));
 }
 
 export function texteChapitres(chapitres = []) {
   return chapitres
     .map((chapitre) => (chapitre.parties?.length ? `${chapitre.titre} (${chapitre.parties.join(', ')})` : chapitre.titre))
     .join(' · ');
-}
-
-function texteAFaire(nombre) {
-  return `${nombre} à faire`;
 }
 
 export function ligneQuiz(resume, progression) {
@@ -64,8 +55,9 @@ function messageInactif() {
 }
 
 export async function afficherListeQuizDuJour(ctx) {
-  const { active, quiz } = await chargerListeQuiz();
+  const { active, quiz, erreur } = await chargerListeQuiz();
   if (ctx.obsolete()) return;
+  if (erreur) throw erreur;
   if (!active) {
     ctx.conteneur.innerHTML = messageInactif();
     return;
@@ -143,19 +135,17 @@ function brancherNote(ctx, zoneBas, id, formules) {
   const rendu = zoneBas.querySelector('[data-rendu]');
   const bouton = zoneBas.querySelector('[data-apercu]');
   const etat = zoneBas.querySelector('[data-etat-note]');
-  let minuterie = null;
 
   texte.value = ctx.noteQuiz(id) ?? '';
   ajusterHauteur(texte);
 
   texte.addEventListener('input', () => {
     ajusterHauteur(texte);
-    ctx.enregistrerNoteQuiz(id, texte.value);
+    const saisie = texte.value;
     etat.textContent = '';
-    clearTimeout(minuterie);
-    minuterie = setTimeout(() => {
-      etat.textContent = 'Enregistré';
-    }, DELAI_ENREGISTRE);
+    ctx.enregistrerNoteQuiz(id, saisie).then((ecrit) => {
+      if (texte.value === saisie) etat.textContent = ecrit ? 'Enregistré' : 'Non enregistré';
+    });
   });
 
   bouton.addEventListener('click', () => {
@@ -172,8 +162,6 @@ function brancherNote(ctx, zoneBas, id, formules) {
       texte.focus();
     }
   });
-
-  return () => clearTimeout(minuterie);
 }
 
 export async function afficherQuizDuJour(ctx, id) {
@@ -211,43 +199,6 @@ export async function afficherQuizDuJour(ctx, id) {
     melanger,
     messageFin: messageFinQuizDuJour,
   });
-  return brancherNote(ctx, zoneBas, quiz.id, formules);
-}
-
-function blocDernier(dernier, progression) {
-  const etat = etatQuiz(dernier, progression);
-  const lien = `#/quiz-du-jour/${echapper(dernier.id)}`;
-  const action = etat.etat === 'fait'
-    ? `<a class="bouton" href="${lien}">${echapper(texteEtat(etat, dernier.nombreQuestions))} · Revoir</a>`
-    : `<a class="bouton principal" href="${lien}">${etat.etat === 'en-cours' ? `Reprendre le quiz (${etat.repondues}/${dernier.nombreQuestions})` : 'Faire le quiz'}</a>`;
-  return `
-    <span class="encadre-quiz-dernier">Dernier : <strong>${echapper(libelleCreneau(dernier))}</strong> · ${echapper(dernier.groupe)}</span>
-    <div class="encadre-quiz-actions">${action}</div>`;
-}
-
-export async function remplirEncadreQuizDuJour(ctx, zone) {
-  const { active, quiz } = await chargerListeQuiz();
-  if (ctx.obsolete() || !zone?.isConnected || !active) return;
-  const aFaire = nombreAFaire(quiz, ctx.progression);
-  const dernier = quiz[0];
-  zone.innerHTML = `
-    <div class="encadre-quiz-texte">
-      <div class="encadre-quiz-titre"><strong>🧠 Quiz du jour</strong><span class="badge-quiz${aFaire === 0 ? ' vide' : ''}">${texteAFaire(aFaire)}</span></div>
-      ${dernier ? blocDernier(dernier, ctx.progression) : '<span class="encadre-quiz-dernier">Aucun quiz pour l’instant : le prochain arrive à 8 h ou à 20 h.</span>'}
-    </div>
-    <a class="lien-discret" href="#/quiz-du-jour">Voir tous les quiz du jour →</a>`;
-  zone.hidden = false;
-}
-
-export function dessinerLienQuizDuJour(lien, { active, quiz }, progression, hash) {
-  lien.hidden = !active;
-  if (!active) return;
-  const aFaire = nombreAFaire(quiz, progression);
-  const badge = lien.querySelector('[data-badge]');
-  badge.textContent = String(aFaire);
-  badge.hidden = aFaire === 0;
-  const actif = hash === '#/quiz-du-jour' || hash.startsWith('#/quiz-du-jour/');
-  lien.classList.toggle('actif', actif);
-  if (actif) lien.setAttribute('aria-current', 'page');
-  else lien.removeAttribute('aria-current');
+  brancherNote(ctx, zoneBas, quiz.id, formules);
+  return undefined;
 }

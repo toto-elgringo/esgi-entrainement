@@ -1,5 +1,5 @@
 import { estObjet } from './commun.js';
-import { PARTIES, PARTIES_GARDEES_A_ZERO } from './fusion-progression.js';
+import { changementValide, clesModifiees, PARTIES, PARTIES_GARDEES_A_ZERO } from './fusion-progression.js';
 
 const CLE = 'esgi-entrainement';
 const CLE_MATIERE_ONGLET = 'esgi-entrainement-matiere';
@@ -8,6 +8,8 @@ const VERSION = 1;
 const DELAI_ECRITURE = 300;
 
 export const MESSAGE_STOCKAGE_PLEIN = 'Sauvegarde impossible : le stockage du navigateur est plein. Exporte ta progression puis efface les anciens résultats.';
+
+const MESSAGE_IMPORT_RATE = 'Import impossible : le stockage du navigateur est plein. Ta progression actuelle est gardée. Efface les anciens résultats de compilation, puis réessaie.';
 
 function fichesVides() {
   return { ouvert: false, matiere: null, cle: null, largeur: null };
@@ -30,7 +32,9 @@ function etatVide() {
 function nettoyer(progression) {
   const propre = etatVide();
   for (const cle of PARTIES) {
-    if (estObjet(progression[cle])) propre[cle] = progression[cle];
+    if (!estObjet(progression[cle])) continue;
+    propre[cle] = Object.fromEntries(Object.entries(progression[cle])
+      .filter(([identifiant, valeur]) => valeur !== null && changementValide({ partie: cle, cle: identifiant, valeur, faitLe: 1 })));
   }
   if (typeof progression.matiere === 'string') propre.matiere = progression.matiere;
   if (typeof progression.menuRange === 'boolean') propre.menuRange = progression.menuRange;
@@ -81,7 +85,7 @@ export function creerStockage({ memoire = globalThis.localStorage, session = ses
   function ecrireMaintenant() {
     clearTimeout(minuteur);
     minuteur = null;
-    if (enAttente.length === 0) return;
+    if (enAttente.length === 0) return true;
     const changements = enAttente;
     enAttente = [];
     const base = lireEtat(memoire);
@@ -103,6 +107,8 @@ export function creerStockage({ memoire = globalThis.localStorage, session = ses
       enErreur = true;
     }
     if (ecrit && demandees.length > 0) signaler(base, demandees, immediat);
+    for (const { resoudre } of changements) resoudre(ecrit);
+    return ecrit;
   }
 
   function signaler(base, demandees, immediat) {
@@ -119,17 +125,19 @@ export function creerStockage({ memoire = globalThis.localStorage, session = ses
 
   function modifier(changer, { immediat = false, touches = null } = {}) {
     changer(etat);
-    enAttente.push({ changer, touches, immediat });
-    if (immediat) ecrireMaintenant();
-    else if (!minuteur) minuteur = setTimeout(ecrireMaintenant, delai);
+    return new Promise((resoudre) => {
+      enAttente.push({ changer, touches, immediat, resoudre });
+      if (immediat) ecrireMaintenant();
+      else if (!minuteur) minuteur = setTimeout(ecrireMaintenant, delai);
+    });
   }
 
   function remplacerParties(parties) {
     ecrireMaintenant();
-    const avant = JSON.stringify(PARTIES.map((partie) => etat[partie]));
+    const avant = etat;
     const base = lireEtat(memoire);
     for (const partie of PARTIES) base[partie] = estObjet(parties?.[partie]) ? structuredClone(parties[partie]) : {};
-    const change = JSON.stringify(PARTIES.map((partie) => base[partie])) !== avant;
+    const change = clesModifiees(avant, base).length > 0;
     etat = base;
     try {
       memoire?.setItem(CLE, JSON.stringify(base));
@@ -184,7 +192,7 @@ export function creerStockage({ memoire = globalThis.localStorage, session = ses
     noteQuiz: (id) => etat.notesQuiz[id] ?? null,
 
     enregistrerNoteQuiz(id, texte) {
-      modifier((e) => {
+      return modifier((e) => {
         if (texte.trim() === '') delete e.notesQuiz[id];
         else e.notesQuiz[id] = texte;
       }, { touches: [{ partie: 'notesQuiz', cle: id }] });
@@ -211,7 +219,7 @@ export function creerStockage({ memoire = globalThis.localStorage, session = ses
     code: (cle) => etat.codes[cle] ?? null,
 
     enregistrerCode(cle, code) {
-      modifier((e) => {
+      return modifier((e) => {
         e.codes[cle] = code;
       }, { touches: [{ partie: 'codes', cle }] });
     },
@@ -304,6 +312,10 @@ export function creerStockage({ memoire = globalThis.localStorage, session = ses
       modifier((e) => {
         Object.assign(e, structuredClone(propre));
       }, { immediat: true, touches: PARTIES.flatMap((partie) => Object.keys(propre[partie]).map((cle) => ({ partie, cle }))) });
+      if (enErreur) {
+        etat = lireEtat(memoire);
+        throw new Error(MESSAGE_IMPORT_RATE);
+      }
     },
 
     reinitialiserExercice(cle) {
@@ -325,6 +337,7 @@ export function creerStockage({ memoire = globalThis.localStorage, session = ses
     ecrireMaintenant,
     recharger,
     remplacerParties,
+    estSauvegarde: () => !enErreur,
     surChangementLocal: (ecouteur) => surLocal.add(ecouteur),
     surErreurEcriture: (ecouteur) => surErreur.add(ecouteur),
     surChangementExterne: (ecouteur) => surChangement.add(ecouteur),

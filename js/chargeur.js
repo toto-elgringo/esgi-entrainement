@@ -39,13 +39,11 @@ export function chargerFeuille(href, { avantLeSite = false } = {}) {
     const lien = document.createElement('link');
     lien.rel = 'stylesheet';
     lien.href = href;
-    const feuilleDuSite = avantLeSite ? document.querySelector('link[rel="stylesheet"][href="style.css"]') : null;
+    const feuilleDuSite = avantLeSite ? document.querySelector('link[rel="stylesheet"][href="css/base.css"]') : null;
     return ajouterElement(lien, feuilleDuSite);
   });
 }
 
-export function chargerScriptsDansLOrdre(cle, scripts) {
-  return garder(`suite:${cle}`, async () => {
-    for (const src of scripts) await chargerScript(src);
-  });
+export function chargerScripts(scripts) {
+  return Promise.all(scripts.map(chargerScript));
 }

@@ -9,9 +9,9 @@ export function chargerListeQuiz() {
   if (listeEnCours) return listeEnCours;
   const chargement = appelerApi('api/quiz-du-jour')
     .then((reponse) => (reponse?.active && Array.isArray(reponse.quiz) ? { active: true, quiz: reponse.quiz } : INACTIF))
-    .catch(() => {
+    .catch((erreur) => {
       if (listeEnCours === chargement) listeEnCours = null;
-      return INACTIF;
+      return { ...INACTIF, erreur };
     });
   listeEnCours = chargement;
   return chargement;
@@ -25,8 +25,9 @@ export async function chargerQuizDuJour(id) {
   try {
     const quiz = await appelerApi(`api/quiz-du-jour/${encodeURIComponent(id)}`);
     return Array.isArray(quiz?.questions) && quiz.questions.length > 0 ? quiz : null;
-  } catch {
-    return null;
+  } catch (erreur) {
+    if (erreur.statut === 404) return null;
+    throw erreur;
   }
 }
 
@@ -45,6 +46,10 @@ export function nombreAFaire(liste, progression) {
 
 export function filtrerQuiz(liste, progression, seulementAFaire) {
   return seulementAFaire ? liste.filter((resume) => etatQuiz(resume, progression).etat !== 'fait') : liste;
+}
+
+export function texteAFaire(nombre) {
+  return `${nombre} à faire`;
 }
 
 export function texteEtat(etat, total) {

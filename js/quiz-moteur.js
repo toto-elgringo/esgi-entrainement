@@ -193,6 +193,9 @@ export function lancerQuiz({
       enregistrerPartie(nouvelle);
       demarrer(nouvelle);
       conteneur.scrollTop = 0;
+      const titre = zoneHaut.querySelector('h1');
+      titre.tabIndex = -1;
+      titre.focus({ preventScroll: true });
     };
 
     section.addEventListener('click', (evenement) => {
