@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { animationsDuCours, nomsDesAnimations } from '../js/animations/index.js';
 import { avecFormules, DOMAINES_CODE, DOMAINES_REPONSES } from '../js/domaines.js';
 import { imagesDuCours } from '../js/figures.js';
-import { dollarsEquilibres, problemesFiche, validerChapitre, validerExercices, validerProgramme, validerQuiz } from '../js/maths/validation.js';
+import { dollarsEquilibres, problemesFiche, validerChapitre, validerExercices, validerProgramme, validerQuiz } from '../js/reponses/validation.js';
 import { idVideoValide } from '../js/videos.js';
 import * as contenuCode from '../serveur/contenu-code.js';
 import { EXECUTEURS } from '../serveur/executeurs.js';

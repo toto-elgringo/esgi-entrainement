@@ -51,17 +51,17 @@ const enAttente = (etat) => etat.enAttente ?? [];
 
 function liste(titre, elements) {
   if (!elements.length) return '';
-  return `<div class="myges-liste"><span>${titre}</span><ul>${elements.map((element) => `<li>${echapper(element)}</li>`).join('')}</ul></div>`;
+  return `<div class="synchro-liste"><span>${titre}</span><ul>${elements.map((element) => `<li>${echapper(element)}</li>`).join('')}</ul></div>`;
 }
 
-const notes = (etat) => (etat.notes ?? []).map((note) => `<p class="myges-note">${echapper(note)}</p>`).join('');
+const notes = (etat) => (etat.notes ?? []).map((note) => `<p class="synchro-note">${echapper(note)}</p>`).join('');
 
 function contenu(etat, source) {
   const bouton = (action, texte, classe = 'bouton') => `<button class="${classe}" data-${source.cle}-action="${action}">${texte}</button>`;
   if (etat.etape === ETAPE_DESACTIVEE) {
     return {
       texte: source.intro,
-      details: etat.avertir ? `<p class="myges-note">${MESSAGE_SYNCHRO_DESACTIVEE}</p>` : '',
+      details: etat.avertir ? `<p class="synchro-note">${MESSAGE_SYNCHRO_DESACTIVEE}</p>` : '',
       actions: bouton(ETAPE_DESACTIVEE, source.boutonLancer, 'bouton grise'),
     };
   }
@@ -85,7 +85,7 @@ function contenu(etat, source) {
         texte: etat.reprise
           ? 'Reprise : Claude termine les notes et les exercices commencés avant la coupure. Tu peux fermer la page et revenir.'
           : 'Claude crée les notes et les exercices. Ça peut prendre un moment, tu peux fermer la page et revenir.',
-        details: liste('Cours à intégrer', nombreEnAttente ? enAttente(etat) : etat.telecharges) + (etat.lignes.length ? `<div class="myges-journal">${etat.lignes.slice(-5).map((ligne) => `<p>${echapper(ligne)}</p>`).join('')}</div>` : ''),
+        details: liste('Cours à intégrer', nombreEnAttente ? enAttente(etat) : etat.telecharges) + (etat.lignes.length ? `<div class="synchro-journal">${etat.lignes.slice(-5).map((ligne) => `<p>${echapper(ligne)}</p>`).join('')}</div>` : ''),
         actions: bouton('arreter', 'Arrêter'),
       };
     case 'terminee': {
@@ -96,10 +96,10 @@ function contenu(etat, source) {
       return {
         texte: nombre ? source.ajoutes(nombre) : 'Synchro terminée.',
         details: liste(source.titreAjoutes, etat.telecharges)
-          + etat.matieresCreees.map((matiere) => `<p class="myges-note">Nouvelle matière : ${echapper(matiere)}</p>`).join('')
+          + etat.matieresCreees.map((matiere) => `<p class="synchro-note">Nouvelle matière : ${echapper(matiere)}</p>`).join('')
           + liste('Non téléchargés', etat.rates.map(({ nom, raison }) => `${nom} (${raison})`))
           + notes(etat)
-          + (etat.bilan ? `<div class="myges-bilan">${echapper(etat.bilan)}</div>` : '')
+          + (etat.bilan ? `<div class="synchro-bilan">${echapper(etat.bilan)}</div>` : '')
           + enSuspens.details,
         actions: enSuspens.actions + (nombre ? bouton('recharger', 'Recharger le site', 'bouton principal') : '') + bouton('lancer', '⟳ Vérifier à nouveau'),
       };
@@ -107,7 +107,7 @@ function contenu(etat, source) {
     case 'erreur':
       return {
         texte: source.erreurs[etat.erreur?.code] ?? MESSAGES_COMMUNS[etat.erreur?.code] ?? 'La synchro a échoué.',
-        details: (etat.erreur?.message ? `<p class="myges-note">${echapper(etat.erreur.message)}</p>` : '') + (enSuspens.details || liste(source.titreAjoutes, etat.telecharges)),
+        details: (etat.erreur?.message ? `<p class="synchro-note">${echapper(etat.erreur.message)}</p>` : '') + (enSuspens.details || liste(source.titreAjoutes, etat.telecharges)),
         actions: enSuspens.actions + bouton('lancer', 'Réessayer'),
       };
     default:
@@ -121,15 +121,15 @@ function contenu(etat, source) {
 
 export function rendreEtatSynchro(etat, source) {
   const { texte, details = '', actions } = contenu(etat, source);
-  const classe = etat.etape === 'erreur' ? ' myges-erreur' : ETAPES_ACTIVES.includes(etat.etape) ? ' myges-actif' : '';
+  const classe = etat.etape === 'erreur' ? ' synchro-erreur' : ETAPES_ACTIVES.includes(etat.etape) ? ' synchro-actif' : '';
   return `
-    <div class="encadre myges${classe}">
-      <div class="myges-texte">
+    <div class="encadre synchro${classe}">
+      <div class="synchro-texte">
         <strong>${source.nom}</strong>
         <span>${echapper(texte)}</span>
         ${details}
       </div>
-      <div class="myges-actions">${actions}</div>
+      <div class="synchro-actions">${actions}</div>
     </div>`;
 }
 
@@ -176,9 +176,9 @@ export function brancherSynchro(zone, source) {
     dernierEtat = null;
     clearTimeout(minuteur);
     dessiner(`
-      <div class="encadre myges myges-erreur">
-        <div class="myges-texte"><strong>${source.nom}</strong><span>${echapper(message)}</span></div>
-        <div class="myges-actions"><button class="bouton" data-${source.cle}-action="rafraichir">Réessayer</button></div>
+      <div class="encadre synchro synchro-erreur">
+        <div class="synchro-texte"><strong>${source.nom}</strong><span>${echapper(message)}</span></div>
+        <div class="synchro-actions"><button class="bouton" data-${source.cle}-action="rafraichir">Réessayer</button></div>
       </div>`);
   }
 

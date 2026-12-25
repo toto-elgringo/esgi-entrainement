@@ -1,4 +1,4 @@
-import { analyser, ErreurExpression, evaluer } from './expression.js';
+import { analyser, ErreurExpression, evaluer } from '../maths/expression.js';
 
 export const TYPES_QUESTION = ['nombre', 'expression', 'ensemble', 'vecteur', 'choix', 'texte', 'trous', 'auto'];
 

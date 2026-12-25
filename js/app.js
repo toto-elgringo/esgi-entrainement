@@ -167,7 +167,7 @@ async function afficherExercice(ctx, chapitre, exerciceId) {
   const exercice = chapitre.exercices.find((candidat) => candidat.id === exerciceId);
   if (!exercice) throw introuvable('Exercice');
   if (estExerciceDeCode(chapitre, exercice)) return (await import('./code/exercice.js')).afficherExerciceCode(ctx, chapitre, exercice);
-  return (await import('./maths/exercice.js')).afficherExerciceMaths(ctx, chapitre, exercice);
+  return (await import('./reponses/exercice.js')).afficherExerciceReponses(ctx, chapitre, exercice);
 }
 
 async function afficherQuizJour(ctx, quizId) {

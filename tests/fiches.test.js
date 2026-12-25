@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { bornerLargeur, choixPanneau, compterFiches, estMatiereFiches, fichesVoisines, sectionDeFiche, sectionsFiches } from '../js/fiches.js';
-import { problemesFiche } from '../js/maths/validation.js';
+import { problemesFiche } from '../js/reponses/validation.js';
 
 const matieres = [
   { id: 'informatique', titre: 'Maths pour l’informatique' },

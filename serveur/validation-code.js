@@ -1,5 +1,5 @@
 import { idValide, texteRempli } from '../js/commun.js';
-import { validerChampsCommuns, validerQuiz as validerQuizCommun } from '../js/maths/validation.js';
+import { validerChampsCommuns, validerQuiz as validerQuizCommun } from '../js/reponses/validation.js';
 import { fichiersExercice } from './contenu-code.js';
 
 const TYPES = ['tests', 'sortie'];

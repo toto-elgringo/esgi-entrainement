@@ -139,15 +139,15 @@
   }
 }
 
-.myges-actif {
+.synchro-actif {
   border-left-color: var(--attention);
 }
 
-.myges-erreur {
+.synchro-erreur {
   border-left-color: var(--erreur);
 }
 
-.myges-texte {
+.synchro-texte {
   display: flex;
   flex: 1 1 280px;
   flex-direction: column;
@@ -155,22 +155,22 @@
   min-width: 0;
 }
 
-.myges-texte > span,
-.myges-note {
+.synchro-texte > span,
+.synchro-note {
   color: var(--texte-doux);
   font-size: 14px;
 }
 
-.myges-note {
+.synchro-note {
   margin: 4px 0 0;
 }
 
-.myges-liste {
+.synchro-liste {
   margin-top: 6px;
   font-size: 14px;
 }
 
-.myges-liste ul {
+.synchro-liste ul {
   max-height: 240px;
   margin: 4px 0 0;
   padding-left: 20px;
@@ -178,8 +178,8 @@
   overflow-wrap: anywhere;
 }
 
-.myges-journal,
-.myges-bilan {
+.synchro-journal,
+.synchro-bilan {
   margin-top: 8px;
   padding: 8px 12px;
   border-radius: var(--rayon);
@@ -189,28 +189,28 @@
   overflow-wrap: anywhere;
 }
 
-.myges-journal p {
+.synchro-journal p {
   margin: 0 0 4px;
   color: var(--texte-doux);
 }
 
-.myges-bilan {
+.synchro-bilan {
   max-height: 320px;
   overflow: auto;
 }
 
-.myges-actions {
+.synchro-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
 }
 
-.myges-actions .bouton:not(.principal):hover {
+.synchro-actions .bouton:not(.principal):hover {
   border-color: var(--accent);
   color: var(--accent);
 }
 
-[data-myges] + [data-schooding] .myges,
+[data-myges] + [data-schooding] .synchro,
 [data-myges] + .sauvegarde,
 [data-schooding] + .sauvegarde {
   margin-top: 16px;

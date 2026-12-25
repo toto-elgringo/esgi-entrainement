@@ -8,7 +8,7 @@ import { echapper, rendreLatex } from '../outils.js';
 import { adresseMatiere } from '../routeur.js';
 import { chapitresDeMatiere, compterProgression, lienExercice, prochainExercice, sectionsDeChapitres } from '../parcours.js';
 import { supportsDeChapitre } from '../supports.js';
-import { brancherMyges, brancherSchooding } from './myges.js';
+import { brancherMyges, brancherSchooding } from './synchro.js';
 import { resumeChrono } from './chrono.js';
 import { remplirEncadreQuizDuJour } from './encadre-quiz-du-jour.js';
 

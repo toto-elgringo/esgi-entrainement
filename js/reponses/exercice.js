@@ -1,7 +1,7 @@
 import { chargerExerciceAReponses, plusTard, prechargerExercice } from '../catalogue.js';
 import { optionsRendu } from '../domaines.js';
 import { CONFIRMATION_RECOMMENCER, creerBascule, creerIndices, etoiles, navigationExercices } from '../exercice-commun.js';
-import { versLatex } from './expression.js';
+import { versLatex } from '../maths/expression.js';
 import { bilanCorrection, corrigerReponses } from './correction.js';
 import { chargerSurligneur, colorerCode, echapper, rendreLatex, rendreMarkdown, rendreMarkdownEnLigne } from '../outils.js';
 import { cleExercice, estReussi, lienExercice, voisins } from '../parcours.js';
@@ -114,7 +114,7 @@ function blocQuestion(question, index, total, saisie, options, repere) {
     </div>`;
 }
 
-export async function afficherExerciceMaths(ctx, chapitre, resume) {
+export async function afficherExerciceReponses(ctx, chapitre, resume) {
   const exercice = await chargerExerciceAReponses(chapitre, resume.id);
   if (exercice.questions.some((question) => question.type === 'trous')) await chargerSurligneur();
   if (ctx.obsolete()) return;
