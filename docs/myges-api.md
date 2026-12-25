@@ -48,7 +48,7 @@ On passe donc par le site web `myges.fr`, comme un navigateur.
 
 ## Téléchargement
 
-`GET https://ges-dl.kordis.fr/private/<identifiant>` avec les cookies : redirection vers `ges-cas.kordis.fr/login` (la session CAS donne le ticket sans redemander le mot de passe), puis `ges-dl.kordis.fr/j_spring_cas_security_check`, puis le fichier (200). Une étape passe par `http://` puis revient en `https://`.
+`GET https://ges-dl.kordis.fr/private/<identifiant>` avec les cookies : redirection vers `ges-cas.kordis.fr/login` (la session CAS donne le ticket sans redemander le mot de passe), puis `ges-dl.kordis.fr/j_spring_cas_security_check`, puis le fichier (200). Une étape passe par `http://` (la session la demande toujours en `https://`) puis revient en `https://`.
 
 En-têtes utiles de la réponse :
 

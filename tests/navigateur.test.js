@@ -28,7 +28,7 @@ const CONTENU = {
     { id: 'e2', titre: 'Trous', difficulte: 1, enonce: 'Complète.', questions: [{ type: 'trous', trous: '```python\nx = ___\n___(x)\n```', reponse: [['1'], ['print']], explication: 'Code.' }], correction: 'x = 1' },
   ],
   'maths/02-sujet/chapitre.json': { titre: 'Sujet', matieres: ['informatique'] },
-  'maths/02-sujet/cours.md': '# Sujet',
+  'maths/02-sujet/cours.md': '# Sujet\n\n```anim\nexp-ln\n```\n\n```anim\ntri\nalgo: bulles\n```\n',
   'maths/02-sujet/exercices.json': [],
   'python/01-bases/chapitre.json': { titre: 'Bases', source: 'cours' },
   'python/01-bases/cours.md': '# Bases',
@@ -215,6 +215,19 @@ describe('parcours dans un vrai navigateur', { skip: raison, timeout: 180_000 },
     await page.attendre('document.querySelector(\'#menu a[href="#/exercice/maths/01-suites/e2"]\').classList.contains("reussi")');
     assert.equal(await page.lire('document.querySelector("article").dataset.temoin'), 'oui');
     assert.equal(await page.lire('document.querySelector("#contenu").scrollTop'), 600);
+  });
+
+  it('déplace un point d’animation avec les flèches et nomme chaque dessin', async () => {
+    await nouvelle('#/cours/maths/02-sujet');
+    await page.voir('[data-anim="exp-ln"] [role="button"]');
+    const place = () => page.lire('Number(document.querySelector(\'[data-anim="exp-ln"] [role="button"]\').getAttribute("cx"))');
+    const avant = await place();
+    await page.lire('document.querySelector(\'[data-anim="exp-ln"] [role="button"]\').focus()');
+    for (let i = 0; i < 4; i += 1) await page.touche('ArrowLeft');
+    assert.ok(await place() < avant);
+    await page.lire('document.querySelector(\'[data-anim="tri"]\').scrollIntoView()');
+    await page.voir('[data-anim="tri"] svg');
+    assert.equal(await page.lire('document.getElementById(document.querySelector(\'[data-anim="tri"] svg\').getAttribute("aria-labelledby")).textContent'), 'Le tri, case par case');
   });
 
   it('dit que la progression est aussi sur le serveur', async () => {
