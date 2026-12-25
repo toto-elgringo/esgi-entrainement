@@ -1,22 +1,5 @@
 import { melanger } from '../commun.js';
-import {
-  aleatoire,
-  attendre,
-  bornes,
-  boucle,
-  bouton,
-  choix,
-  commandes,
-  creerSvg,
-  curseur,
-  echelle,
-  glisser,
-  html,
-  info,
-  nombre,
-  pointeurSvg,
-  svg,
-} from './outils.js';
+import { aleatoire, attendre, bornes, boucle, bouton, choix, cliquable, commandes, creerSvg, curseur, echelle, glisser, html, info, marquerActif, nombre, pointeurSvg, svg } from './outils.js';
 
 const OPERATIONS_PAR_SECONDE = 1e9;
 
@@ -95,7 +78,7 @@ function creerCroissance(zone, options) {
     element.addEventListener('click', () => {
       if (visibles.has(fonction.cle)) visibles.delete(fonction.cle);
       else visibles.add(fonction.cle);
-      element.classList.toggle('actif', visibles.has(fonction.cle));
+      marquerActif(element, visibles.has(fonction.cle));
       dessiner();
     });
   }
@@ -356,7 +339,7 @@ function creerVoyageur(zone, options) {
         ville.y = versY.inverse(bornes(position.y, 12, hauteur - 12));
         optimum = villes.length <= 9 ? tourneeOptimale(villes) : null;
         departHistorique('villes déplacées');
-      });
+      }, { nom: `Ville ${ville.nom}` });
       return { zoneTactile, point, texte };
     });
   }
@@ -1320,6 +1303,21 @@ export function segmentDansBoite([a, b], seuil, [xMax, yMax]) {
 
 const ABSCISSES_ETIQUETTES = [5.3, 4.6];
 
+function parcourirGrille(elements) {
+  const voisin = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+  for (const { coordonnees: [x, y], groupe } of elements) {
+    groupe.addEventListener('keydown', (evenement) => {
+      const pas = voisin[evenement.key];
+      const cible = pas && elements.find(({ coordonnees }) => coordonnees[0] === x + pas[0] && coordonnees[1] === y + pas[1]);
+      if (!cible) return;
+      evenement.preventDefault();
+      groupe.setAttribute('tabindex', '-1');
+      cible.groupe.setAttribute('tabindex', '0');
+      cible.groupe.focus();
+    });
+  }
+}
+
 function creerPlne(zone, options) {
   const largeur = 640;
   const hauteur = 420;
@@ -1377,10 +1375,12 @@ function creerPlne(zone, options) {
       const groupe = svg('g', { classe: 'combi-entier-groupe' }, dessin);
       svg('circle', { cx: versX(x), cy: versY(y), r: 14, classe: 'combi-entier-zone' }, groupe);
       const point = svg('circle', { cx: versX(x), cy: versY(y), r: 5.5, classe: 'combi-entier' }, groupe);
-      groupe.addEventListener('click', () => decrirePoint([x, y]));
-      elementsPoints.push({ coordonnees: [x, y], point });
+      cliquable(groupe, () => decrirePoint([x, y]), `Point (${x}, ${y})`);
+      if (x > 0 || y > 0) groupe.setAttribute('tabindex', '-1');
+      elementsPoints.push({ coordonnees: [x, y], point, groupe });
     }
   }
+  parcourirGrille(elementsPoints);
   const [rx, ry] = [versX(relaxation.x), versY(relaxation.y)];
   svg('path', { d: `M${rx},${ry - 10} L${rx + 9},${ry} L${rx},${ry + 10} L${rx - 9},${ry} Z`, classe: 'combi-relaxation' }, dessin);
   svg('text', { x: rx + 12, y: ry - 10, classe: 'combi-relaxation-texte', texte: `relaxation (8/3, 10/3) : z = ${nombre(relaxation.z, 2)}` }, dessin);
@@ -1388,7 +1388,7 @@ function creerPlne(zone, options) {
   glisser(dessin, poignee, (position) => {
     const valeur = cx * versX.inverse(position.x) + cy * versY.inverse(position.y);
     fixerZ(Math.round(bornes(valeur, 0, zMax)));
-  });
+  }, { nom: 'Droite du profit' });
   const message = info(zone);
   const detail = info(zone);
 
@@ -1695,7 +1695,7 @@ function creerClasses(zone, options) {
       });
     }
     for (const [numero, element] of boutonsProblemes) {
-      element.classList.toggle('actif', numero === selection);
+      marquerActif(element, numero === selection);
       element.classList.toggle('place', placements.has(numero));
       element.classList.toggle('bon', corrige && placements.has(numero) && !fautifs.has(numero));
       element.classList.toggle('mauvais', corrige && fautifs.has(numero));

@@ -3,49 +3,53 @@ import { describe, it } from 'node:test';
 import { melanger } from '../js/commun.js';
 import {
   animationsAnglais,
-  aireSurface,
   bilanPaquet,
-  cadrage,
   cheminVague,
-  COUCHES_CARTE,
-  couchesSeChevauchent,
   decouperExemple,
   decouperPhrase,
-  depuisLambert93,
-  distanceKm,
   DUREE_LECTURE,
-  etatShapefile,
-  FICHIERS_SHAPEFILE,
   formatHorloge,
-  kmParDegreLongitude,
   lireMots,
-  matriceCouche,
   messageScore,
-  mojibake,
   nouveauPaquet,
-  ordreConseille,
   planLecture,
-  pointAuBord,
   positionLecture,
-  problemesOrdre,
   QUESTIONS_TEMPS,
   repondreCarte,
   TEMPS,
+} from '../js/animations/anglais.js';
+import {
+  animationsSig,
+  aireSurface,
+  cadrage,
+  COUCHES_CARTE,
+  couchesSeChevauchent,
+  depuisLambert93,
+  distanceKm,
+  etatShapefile,
+  FICHIERS_SHAPEFILE,
+  kmParDegreLongitude,
+  matriceCouche,
+  mojibake,
+  ordreConseille,
+  pointAuBord,
+  problemesOrdre,
   versLambert93,
   VILLES,
-} from '../js/animations/anglais.js';
+} from '../js/animations/sig.js';
 import { lireBloc, toutesLesAnimations } from '../js/animations/index.js';
 import { aleatoire } from '../js/animations/outils.js';
 
 const ANIMATIONS = await toutesLesAnimations();
+const REGISTRE = { ...animationsAnglais, ...animationsSig };
 
 describe('animations de l’anglais et du SIG', () => {
   it('sont enregistrées avec un titre, une consigne et une fonction de création', () => {
     for (const nom of ['frise-des-temps', 'cartes-vocabulaire', 'chrono-toeic', 'couches', 'shapefile', 'coordonnees']) {
-      assert.equal(ANIMATIONS[nom], animationsAnglais[nom], nom);
-      assert.equal(typeof animationsAnglais[nom].titre, 'string', nom);
-      assert.equal(typeof animationsAnglais[nom].consigne, 'string', nom);
-      assert.equal(typeof animationsAnglais[nom].creer, 'function', nom);
+      assert.equal(ANIMATIONS[nom], REGISTRE[nom], nom);
+      assert.equal(typeof REGISTRE[nom].titre, 'string', nom);
+      assert.equal(typeof REGISTRE[nom].consigne, 'string', nom);
+      assert.equal(typeof REGISTRE[nom].creer, 'function', nom);
     }
   });
 

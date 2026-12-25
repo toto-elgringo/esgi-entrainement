@@ -17,8 +17,39 @@ export function svg(nom, attributs = {}, parent = null) {
   return element;
 }
 
+let compteurIdentifiants = 0;
+
+export function identifiantUnique(prefixe) {
+  compteurIdentifiants += 1;
+  return `${prefixe}-${compteurIdentifiants}`;
+}
+
 export function creerSvg(parent, largeur, hauteur, classe = '') {
-  return svg('svg', { viewBox: `0 0 ${largeur} ${hauteur}`, classe: `anim-svg ${classe}`.trim(), role: 'img' }, parent);
+  const titre = parent?.closest?.('.anim')?.querySelector('.anim-titre')?.id;
+  return svg('svg', { viewBox: `0 0 ${largeur} ${hauteur}`, classe: `anim-svg ${classe}`.trim(), role: 'img', 'aria-labelledby': titre || null }, parent);
+}
+
+function rendreAtteignable(element, nom) {
+  element.setAttribute('tabindex', '0');
+  element.setAttribute('role', 'button');
+  element.setAttribute('aria-label', nom);
+  const dessin = element.closest('svg');
+  if (dessin && dessin !== element) dessin.setAttribute('role', 'group');
+}
+
+export function cliquable(element, action, nom) {
+  rendreAtteignable(element, nom);
+  element.addEventListener('click', action);
+  element.addEventListener('keydown', (evenement) => {
+    if (evenement.key !== 'Enter' && evenement.key !== ' ') return;
+    evenement.preventDefault();
+    action(evenement);
+  });
+}
+
+export function marquerActif(element, actif) {
+  element.classList.toggle('actif', actif);
+  element.setAttribute('aria-pressed', String(actif));
 }
 
 export function html(nom, attributs = {}, parent = null) {
@@ -73,7 +104,7 @@ export function choix(parent, { options, valeur, auChangement }) {
     return element;
   });
   function selectionner(cle) {
-    for (const element of boutons) element.classList.toggle('actif', element.dataset.valeur === String(cle));
+    for (const element of boutons) marquerActif(element, element.dataset.valeur === String(cle));
   }
   selectionner(valeur);
   return { element: groupe, selectionner };
@@ -130,7 +161,32 @@ export function pointeurSvg(svgElement, evenement) {
   return matrice ? point.matrixTransform(matrice.inverse()) : { x: 0, y: 0 };
 }
 
-export function glisser(svgElement, cible, auDeplacement) {
+const DEPLACEMENTS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+const PAS_CLAVIER = 8;
+
+function centreSvg(svgElement, cible) {
+  const { left, top, width, height } = cible.getBoundingClientRect();
+  return pointeurSvg(svgElement, { clientX: left + width / 2, clientY: top + height / 2 });
+}
+
+function deplacerAuClavier(svgElement, cible, auDeplacement, position) {
+  let voulue = null;
+  cible.addEventListener('keydown', (evenement) => {
+    const deplacement = DEPLACEMENTS[evenement.key];
+    if (!deplacement) return;
+    evenement.preventDefault();
+    const { x, y } = voulue ?? position();
+    const { width, height } = svgElement.viewBox.baseVal;
+    voulue = { x: bornes(x + deplacement[0] * PAS_CLAVIER, 0, width), y: bornes(y + deplacement[1] * PAS_CLAVIER, 0, height) };
+    auDeplacement(voulue);
+  });
+  cible.addEventListener('blur', () => { voulue = null; });
+  cible.addEventListener('pointerdown', () => { voulue = null; });
+}
+
+export function glisser(svgElement, cible, auDeplacement, { nom = 'Point', position = () => centreSvg(svgElement, cible) } = {}) {
+  rendreAtteignable(cible, `${nom} : à déplacer avec les flèches`);
+  deplacerAuClavier(svgElement, cible, auDeplacement, position);
   cible.style.cursor = 'grab';
   cible.style.touchAction = 'none';
   cible.addEventListener('pointerdown', (evenement) => {

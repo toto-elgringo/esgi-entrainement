@@ -1,33 +1,48 @@
 import { chargerFeuille } from '../chargeur.js';
-import { html } from './outils.js';
+import { html, identifiantUnique } from './outils.js';
 
 const FEUILLE_COMMUNE = 'css/animations.css';
 
 export const FAMILLES = {
-  maths: { charger: () => import('./maths.js').then((module) => module.animationsMaths), feuille: 'css/animations-maths.css' },
-  combinatoire: { charger: () => import('./combinatoire.js').then((module) => module.animationsCombinatoire), feuille: 'css/animations-combinatoire.css' },
-  code: { charger: () => import('./code.js').then((module) => module.animationsCode), feuille: 'css/animations-code.css' },
-  anglais: { charger: () => import('./anglais.js').then((module) => module.animationsAnglais), feuille: 'css/animations-anglais.css' },
-};
-
-export const FAMILLE_DU_DOMAINE = {
-  maths: 'maths',
-  combinatoire: 'combinatoire',
-  anglais: 'anglais',
-  electif: 'anglais',
-  rust: 'code',
-  'rust-avance': 'code',
-  python: 'code',
-  c: 'code',
+  maths: {
+    noms: ['venn', 'quantificateurs', 'somme-gauss', 'exp-ln', 'tangente', 'integrale', 'vecteurs'],
+    charger: () => import('./maths.js').then((module) => module.animationsMaths),
+    feuilles: ['css/animations-maths.css'],
+  },
+  combinatoire: {
+    noms: ['croissance', 'recuit', 'voyageur', 'roulette', 'tournoi', 'croisement', 'plne', 'classes'],
+    charger: () => import('./combinatoire.js').then((module) => module.animationsCombinatoire),
+    feuilles: ['css/animations-combinatoire.css'],
+  },
+  code: {
+    noms: ['memoire-pointeurs', 'liste-chainee', 'ownership', 'durees-de-vie', 'iterateurs', 'decoupage', 'references', 'classes-objets'],
+    charger: () => import('./code.js').then((module) => module.animationsCode),
+    feuilles: ['css/animations-lecteur.css', 'css/animations-code.css'],
+  },
+  tris: {
+    noms: ['recherche', 'tri', 'partition'],
+    charger: () => import('./tris.js').then((module) => module.animationsTris),
+    feuilles: ['css/animations-lecteur.css', 'css/animations-tris.css'],
+  },
+  anglais: {
+    noms: ['frise-des-temps', 'cartes-vocabulaire', 'chrono-toeic'],
+    charger: () => import('./anglais.js').then((module) => module.animationsAnglais),
+    feuilles: ['css/animations-anglais.css'],
+  },
+  sig: {
+    noms: ['couches', 'shapefile', 'coordonnees'],
+    charger: () => import('./sig.js').then((module) => module.animationsSig),
+    feuilles: ['css/animations-anglais.css'],
+  },
 };
 
 const familles = new Map();
 
 export function chargerFamille(nom) {
   if (!familles.has(nom)) {
-    const { charger, feuille } = FAMILLES[nom];
-    const feuilles = [FEUILLE_COMMUNE, feuille].map((href) => chargerFeuille(href).catch(() => null));
-    const promesse = Promise.all([charger(), ...feuilles])
+    const { charger, feuilles } = FAMILLES[nom];
+    const styles = [FEUILLE_COMMUNE, ...feuilles].map((href) => chargerFeuille(href).catch(() => null));
+    const promesse = Promise.all([charger(), ...styles])
       .then(([animations]) => animations)
       .catch((erreur) => {
         familles.delete(nom);
@@ -38,18 +53,19 @@ export function chargerFamille(nom) {
   return familles.get(nom);
 }
 
-export async function toutesLesAnimations() {
-  const listes = await Promise.all(Object.keys(FAMILLES).map(chargerFamille));
-  return Object.assign({}, ...listes);
+export function famillesUtiles(noms) {
+  return Object.keys(FAMILLES).filter((famille) => FAMILLES[famille].noms.some((nom) => noms.includes(nom)));
 }
 
-async function trouverAnimations(noms, domaine) {
-  const premiere = FAMILLE_DU_DOMAINE[domaine];
-  const animations = premiere ? { ...(await chargerFamille(premiere)) } : {};
-  if (noms.every((nom) => animations[nom])) return animations;
-  const autres = Object.keys(FAMILLES).filter((nom) => nom !== premiere);
-  const listes = await Promise.all(autres.map(chargerFamille));
-  return Object.assign({}, ...listes, animations);
+export const nomsDesAnimations = () => Object.values(FAMILLES).flatMap(({ noms }) => noms);
+
+export async function toutesLesAnimations() {
+  return Object.assign({}, ...(await Promise.all(Object.keys(FAMILLES).map(chargerFamille))));
+}
+
+async function trouverAnimations(noms) {
+  const listes = await Promise.all(famillesUtiles(noms).map(chargerFamille));
+  return Object.assign({}, ...listes);
 }
 
 function lireValeur(texte) {
@@ -80,7 +96,7 @@ function construireCadre(animation, nom, options) {
   }
   const entete = html('figcaption', { classe: 'anim-entete' }, cadre);
   html('span', { classe: 'anim-badge', texte: animation.badge ?? 'Animation' }, entete);
-  html('span', { classe: 'anim-titre', texte: options.titre ?? animation.titre }, entete);
+  html('span', { classe: 'anim-titre', id: identifiantUnique('anim-titre'), texte: options.titre ?? animation.titre }, entete);
   const corps = html('div', { classe: 'anim-corps' }, cadre);
   const consigne = options.consigne ?? animation.consigne;
   if (consigne) html('p', { classe: 'anim-consigne', texte: consigne }, cadre);
@@ -98,14 +114,14 @@ function construireCadre(animation, nom, options) {
   return { cadre, lancer };
 }
 
-export async function activerAnimations(conteneur, domaine) {
+export async function activerAnimations(conteneur) {
   if (!conteneur) return;
   const blocs = [...conteneur.querySelectorAll('pre > code.language-anim')];
   if (!blocs.length) return;
   const lus = blocs.map((code) => ({ code, ...lireBloc(code.textContent) }));
   let animations = {};
   try {
-    animations = await trouverAnimations(lus.map(({ nom }) => nom), domaine);
+    animations = await trouverAnimations(lus.map(({ nom }) => nom));
   } catch {
     animations = {};
   }
@@ -129,4 +145,8 @@ export async function activerAnimations(conteneur, domaine) {
       lancer();
     }
   }
+}
+
+export function animationsDuCours(markdown = '') {
+  return [...String(markdown).replace(/\r\n/g, '\n').matchAll(/^```anim[ \t]*\n([\s\S]*?)^```[ \t]*$/gm)].map(([, bloc]) => lireBloc(bloc).nom);
 }

@@ -37,7 +37,7 @@ export async function afficherCours(ctx, chapitre) {
   marquerLangue(article, langue);
   preparerFigures(article, chapitre);
   activerVideos(ctx.conteneur);
-  activerAnimations(article, chapitre.domaine);
+  activerAnimations(article);
   if (estDomaineCode(chapitre.domaine)) activerExemples(article, langageDe(chapitre.domaine));
   colorerCode(ctx.conteneur, surligneur);
 }

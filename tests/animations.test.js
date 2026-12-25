@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
 import { describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { dureeLisible, FONCTIONS_CROISSANCE, repereDuree } from '../js/animations/combinatoire.js';
-import { lireBloc, toutesLesAnimations } from '../js/animations/index.js';
+import { animationsDuCours, chargerFamille, FAMILLES, famillesUtiles, lireBloc, nomsDesAnimations, toutesLesAnimations } from '../js/animations/index.js';
 import { aleatoire, echelle } from '../js/animations/outils.js';
 
+const PROJET = fileURLToPath(new URL('..', import.meta.url));
 const ANIMATIONS = await toutesLesAnimations();
 
 describe('blocs d’animation du cours', () => {
@@ -20,6 +24,33 @@ describe('blocs d’animation du cours', () => {
 
   it('ignore les lignes vides et sans deux-points', () => {
     assert.deepEqual(lireBloc('\n  croissance  \n\nbizarre\n'), { nom: 'croissance', options: {} });
+  });
+
+  it('ne charge que les familles utiles, et rien pour un nom inconnu', () => {
+    assert.deepEqual(famillesUtiles(['tri', 'recherche']), ['tris']);
+    assert.deepEqual(famillesUtiles(['croissance', 'liste-chainee']), ['combinatoire', 'code']);
+    assert.deepEqual(famillesUtiles(['inconnue']), []);
+  });
+
+  it('chaque famille annonce exactement ses animations et ses feuilles existent', async () => {
+    for (const [famille, { noms, feuilles }] of Object.entries(FAMILLES)) {
+      assert.deepEqual(Object.keys(await chargerFamille(famille)).sort(), [...noms].sort(), famille);
+      for (const feuille of feuilles) await fs.access(path.join(PROJET, feuille));
+    }
+  });
+
+  it('chaque animation citée dans un cours existe', async () => {
+    const connues = new Set(nomsDesAnimations());
+    const contenu = path.join(PROJET, 'contenu');
+    const cours = (await fs.readdir(contenu, { recursive: true })).filter((chemin) => path.basename(chemin) === 'cours.md');
+    assert.ok(cours.length > 50);
+    let total = 0;
+    for (const chemin of cours) {
+      const noms = animationsDuCours(await fs.readFile(path.join(contenu, chemin), 'utf8'));
+      total += noms.length;
+      assert.deepEqual(noms.filter((nom) => !connues.has(nom)), [], chemin);
+    }
+    assert.ok(total > 20);
   });
 
   it('chaque animation a un titre et une fonction de création', () => {

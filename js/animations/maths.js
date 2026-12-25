@@ -1,4 +1,4 @@
-import { attendre, boucle, bornes, bouton, choix, commandes, creerSvg, curseur, echelle, glisser, html, info, nombre, svg } from './outils.js';
+import { attendre, bornes, boucle, bouton, choix, cliquable, commandes, creerSvg, curseur, echelle, glisser, html, info, marquerActif, nombre, svg } from './outils.js';
 
 const PI = Math.PI;
 
@@ -93,6 +93,8 @@ export const ZONES_VENN = [
   { cle: 'e', dansA: false, dansB: false, elements: [7, 8] },
 ];
 
+const NOMS_ZONES = { a: 'Dans A seulement', ab: 'Dans A et B', b: 'Dans B seulement', e: 'Hors de A et de B' };
+
 const barre = (texte) => `<span class="venn-barre">${texte}</span>`;
 
 export const OPERATIONS_VENN = [
@@ -166,7 +168,7 @@ function creerDiagrammeVenn(parent, auClic) {
     };
     if (auClic) {
       base.classList.add('cliquable');
-      base.addEventListener('click', () => auClic(cle));
+      cliquable(base, () => auClic(cle), NOMS_ZONES[cle]);
     }
   }
   svg('rect', { x: cadre.x, y: cadre.y, width: cadre.largeur, height: cadre.hauteur, rx: 10, classe: 'venn-contour' }, dessin);
@@ -225,7 +227,7 @@ function creerVenn(zone, options) {
       return { operation, element };
     });
     function montrer(operation) {
-      for (const { operation: autre, element } of boutons) element.classList.toggle('actif', autre === operation);
+      for (const { operation: autre, element } of boutons) marquerActif(element, autre === operation);
       const zones = zonesDe(operation.cle);
       diagramme.colorier({ allumees: zones });
       const sql = operation.sql ? ` En SQL : <code>${operation.sql}</code>.` : '';
@@ -626,12 +628,12 @@ function creerExpLn(zone, options) {
     arreter();
     a = aimanter(parametreLePlusProche(versMaths(p), surExp, aMin, aMax));
     actualiser();
-  });
+  }, { nom: 'Point de l’exponentielle' });
   glisser(dessin, poigneeLn, (p) => {
     arreter();
     a = aimanter(parametreLePlusProche(versMaths(p), surLn, aMin, aMax));
     actualiser();
-  });
+  }, { nom: 'Point du logarithme' });
 
   const animation = boucle(dessin, (ecart) => {
     temps += ecart * 0.7;
@@ -764,7 +766,7 @@ function creerTangente(zone, options) {
     const [debut, fin] = domaineTangente(fonction);
     a = aimanter(bornes(versX.inverse(p.x), debut, fin));
     actualiser();
-  });
+  }, { nom: 'Point de la courbe', position: () => ({ x: versX(a), y: 0 }) });
   dessin.style.touchAction = 'pan-y';
 
   const balayage = boucle(dessin, (ecart) => {
@@ -1131,11 +1133,11 @@ function creerVecteurs(zone, options) {
   glisser(dessin, poigneeU, (p) => {
     etat.u = surGrille(versMaths(p));
     actualiser();
-  });
+  }, { nom: 'Vecteur u' });
   glisser(dessin, poigneeV, (p) => {
     etat.v = surGrille(versMaths(p));
     actualiser();
-  });
+  }, { nom: 'Vecteur v' });
   glisser(dessin, poigneeW, (p) => {
     const coordonnees = coordonneesDansBase(versMaths(p), etat.u, etat.v);
     if (!coordonnees) return;
@@ -1144,7 +1146,7 @@ function creerVecteurs(zone, options) {
     reglageA.fixer(etat.a);
     reglageB.fixer(etat.b);
     actualiser();
-  });
+  }, { nom: 'Vecteur w' });
 
   function fleche(groupe, depart, arrivee, classe) {
     const debut = enPixels(depart);

@@ -2,14 +2,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   animationsCode,
-  colorerLigne,
   creerListe,
   decouper,
   derouler,
   disposerMemoire,
   ecrireListe,
   ecrireTranche,
-  enrichir,
   OPERATIONS_LISTE,
   reprPython,
   SCENARIOS_ITERATEURS,
@@ -17,6 +15,7 @@ import {
   simulerIterateur,
   valeursListe,
 } from '../js/animations/code.js';
+import { colorerLigne, enrichir } from '../js/animations/lecteur.js';
 
 describe('animations du code : registre', () => {
   it('chaque animation a un titre, une consigne et une fonction de création', () => {
