@@ -98,7 +98,7 @@ function lireCorps(requete) {
   });
 }
 
-export async function demarrerFauxSchooding({ identifiants = IDENTIFIANTS_SCHOODING, limiteSur = null, etatExercice, codeExercice } = {}) {
+export async function demarrerFauxSchooding({ identifiants = IDENTIFIANTS_SCHOODING, limiteSur = null, etatExercice, codeExercice, nomPoly = 'poly-tableaux.pdf' } = {}) {
   const compteurs = { connexions: 0, pages: {}, limites: 0 };
   const dejaLimite = new Set();
   let adresse = '';
@@ -152,7 +152,7 @@ export async function demarrerFauxSchooding({ identifiants = IDENTIFIANTS_SCHOOD
     }
     if (chemin === '/presentation/d/e/2PACX-test/embed') return envoyer(reponse, 200, pageDiaporama());
     if (chemin === '/documents/show/104/') {
-      reponse.writeHead(200, { 'Content-Type': 'application/pdf', 'Content-Disposition': 'attachment; filename="poly-tableaux.pdf"' });
+      reponse.writeHead(200, { 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${nomPoly}"` });
       return reponse.end('%PDF-1.4 faux');
     }
     envoyer(reponse, 404, 'introuvable');

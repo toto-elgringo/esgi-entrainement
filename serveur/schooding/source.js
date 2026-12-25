@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { estArchive, extraireZip } from '../commun/archives.js';
-import { cheminSur, nettoyerNom, nomDepuisDisposition } from '../commun/noms.js';
+import { cheminSur, nettoyerNom, nomDepuisDisposition, nomLibre } from '../commun/noms.js';
 import { delaiDepasse, erreurDelai } from '../commun/session.js';
 import { cheminPartiel, DELAI_TELECHARGEMENT, enregistrerFlux } from '../commun/telechargement.js';
 import { dossierDeMatiere } from '../commun/matieres.js';
@@ -26,6 +26,20 @@ const numero = (valeur) => String(valeur).padStart(2, '0');
 export function nomCourt(texte, parDefaut = 'sans titre') {
   const propre = nettoyerNom(texte.replace(/\s+/g, ' ').trim()) || parDefaut;
   return propre.length > LONGUEUR_NOM ? propre.slice(0, LONGUEUR_NOM).trim() : propre;
+}
+
+export function nomDeFichier(texte) {
+  const extension = /\.[a-z0-9]{1,8}$/i.exec(texte.trim())?.[0] ?? '';
+  const base = extension ? texte.trim().slice(0, -extension.length) : texte;
+  return `${nomCourt(base, 'document')}${extension}`;
+}
+
+async function empreinteFichier(chemin) {
+  try {
+    return createHash('sha1').update(await fs.readFile(chemin)).digest('hex');
+  } catch {
+    return null;
+  }
 }
 
 function dossierDeSeance(seance) {
@@ -136,14 +150,18 @@ async function enregistrerFichier({ reponse, vault, dossier, nom, type, tailleMa
   const partiel = cheminPartiel(dossierDisque);
   try {
     const { debut, empreinte: signature } = await enregistrerFlux(reponse, partiel, { nomSite: 'Schooding', tailleMax });
-    const nomFichier = nomCourt(nomDepuisDisposition(reponse.headers.get('content-disposition')) ?? `${nom}${extensionDe(type, debut)}`);
+    const existants = (await fs.readdir(dossierDisque)).filter((existant) => existant !== path.basename(partiel));
+    const nomFichier = nomDeFichier(nomDepuisDisposition(reponse.headers.get('content-disposition')) ?? `${nom}${extensionDe(type, debut)}`);
     if (estArchive(nomFichier, debut)) {
-      const relatif = `${dossier}/${nomCourt(nomFichier.replace(/\.zip$/i, ''))}`;
+      const relatif = `${dossier}/${nomLibre(nettoyerNom(nomFichier.replace(/\.zip$/i, '')), existants)}`;
       await extraireZip(partiel, path.join(vault, ...relatif.split('/')));
       return { chemin: relatif, type: 'archive', empreinte: signature };
     }
-    await fs.rename(partiel, cheminVault(vault, `${dossier}/${nomFichier}`));
-    return { chemin: `${dossier}/${nomFichier}`, type: 'fichier', empreinte: signature };
+    const dejaLa = existants.find((existant) => existant.toLowerCase() === nomFichier.toLowerCase());
+    if (dejaLa && (await empreinteFichier(path.join(dossierDisque, dejaLa))) === signature) return { chemin: `${dossier}/${dejaLa}`, type: 'fichier', empreinte: signature };
+    const final = nomLibre(nomFichier, existants);
+    await fs.rename(partiel, cheminVault(vault, `${dossier}/${final}`));
+    return { chemin: `${dossier}/${final}`, type: 'fichier', empreinte: signature };
   } finally {
     await fs.rm(partiel, { force: true });
   }
@@ -284,27 +302,25 @@ export async function recolterSchooding({ client, accueil, vault, suivi, corresp
   for (const tache of taches) {
     if (signal.aborted) break;
     try {
-      let resultat;
+      let resultat = null;
       if (tache.document) {
         resultat = await enregistrerDocument({ client, vault, document: tache.document, base: tache.base, ytdlp, signal, tailleMax });
         if (resultat.type === 'video' && resultat.empreinte === 'lien') videosEnLien += 1;
         if (resultat.probleme) etat.rates.push({ nom: tache.nom, raison: resultat.probleme });
+        await ajouterEnAttente(resultat.chemin);
         suivi[tache.cle] = { chemin: resultat.chemin, base: tache.base, type: resultat.type, empreinte: resultat.empreinte, le: maintenant() };
       } else {
         const { chemin, contenu } = tache.preparer ? await tache.preparer() : { chemin: tache.chemin, contenu: await contenuExercice(client, tache) };
-        const ancienne = suivi[tache.cle]?.empreinte;
-        suivi[tache.cle] = { chemin, empreinte: empreinte(contenu), indice: tache.indice ?? null, le: maintenant() };
-        if (ancienne === suivi[tache.cle].empreinte) {
-          await enregistrerSuivi(suivi);
-          etat.avance += 1;
-          continue;
+        const signature = empreinte(contenu);
+        if (suivi[tache.cle]?.empreinte !== signature) {
+          await ecrireFichier(vault, chemin, contenu);
+          await ajouterEnAttente(chemin);
+          resultat = { chemin };
         }
-        await ecrireFichier(vault, chemin, contenu);
-        resultat = { chemin };
+        suivi[tache.cle] = { chemin, empreinte: signature, indice: tache.indice ?? null, le: maintenant() };
       }
       await enregistrerSuivi(suivi);
-      await ajouterEnAttente(resultat.chemin);
-      etat.telecharges.push(resultat.chemin);
+      if (resultat) etat.telecharges.push(resultat.chemin);
     } catch (erreur) {
       if (signal.aborted) break;
       if (erreur.code === 'trop_de_requetes') throw erreur;

@@ -40,23 +40,35 @@ function lireMessage(ligne, resultat, surLigne) {
   }
 }
 
-export function lancerClaude({ commande, args, dossier, delai = DELAI_CLAUDE, surLigne = () => {}, journal = null }) {
-  const enfant = spawn(commande, args, { cwd: dossier, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
-  let flux = null;
-  if (journal) {
+function ouvrirJournal(journal) {
+  if (!journal) return null;
+  try {
     fs.mkdirSync(path.dirname(journal), { recursive: true });
-    flux = fs.createWriteStream(journal);
+  } catch (erreur) {
+    console.error(`Journal de Claude abandonné : ${erreur.message}`);
+    return null;
   }
+  const flux = fs.createWriteStream(journal);
+  flux.on('error', (erreur) => console.error(`Journal de Claude abandonné : ${erreur.message}`));
+  return flux;
+}
+
+export function lancerClaude({ commande, args, dossier, delai = DELAI_CLAUDE, surLigne = () => {}, journal = null }) {
+  const flux = ouvrirJournal(journal);
+  const enfant = spawn(commande, args, { cwd: dossier, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
   const resultat = { code: null, bilan: null, erreur: null, complet: false };
   let reste = '';
+  const noter = (morceau) => {
+    if (flux && !flux.destroyed) flux.write(morceau);
+  };
   enfant.stdout.setEncoding('utf8');
   enfant.stdout.on('data', (morceau) => {
-    flux?.write(morceau);
+    noter(morceau);
     const lignes = (reste + morceau).split(/\r?\n/);
     reste = lignes.pop();
     for (const ligne of lignes) lireMessage(ligne, resultat, surLigne);
   });
-  enfant.stderr.on('data', (morceau) => flux?.write(morceau));
+  enfant.stderr.on('data', noter);
   const minuteur = setTimeout(() => tuer(enfant), delai);
   const fin = new Promise((resoudre, rejeter) => {
     enfant.on('error', (erreur) => {

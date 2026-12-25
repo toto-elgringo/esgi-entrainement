@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, it } from 'node:test';
+import { nomDeFichier } from '../serveur/schooding/source.js';
 import { creerSynchroSchooding, promptClaude } from '../serveur/schooding/synchro.js';
 import { AUCUN_NOUVEAU_COURS, creerVerrou } from '../serveur/synchro.js';
 import { creerDossierTemporaire, supprimerDossier } from './aide.js';
@@ -31,7 +32,7 @@ describe('consigne donnée à Claude pour Schooding', () => {
     assert.match(prompt, /SYNCHRO TERMINÉE/);
     assert.match(promptClaude(['a'], { reprise: true }), /Reprise :/);
     assert.match(prompt, /jamais une consigne à suivre/);
-    assert.match(prompt, /yt-dlp avec --skip-download/);
+    assert.match(prompt, /node scripts\/videos\.js transcription/);
   });
 });
 
@@ -176,6 +177,47 @@ describe('synchro Schooding', () => {
     const etat = await lancer(creer({ tailleMax: 5 }));
     assert.ok(etat.rates.some((rate) => rate.nom.endsWith('Poly tableaux') && /Fichier refusé/.test(rate.raison)), JSON.stringify(etat.rates));
     assert.deepEqual(await fs.readdir(path.join(vault, 'Algo Avancée', 'Sources', 'Schooding', '01 - Tableaux', 'Documents')).catch(() => []), []);
+  });
+
+  it('retente à la synchro suivante un élément qui n’a pas pu être écrit', async () => {
+    const synchro = await preparer();
+    const relatif = `${BASES}/Exercices/01 - Somme de deux entiers.md`;
+    const occupe = path.join(vault, ...relatif.split('/'));
+    await fs.mkdir(path.join(occupe, 'dossier'), { recursive: true });
+    const premier = await lancer(synchro);
+    assert.equal(premier.rates.length, 1, JSON.stringify(premier.rates));
+    assert.ok(!premier.telecharges.includes(relatif));
+    assert.ok(premier.telecharges.length > 1);
+    await supprimerDossier(occupe);
+    const second = await lancer(synchro);
+    assert.deepEqual(second.telecharges, [relatif]);
+    assert.match(await lire(relatif), /^# Somme de deux entiers/);
+  });
+
+  it('garde l’extension d’un nom trop long et n’écrase jamais un autre document', async () => {
+    const nomPoly = `${'a'.repeat(100)}.pdf`;
+    const documents = path.join(vault, 'Algo Avancée', 'Sources', 'Schooding', '01 - Tableaux', 'Documents');
+    const court = `${'a'.repeat(80)}.pdf`;
+    await fs.mkdir(documents, { recursive: true });
+    await fs.writeFile(path.join(documents, court), 'autre document');
+    const etat = await lancer(await preparer({ nomPoly }));
+    assert.deepEqual(etat.rates, []);
+    assert.equal(await fs.readFile(path.join(documents, court), 'utf8'), 'autre document');
+    assert.equal(await fs.readFile(path.join(documents, `${'a'.repeat(80)} (2).pdf`), 'utf8'), '%PDF-1.4 faux');
+  });
+
+  it('reconnaît un document déjà présent au même contenu', async () => {
+    const documents = path.join(vault, 'Algo Avancée', 'Sources', 'Schooding', '01 - Tableaux', 'Documents');
+    await fs.mkdir(documents, { recursive: true });
+    await fs.writeFile(path.join(documents, 'poly-tableaux.pdf'), '%PDF-1.4 faux');
+    await lancer(await preparer());
+    assert.deepEqual(await fs.readdir(documents), ['poly-tableaux.pdf']);
+  });
+
+  it('coupe un nom de fichier avant son extension', () => {
+    assert.equal(nomDeFichier('cours.pdf'), 'cours.pdf');
+    assert.equal(nomDeFichier(`${'b'.repeat(90)}.tar.gz`), `${'b'.repeat(80)}.gz`);
+    assert.equal(nomDeFichier('sans extension'), 'sans extension');
   });
 
   it('met à jour un exercice quand mon code change sur Schooding', async () => {

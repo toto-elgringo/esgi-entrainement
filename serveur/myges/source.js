@@ -5,7 +5,9 @@ import { ErreurSynchro } from '../commun/erreurs.js';
 import { texteSimple } from '../commun/html.js';
 import { cheminSur, nettoyerNom, nomDepuisDisposition, nomLibre } from '../commun/noms.js';
 import { cheminPartiel, DELAI_TELECHARGEMENT, enregistrerFlux } from '../commun/telechargement.js';
-import { ADRESSE_SITE } from './connexion.js';
+import { ADRESSE_SITE, lireFormulaireConnexion } from './connexion.js';
+
+const TAILLE_MAX_PAGE = 2 * 1024 * 1024;
 
 export function lirePeriode(html) {
   const choix = /<select[^>]*periodSelect_input[^>]*>[\s\S]*?<option[^>]*selected[^>]*>([^<]*)<\/option>/i.exec(html);
@@ -51,6 +53,12 @@ function extensionDevinee(type, debut) {
   return '';
 }
 
+async function refuserPageConnexion(fichier) {
+  if (lireFormulaireConnexion(await fs.readFile(fichier, 'utf8'))) {
+    throw new ErreurSynchro('session_fermee', 'MyGES a fermé la session en cours de route.');
+  }
+}
+
 export async function telecharger(session, support, dossier, { signal, tailleMax } = {}) {
   const { reponse } = await session.obtenir(support.adresse, { signal, delai: DELAI_TELECHARGEMENT });
   if (!reponse.ok) {
@@ -60,8 +68,9 @@ export async function telecharger(session, support, dossier, { signal, tailleMax
   await fs.mkdir(dossier, { recursive: true });
   const partiel = cheminPartiel(dossier);
   try {
-    const { debut } = await enregistrerFlux(reponse, partiel, { nomSite: session.nomSite, tailleMax });
+    const { debut, taille } = await enregistrerFlux(reponse, partiel, { nomSite: session.nomSite, tailleMax });
     const type = reponse.headers.get('content-type');
+    if (/html/i.test(type ?? '') && taille < TAILLE_MAX_PAGE) await refuserPageConnexion(partiel);
     const nom = nettoyerNom(nomDepuisDisposition(reponse.headers.get('content-disposition')) ?? `${support.nom}${extensionDevinee(type, debut)}`);
     const existants = (await fs.readdir(dossier)).filter((existant) => existant !== path.basename(partiel));
     if (estArchive(nom, debut)) {

@@ -54,12 +54,13 @@ export function creerSynchro({ vault, fichierEnv, fichierSuivi, fichierMatieres,
       try {
         const nom = await telecharger(session, support, path.join(vault, dossier, 'Sources'), { signal });
         const chemin = `${dossier}/Sources/${nom}`;
+        await ajouterEnAttente(chemin);
         suivi[support.id] = { chemin, matiere: support.matiere, nom: support.nom, le: maintenant() };
         await ecrireJson(fichierSuivi, suivi);
-        await ajouterEnAttente(chemin);
         etat.telecharges.push(chemin);
       } catch (erreur) {
         if (signal.aborted) return;
+        if (erreur.code === 'session_fermee') throw erreur;
         etat.rates.push({ nom: `${dossier} / ${support.nom}`, raison: erreur.message });
       }
       etat.avance += 1;

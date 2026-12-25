@@ -25,6 +25,7 @@ export const SOURCES = {
       identifiants_manquants: 'Remplis MYGES_IDENTIFIANT et MYGES_MOT_DE_PASSE dans le fichier .env du projet (modèle : .env.exemple), puis réessaie.',
       identifiants_refuses: 'MyGES refuse la connexion : vérifie le fichier .env (ton identifiant MyGES, pas ton e-mail, et ton mot de passe).',
       injoignable: 'MyGES ne répond pas. Vérifie ta connexion internet et réessaie.',
+      session_fermee: 'MyGES a fermé la session avant la fin. Relance la synchro : les cours déjà téléchargés sont gardés.',
       reponse_inattendue: 'La page de MyGES a changé : le téléchargement automatique doit être mis à jour.',
     },
   },
