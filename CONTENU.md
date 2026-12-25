@@ -39,13 +39,13 @@ n: 15
 ```
 ````
 
-Pas de `$` dans un bloc `anim`. Le code est dans `js/animations/` (`maths.js`, `combinatoire.js`, `code.js` pour C / Rust / Python, `anglais.js` pour l'anglais et le SIG, aides communes dans `outils.js`), les styles dans `css/animations*.css`. Un nom inconnu affiche un avertissement dans la page.
+Pas de `$` dans un bloc `anim`. Le code est dans `js/animations/` (`maths.js`, `combinatoire.js`, `code.js` pour C / Rust / Python, `tris.js` pour les recherches et les tris, `anglais.js`, `sig.js` pour la cartographie, aides communes dans `outils.js` et `lecteur.js`), les styles dans `css/animations*.css`. Une nouvelle animation s'ajoute aussi à la liste `noms` de sa famille dans `js/animations/index.js`. Un nom inconnu affiche un avertissement dans la page et fait échouer les tests.
 
 | Domaine | Animations |
 |---|---|
 | maths | `venn`, `quantificateurs`, `somme-gauss`, `exp-ln`, `tangente`, `integrale`, `vecteurs` |
 | combinatoire | `croissance`, `recuit`, `voyageur`, `roulette`, `tournoi`, `croisement`, `plne`, `classes` |
-| c | `memoire-pointeurs`, `liste-chainee` |
+| c | `memoire-pointeurs`, `liste-chainee`, `recherche` (`mode: lineaire` ou `dichotomique`), `tri` (`algo: selection`, `bulles`, `insertion`, `fusion` ou `rapide`), `partition` ; `valeurs: 6, 3, 8` change le tableau de `tri` et `partition` |
 | rust | `ownership`, `durees-de-vie`, `iterateurs` |
 | python | `decoupage`, `references`, `classes-objets` |
 | anglais | `frise-des-temps`, `cartes-vocabulaire` (option `mots: anglais = français ; …`), `chrono-toeic` |
@@ -101,7 +101,7 @@ Une fiche est **l'essentiel du cours, sans les explications** : ce qu'on relit l
 
 ## Domaines de code (Rust, Python, C)
 
-Les trois langages ont **le même format**, seule l'extension des fichiers change : `.rs` (Rust), `.py` (Python), `.c` (C). Les exemples ci-dessous sont en Rust. **Après chaque ajout ou modification, lance `npm run sommaire`** : le site lit la liste des chapitres et des exercices dans `contenu/<langage>/sommaire.json`.
+Les trois langages ont **le même format**, seule l'extension des fichiers change : `.rs` (Rust), `.py` (Python), `.c` (C). Les exemples ci-dessous sont en Rust. Le site calcule lui-même la liste des chapitres et des exercices. **Après chaque ajout ou modification, lance quand même `npm run sommaire`** : `contenu/<langage>/sommaire.json` ne sert plus qu’à `verifier-contenu`, qui signale une version périmée.
 
 ### Arborescence
 
@@ -523,4 +523,4 @@ node scripts/quiz-du-jour.js ajouter quiz.json    # affiche « OK : 🧠 Quiz du
 node scripts/quiz-du-jour.js importer ancien.json # anciens quiz : creeLe (date ISO) et moment (matin|soir) donnés dans le fichier
 ```
 
-`importer` accepte `chapitre: null` et l'explication courte d'origine (pas de contrôle du bon choix), et marque le quiz `importe: true`. Le lien du message utilise `ESGI_ADRESSE_SITE` (par défaut `https://hermes.tail8c471a.ts.net/esgi-entrainement/`).
+`importer` accepte `chapitre: null` et l'explication courte d'origine (pas de contrôle du bon choix), et marque le quiz `importe: true`. Le lien du message utilise `ESGI_ADRESSE_SITE` (par défaut `adresse` dans `scripts/deployer.json`).

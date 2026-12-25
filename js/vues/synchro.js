@@ -22,7 +22,7 @@ export const SOURCES = {
     ajoutes: (nombre) => `${nombre} ${pluriel(nombre, 'nouveau', 'nouveaux')} cours ${pluriel(nombre, 'ajouté')}.`,
     titreAjoutes: 'Nouveaux cours',
     erreurs: {
-      identifiants_manquants: 'Remplis MYGES_IDENTIFIANT et MYGES_MOT_DE_PASSE dans le fichier .env du projet (modèle : .env.exemple), puis réessaie.',
+      identifiants_manquants: 'Remplis MYGES_IDENTIFIANT et MYGES_MOT_DE_PASSE dans le fichier .env du projet (modèle dans le README), puis réessaie.',
       identifiants_refuses: 'MyGES refuse la connexion : vérifie le fichier .env (ton identifiant MyGES, pas ton e-mail, et ton mot de passe).',
       injoignable: 'MyGES ne répond pas. Vérifie ta connexion internet et réessaie.',
       session_fermee: 'MyGES a fermé la session avant la fin. Relance la synchro : les cours déjà téléchargés sont gardés.',
@@ -38,7 +38,7 @@ export const SOURCES = {
     ajoutes: (nombre) => `${nombre} ${pluriel(nombre, 'élément')} ${pluriel(nombre, 'nouveau', 'nouveaux')} ou ${pluriel(nombre, 'mis', 'mis')} à jour.`,
     titreAjoutes: 'Nouveaux éléments',
     erreurs: {
-      identifiants_manquants: 'Remplis SCHOODING_IDENTIFIANT et SCHOODING_MOT_DE_PASSE dans le fichier .env du projet (modèle : .env.exemple), puis réessaie.',
+      identifiants_manquants: 'Remplis SCHOODING_IDENTIFIANT et SCHOODING_MOT_DE_PASSE dans le fichier .env du projet (modèle dans le README), puis réessaie.',
       identifiants_refuses: 'Schooding refuse la connexion : vérifie le fichier .env (ton login Schooding, pas ton e-mail, et ton mot de passe).',
       injoignable: 'Schooding ne répond pas. Vérifie ta connexion internet et réessaie.',
       reponse_inattendue: 'La page de Schooding a changé : le téléchargement automatique doit être mis à jour.',

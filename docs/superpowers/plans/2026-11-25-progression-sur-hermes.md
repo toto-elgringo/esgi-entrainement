@@ -17,7 +17,7 @@
 
 - Aucune dépendance npm. Pas de commentaires dans le code. Noms et textes en français.
 - Tests avant le code (`npm test`).
-- Travail sur la branche `dev`. Une fois `npm test` vert, chaque tâche se termine par un commit sur `dev`, avec un message en français et la ligne `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. **Aucun push, aucune fusion dans `main` et aucun déploiement sans la demande d'Antoine.**
+- Travail sur la branche `dev`. Une fois `npm test` vert, chaque tâche se termine par un commit sur `dev`, avec un message en français et la ligne `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. **Aucun push, aucune fusion dans `main` et aucun déploiement sans la demande de l’élève.**
 - Les six parties synchronisées : `exercices`, `quiz`, `saisies`, `codes`, `partiesQuiz`, `affichages`. `matiere`, `menuRange` et `theme` restent propres à chaque appareil.
 - La fonction n'est active que si `ESGI_PROGRESSION` est réglée. Sans elle, le site se comporte exactement comme aujourd'hui.
 - Sur hermes : jamais de `rm` (`gio trash`), jamais de `sudo`, ne pas toucher à RustDesk ni aux autres services.
@@ -183,15 +183,15 @@
 
 ### Task 5: quiz de Hermes branchés sur le fichier (après le déploiement)
 
-À faire seulement quand Antoine a fusionné et déployé (`/commit -merge`), puis ouvert `http://hermes/esgi-entrainement/` dans son navigateur, ce qui remplit le fichier.
+À faire seulement quand l’élève a fusionné et déployé (`/commit -merge`), puis ouvert `http://hermes/esgi-entrainement/` dans son navigateur, ce qui remplit le fichier.
 
 **Fichiers sur hermes (hors dépôt) :**
 - Modifier :
-  - `~/.hermes/scripts/esgi-quiz.py` (copie `esgi-quiz.py.bak-2026-11-25` avant) ;
-  - `~/.hermes/skills/productivity/study-revision-quizzes/references/esgi-quiz-setup.md`.
+  - `~/.agent/scripts/esgi-quiz.py` (copie `esgi-quiz.py.bak-2026-11-25` avant) ;
+  - `~/.agent/skills/productivity/study-revision-quizzes/references/esgi-quiz-setup.md`.
 - Corbeille : `~/dev/esgi-entrainement/esgi-entrainement-2026-11-23.json` et `esgi-entrainement-2026-11-24.json`.
 
-- [ ] **Étape 1 : vérifier que le fichier est rempli** : `ssh hermes 'python3 -c "import json;p=json.load(open(\"/home/hermes/.local/share/esgi-entrainement/progression.json\"))[\"progression\"];print(sorted(p[\"quiz\"]))"'` affiche au moins les chapitres de l'export du 24/11 (maths/01, combinatoire/01, rust/01 à 04 et 08).
+- [ ] **Étape 1 : vérifier que le fichier est rempli** : `ssh hermes 'python3 -c "import json;p=json.load(open(\"~/.local/share/esgi-entrainement/progression.json\"))[\"progression\"];print(sorted(p[\"quiz\"]))"'` affiche au moins les chapitres de l'export du 24/11 (maths/01, combinatoire/01, rust/01 à 04 et 08).
 - [ ] **Étape 2 : modifier `esgi-quiz.py`.**
   - `charger_export` est remplacé par `charger_progression()`, qui lit `ESGI_QUIZ_PROGRESSION` ou `~/.local/share/esgi-entrainement/progression.json`.
   - `PROGRESSION` vaut `{}` si le fichier est absent, donc `TRAVAILLES` est un ensemble vide et jamais `None`. Retirer `vu_en_cours` et le repli « fondamentaux ».
@@ -200,7 +200,7 @@
     - suivie de la liste des matières en pause.
   - Mettre à jour la docstring.
 - [ ] **Étape 3 : faire trois essais à blanc.**
-  - Lancer `ESGI_QUIZ_ETAT=/tmp/essai-etat.json python3 ~/.hermes/scripts/esgi-quiz.py | head -5`.
+  - Lancer `ESGI_QUIZ_ETAT=/tmp/essai-etat.json python3 ~/.agent/scripts/esgi-quiz.py | head -5`.
   - Attendu : la ligne `AVANCEMENT` cite la date du fichier, et les chapitres tirés font partie des chapitres travaillés.
   - Avec `ESGI_QUIZ_PROGRESSION=/tmp/absent.json`, seul l'anglais est proposé.
   - Mettre `/tmp/essai-etat.json` à la corbeille avec `gio trash`.
