@@ -7,7 +7,7 @@ import { extraireZip, TAILLE_MAX_EXTRAITE, verifierEntrees } from '../serveur/co
 import { ecrireJson, lireJson } from '../serveur/commun/json.js';
 import { cheminSur, cleDeComparaison, nettoyerNom, nomLibre, nomDepuisDisposition } from '../serveur/commun/noms.js';
 import { connecterSite } from '../serveur/myges/connexion.js';
-import { dossierDeMatiere, sansPrefixe } from '../serveur/myges/matieres.js';
+import { dossierDeMatiere, sansPrefixe } from '../serveur/commun/matieres.js';
 import { lirePeriode, lireSupports, listerSupports, telecharger } from '../serveur/myges/source.js';
 import { trierSupports } from '../serveur/myges/tri.js';
 import { creerDossierTemporaire, supprimerDossier } from './aide.js';

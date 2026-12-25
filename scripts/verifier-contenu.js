@@ -7,7 +7,7 @@ import { idVideoValide } from '../js/videos.js';
 import { avecFormules, DOMAINES_CODE, DOMAINES_REPONSES } from '../js/domaines.js';
 import { dollarsEquilibres, validerChapitre, validerExercices, validerProgramme, validerQuiz } from '../js/maths/validation.js';
 import * as contenuCode from '../serveur/contenu-code.js';
-import { EXECUTEURS } from '../serveur/serveur.js';
+import { EXECUTEURS } from '../serveur/executeurs.js';
 import { validerExercice, validerMetaChapitre, validerQuiz as validerQuizCode } from '../serveur/validation-code.js';
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -58,7 +58,7 @@ async function verifierChapitreReponses(domaine, chapitreId, idsMatieres) {
   const options = { formules: avecFormules(domaine) };
   const problemes = [];
   try {
-    const meta = await contenuCode.lireJson(path.join(dossier, 'chapitre.json'));
+    const meta = await contenuCode.lireJsonContenu(path.join(dossier, 'chapitre.json'));
     problemes.push(...validerChapitre(meta, idsMatieres));
     problemes.push(...(await miniaturesManquantes(dossier, meta?.videos)));
     const cours = await contenuCode.lireTexte(path.join(dossier, 'cours.md'));
@@ -66,8 +66,8 @@ async function verifierChapitreReponses(domaine, chapitreId, idsMatieres) {
     else if (options.formules && !dollarsEquilibres(cours)) problemes.push('cours.md : un « $ » n\'est pas fermé');
     problemes.push(...(await imagesManquantes(dossier, cours)));
     problemes.push(...problemesFiche(await contenuCode.lireTexte(path.join(dossier, 'fiche.md')), options));
-    problemes.push(...validerQuiz((await contenuCode.lireJson(path.join(dossier, 'quiz.json'))) ?? [], options));
-    const exercices = await contenuCode.lireJson(path.join(dossier, 'exercices.json'));
+    problemes.push(...validerQuiz((await contenuCode.lireJsonContenu(path.join(dossier, 'quiz.json'))) ?? [], options));
+    const exercices = await contenuCode.lireJsonContenu(path.join(dossier, 'exercices.json'));
     if (exercices === null) problemes.push('exercices.json manquant');
     else problemes.push(...validerExercices(exercices, options));
     return { problemes, nbExercices: exercices?.length ?? 0 };
@@ -78,7 +78,7 @@ async function verifierChapitreReponses(domaine, chapitreId, idsMatieres) {
 
 async function verifierDomaineReponses(domaine) {
   console.log(`\n=== ${domaine} ===`);
-  const programme = await contenuCode.lireJson(path.join(dossierContenu, domaine, 'programme.json'));
+  const programme = await contenuCode.lireJsonContenu(path.join(dossierContenu, domaine, 'programme.json'));
   if (programme === null) {
     console.log('(pas encore de contenu)');
     return { total: 0, enErreur: 0 };
@@ -140,9 +140,9 @@ async function problemesChapitreCode(dossier, chapitreId) {
   return problemes;
 }
 
-async function verifierSommaire(domaine, langage, dossier) {
-  const attendu = JSON.stringify(await contenuCode.construireSommaire(dossier, langage));
-  const actuel = await contenuCode.lireJson(path.join(dossier, 'sommaire.json'));
+async function verifierSommaire(domaine, dossier) {
+  const attendu = JSON.stringify(await contenuCode.construireSommaire(dossier));
+  const actuel = await contenuCode.lireJsonContenu(path.join(dossier, 'sommaire.json'));
   return JSON.stringify(actuel) === attendu ? [] : [`contenu/${domaine}/sommaire.json n'est pas à jour : lance « npm run sommaire »`];
 }
 
@@ -154,7 +154,7 @@ async function verifierDomaineCode(domaine) {
   let enErreur = 0;
 
   if (!prefixe) {
-    const problemes = await verifierSommaire(domaine, langage, dossier);
+    const problemes = await verifierSommaire(domaine, dossier);
     for (const probleme of problemes) console.log(`✗ ${probleme}`);
     enErreur += problemes.length;
   }

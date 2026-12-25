@@ -1,3 +1,4 @@
+import { estObjet } from './commun.js';
 import { PARTIES, appliquerChangement, changementValide, progressionVide } from './fusion-progression.js';
 
 const CLE_ATTENTE = 'esgi-entrainement-attente';
@@ -8,7 +9,6 @@ const DELAI_ENVOI = 300;
 const LIMITE_KEEPALIVE = 64 * 1024;
 const FAIT_LE_PREMIERE_SYNCHRO = 1;
 
-const estObjet = (valeur) => typeof valeur === 'object' && valeur !== null && !Array.isArray(valeur);
 const identifiant = ({ partie, cle }) => JSON.stringify([partie, cle]);
 const taille = (valeur) => new TextEncoder().encode(JSON.stringify(valeur)).length;
 const TAILLE_ENVELOPPE = taille({ changements: [] });

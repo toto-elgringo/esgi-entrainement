@@ -1,3 +1,4 @@
+import { melanger } from '../commun.js';
 import {
   aleatoire,
   attendre,
@@ -183,15 +184,6 @@ const temperatureLisible = (valeur) => nombre(valeur, valeur < 1 ? 2 : 1);
 const avecSigne = (valeur) => (valeur > 0 ? `+${deuxDecimales(valeur)}` : deuxDecimales(valeur));
 const CHIFFRES_EXPOSANTS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 const exposant = (entier) => String(entier).split('').map((chiffre) => CHIFFRES_EXPOSANTS[Number(chiffre)]).join('');
-
-export function melanger(liste, hasard) {
-  const copie = [...liste];
-  for (let i = copie.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(hasard() * (i + 1));
-    [copie[i], copie[j]] = [copie[j], copie[i]];
-  }
-  return copie;
-}
 
 export const VILLES_COURS = [
   { nom: 'A', x: 4, y: 6 },

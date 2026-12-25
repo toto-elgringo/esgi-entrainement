@@ -33,7 +33,7 @@ describe('adresses permises', () => {
     racine = await creerDossierTemporaire();
     await fs.writeFile(path.join(racine, 'index.html'), '<!doctype html><title>Accueil</title>');
     await creerContenuExemple(racine);
-    serveur = await demarrer(racine, { adresses: ['hermes', '100.75.25.89'] });
+    serveur = await demarrer(racine, { adresses: ['hermes', '100.64.0.1'] });
     port = serveur.address().port;
     cookie = await obtenirCookie(port);
   });
@@ -45,11 +45,11 @@ describe('adresses permises', () => {
 
   it('accepte les hôtes de la liste', async () => {
     assert.equal(await demander(port, { entetes: { Host: 'hermes' } }), 200);
-    assert.equal(await demander(port, { entetes: { Host: '100.75.25.89' } }), 200);
+    assert.equal(await demander(port, { entetes: { Host: '100.64.0.1' } }), 200);
   });
 
   it('répond aux requêtes HEAD comme aux GET', async () => {
-    assert.equal(await demander(port, { methode: 'HEAD', entetes: { Host: '100.75.25.89' } }), 200);
+    assert.equal(await demander(port, { methode: 'HEAD', entetes: { Host: '100.64.0.1' } }), 200);
     assert.equal(await demander(port, { methode: 'HEAD', chemin: '/absent', entetes: { Host: 'hermes' } }), 404);
   });
 
@@ -68,6 +68,28 @@ describe('adresses permises', () => {
     assert.notEqual(await demander(port, requete('https://hermes')), 403);
     assert.equal(await demander(port, requete('https://pirate.test')), 403);
     assert.equal(await demander(port, requete('http://pirate.test')), 403);
+  });
+
+  it('limite le jeton au dossier du site et à https quand le chemin du site est donné', async () => {
+    const chemin = '/esgi-entrainement/';
+    const distant = await demarrer(racine, { adresses: ['hermes'], chemin });
+    const portDistant = distant.address().port;
+    try {
+      const page = await fetch(`http://127.0.0.1:${portDistant}/`);
+      await page.text();
+      const entete = page.headers.get('set-cookie');
+      assert.match(entete, /; Path=\/esgi-entrainement\/; Secure$/);
+      const requete = (origine) => ({
+        methode: 'POST',
+        chemin: '/api/python/executer',
+        entetes: { Host: 'hermes', Origin: origine, Cookie: entete.split(';')[0], 'Content-Type': 'application/json' },
+        corps: '{}',
+      });
+      assert.equal(await demander(portDistant, requete('https://hermes')), 400);
+      assert.equal(await demander(portDistant, requete('http://hermes')), 403);
+    } finally {
+      await new Promise((resoudre) => distant.close(resoudre));
+    }
   });
 
   it('reste local sans liste d’adresses', async () => {

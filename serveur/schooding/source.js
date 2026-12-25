@@ -5,7 +5,7 @@ import { estArchive, extraireZip } from '../commun/archives.js';
 import { cheminSur, nettoyerNom, nomDepuisDisposition } from '../commun/noms.js';
 import { delaiDepasse, erreurDelai } from '../commun/session.js';
 import { cheminPartiel, DELAI_TELECHARGEMENT, enregistrerFlux } from '../commun/telechargement.js';
-import { dossierDeMatiere } from '../myges/matieres.js';
+import { dossierDeMatiere } from '../commun/matieres.js';
 import { blocCode, htmlVersMarkdown } from './markdown.js';
 import { idVideo, lireCorrectionQcm, lireCours, lireDiaporama, lireDocumentMarkdown, lireExercice, lireSeance, lireSeances, lireSolution } from './pages.js';
 import { telechargerVideo } from './videos.js';

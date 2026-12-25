@@ -1,28 +1,23 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
-import { pipeline } from 'node:stream/promises';
 import { DOMAINES_CODE, LANGAGES } from '../js/domaines.js';
 import { typeSupport } from '../js/supports.js';
-import * as c from './c.js';
-import { ErreurSynchro } from './commun/erreurs.js';
+import { ErreurHttp, ErreurSynchro } from './commun/erreurs.js';
 import { ContenuIntrouvable, creerSommaires, lireExercice } from './contenu-code.js';
+import { etatOutils, EXECUTEURS, rafraichirOutils } from './executeurs.js';
+import { cheminDansDossier, cheminPublic, envoyerFlux, nonModifie, politiquePage, TYPES_MIME } from './fichiers.js';
+import { creerGardes, hotePermis } from './gardes.js';
 import { couperResultat, TropDeDemandes } from './processus.js';
 import { ID_QUIZ } from './quiz-du-jour.js';
-import * as python from './python.js';
-import * as rust from './rust.js';
-
-export const EXECUTEURS = { rust, python, c };
 
 const TAILLE_MAX_CORPS = 512 * 1024;
-const FICHIERS_RACINE = new Set(['index.html', 'style.css', 'favicon.svg', 'favicon.ico']);
-const DOSSIERS_PUBLICS = new Set(['css', 'js', 'contenu', 'vendor']);
 const FICHIER_OBSIDIAN = 'synchro-obsidian.json';
 const STATUTS_SYNCHRO = { deja_en_cours: 409, desactivee: 403 };
 const ACTIONS_SYNCHRO = [
-  { methode: 'POST', nom: 'synchroniser', action: (synchro) => synchro.demarrer() },
-  { methode: 'POST', nom: 'reprendre', action: (synchro) => synchro.reprendre() },
+  { methode: 'POST', nom: 'synchroniser', statut: 202, action: (synchro) => synchro.demarrer() },
+  { methode: 'POST', nom: 'reprendre', statut: 202, action: (synchro) => synchro.reprendre() },
   { methode: 'POST', nom: 'arreter', action: (synchro) => synchro.arreter() },
   { methode: 'GET', nom: 'etat', action: (synchro) => synchro.etat() },
 ];
@@ -34,44 +29,9 @@ const ENTETES_SECURITE = {
 };
 const CSP_SUPPORT_HTML = "sandbox allow-scripts allow-popups; frame-ancestors 'self'";
 const MESSAGE_ERREUR_INTERNE = 'Erreur interne du serveur';
-const TYPES_MIME = {
-  '.html': 'text/html; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.mjs': 'text/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.map': 'application/json; charset=utf-8',
-  '.md': 'text/markdown; charset=utf-8',
-  '.rs': 'text/plain; charset=utf-8',
-  '.py': 'text/plain; charset=utf-8',
-  '.c': 'text/plain; charset=utf-8',
-  '.txt': 'text/plain; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.gif': 'image/gif',
-  '.webp': 'image/webp',
-  '.ico': 'image/x-icon',
-  '.woff': 'font/woff',
-  '.woff2': 'font/woff2',
-  '.ttf': 'font/ttf',
-  '.pdf': 'application/pdf',
-};
 
-export class ErreurHttp extends Error {
-  constructor(statut, message) {
-    super(message);
-    this.statut = statut;
-  }
-}
-
-function typeMime(fichier) {
-  return TYPES_MIME[path.extname(fichier).toLowerCase()] ?? 'application/octet-stream';
-}
-
-function envoyerJson(reponse, statut, donnees) {
-  reponse.writeHead(statut, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+function envoyerJson(reponse, statut, donnees, entetes = {}) {
+  reponse.writeHead(statut, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...entetes });
   reponse.end(JSON.stringify(donnees));
 }
 
@@ -101,162 +61,7 @@ async function lireCode(requete) {
   return corps;
 }
 
-async function etatOutils(rafraichir) {
-  if (rafraichir) for (const executeur of Object.values(EXECUTEURS)) executeur.viderCacheOutils();
-  const [outilsRust, outilsPython, outilsC] = await Promise.all([rust.outilsRust(), python.outilsPython(), c.outilsC()]);
-  return { ...outilsRust, ...outilsPython, ...outilsC };
-}
-
-function hotesPermis(requete, adresses) {
-  const port = requete.socket.localPort;
-  return [`localhost:${port}`, `127.0.0.1:${port}`, ...adresses];
-}
-
-function hotePermis(requete, adresses) {
-  return hotesPermis(requete, adresses).includes(requete.headers.host);
-}
-
-function origineAcceptee(requete, adresses) {
-  const origine = requete.headers.origin;
-  return origine === undefined || hotesPermis(requete, adresses).some((hote) => origine === `http://${hote}` || origine === `https://${hote}`);
-}
-
-function nomCookie(requete) {
-  return `esgi_jeton_${requete.socket.localPort}`;
-}
-
-function lireCookie(requete, nom) {
-  for (const morceau of (requete.headers.cookie ?? '').split(';')) {
-    const [cle, ...valeur] = morceau.trim().split('=');
-    if (cle === nom) return valeur.join('=');
-  }
-  return null;
-}
-
-function creerGardes(jeton, adresses) {
-  function lecture(requete) {
-    if (!origineAcceptee(requete, adresses)) throw new ErreurHttp(403, 'Requête refusée');
-  }
-
-  function ecriture(requete) {
-    lecture(requete);
-    if (!(requete.headers['content-type'] ?? '').toLowerCase().startsWith('application/json')) {
-      throw new ErreurHttp(415, 'Le corps de la requête doit être du JSON');
-    }
-    if (lireCookie(requete, nomCookie(requete)) !== jeton) throw new ErreurHttp(403, 'Session expirée : recharge la page.');
-  }
-
-  return { lecture, ecriture, aucune: () => {} };
-}
-
-function decouperChemin(chemin) {
-  let relatif;
-  try {
-    relatif = decodeURIComponent(chemin).replace(/^\/+/, '');
-  } catch {
-    return null;
-  }
-  if (/[~:\\\0]/.test(relatif)) return null;
-  const morceaux = relatif.split('/');
-  if (morceaux.some((morceau) => morceau === '' || morceau.startsWith('.'))) return null;
-  return morceaux;
-}
-
-function cheminDansDossier(racine, chemin) {
-  const morceaux = decouperChemin(chemin);
-  if (!morceaux) return null;
-  const base = path.resolve(racine);
-  const fichier = path.resolve(base, ...morceaux);
-  return fichier.startsWith(base + path.sep) ? fichier : null;
-}
-
-function cheminPublic(racine, chemin, fichiersPrives) {
-  const morceaux = decouperChemin(chemin === '/' ? 'index.html' : chemin);
-  if (!morceaux) return null;
-  const autorise = morceaux.length === 1 ? FICHIERS_RACINE.has(morceaux[0]) : DOSSIERS_PUBLICS.has(morceaux[0]);
-  if (!autorise || fichiersPrives.has(morceaux.at(-1).toLowerCase())) return null;
-  return cheminDansDossier(racine, morceaux.join('/'));
-}
-
-export function lirePlage(entete, taille) {
-  if (typeof entete !== 'string') return undefined;
-  const trouve = /^bytes=(\d*)-(\d*)$/.exec(entete.trim());
-  if (!trouve || (trouve[1] === '' && trouve[2] === '')) return undefined;
-  let debut;
-  let fin;
-  if (trouve[1] === '') {
-    const longueur = Number(trouve[2]);
-    if (longueur === 0) return null;
-    debut = Math.max(0, taille - longueur);
-    fin = taille - 1;
-  } else {
-    debut = Number(trouve[1]);
-    fin = trouve[2] === '' ? taille - 1 : Math.min(Number(trouve[2]), taille - 1);
-  }
-  if (debut >= taille || debut > fin) return null;
-  return { debut, fin };
-}
-
-async function envoyerFlux(requete, reponse, fichier, entetes = {}) {
-  let poignee;
-  try {
-    poignee = await fs.open(fichier, 'r');
-  } catch {
-    return false;
-  }
-  let flux = null;
-  try {
-    const infos = await poignee.stat();
-    if (!infos.isFile()) return false;
-    const taille = infos.size;
-    const base = { 'Content-Type': typeMime(fichier), 'Cache-Control': 'no-cache', 'Accept-Ranges': 'bytes', ...entetes };
-    const plage = lirePlage(requete.headers.range, taille);
-    if (plage === null) {
-      reponse.writeHead(416, { ...base, 'Content-Range': `bytes */${taille}` });
-      reponse.end();
-      return true;
-    }
-    if (plage) {
-      reponse.writeHead(206, { ...base, 'Content-Range': `bytes ${plage.debut}-${plage.fin}/${taille}`, 'Content-Length': plage.fin - plage.debut + 1 });
-      flux = poignee.createReadStream({ start: plage.debut, end: plage.fin });
-    } else {
-      reponse.writeHead(200, { ...base, 'Content-Length': taille });
-      flux = poignee.createReadStream();
-    }
-    await pipeline(flux, reponse).catch(() => {});
-    return true;
-  } finally {
-    if (!flux) await poignee.close();
-  }
-}
-
-function empreinte(texte) {
-  return `'sha256-${createHash('sha256').update(texte, 'utf8').digest('base64')}'`;
-}
-
-export function scriptsEnLigne(html) {
-  return Array.from(html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi))
-    .filter(([, attributs]) => !/\bsrc\s*=/i.test(attributs))
-    .map(([, , contenu]) => contenu.replace(/\r\n?/g, '\n'));
-}
-
-export function politiquePage(html) {
-  const empreintes = scriptsEnLigne(html).map(empreinte);
-  return [
-    "default-src 'self'",
-    ["script-src 'self'", ...empreintes].join(' '),
-    "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:",
-    "font-src 'self' data:",
-    "frame-src 'self' https:",
-    "connect-src 'self'",
-    "base-uri 'self'",
-    "form-action 'self'",
-    "frame-ancestors 'self'",
-  ].join('; ');
-}
-
-async function servirPage(reponse, fichier, jeton, requete) {
+async function servirPage(requete, reponse, fichier, gardes) {
   let html;
   try {
     html = await fs.readFile(fichier, 'utf8');
@@ -267,17 +72,25 @@ async function servirPage(reponse, fichier, jeton, requete) {
     'Content-Type': TYPES_MIME['.html'],
     'Cache-Control': 'no-cache',
     'Content-Security-Policy': politiquePage(html),
-    'Set-Cookie': `${nomCookie(requete)}=${jeton}; HttpOnly; SameSite=Strict; Path=/`,
+    'Set-Cookie': gardes.cookie(requete),
   });
   reponse.end(html);
   return true;
 }
 
-async function servirFichier({ requete, reponse, url }, { racine, fichiersPrives, jeton }) {
+async function servirSommaire({ requete, reponse, parametres }, sommaires) {
+  const { texte, etag } = await sommaires.lireTexte(parametres[0]);
+  const entetes = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache', ETag: etag };
+  const inchange = nonModifie(requete, etag);
+  reponse.writeHead(inchange ? 304 : 200, entetes);
+  reponse.end(inchange ? undefined : texte);
+}
+
+async function servirFichier({ requete, reponse, url }, { racine, fichiersPrives, gardes }) {
   const fichier = cheminPublic(racine, url.pathname, fichiersPrives);
   if (!fichier) throw new ErreurHttp(404, 'Fichier introuvable');
   const envoye = path.basename(fichier) === 'index.html' && path.dirname(fichier) === path.resolve(racine)
-    ? await servirPage(reponse, fichier, jeton, requete)
+    ? await servirPage(requete, reponse, fichier, gardes)
     : await envoyerFlux(requete, reponse, fichier);
   if (!envoye) throw new ErreurHttp(404, 'Fichier introuvable');
 }
@@ -351,8 +164,9 @@ function routesLangages(dossierContenu, gardes) {
 
 function routesSynchros(synchros, gardes) {
   return Object.entries(synchros).flatMap(([cle, synchro]) =>
-    ACTIONS_SYNCHRO.map(({ methode, nom, action }) => ({
+    ACTIONS_SYNCHRO.map(({ methode, nom, statut, action }) => ({
       methode,
+      statut,
       chemin: `/api/${cle}/${nom}`,
       garde: methode === 'POST' ? gardes.ecriture : gardes.lecture,
       action: ({ requete }) => actionSynchro(requete, synchro?.nom ?? cle, synchro, action),
@@ -365,7 +179,12 @@ function routesProgression(progression, gardes) {
     methode: 'GET',
     chemin: '/api/progression',
     garde: gardes.lecture,
-    action: async () => (progression ? { active: true, ...(await progression.lire()) } : { active: false }),
+    action: async ({ url }) => {
+      if (!progression) return { active: false };
+      const etat = await progression.lire();
+      const connu = url.searchParams.get('depuis');
+      return connu !== null && connu === etat.modifieLe ? { active: true, inchange: true } : { active: true, ...etat };
+    },
   };
   if (!progression) return [lecture];
   return [
@@ -404,8 +223,9 @@ function routesQuizDuJour(quizDuJour, gardes) {
 function creerRoutes(options) {
   const { dossierContenu, dossierSupports, synchros, sommaires, gardes, progression, quizDuJour } = options;
   return [
-    { methode: 'GET', chemin: '/api/etat', garde: gardes.lecture, action: ({ url }) => etatOutils(url.searchParams.has('rafraichir')) },
-    { methode: 'GET', motif: /^\/api\/sommaire\/([^/]+)$/, garde: gardes.lecture, action: ({ parametres }) => sommaires.lire(parametres[0]) },
+    { methode: 'GET', chemin: '/api/etat', garde: gardes.lecture, action: () => etatOutils() },
+    { methode: 'POST', chemin: '/api/etat/rafraichir', garde: gardes.ecriture, action: () => rafraichirOutils() },
+    { methode: 'GET', motif: /^\/api\/sommaire\/([^/]+)$/, garde: gardes.lecture, brut: true, action: (contexte) => servirSommaire(contexte, sommaires) },
     ...routesLangages(dossierContenu, gardes),
     ...routesSynchros(synchros, gardes),
     ...routesProgression(progression, gardes),
@@ -416,13 +236,16 @@ function creerRoutes(options) {
 }
 
 function trouverRoute(routes, methode, chemin) {
+  const autres = new Set();
   for (const route of routes) {
-    if (route.methode !== methode) continue;
-    if (route.chemin === chemin) return { route, parametres: [] };
-    const correspondance = route.motif?.exec(chemin);
-    if (correspondance) return { route, parametres: correspondance.slice(1) };
+    const correspondance = route.chemin === chemin ? [chemin] : route.motif?.exec(chemin);
+    if (!correspondance) continue;
+    if (route.methode === methode) return { route, parametres: correspondance.slice(1) };
+    autres.add(route.methode);
   }
-  return null;
+  if (autres.size === 0) throw new ErreurHttp(404, chemin.startsWith('/api/') ? 'Route inconnue' : 'Fichier introuvable');
+  const permises = [...autres].flatMap((permise) => (permise === 'GET' ? ['GET', 'HEAD'] : [permise])).join(', ');
+  throw new ErreurHttp(405, `Méthode refusée : ${permises} seulement`, { Allow: permises });
 }
 
 function statutErreur(erreur) {
@@ -440,27 +263,23 @@ function lireUrl(requete) {
   }
 }
 
-export function creerServeur({ racine, dossierContenu, dossierSupports, synchros = {}, adresses = [], progression = null, quizDuJour = null }) {
-  const jeton = randomUUID();
-  const gardes = creerGardes(jeton, adresses);
-  const sommaires = creerSommaires(dossierContenu);
+export function creerServeur({ racine, dossierContenu, dossierSupports, synchros = {}, adresses = [], chemin = null, progression = null, quizDuJour = null, sommaires = creerSommaires(dossierContenu) }) {
+  const gardes = creerGardes(randomUUID(), { adresses, chemin });
   const fichiersPrives = new Set(
     [...Object.values(synchros).flatMap((synchro) => synchro?.fichiersPrives ?? []), FICHIER_OBSIDIAN].map((nom) => nom.toLowerCase()),
   );
-  const routes = creerRoutes({ racine, dossierContenu, dossierSupports, synchros, sommaires, gardes, fichiersPrives, jeton, progression, quizDuJour });
+  const routes = creerRoutes({ racine, dossierContenu, dossierSupports, synchros, sommaires, gardes, fichiersPrives, progression, quizDuJour });
 
   const serveur = http.createServer(async (requete, reponse) => {
     for (const [nom, valeur] of Object.entries(ENTETES_SECURITE)) reponse.setHeader(nom, valeur);
     try {
       if (!hotePermis(requete, adresses)) throw new ErreurHttp(403, 'Requête refusée');
       const url = lireUrl(requete);
-      const trouvee = trouverRoute(routes, requete.method === 'HEAD' ? 'GET' : requete.method, url.pathname);
-      if (!trouvee) throw new ErreurHttp(404, url.pathname.startsWith('/api/') ? 'Route inconnue' : 'Fichier introuvable');
-      const { route, parametres } = trouvee;
+      const { route, parametres } = trouverRoute(routes, requete.method === 'HEAD' ? 'GET' : requete.method, url.pathname);
       route.garde(requete);
       const contexte = { requete, reponse, url, parametres };
       if (route.brut) await route.action(contexte);
-      else envoyerJson(reponse, 200, await route.action(contexte));
+      else envoyerJson(reponse, route.statut ?? 200, await route.action(contexte));
     } catch (erreur) {
       const statut = statutErreur(erreur);
       if (statut === 500) console.error(erreur);
@@ -468,7 +287,7 @@ export function creerServeur({ racine, dossierContenu, dossierSupports, synchros
         reponse.destroy();
         return;
       }
-      envoyerJson(reponse, statut, { erreur: statut === 500 ? MESSAGE_ERREUR_INTERNE : erreur.message });
+      envoyerJson(reponse, statut, { erreur: statut === 500 ? MESSAGE_ERREUR_INTERNE : erreur.message }, erreur.entetes);
     }
   });
   serveur.on('close', () => sommaires.fermer());

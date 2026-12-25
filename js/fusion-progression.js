@@ -1,9 +1,9 @@
+import { estObjet } from './commun.js';
+
 export const PARTIES = ['exercices', 'quiz', 'saisies', 'codes', 'partiesQuiz', 'affichages', 'quizDuJour', 'notesQuiz', 'chronos'];
 export const PARTIES_GARDEES_A_ZERO = ['notesQuiz'];
 
 const CLES_INTERDITES = ['__proto__', 'constructor', 'prototype'];
-
-const estObjet = (valeur) => typeof valeur === 'object' && valeur !== null && !Array.isArray(valeur);
 
 export function progressionVide() {
   return Object.fromEntries(PARTIES.map((partie) => [partie, {}]));

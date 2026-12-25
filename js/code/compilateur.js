@@ -4,7 +4,7 @@ let etat = null;
 
 export function etatOutils({ rafraichir = false } = {}) {
   if (rafraichir) etat = null;
-  etat ??= appelerApi(rafraichir ? 'api/etat?rafraichir=1' : 'api/etat')
+  etat ??= (rafraichir ? appelerApi('api/etat/rafraichir', { methode: 'POST' }) : appelerApi('api/etat'))
     .catch(() => null)
     .then((donnees) => {
       if (!donnees) etat = null;

@@ -2,7 +2,7 @@ import path from 'node:path';
 import { identifiantsSchooding, lireEnv } from '../commun/env.js';
 import { ErreurSynchro } from '../commun/erreurs.js';
 import { ecrireJson, lireJson } from '../commun/json.js';
-import { ajouterMatieres } from '../myges/matieres.js';
+import { ajouterMatieres } from '../commun/matieres.js';
 import { creerSynchroSource, promptClaude as promptCommun } from '../synchro.js';
 import { connecterSchooding } from './connexion.js';
 import { recolterSchooding } from './source.js';

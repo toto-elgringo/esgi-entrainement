@@ -10,6 +10,7 @@ import {
   lancer,
   problemeExecution,
   retirerBilan,
+  statutDesTests,
   VARIABLE_MARQUEUR,
 } from './processus.js';
 
@@ -289,9 +290,8 @@ export function verifierAvecTests(code, tests, { signal } = {}) {
 
     const { sortie, tests: liste } = extraireTests(execution.stdout, marqueur);
     const resume = analyserBilan(sortie, marqueur);
-    const reussi = execution.code === 0 && resume !== null && resume.echoues === 0;
     return {
-      statut: reussi ? 'reussi' : 'echec',
+      statut: statutDesTests(execution, resume),
       sortie: `${retirerBilan(sortie, marqueur)}\n${execution.stderr}`.trim(),
       resume,
       tests: liste,

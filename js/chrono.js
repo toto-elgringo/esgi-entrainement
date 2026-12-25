@@ -1,6 +1,6 @@
-export const ESSAIS_GARDES = 30;
+import { estObjet } from './commun.js';
 
-const estObjet = (valeur) => typeof valeur === 'object' && valeur !== null && !Array.isArray(valeur);
+export const ESSAIS_GARDES = 30;
 
 export function lireChrono(chrono) {
   const propre = estObjet(chrono) ? chrono : {};

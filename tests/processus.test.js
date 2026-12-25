@@ -2,17 +2,17 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
+import { couperTexte, TAILLE_MAX_TEXTE } from '../js/commun.js';
 import {
   analyserBilan,
   couperResultat,
-  couperTexte,
   creerReserve,
   creerVerificateurs,
   lancer,
   problemeCompilation,
   problemeExecution,
+  statutDesTests,
   retirerBilan,
-  TAILLE_MAX_FLUX,
   TropDeDemandes,
 } from '../serveur/processus.js';
 
@@ -70,19 +70,19 @@ describe('processus : bilans et vérifications communes', () => {
 describe('processus : sortie renvoyée à la page', () => {
   it('coupe un texte trop long avec une mention', () => {
     assert.equal(couperTexte('court'), 'court');
-    const coupe = couperTexte('a'.repeat(TAILLE_MAX_FLUX + 10));
-    assert.ok(coupe.startsWith('a'.repeat(TAILLE_MAX_FLUX)));
+    const coupe = couperTexte('a'.repeat(TAILLE_MAX_TEXTE + 10));
+    assert.ok(coupe.startsWith('a'.repeat(TAILLE_MAX_TEXTE)));
     assert.match(coupe, /… \(sortie coupée\)$/);
     assert.equal(couperTexte(null), null);
   });
 
   it('coupe chaque flux du résultat séparément', () => {
-    const long = 'x'.repeat(TAILLE_MAX_FLUX * 2);
+    const long = 'x'.repeat(TAILLE_MAX_TEXTE * 2);
     const resultat = couperResultat({ statut: 'echec', sortie: long, avertissements: long, tests: [{ nom: 'a', obtenu: long, reussi: false }] });
     assert.equal(resultat.statut, 'echec');
-    assert.ok(resultat.sortie.length < TAILLE_MAX_FLUX + 30);
-    assert.ok(resultat.avertissements.length < TAILLE_MAX_FLUX + 30);
-    assert.ok(resultat.tests[0].obtenu.length < TAILLE_MAX_FLUX + 30);
+    assert.ok(resultat.sortie.length < TAILLE_MAX_TEXTE + 30);
+    assert.ok(resultat.avertissements.length < TAILLE_MAX_TEXTE + 30);
+    assert.ok(resultat.tests[0].obtenu.length < TAILLE_MAX_TEXTE + 30);
     assert.equal(resultat.tests[0].reussi, false);
   });
 });
@@ -142,6 +142,30 @@ describe('processus : lancement des programmes', () => {
     assert.equal(resultat.delaiDepasse, true);
     assert.ok(Date.now() - debut < 10_000);
     assert.equal(problemeExecution(resultat).statut, 'delai_depasse');
+  });
+
+  it('rend la main au délai même si le programme a laissé un autre programme derrière lui', { timeout: 20_000 }, async () => {
+    const script = 'require("child_process").spawn(process.execPath, ["-e", "setInterval(() => {}, 987654)"], { stdio: "inherit", detached: true }).unref(); console.log("fini"); process.exit(0);';
+    const debut = Date.now();
+    const resultat = await lancer(process.execPath, ['-e', script], { delai: 1000 });
+    assert.equal(resultat.delaiDepasse, true);
+    assert.match(resultat.stdout, /fini/);
+    assert.ok(Date.now() - debut < 5_000);
+  });
+
+  it('coupe un programme qui affiche sans fin', { timeout: 20_000 }, async () => {
+    const resultat = await lancer(process.execPath, ['-e', 'const t = "x".repeat(65536); (function f() { process.stdout.write(t, f); })();'], { delai: 15_000 });
+    assert.equal(resultat.sortieTropLongue, true);
+    assert.equal(resultat.stdout.length, 2 * 1024 * 1024);
+    assert.match(problemeExecution(resultat).sortie, /beaucoup trop de texte/);
+  });
+
+  it('n’accepte jamais un exercice sans test', () => {
+    assert.equal(statutDesTests({ code: 0 }, { reussis: 0, echoues: 0 }), 'tests_manquants');
+    assert.equal(statutDesTests({ code: 0 }, { reussis: 2, echoues: 0 }), 'reussi');
+    assert.equal(statutDesTests({ code: 0 }, { reussis: 2, echoues: 1 }), 'echec');
+    assert.equal(statutDesTests({ code: 1 }, { reussis: 2, echoues: 0 }), 'echec');
+    assert.equal(statutDesTests({ code: 0 }, null), 'echec');
   });
 
   it('arrête le programme quand la demande est annulée', { timeout: 20_000 }, async () => {

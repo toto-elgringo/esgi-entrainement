@@ -110,7 +110,8 @@ describe('déploiement sur hermes', () => {
     const service = await fs.readFile(new URL('../scripts/hermes/esgi-entrainement.service', import.meta.url), 'utf8');
     assert.match(service, /^Environment=ESGI_ENFERMEMENT=bwrap$/m);
     assert.match(service, /^Environment=ESGI_SYNCHRO=desactivee$/m);
-    assert.match(service, /^Environment=ESGI_ADRESSES=hermes,100\.75\.25\.89,hermes\.tail8c471a\.ts\.net$/m);
+    assert.match(service, /^Environment=ESGI_ADRESSES=hermes\.tail8c471a\.ts\.net$/m);
+    assert.match(service, /^Environment=ESGI_CHEMIN=\/esgi-entrainement\/$/m);
     assert.match(service, /^Environment=PORT=3000$/m);
   });
 

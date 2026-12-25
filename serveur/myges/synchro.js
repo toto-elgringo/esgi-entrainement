@@ -5,7 +5,7 @@ import { identifiantsMyges, lireEnv } from '../commun/env.js';
 import { ErreurSynchro } from '../commun/erreurs.js';
 import { ecrireJson, lireJson } from '../commun/json.js';
 import { connecterSite } from './connexion.js';
-import { ajouterMatieres } from './matieres.js';
+import { ajouterMatieres } from '../commun/matieres.js';
 import { listerSupports, telecharger } from './source.js';
 import { trierSupports } from './tri.js';
 

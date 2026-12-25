@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { creerAteliers, creerVerificateurs, DELAI_EXECUTION, ecrireFichierNeuf, lancer, problemeCompilation, problemeExecution, recreerDossier } from './processus.js';
+import { creerAteliers, creerVerificateurs, DELAI_EXECUTION, ecrireFichierNeuf, lancer, problemeCompilation, problemeExecution, recreerDossier, statutDesTests } from './processus.js';
 import { analyserTestsRust } from './tests-rust.js';
 
 export { creerReserve, normaliserSortie } from './processus.js';
@@ -27,7 +27,7 @@ export function assemblerCodeTest(code, tests) {
 }
 
 export function analyserResultatTests(sortie) {
-  const resultat = /test result: \w+\. (\d+) passed; (\d+) failed/.exec(sortie);
+  const resultat = [...sortie.matchAll(/test result: \w+\. (\d+) passed; (\d+) failed/g)].at(-1);
   if (!resultat) return null;
   return { reussis: Number(resultat[1]), echoues: Number(resultat[2]) };
 }
@@ -148,9 +148,8 @@ export function verifierAvecTests(code, tests, { signal } = {}) {
     if (blocage) return { ...blocage, avertissements };
 
     const resume = analyserResultatTests(execution.stdout);
-    const reussi = execution.code === 0 && resume !== null && resume.echoues === 0;
     return {
-      statut: reussi ? 'reussi' : 'echec',
+      statut: statutDesTests(execution, resume),
       sortie: `${execution.stdout}${execution.stderr}`,
       avertissements,
       resume,

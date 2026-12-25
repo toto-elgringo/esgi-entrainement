@@ -5,3 +5,11 @@ export class ErreurSynchro extends Error {
     this.code = code;
   }
 }
+
+export class ErreurHttp extends Error {
+  constructor(statut, message, entetes = {}) {
+    super(message);
+    this.statut = statut;
+    this.entetes = entetes;
+  }
+}

@@ -1,3 +1,4 @@
+import { melanger } from '../commun.js';
 import { attendre, boucle, bouton, choix, commandes, creerSvg, curseur, echelle, glisser, html, info, nombre, svg } from './outils.js';
 
 let compteurIdentifiants = 0;
@@ -5,15 +6,6 @@ let compteurIdentifiants = 0;
 function identifiantUnique(prefixe) {
   compteurIdentifiants += 1;
   return `${prefixe}-${compteurIdentifiants}`;
-}
-
-export function melanger(liste, tirage = Math.random) {
-  const copie = [...liste];
-  for (let i = copie.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(tirage() * (i + 1));
-    [copie[i], copie[j]] = [copie[j], copie[i]];
-  }
-  return copie;
 }
 
 export const EPOQUES = [

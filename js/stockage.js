@@ -1,3 +1,4 @@
+import { estObjet } from './commun.js';
 import { PARTIES, PARTIES_GARDEES_A_ZERO } from './fusion-progression.js';
 
 const CLE = 'esgi-entrainement';
@@ -25,8 +26,6 @@ function nettoyerFiches(fiches, base = fichesVides()) {
 function etatVide() {
   return { exercices: {}, quiz: {}, saisies: {}, codes: {}, partiesQuiz: {}, affichages: {}, quizDuJour: {}, notesQuiz: {}, chronos: {}, matiere: null, menuRange: false, theme: 'sombre', fiches: fichesVides() };
 }
-
-const estObjet = (valeur) => typeof valeur === 'object' && valeur !== null && !Array.isArray(valeur);
 
 function nettoyer(progression) {
   const propre = etatVide();

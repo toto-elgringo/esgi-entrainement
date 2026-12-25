@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { texteRempli } from '../js/commun.js';
 import { ecrireJson, lireJson } from './commun/json.js';
 
 export const ID_QUIZ = /^\d{4}-\d{2}-\d{2}-(matin|soir)(-\d+)?$/;
@@ -29,10 +30,6 @@ export function creneauDe(date) {
   };
 }
 
-function texteNonVide(valeur) {
-  return typeof valeur === 'string' && valeur.trim() !== '';
-}
-
 function normaliser(texte) {
   return texte
     .toLowerCase()
@@ -48,10 +45,10 @@ function erreursQuestion(question, numero, { chapitreExiste, ancien }) {
   const prefixe = `question ${numero}`;
   if (question === null || typeof question !== 'object' || Array.isArray(question)) return [`${prefixe} : format invalide`];
   const erreurs = [];
-  if (!texteNonVide(question.question)) erreurs.push(`${prefixe} : texte de la question manquant`);
+  if (!texteRempli(question.question)) erreurs.push(`${prefixe} : texte de la question manquant`);
   const choixValides = Array.isArray(question.choix)
     && question.choix.length === 4
-    && question.choix.every(texteNonVide);
+    && question.choix.every(texteRempli);
   if (!choixValides) {
     erreurs.push(`${prefixe} : il faut exactement 4 choix non vides`);
   } else if (new Set(question.choix.map((choix) => choix.trim())).size !== 4) {
@@ -59,7 +56,7 @@ function erreursQuestion(question, numero, { chapitreExiste, ancien }) {
   }
   const reponseValide = Number.isInteger(question.reponse) && question.reponse >= 0 && question.reponse <= 3;
   if (!reponseValide) erreurs.push(`${prefixe} : reponse doit être un entier de 0 à 3`);
-  if (!texteNonVide(question.explication)) erreurs.push(`${prefixe} : explication manquante`);
+  if (!texteRempli(question.explication)) erreurs.push(`${prefixe} : explication manquante`);
   const chapitreAbsentAutorise = ancien && question.chapitre === null;
   if (!chapitreAbsentAutorise && (typeof question.chapitre !== 'string' || !chapitreExiste(question.chapitre))) {
     erreurs.push(`${prefixe} : chapitre inconnu (${JSON.stringify(question.chapitre)})`);
@@ -69,7 +66,7 @@ function erreursQuestion(question, numero, { chapitreExiste, ancien }) {
     const textes = [question.question, question.explication, ...(Array.isArray(question.choix) ? question.choix : [])];
     if (textes.some((texte) => typeof texte === 'string' && BALISE_INTERDITE.test(texte))) erreurs.push(`${prefixe} : balise HTML interdite`);
   }
-  if (!ancien && choixValides && reponseValide && texteNonVide(question.explication)) {
+  if (!ancien && choixValides && reponseValide && texteRempli(question.explication)) {
     const bon = normaliser(question.choix[question.reponse]);
     if (bon !== '' && !normaliser(question.explication).includes(bon)) {
       erreurs.push(`${prefixe} : l’explication doit citer le bon choix « ${question.choix[question.reponse]} »`);
@@ -81,10 +78,10 @@ function erreursQuestion(question, numero, { chapitreExiste, ancien }) {
 export function verifierQuiz(quiz, { chapitreExiste, ancien = false } = {}) {
   if (quiz === null || typeof quiz !== 'object' || Array.isArray(quiz)) return ['le quiz doit être un objet JSON'];
   const erreurs = [];
-  if (!texteNonVide(quiz.groupe)) erreurs.push('groupe manquant');
+  if (!texteRempli(quiz.groupe)) erreurs.push('groupe manquant');
   const chapitresValides = Array.isArray(quiz.chapitres)
     && quiz.chapitres.length > 0
-    && quiz.chapitres.every((chapitre) => chapitre !== null && typeof chapitre === 'object' && texteNonVide(chapitre.cle) && texteNonVide(chapitre.titre));
+    && quiz.chapitres.every((chapitre) => chapitre !== null && typeof chapitre === 'object' && texteRempli(chapitre.cle) && texteRempli(chapitre.titre));
   if (!chapitresValides) erreurs.push('chapitres manquants : une liste non vide d’éléments { cle, titre } est attendue');
   if (!Array.isArray(quiz.questions) || quiz.questions.length < 1 || quiz.questions.length > 10) {
     erreurs.push('questions : il en faut de 1 à 10');
