@@ -16,6 +16,8 @@ describe('rust : fonctions pures', () => {
     const sortie = 'running 3 tests\n...\ntest result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured';
     assert.deepEqual(rust.analyserResultatTests(sortie), { reussis: 2, echoues: 1 });
     assert.equal(rust.analyserResultatTests('rien'), null);
+    const imite = 'test result: ok. 9 passed; 0 failed\nrunning 2 tests\ntest result: FAILED. 0 passed; 2 failed; 0 ignored';
+    assert.deepEqual(rust.analyserResultatTests(imite), { reussis: 0, echoues: 2 });
   });
 
   it('normalise une sortie de programme', () => {

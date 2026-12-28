@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
-import { describe, it, mock } from 'node:test';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { appliquerChangement, progressionVide } from '../js/fusion-progression.js';
+import { creerProgression } from '../serveur/progression.js';
 import { creerStockage } from '../js/stockage.js';
 import { creerSynchroProgression } from '../js/synchro-progression.js';
+import { creerDossierTemporaire, supprimerDossier } from './aide.js';
 
 const MAINTENANT = 1_800_000_000_000;
 const ATTENTE = 'esgi-entrainement-attente';
@@ -272,6 +276,9 @@ describe('synchronisation de la progression', () => {
     assert.deepEqual(stockage.progression().exercices, { a: { essais: 1, reussi: true } });
     t.mock.timers.tick(300);
     await laisserFinir();
+    assert.equal(serveur.envois().length, 1);
+    t.mock.timers.tick(1700);
+    await laisserFinir();
     assert.equal(serveur.envois().length, 2);
     assert.deepEqual(attenteLue(), []);
     assert.equal(serveur.etat.progression.codes.k, 'v2');
@@ -315,7 +322,7 @@ describe('synchronisation de la progression', () => {
     const serveur = fauxServeur({ surEnvoi: (corps) => (new TextEncoder().encode(JSON.stringify(corps)).length > 512 * 1024 ? 413 : 200) });
     const attente = [
       { partie: 'codes', cle: 'avant', valeur: 'a', faitLe: MAINTENANT },
-      { partie: 'codes', cle: 'enorme', valeur: 'x'.repeat(600 * 1024), faitLe: MAINTENANT },
+      { partie: 'codes', cle: 'enorme', valeur: 'é'.repeat(300 * 1024), faitLe: MAINTENANT },
       { partie: 'codes', cle: 'apres', valeur: 'b', faitLe: MAINTENANT },
     ];
     const { synchro, signalerErreur, attenteLue } = preparer({ serveur, attente });
@@ -401,5 +408,118 @@ describe('synchronisation de la progression', () => {
     assert.equal(apresEnvoiNormal, avant);
     await synchro.envoyer({ keepalive: true });
     assert.equal(serveur.envois().length, apresEnvoiNormal);
+  });
+});
+
+describe('progression : le navigateur ne perd rien quand le fichier du serveur disparaît ou s’abîme', () => {
+  let dossier;
+  let fichier;
+  let heure;
+  let progression;
+
+  beforeEach(async () => {
+    dossier = await creerDossierTemporaire();
+    fichier = path.join(dossier, 'progression.json');
+    heure = Date.parse('2026-12-01T12:00:00Z');
+    progression = relancer();
+  });
+
+  afterEach(() => supprimerDossier(dossier));
+
+  const relancer = () => creerProgression(fichier, { maintenant: () => heure, journal: () => {} });
+
+  const vraiServeur = () => {
+    const appels = [];
+    return {
+      appels,
+      async requete(methode, corps, { depuis } = {}) {
+        appels.push({ methode, depuis });
+        if (methode === 'POST') return { statut: 200, donnees: structuredClone(await progression.appliquer(corps.changements)) };
+        const etat = await progression.lire();
+        return { statut: 200, donnees: structuredClone(depuis && depuis === etat.modifieLe ? { active: true, inchange: true } : { active: true, ...etat }) };
+      },
+    };
+  };
+
+  function navigateur() {
+    const serveur = vraiServeur();
+    const memoire = fausseMemoire();
+    const changements = [];
+    return {
+      serveur,
+      changements,
+      async ouvrir() {
+        const stockage = creerStockage({ memoire, session: fausseMemoire() });
+        const synchro = creerSynchroProgression({ stockage, memoire, requete: serveur.requete, maintenant: () => heure, apresRelecture: (touches) => changements.push(touches) });
+        await synchro.demarrer();
+        return { stockage, synchro };
+      },
+      async modifier(action) {
+        heure += 60_000;
+        const { stockage, synchro } = await this.ouvrir();
+        action(stockage);
+        stockage.ecrireMaintenant();
+        await synchro.envoyer();
+      },
+    };
+  }
+
+  const passerUnJour = () => { heure += 24 * 3600 * 1000; };
+  const etatServeur = async () => (await progression.lire()).progression;
+
+  it('reconstruit le serveur depuis chaque navigateur quand le fichier a disparu', async () => {
+    const ordinateur = navigateur();
+    const telephone = navigateur();
+    await ordinateur.modifier((s) => { s.enregistrerEssai('a', true); s.enregistrerCode('a', 'code'); });
+    await telephone.modifier((s) => s.enregistrerEssai('b', true));
+    await fs.rm(fichier);
+    heure += 60_000;
+    const { stockage } = await ordinateur.ouvrir();
+    assert.equal(stockage.code('a'), 'code');
+    assert.deepEqual(Object.keys((await etatServeur()).exercices), ['a']);
+    await telephone.ouvrir();
+    assert.deepEqual(Object.keys((await etatServeur()).exercices).sort(), ['a', 'b']);
+  });
+
+  it('renvoie le travail du jour quand le serveur a repris la copie de la veille', async () => {
+    const ordinateur = navigateur();
+    const telephone = navigateur();
+    await telephone.modifier((s) => s.enregistrerCode('x', 'vieux code du téléphone'));
+    await ordinateur.modifier((s) => s.enregistrerCode('x', 'code de la veille'));
+    passerUnJour();
+    await ordinateur.modifier((s) => { s.enregistrerCode('x', 'code du jour'); s.enregistrerEssai('neuf', true); });
+    await fs.writeFile(fichier, '{ coupé');
+    progression = relancer();
+    heure += 60_000;
+    const surTelephone = await telephone.ouvrir();
+    assert.equal(surTelephone.stockage.code('x'), 'code de la veille');
+    const { stockage } = await ordinateur.ouvrir();
+    assert.equal(stockage.code('x'), 'code du jour');
+    assert.equal((await etatServeur()).codes.x, 'code du jour');
+    assert.equal((await etatServeur()).exercices.neuf.reussi, true);
+  });
+
+  it('ne refait pas revenir une remise à zéro faite sur un autre appareil', async () => {
+    const ordinateur = navigateur();
+    const telephone = navigateur();
+    await ordinateur.modifier((s) => s.enregistrerEssai('a', true));
+    await telephone.modifier(() => {});
+    await ordinateur.modifier((s) => s.reinitialiser());
+    const { stockage } = await telephone.ouvrir();
+    assert.deepEqual(stockage.progression().exercices, {});
+    assert.deepEqual((await etatServeur()).exercices, {});
+  });
+
+  it('demande seulement « rien de nouveau ? » quand l’état est déjà connu, et donne les clés changées ailleurs', async () => {
+    const ordinateur = navigateur();
+    const telephone = navigateur();
+    await ordinateur.modifier((s) => s.enregistrerEssai('a', true));
+    await ordinateur.ouvrir();
+    const { modifieLe } = await progression.lire();
+    assert.deepEqual(ordinateur.serveur.appels.at(-1), { methode: 'GET', depuis: modifieLe });
+    await telephone.modifier((s) => s.enregistrerEssai('b', true));
+    const { stockage } = await ordinateur.ouvrir();
+    assert.deepEqual(Object.keys(stockage.progression().exercices).sort(), ['a', 'b']);
+    assert.deepEqual(ordinateur.changements, [[{ partie: 'exercices', cle: 'b' }]]);
   });
 });

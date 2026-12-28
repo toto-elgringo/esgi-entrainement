@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { lancerClaude } from '../serveur/commun/claude.js';
 import { AUCUN_NOUVEAU_COURS, creerSynchro, promptClaude, TENTATIVES_AUTOMATIQUES } from '../serveur/myges/synchro.js';
-import { JOURNAUX_GARDES, OUTILS_AUTORISES_CLAUDE, OUTILS_INTERDITS_CLAUDE, purgerJournaux } from '../serveur/synchro.js';
+import { dossiersDeClaude, JOURNAUX_GARDES, OUTILS_AUTORISES_CLAUDE, OUTILS_INTERDITS_CLAUDE, purgerJournaux } from '../serveur/synchro.js';
 import { creerDossierTemporaire, supprimerDossier } from './aide.js';
 import { demarrerFauxSiteMyges, IDENTIFIANTS } from './aide-myges.js';
 
@@ -45,6 +45,23 @@ describe('lancement de Claude', () => {
     setTimeout(arreter, 200);
     await fin;
     assert.ok(Date.now() - debut < 5000);
+  });
+
+  it('continue sans journal si son dossier ne peut pas être créé ou si l’écriture échoue', async (t) => {
+    const messages = t.mock.method(console, 'error', () => {});
+    const dossier = await creerDossierTemporaire();
+    try {
+      const fichier = path.join(dossier, 'fichier');
+      await fs.writeFile(fichier, '');
+      await fs.mkdir(path.join(dossier, 'pris.log'));
+      for (const journal of [path.join(fichier, 'claude.log'), path.join(dossier, 'pris.log')]) {
+        const { fin } = lancerClaude({ commande: process.execPath, args: [FAUX_CLAUDE, '-p', '- a'], dossier: process.cwd(), journal });
+        assert.equal((await fin).complet, true, journal);
+      }
+      assert.equal(messages.mock.callCount(), 2);
+    } finally {
+      await supprimerDossier(dossier);
+    }
   });
 
   it('signale une commande introuvable', async () => {
@@ -183,7 +200,22 @@ describe('synchro MyGES', () => {
     assert.deepEqual(args.slice(interdits + 1, interdits + 1 + OUTILS_INTERDITS_CLAUDE.length), OUTILS_INTERDITS_CLAUDE);
     for (const outil of ['WebFetch', 'WebSearch', 'Bash(curl:*)', 'Bash(git push:*)', 'Read(./.env)', 'Read(./*-suivi.json)', 'Read(./*-a-integrer.json)']) assert.ok(OUTILS_INTERDITS_CLAUDE.includes(outil), outil);
     assert.ok(!OUTILS_AUTORISES_CLAUDE.some((outil) => /^(WebFetch|WebSearch)$|curl|wget|push/.test(outil)));
-    assert.equal(args[args.indexOf('--add-dir') + 1], path.dirname(vault));
+    assert.deepEqual(args.slice(args.indexOf('--add-dir') + 1, args.indexOf('--permission-mode')), [vault]);
+  });
+
+  it('n’autorise aucune commande capable de lancer n’importe quel programme', () => {
+    const generales = /^Bash\((?:node|npx|npm run|npm test|npm|python3?|py|cargo|rustc|gcc|yt-dlp|git diff|git log|cat|find|bash|sh) \*\)$/;
+    assert.deepEqual(OUTILS_AUTORISES_CLAUDE.filter((outil) => generales.test(outil)), []);
+    for (const chemin of ['js/**', 'serveur/**', 'scripts/**', 'tests/**', 'package.json', '.env', '.claude/**']) {
+      assert.ok(OUTILS_INTERDITS_CLAUDE.includes(`Edit(./${chemin})`), chemin);
+    }
+  });
+
+  it('n’ouvre à Claude que les cours et les dossiers de notes voisins utiles', async () => {
+    const parent = path.dirname(vault);
+    await fs.mkdir(path.join(parent, 'Concepts'), { recursive: true });
+    await fs.mkdir(path.join(parent, 'Journal privé'), { recursive: true });
+    assert.deepEqual(await dossiersDeClaude(vault), [vault, path.join(parent, 'Concepts')]);
   });
 
   it('purge les vieux journaux à chaque lancement de Claude', async () => {
@@ -244,6 +276,16 @@ describe('synchro MyGES', () => {
     assert.deepEqual((await attente()).fichiers, ['Rust/Sources/[Support] Enums.pdf']);
     liberer();
     await attendre(finie(synchro));
+  });
+
+  it('ne note pas un cours comme récupéré s’il n’a pas pu être ajouté à la liste d’attente', async () => {
+    const synchro = await preparer();
+    await fs.mkdir(fichierAttente());
+    synchro.demarrer();
+    await attendre(finie(synchro));
+    assert.deepEqual(synchro.etat().telecharges, []);
+    assert.equal(synchro.etat().rates.length, 2);
+    assert.equal((await suivi().catch(() => ({}))).R2, undefined);
   });
 
   it('arrête Claude en cours de route', async () => {
@@ -321,7 +363,7 @@ describe('synchro MyGES', () => {
   });
 
   it('signale des identifiants refusés', async () => {
-    const synchro = await preparer({ env: 'MYGES_IDENTIFIANT=aandre\nMYGES_MOT_DE_PASSE=mauvais\n' });
+    const synchro = await preparer({ env: 'MYGES_IDENTIFIANT=prenom.exemple\nMYGES_MOT_DE_PASSE=mauvais\n' });
     synchro.demarrer();
     await attendre(finie(synchro));
     assert.equal(synchro.etat().erreur.code, 'identifiants_refuses');

@@ -17,7 +17,7 @@ globalThis.fetch = async (chemin) => {
   };
 };
 
-const { chargerCatalogue, fusionnerMatieres, chargerCours, chargerFichierCode, chargerQuiz, prechargerExercice } = await import('../js/catalogue.js');
+const { chargerCatalogue, fusionnerMatieres, chargerCours, chargerExerciceAReponses, chargerFichierCode, chargerQuiz, chargerVideos, prechargerExercice } = await import('../js/catalogue.js');
 
 beforeEach(() => {
   appels = [];
@@ -63,10 +63,27 @@ describe('catalogue', () => {
     assert.deepEqual(matieres, [{ id: 'examens-blancs', titre: 'Examens blancs', domaine: null }, { id: 'big-data', titre: 'Big data', domaine: 'maths' }]);
   });
 
-  it('masque un domaine vide ou qui ne répond pas', async () => {
+  it('masque un domaine vide ou absent', async () => {
     fichiers = { 'api/sommaire/python': { chapitres: [] } };
     const catalogue = await chargerCatalogue();
-    assert.deepEqual(catalogue, { matieres: [], chapitres: [] });
+    assert.deepEqual(catalogue, { matieres: [], chapitres: [], enPanne: [], illisibles: [] });
+  });
+
+  it('signale une matière en panne et un chapitre illisible, sans cacher le reste', async () => {
+    fichiers = {
+      'api/sommaire/rust': { chapitres: [{ id: '01-bases', titre: 'Bases', exercices: [] }], chapitresEnErreur: ['02-casse'] },
+      'api/sommaire/maths': new TypeError('Failed to fetch'),
+    };
+    const { chapitres, enPanne, illisibles } = await chargerCatalogue();
+    assert.deepEqual(chapitres.map((chapitre) => chapitre.cle), ['rust/01-bases']);
+    assert.deepEqual(enPanne, ['maths']);
+    assert.deepEqual(illisibles, [{ domaine: 'rust', id: '02-casse' }]);
+  });
+
+  it('échoue avec une phrase claire quand rien ne répond', async () => {
+    const domaines = ['rust', 'rust-avance', 'python', 'c', 'maths', 'combinatoire', 'anglais', 'electif'];
+    fichiers = Object.fromEntries(domaines.map((domaine) => [`api/sommaire/${domaine}`, new TypeError('Failed to fetch')]));
+    await assert.rejects(chargerCatalogue(), /Le serveur local ne répond pas/);
   });
 });
 
@@ -125,8 +142,20 @@ describe('cache des textes', () => {
     assert.equal(appels.length, 0);
   });
 
-  it('ne précharge rien pour un exercice à réponses', async () => {
-    await prechargerExercice({ chapitreCle: 'maths/01-ensembles', id: 'e1' });
+  it('charge les exercices à réponses d’un chapitre une seule fois, à la demande', async () => {
+    fichiers = { 'contenu/maths/01-ensembles/exercices.json': [{ id: 'e1', enonce: 'Un' }, { id: 'e2', enonce: 'Deux' }] };
+    const chapitre = { domaine: 'maths', id: '01-ensembles' };
+    await prechargerExercice({ chapitreCle: 'maths/01-ensembles', id: 'e2', aReponses: true });
+    assert.deepEqual(appels, Object.keys(fichiers));
+    assert.equal((await chargerExerciceAReponses(chapitre, 'e2')).enonce, 'Deux');
+    await assert.rejects(chargerExerciceAReponses(chapitre, 'absent'), /Exercice introuvable/);
+    assert.equal(appels.length, 1);
+  });
+
+  it('ne demande les vidéos que si le chapitre en a', async () => {
+    fichiers = { 'contenu/maths/02-videos/chapitre.json': { titre: 'V', videos: [{ id: 'abcdefghijk' }] } };
+    assert.deepEqual(await chargerVideos({ domaine: 'maths', id: '01-sans' }), []);
     assert.equal(appels.length, 0);
+    assert.equal((await chargerVideos({ domaine: 'maths', id: '02-videos', avecVideos: true })).length, 1);
   });
 });

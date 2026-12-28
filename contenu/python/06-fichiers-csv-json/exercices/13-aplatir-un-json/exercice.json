@@ -1,0 +1,12 @@
+{
+  "titre": "Mettre un JSON à plat (mon code à réparer)",
+  "difficulte": 2,
+  "type": "tests",
+  "indices": [
+    "Essaie `aplatir([10, 20])` avec le code de départ et regarde bien les clés : que se passe-t-il quand le préfixe est encore vide ?",
+    "Pour les dictionnaires, le code teste déjà si le préfixe est vide avant de mettre un point. Il faut le même test pour les listes : `f\"{prefixe}.{i}\" if prefixe else str(i)`.",
+    "Pour `lire_chemin`, pars de `position = donnees` et avance d'un étage à chaque morceau de `chemin.split(\".\")`.",
+    "Un morceau est toujours un **texte**. Si `position` est une liste, il faut un nombre : `position[int(morceau)]`. Si c'est un dictionnaire, on garde le texte : `position[morceau]`. C'est le type de `position` qui décide, pas l'allure du morceau.",
+    "Le chemin `\"\"` désigne les données entières : traite ce cas au début, car `\"\".split(\".\")` donne `[\"\"]`."
+  ]
+}

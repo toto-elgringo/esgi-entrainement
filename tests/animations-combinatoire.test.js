@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { melanger } from '../js/commun.js';
 import {
   accepterVoisin,
   angleArret,
@@ -17,7 +18,6 @@ import {
   indiceRoulette,
   iterationRecuit,
   longueurTournee,
-  melanger,
   mutationBit,
   mutationEchange,
   nouveauRecuit,

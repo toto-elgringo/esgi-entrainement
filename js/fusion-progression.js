@@ -1,9 +1,12 @@
+import { estObjet } from './commun.js';
+
 export const PARTIES = ['exercices', 'quiz', 'saisies', 'codes', 'partiesQuiz', 'affichages', 'quizDuJour', 'notesQuiz', 'chronos'];
 export const PARTIES_GARDEES_A_ZERO = ['notesQuiz'];
 
 const CLES_INTERDITES = ['__proto__', 'constructor', 'prototype'];
 
-const estObjet = (valeur) => typeof valeur === 'object' && valeur !== null && !Array.isArray(valeur);
+const LONGUEUR_MAX_CLE = 300;
+const LONGUEUR_MAX_CODE = 500_000;
 
 export function progressionVide() {
   return Object.fromEntries(PARTIES.map((partie) => [partie, {}]));
@@ -36,7 +39,7 @@ export function changementValide(changement) {
   if (!estObjet(changement)) return false;
   const { partie, cle, valeur, faitLe } = changement;
   if (!PARTIES.includes(partie)) return false;
-  if (typeof cle !== 'string' || cle === '' || CLES_INTERDITES.includes(cle)) return false;
+  if (typeof cle !== 'string' || cle === '' || cle.length > LONGUEUR_MAX_CLE || CLES_INTERDITES.includes(cle)) return false;
   if (typeof faitLe !== 'number' || !Number.isFinite(faitLe)) return false;
   if (valeur === undefined) return false;
   if (valeur === null) return true;
@@ -44,7 +47,18 @@ export function changementValide(changement) {
   if (partie === 'quiz' || partie === 'quizDuJour') return quizValide(valeur);
   if (partie === 'notesQuiz') return noteValide(valeur);
   if (partie === 'chronos') return chronoValide(valeur);
-  return true;
+  if (partie === 'codes') return typeof valeur === 'string' && valeur.length <= LONGUEUR_MAX_CODE;
+  return estObjet(valeur);
+}
+
+export function clesModifiees(avant, apres) {
+  return PARTIES.flatMap((partie) => {
+    const anciennes = avant?.[partie] ?? {};
+    const nouvelles = apres?.[partie] ?? {};
+    return [...new Set([...Object.keys(anciennes), ...Object.keys(nouvelles)])]
+      .filter((cle) => JSON.stringify(anciennes[cle]) !== JSON.stringify(nouvelles[cle]))
+      .map((cle) => ({ partie, cle }));
+  });
 }
 
 function fusionnerExercice(existant, recu) {

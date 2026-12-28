@@ -85,8 +85,8 @@ function carteVideo(video, chapitre) {
     </article>`;
 }
 
-export function sectionVideos(chapitre) {
-  const videos = (chapitre.videos ?? []).filter((video) => idVideoValide(video?.id));
+export function sectionVideos(chapitre, liste = []) {
+  const videos = liste.filter((video) => idVideoValide(video?.id));
   if (videos.length === 0) return '';
   return `
     <section class="videos-cours" aria-labelledby="titre-videos">

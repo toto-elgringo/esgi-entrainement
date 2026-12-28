@@ -27,18 +27,19 @@ describe('vue du chrono', () => {
     assert.match(html, /data-action-chrono="reprendre"/);
   });
 
-  it('affiche la durée conseillée et l’historique des essais, le meilleur temps marqué', () => {
+  it('affiche la durée conseillée et l’historique des essais, le meilleur essai marqué', () => {
     const chrono = { cumul: 0, demarreLe: null, essais: [{ finiLe: 0, duree: 3600000, reussis: 2, total: 6 }, { finiLe: 1, duree: 1800000, reussis: 5, total: 6 }] };
     const html = contenuPanneauChrono(sujet, chrono, 0);
     assert.match(html, /Durée conseillée : <strong>1 h 30<\/strong>/);
-    assert.match(html, /30 min <span class="etiquette etiquette-meilleur">meilleur temps<\/span>/);
+    assert.match(html, /30 min <span class="etiquette etiquette-meilleur">meilleur essai<\/span>/);
     assert.match(html, /5 \/ 6/);
     assert.match(html, /data-action-chrono="effacer-reponses"/);
+    assert.match(html, /data-action-chrono="supprimer-essai" data-sujet="maths\/17-a" data-essai="1"/);
     assert.doesNotMatch(html, /abandonner/);
   });
 
   it('résume le chrono sur la carte du sujet', () => {
-    assert.match(resumeChrono(sujet, { cumul: 0, demarreLe: null, essais: [{ finiLe: 0, duree: 600000, reussis: 1, total: 1 }] }), /conseillé 1 h 30 · meilleur temps 10 min/);
+    assert.match(resumeChrono(sujet, { cumul: 0, demarreLe: null, essais: [{ finiLe: 0, duree: 600000, reussis: 1, total: 1 }] }), /conseillé 1 h 30 · meilleur essai 1 \/ 1 en 10 min/);
     assert.equal(resumeChrono({ ...sujet, duree: undefined }, null), '');
   });
 });

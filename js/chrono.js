@@ -1,6 +1,6 @@
-export const ESSAIS_GARDES = 30;
+import { estObjet } from './commun.js';
 
-const estObjet = (valeur) => typeof valeur === 'object' && valeur !== null && !Array.isArray(valeur);
+export const ESSAIS_GARDES = 30;
 
 export function lireChrono(chrono) {
   const propre = estObjet(chrono) ? chrono : {};
@@ -44,8 +44,19 @@ export function abandonner(chrono) {
   return { ...lireChrono(chrono), cumul: 0, demarreLe: null };
 }
 
-export function meilleurTemps(essais) {
-  return essais.reduce((meilleur, essai) => (meilleur === null || essai.duree < meilleur.duree ? essai : meilleur), null);
+const partReussie = ({ reussis, total }) => (total > 0 ? reussis / total : 0);
+
+export function meilleurEssai(essais) {
+  return essais.reduce((meilleur, essai) => {
+    if (meilleur === null) return essai;
+    const ecart = partReussie(essai) - partReussie(meilleur);
+    return ecart > 0 || (ecart === 0 && essai.duree < meilleur.duree) ? essai : meilleur;
+  }, null);
+}
+
+export function supprimerEssai(chrono, finiLe) {
+  const actuel = lireChrono(chrono);
+  return { ...actuel, essais: actuel.essais.filter((essai) => essai.finiLe !== finiLe) };
 }
 
 const deuxChiffres = (n) => String(n).padStart(2, '0');

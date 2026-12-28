@@ -1,0 +1,88 @@
+.tri-cadre {
+  fill: var(--panneau);
+  stroke: var(--bordure);
+  stroke-width: 1.5;
+}
+
+.tri-barre {
+  fill: var(--texte-tres-doux);
+  opacity: 0.45;
+}
+
+.anim-svg .tri-valeur {
+  fill: var(--texte);
+  font-family: var(--police-code);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.anim-svg .tri-indice {
+  fill: var(--texte-tres-doux);
+  font-size: 11px;
+}
+
+.anim-svg .tri-curseur {
+  fill: var(--accent);
+  font-family: var(--police-code);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.anim-svg .tri-boite {
+  fill: var(--texte);
+  font-family: var(--police-code);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tri-case.range .tri-cadre {
+  stroke: var(--info);
+  fill: var(--info-doux);
+}
+
+.tri-case.trie .tri-cadre {
+  stroke: var(--succes);
+  fill: var(--succes-doux);
+}
+
+.tri-case.trie .tri-barre {
+  fill: var(--succes);
+}
+
+.tri-case.compare .tri-cadre {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  fill: var(--accent-doux);
+}
+
+.tri-case.compare .tri-barre {
+  fill: var(--accent);
+  opacity: 0.8;
+}
+
+.tri-case.ecrit .tri-cadre {
+  stroke: var(--attention);
+  stroke-width: 2.5;
+  fill: var(--attention-doux);
+}
+
+.tri-case.pivot .tri-cadre {
+  stroke: var(--ansi-magenta);
+  stroke-width: 2.5;
+}
+
+.tri-case.pivot .tri-barre {
+  fill: var(--ansi-magenta);
+  opacity: 0.8;
+}
+
+.tri-case.trou .tri-cadre,
+.tri-case.vide .tri-cadre {
+  fill: none;
+  stroke-dasharray: 4 4;
+}
+
+.tri-case.eteint,
+.tri-case.hors {
+  opacity: 0.35;
+}

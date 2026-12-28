@@ -4,7 +4,7 @@ import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { connecterSite, lireFormulaireConnexion } from '../serveur/myges/connexion.js';
 import { identifiantsMyges, lireEnv } from '../serveur/commun/env.js';
-import { creerSession } from '../serveur/commun/session.js';
+import { adresseSecurisee, creerSession } from '../serveur/commun/session.js';
 import { creerDossierTemporaire, supprimerDossier } from './aide.js';
 import { demarrerFauxMyges, demarrerFauxSiteMyges, IDENTIFIANTS } from './aide-myges.js';
 
@@ -21,14 +21,14 @@ describe('lecture du .env', () => {
 
   it('lit les clés, ignore les commentaires et retire les guillemets', async () => {
     const fichier = path.join(dossier, '.env');
-    await fs.writeFile(fichier, 'MYGES_IDENTIFIANT=aandre\n# commentaire\n\nMYGES_MOT_DE_PASSE="a=b:c é"\n', 'utf8');
-    assert.deepEqual(await lireEnv(fichier), { MYGES_IDENTIFIANT: 'aandre', MYGES_MOT_DE_PASSE: 'a=b:c é' });
+    await fs.writeFile(fichier, 'MYGES_IDENTIFIANT=prenom.exemple\n# commentaire\n\nMYGES_MOT_DE_PASSE="a=b:c é"\n', 'utf8');
+    assert.deepEqual(await lireEnv(fichier), { MYGES_IDENTIFIANT: 'prenom.exemple', MYGES_MOT_DE_PASSE: 'a=b:c é' });
   });
 
   it('accepte les fins de ligne Windows et les guillemets simples', async () => {
     const fichier = path.join(dossier, 'windows.env');
-    await fs.writeFile(fichier, "MYGES_IDENTIFIANT='aandre'\r\nMYGES_MOT_DE_PASSE=secret\r\n", 'utf8');
-    assert.deepEqual(await lireEnv(fichier), { MYGES_IDENTIFIANT: 'aandre', MYGES_MOT_DE_PASSE: 'secret' });
+    await fs.writeFile(fichier, "MYGES_IDENTIFIANT='prenom.exemple'\r\nMYGES_MOT_DE_PASSE=secret\r\n", 'utf8');
+    assert.deepEqual(await lireEnv(fichier), { MYGES_IDENTIFIANT: 'prenom.exemple', MYGES_MOT_DE_PASSE: 'secret' });
   });
 
   it('renvoie un objet vide si le fichier est absent', async () => {
@@ -58,6 +58,15 @@ describe('session web', () => {
     } finally {
       await faux.fermer();
     }
+  });
+
+  it('passe toujours en https sur les sites de l’école et refuse d’envoyer un formulaire en clair', () => {
+    assert.equal(adresseSecurisee('http://myges.fr/dl/1?a=b'), 'https://myges.fr/dl/1?a=b');
+    assert.equal(adresseSecurisee('http://ges-cas.kordis.fr:80/login'), 'https://ges-cas.kordis.fr/login');
+    assert.equal(adresseSecurisee('http://www.schooding.fr/login/', 'POST'), 'https://www.schooding.fr/login/');
+    assert.equal(adresseSecurisee('http://fauxmyges.fr/'), 'http://fauxmyges.fr/');
+    assert.equal(adresseSecurisee('http://127.0.0.1:3055/login', 'POST'), 'http://127.0.0.1:3055/login');
+    assert.throws(() => adresseSecurisee('http://pirate.test/login', 'POST'), { code: 'reponse_inattendue' });
   });
 
   it('signale un MyGES injoignable', async () => {
@@ -108,9 +117,9 @@ describe('connexion au site MyGES', () => {
   it('signale des identifiants refusés sans les afficher', async () => {
     const faux = await demarrerFauxSiteMyges();
     try {
-      await assert.rejects(connecterSite({ identifiant: 'aandre', motDePasse: 'faux' }, { adresseSite: faux.adresse }), (erreur) => {
+      await assert.rejects(connecterSite({ identifiant: 'prenom.exemple', motDePasse: 'faux' }, { adresseSite: faux.adresse }), (erreur) => {
         assert.equal(erreur.code, 'identifiants_refuses');
-        assert.ok(!erreur.message.includes('aandre'));
+        assert.ok(!erreur.message.includes('prenom.exemple'));
         assert.ok(!erreur.message.includes('faux'));
         return true;
       });

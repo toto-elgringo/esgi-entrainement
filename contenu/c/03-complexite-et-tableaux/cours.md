@@ -574,6 +574,42 @@ Avant de décaler, on vérifie que `p` est une vraie case : `p < n`. Avec `n = 5
 
 Ajouter à la fin quand on connaît la taille et qu'il reste de la place : `tab[n] = v;` puis `n++`. Rien à décaler, O(1).
 
+### Le réflexe : « combien de cases je touche ? »
+
+Aux examens, on te demande souvent la complexité d'une opération sur un tableau, sans code. Pas besoin d'apprendre une liste par cœur : pose-toi une seule question, **« combien de cases dois-je lire ou déplacer quand il y en a N ? »**.
+
+| Je touche… | Complexité |
+|---|---|
+| une case (ou un nombre fixe de cases) | O(1) |
+| la moitié de ce qui reste, à chaque tour | O(log N) |
+| toutes les cases, une fois | O(N) |
+| toutes les cases, pour chacune des cases | O(N²) |
+
+Deux expressions reviennent dans les énoncés :
+
+- **« avec capacité »** : le bloc réservé est plus grand que la taille, il reste des cases libres à la fin ;
+- **« sans capacité »** : le bloc a exactement la taille du tableau, il est plein. Pour ajouter une valeur, il faut réserver un nouveau bloc plus grand et **recopier toutes** les valeurs dedans.
+
+**Exemple résolu : un tableau de N = 1 000 valeurs.**
+
+| Opération | Ce qu'on fait | Cases touchées | Complexité |
+|---|---|---|---|
+| Lire la première, la dernière ou la 500e case | un calcul d'adresse, une lecture | 1 | O(1) |
+| Ajouter à la fin, **avec** capacité | écrire dans la case libre | 1 | O(1) |
+| Ajouter à la fin, **sans** capacité | recopier les 1 000 valeurs ailleurs, puis écrire | 1 001 | O(N) |
+| Supprimer à la fin | diminuer la taille | 0 | O(1) |
+| Ajouter au début, même **avec** capacité | décaler les 1 000 valeurs, puis écrire | 1 001 | O(N) |
+| Supprimer au début | décaler les 999 valeurs restantes | 999 | O(N) |
+| Chercher une valeur, tableau non trié | tout regarder (pire cas) | 1 000 | O(N) |
+
+> [!warning] Les deux confusions classiques
+> - **Répondre O(N²) pour une seule opération.** O(N²) demande une boucle **dans** une boucle : « pour chaque case, je parcours toutes les cases ». Une seule recherche ou un seul décalage ne fait qu'**un** parcours : O(N).
+> - **Croire que la capacité aide partout.** Elle ne change que l'ajout **à la fin**. Au début, il faut décaler, qu'il reste de la place ou non.
+
+Et pour les tris (chapitres suivants) : les tris simples (sélection, insertion, bulles) sont en **O(N²)**, les tris fusion, rapide (en moyenne) et par tas en **O(N log N)**. Un tri ne peut pas être en O(log N) : il faut au minimum regarder chaque valeur une fois.
+
+**À retenir :** début = décaler = O(N) ; fin = O(1), sauf ajout dans un tableau plein (O(N)) ; accès = O(1) partout ; chercher sans tri = O(N).
+
 ### Retirer toutes les cases d'une certaine sorte, en une passe
 
 Appeler `supprimer` à chaque case à enlever coûte cher : chaque suppression décale tout le reste. On fait mieux avec **deux indices** dans le même tableau :

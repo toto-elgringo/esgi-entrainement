@@ -1,3 +1,4 @@
+import { couperTexte } from '../commun.js';
 import { echapper } from '../outils.js';
 import { lienExercice } from '../parcours.js';
 import { terminalVersHtml } from './terminal.js';
@@ -18,6 +19,11 @@ const STATUTS = {
     classe: 'attention',
     titre: 'Windows a bloqué le lancement du programme',
     conseil: 'Ce n’est pas ton code : Windows (Smart App Control) a empêché le programme de démarrer. Réessaie dans quelques secondes.',
+  },
+  tests_manquants: {
+    classe: 'attention',
+    titre: 'Vérification impossible',
+    conseil: 'Ce n’est pas ton code : aucun test n’a été trouvé pour cet exercice. Signale-le.',
   },
   erreur_plateforme: { classe: 'erreur', titre: 'Erreur de la plateforme' },
 };
@@ -52,14 +58,6 @@ const PAR_LANGAGE = {
 function statutPour(resultat, langage) {
   const commun = STATUTS[resultat.statut] ?? STATUTS.erreur_plateforme;
   return { ...commun, ...(PAR_LANGAGE[langage]?.[resultat.statut] ?? {}) };
-}
-
-export const TAILLE_MAX_AFFICHEE = 20000;
-
-export function couperSortie(texte) {
-  return typeof texte === 'string' && texte.length > TAILLE_MAX_AFFICHEE
-    ? `${texte.slice(0, TAILLE_MAX_AFFICHEE)}\n… (sortie coupée)`
-    : texte;
 }
 
 function rendreLigne(libelle, valeur, classe = '') {
@@ -97,10 +95,10 @@ function rendreTests(tests, resultat) {
 }
 
 export function rendreResultat(brut, { langage, suivant }) {
-  const resultat = { ...brut, sortie: couperSortie(brut.sortie), attendu: couperSortie(brut.attendu), avertissements: couperSortie(brut.avertissements) };
+  const resultat = { ...brut, sortie: couperTexte(brut.sortie), attendu: couperTexte(brut.attendu), avertissements: couperTexte(brut.avertissements) };
   const statut = statutPour(resultat, langage);
   const resume = resultat.resume;
-  const detail = resume ? `${resume.reussis} / ${resume.reussis + resume.echoues} vérifications réussies` : '';
+  const detail = resume ? `${Number(resume.reussis) || 0} / ${(Number(resume.reussis) || 0) + (Number(resume.echoues) || 0)} vérifications réussies` : '';
   const comparer = resultat.statut === 'echec' && typeof resultat.attendu === 'string';
 
   const avecTests = Array.isArray(resultat.tests) && resultat.tests.length > 0 && (resultat.statut === 'echec' || resultat.statut === 'reussi');
@@ -135,7 +133,7 @@ export function rendreResultat(brut, { langage, suivant }) {
 
 const TAILLE_MAX_ENREGISTREE = 4000;
 const TESTS_MAX_ENREGISTRES = 20;
-export const STATUTS_PASSAGERS = new Set(['outil_introuvable', 'erreur_plateforme', 'lancement_bloque']);
+export const STATUTS_PASSAGERS = new Set(['outil_introuvable', 'erreur_plateforme', 'lancement_bloque', 'tests_manquants']);
 
 function couper(texte) {
   return typeof texte === 'string' && texte.length > TAILLE_MAX_ENREGISTREE

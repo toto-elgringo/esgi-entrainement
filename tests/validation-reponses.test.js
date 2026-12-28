@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { dollarsEquilibres, latexSain, validerChapitre, validerExercices, validerProgramme, validerQuiz } from '../js/maths/validation.js';
+import { dollarsEquilibres, latexSain, validerChapitre, validerExercices, validerProgramme, validerQuiz } from '../js/reponses/validation.js';
 
 const exercice = {
   id: 'derivee',

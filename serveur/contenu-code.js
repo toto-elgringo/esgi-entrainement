@@ -1,18 +1,15 @@
+import { createHash } from 'node:crypto';
 import fsSync from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { idValide } from '../js/commun.js';
 import { DOMAINES_CODE, DOMAINES_REPONSES, LANGAGES } from '../js/domaines.js';
-
-const FORMAT_ID = /^[a-z0-9][a-z0-9-]*$/;
+import { taillesDesImages } from './tailles-images.js';
 
 export class ContenuIntrouvable extends Error {
   constructor(message = 'Contenu introuvable') {
     super(message);
   }
-}
-
-export function idValide(id) {
-  return typeof id === 'string' && FORMAT_ID.test(id);
 }
 
 export function fichiersExercice(langage) {
@@ -38,7 +35,7 @@ export async function lireTexte(fichier) {
   }
 }
 
-export async function lireJson(fichier) {
+export async function lireJsonContenu(fichier) {
   const texte = await lireTexte(fichier);
   if (texte === null) return null;
   try {
@@ -82,7 +79,7 @@ export async function listerIdsExercices(dossierContenu, chapitreId) {
 
 export async function lireMetaChapitre(dossierContenu, chapitreId) {
   exigerIds(chapitreId);
-  return lireJson(path.join(dossierChapitre(dossierContenu, chapitreId), 'chapitre.json'));
+  return lireJsonContenu(path.join(dossierChapitre(dossierContenu, chapitreId), 'chapitre.json'));
 }
 
 export async function lireCours(dossierContenu, chapitreId) {
@@ -94,14 +91,23 @@ export async function lireCours(dossierContenu, chapitreId) {
 
 export async function lireQuiz(dossierContenu, chapitreId) {
   exigerIds(chapitreId);
-  return (await lireJson(path.join(dossierChapitre(dossierContenu, chapitreId), 'quiz.json'))) ?? [];
+  return (await lireJsonContenu(path.join(dossierChapitre(dossierContenu, chapitreId), 'quiz.json'))) ?? [];
+}
+
+function presentationExercice(meta) {
+  return {
+    titre: meta.titre,
+    difficulte: meta.difficulte ?? 1,
+    type: meta.type ?? 'tests',
+    indices: meta.indices ?? [],
+  };
 }
 
 export async function lireExercice(dossierContenu, langage, chapitreId, exerciceId) {
   exigerIds(chapitreId, exerciceId);
   const fichiers = fichiersExercice(langage);
   const dossier = dossierExercice(dossierContenu, chapitreId, exerciceId);
-  const meta = await lireJson(path.join(dossier, 'exercice.json'));
+  const meta = await lireJsonContenu(path.join(dossier, 'exercice.json'));
   if (!meta) throw new ContenuIntrouvable(`Exercice introuvable : ${chapitreId}/${exerciceId}`);
 
   const [enonce, depart, solution, tests, sortie, entree] = await Promise.all(
@@ -112,10 +118,7 @@ export async function lireExercice(dossierContenu, langage, chapitreId, exercice
     langage,
     chapitreId,
     id: exerciceId,
-    titre: meta.titre,
-    difficulte: meta.difficulte ?? 1,
-    type: meta.type ?? 'tests',
-    indices: meta.indices ?? [],
+    ...presentationExercice(meta),
     enonce: enonce ?? '',
     depart,
     solution,
@@ -127,97 +130,136 @@ export async function lireExercice(dossierContenu, langage, chapitreId, exercice
 
 export async function lireExercicesAReponses(dossierContenu, chapitreId) {
   exigerIds(chapitreId);
-  return lireJson(path.join(dossierChapitre(dossierContenu, chapitreId), 'exercices.json'));
+  return lireJsonContenu(path.join(dossierChapitre(dossierContenu, chapitreId), 'exercices.json'));
 }
 
-async function exercicesDeCode(dossierContenu, langage, chapitreId) {
-  return Promise.all(
-    (await listerIdsExercices(dossierContenu, chapitreId)).map(async (exerciceId) => {
-      const exercice = await lireExercice(dossierContenu, langage, chapitreId, exerciceId);
-      return {
-        id: exerciceId,
-        titre: exercice.titre,
-        difficulte: exercice.difficulte,
-        type: exercice.type,
-        indices: exercice.indices,
-        ...(exercice.entree === null ? {} : { avecEntree: true }),
-      };
-    }),
-  );
-}
-
-async function chapitresCode(dossierContenu, langage) {
-  const chapitres = [];
-  for (const id of await listerIdsChapitres(dossierContenu)) {
-    const meta = await lireMetaChapitre(dossierContenu, id);
-    const exercicesAReponses = await lireExercicesAReponses(dossierContenu, id);
-    const exercices = [...(exercicesAReponses ?? []), ...(await exercicesDeCode(dossierContenu, langage, id))];
-    chapitres.push({
-      id,
-      titre: meta.titre,
-      description: meta.description ?? '',
-      source: meta.source ?? 'fondamentaux',
-      ...(meta.matieres ? { matieres: meta.matieres } : {}),
-      ...(meta.duree ? { duree: meta.duree } : {}),
-      ...(meta.examen ? { examen: meta.examen } : {}),
-      ...(meta.supports ? { supports: meta.supports } : {}),
-      ...(meta.videos ? { videos: meta.videos } : {}),
-      ...(exercicesAReponses ? { exercicesAReponses: true } : {}),
-      exercices,
-      quiz: await lireQuiz(dossierContenu, id),
-    });
+async function existe(fichier) {
+  try {
+    return (await fs.stat(fichier)).isFile();
+  } catch {
+    return false;
   }
-  return chapitres;
+}
+
+async function resumeExerciceDeCode(dossierContenu, chapitreId, exerciceId) {
+  const dossier = dossierExercice(dossierContenu, chapitreId, exerciceId);
+  const [meta, avecEntree] = await Promise.all([lireJsonContenu(path.join(dossier, 'exercice.json')), existe(path.join(dossier, 'entree.txt'))]);
+  if (!meta) throw new ContenuIntrouvable(`Exercice introuvable : ${chapitreId}/${exerciceId}`);
+  return { id: exerciceId, ...presentationExercice(meta), ...(avecEntree ? { avecEntree: true } : {}) };
+}
+
+async function chapitreCode(dossierContenu, id) {
+  const [meta, exercicesAReponses, quiz, idsExercices] = await Promise.all([
+    lireMetaChapitre(dossierContenu, id),
+    lireExercicesAReponses(dossierContenu, id),
+    lireQuiz(dossierContenu, id),
+    listerIdsExercices(dossierContenu, id),
+  ]);
+  const exercicesDeCode = await Promise.all(idsExercices.map((exerciceId) => resumeExerciceDeCode(dossierContenu, id, exerciceId)));
+  const chapitre = {
+    id,
+    titre: meta.titre,
+    description: meta.description ?? '',
+    source: meta.source ?? 'fondamentaux',
+    ...(meta.matieres ? { matieres: meta.matieres } : {}),
+    ...(meta.duree ? { duree: meta.duree } : {}),
+    ...(meta.examen ? { examen: meta.examen } : {}),
+    ...(meta.supports ? { supports: meta.supports } : {}),
+    ...(meta.videos ? { videos: meta.videos } : {}),
+    ...(exercicesAReponses ? { exercicesAReponses: true } : {}),
+  };
+  return { chapitre, quiz, exercicesDeCode, exercicesAReponses: exercicesAReponses ?? [] };
 }
 
 function nombreQuestions(quiz) {
   return Array.isArray(quiz) ? quiz.length : 0;
 }
 
-export async function construireSommaire(dossierContenu, langage) {
-  return { chapitres: await chapitresCode(dossierContenu, langage) };
+export async function construireSommaire(dossierContenu) {
+  const lus = await Promise.all((await listerIdsChapitres(dossierContenu)).map((id) => chapitreCode(dossierContenu, id)));
+  return {
+    chapitres: lus.map(({ chapitre, quiz, exercicesDeCode, exercicesAReponses }) => ({
+      ...chapitre,
+      exercices: [...exercicesAReponses, ...exercicesDeCode],
+      quiz,
+    })),
+  };
 }
 
-async function aUneFiche(dossier) {
-  try {
-    return (await fs.stat(path.join(dossier, 'fiche.md'))).isFile();
-  } catch {
-    return false;
-  }
-}
+const aUneFiche = (dossier) => existe(path.join(dossier, 'fiche.md'));
 
 const marqueFiche = (fiche) => (fiche ? { fiche: true } : {});
 
-export async function sommaireDomaineCode(dossierContenu, langage) {
-  const chapitres = await chapitresCode(dossierContenu, langage);
-  return {
-    chapitres: await Promise.all(chapitres.map(async ({ quiz, ...chapitre }) => ({
-      ...chapitre,
+const marqueImages = (tailles) => (Object.keys(tailles).length > 0 ? { taillesImages: tailles } : {});
+
+const marqueVideos = (videos) => (Array.isArray(videos) && videos.length > 0 ? { avecVideos: true } : {});
+
+const exerciceAReponsesLeger = ({ id, titre, difficulte }) => ({ id, titre, difficulte, aReponses: true });
+
+function signalerDansLeJournal(dossier, id, erreur) {
+  console.error(`Chapitre illisible, retiré du site : ${path.basename(dossier)}/${id} (${erreur.message})`);
+}
+
+async function lireChapitres(dossier, ids, lireUn, signaler) {
+  const enErreur = [];
+  const lus = await Promise.all(ids.map(async (id) => {
+    try {
+      return await lireUn(id);
+    } catch (erreur) {
+      signaler(dossier, id, erreur);
+      enErreur.push(id);
+      return null;
+    }
+  }));
+  const chapitres = lus.filter(Boolean);
+  return enErreur.length > 0 ? { chapitres, chapitresEnErreur: enErreur.sort() } : { chapitres };
+}
+
+export async function sommaireDomaineCode(dossierContenu, { signaler = signalerDansLeJournal } = {}) {
+  return lireChapitres(dossierContenu, await listerIdsChapitres(dossierContenu), async (id) => {
+    const [{ chapitre, quiz, exercicesDeCode, exercicesAReponses }, fiche, tailles] = await Promise.all([
+      chapitreCode(dossierContenu, id),
+      aUneFiche(dossierChapitre(dossierContenu, id)),
+      taillesDesImages(dossierChapitre(dossierContenu, id)),
+    ]);
+    const { videos, ...leger } = chapitre;
+    return {
+      ...leger,
+      ...marqueVideos(videos),
+      exercices: [...exercicesAReponses.map(exerciceAReponsesLeger), ...exercicesDeCode],
       nombreQuestions: nombreQuestions(quiz),
-      ...marqueFiche(await aUneFiche(dossierChapitre(dossierContenu, chapitre.id))),
-    }))),
-  };
+      ...marqueFiche(fiche),
+      ...marqueImages(tailles),
+    };
+  }, signaler);
 }
 
 async function chapitreReponses(dossierDomaine, id) {
   if (!idValide(id)) return null;
   const dossier = path.join(dossierDomaine, id);
-  try {
-    const meta = await lireJson(path.join(dossier, 'chapitre.json'));
-    if (!meta || typeof meta !== 'object') return null;
-    const [exercices, quiz, fiche] = await Promise.all([lireJson(path.join(dossier, 'exercices.json')), lireJson(path.join(dossier, 'quiz.json')), aUneFiche(dossier)]);
-    return { ...meta, id, exercices: exercices ?? [], nombreQuestions: nombreQuestions(quiz), ...marqueFiche(fiche) };
-  } catch {
-    return null;
-  }
+  const meta = await lireJsonContenu(path.join(dossier, 'chapitre.json'));
+  if (!meta || typeof meta !== 'object') return null;
+  const [exercices, quiz, fiche, tailles] = await Promise.all([lireJsonContenu(path.join(dossier, 'exercices.json')), lireJsonContenu(path.join(dossier, 'quiz.json')), aUneFiche(dossier), taillesDesImages(dossier)]);
+  const { videos, ...leger } = meta;
+  return {
+    ...leger,
+    ...marqueVideos(videos),
+    id,
+    exercices: (exercices ?? []).map(exerciceAReponsesLeger),
+    nombreQuestions: nombreQuestions(quiz),
+    ...marqueFiche(fiche),
+    ...marqueImages(tailles),
+  };
 }
 
-export async function sommaireDomaineReponses(dossierDomaine) {
-  const programme = await lireJson(path.join(dossierDomaine, 'programme.json'));
+export async function sommaireDomaineReponses(dossierDomaine, { signaler = signalerDansLeJournal } = {}) {
+  const programme = await lireJsonContenu(path.join(dossierDomaine, 'programme.json'));
   if (!programme) return { matieres: [], chapitres: [] };
   const ids = Array.isArray(programme.chapitres) ? programme.chapitres : [];
-  const chapitres = await Promise.all(ids.map((id) => chapitreReponses(dossierDomaine, id)));
-  return { matieres: Array.isArray(programme.matieres) ? programme.matieres : [], chapitres: chapitres.filter(Boolean) };
+  return {
+    matieres: Array.isArray(programme.matieres) ? programme.matieres : [],
+    ...(await lireChapitres(dossierDomaine, ids, (id) => chapitreReponses(dossierDomaine, id), signaler)),
+  };
 }
 
 export function domaineConnu(domaine) {
@@ -228,7 +270,7 @@ export async function sommaireDomaine(dossierContenu, domaine) {
   if (!domaineConnu(domaine)) throw new ContenuIntrouvable(`Domaine inconnu : ${domaine}`);
   const dossier = path.join(dossierContenu, domaine);
   return Object.hasOwn(DOMAINES_CODE, domaine)
-    ? sommaireDomaineCode(dossier, DOMAINES_CODE[domaine].langage)
+    ? sommaireDomaineCode(dossier)
     : sommaireDomaineReponses(dossier);
 }
 
@@ -242,21 +284,37 @@ function surveiller(dossier, surChangement) {
   }
 }
 
+function serialiser(sommaire) {
+  const texte = JSON.stringify(sommaire);
+  return { texte, etag: `W/"${createHash('sha1').update(texte).digest('base64url')}"` };
+}
+
 export function creerSommaires(dossierContenu, { surveiller: brancher = surveiller } = {}) {
   const cache = new Map();
-  let surveillance = brancher(dossierContenu, () => cache.clear());
+  let surveillance = brancher(dossierContenu, (_, nom) => {
+    const domaine = typeof nom === 'string' ? nom.split(/[\\/]/)[0] : null;
+    if (domaineConnu(domaine)) cache.delete(domaine);
+    else cache.clear();
+  });
   surveillance?.on?.('error', () => {
     surveillance.close();
     surveillance = null;
     cache.clear();
   });
 
-  function lire(domaine) {
-    if (!surveillance) return sommaireDomaine(dossierContenu, domaine);
+  function calculer(domaine) {
+    const sommaire = sommaireDomaine(dossierContenu, domaine);
+    const texte = sommaire.then(serialiser);
+    texte.catch(() => {});
+    return { sommaire, texte };
+  }
+
+  function entree(domaine) {
+    if (!surveillance) return calculer(domaine);
     if (!cache.has(domaine)) {
-      const calcul = sommaireDomaine(dossierContenu, domaine);
+      const calcul = calculer(domaine);
       cache.set(domaine, calcul);
-      calcul.catch(() => {
+      calcul.sommaire.catch(() => {
         if (cache.get(domaine) === calcul) cache.delete(domaine);
       });
     }
@@ -269,5 +327,11 @@ export function creerSommaires(dossierContenu, { surveiller: brancher = surveill
     cache.clear();
   }
 
-  return { lire, fermer, get enCache() { return surveillance !== null; } };
+  return {
+    lire: (domaine) => entree(domaine).sommaire,
+    lireTexte: (domaine) => entree(domaine).texte,
+    preparer: () => Promise.allSettled([...Object.keys(DOMAINES_CODE), ...Object.keys(DOMAINES_REPONSES)].map((domaine) => entree(domaine).sommaire)),
+    fermer,
+    get enCache() { return surveillance !== null; },
+  };
 }

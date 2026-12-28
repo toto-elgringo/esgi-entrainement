@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
+import { idValide } from '../js/commun.js';
 import * as contenu from '../serveur/contenu-code.js';
 import { CODE_DEPART, creerContenuExemple, creerDossierTemporaire, supprimerDossier } from './aide.js';
 
@@ -17,14 +18,14 @@ describe('contenu des exercices de code', () => {
   after(() => supprimerDossier(racine));
 
   it('accepte seulement les identifiants en minuscules, chiffres et tirets', () => {
-    assert.equal(contenu.idValide('02-premiers-pas'), true);
-    assert.equal(contenu.idValide('../secret'), false);
-    assert.equal(contenu.idValide('Dossier_Invalide'), false);
-    assert.equal(contenu.idValide(undefined), false);
+    assert.equal(idValide('02-premiers-pas'), true);
+    assert.equal(idValide('../secret'), false);
+    assert.equal(idValide('Dossier_Invalide'), false);
+    assert.equal(idValide(undefined), false);
   });
 
   it('construit le sommaire dans l’ordre en ignorant les dossiers invalides', async () => {
-    const { chapitres } = await contenu.construireSommaire(dossierContenu, 'rust');
+    const { chapitres } = await contenu.construireSommaire(dossierContenu);
     assert.deepEqual(chapitres.map((chapitre) => chapitre.id), ['01-bases', '02-vide']);
     assert.equal(chapitres[0].source, 'cours');
     assert.equal(chapitres[0].quiz.length, 1);
@@ -58,7 +59,7 @@ describe('contenu des exercices de code', () => {
   });
 
   it('donne le nombre de questions au lieu du quiz dans le sommaire de l’API', async () => {
-    const { chapitres } = await contenu.sommaireDomaineCode(dossierContenu, 'rust');
+    const { chapitres } = await contenu.sommaireDomaineCode(dossierContenu);
     assert.equal(chapitres[0].nombreQuestions, 1);
     assert.equal('quiz' in chapitres[0], false);
     assert.equal(chapitres[1].nombreQuestions, 0);
@@ -66,10 +67,10 @@ describe('contenu des exercices de code', () => {
 
   it('signale les chapitres qui ont une fiche de révision', async () => {
     await fs.writeFile(path.join(dossierContenu, '01-bases', 'fiche.md'), '# Fiche');
-    const { chapitres } = await contenu.sommaireDomaineCode(dossierContenu, 'rust');
+    const { chapitres } = await contenu.sommaireDomaineCode(dossierContenu);
     assert.equal(chapitres[0].fiche, true);
     assert.equal('fiche' in chapitres[1], false);
-    const { chapitres: sansFiche } = await contenu.construireSommaire(dossierContenu, 'rust');
+    const { chapitres: sansFiche } = await contenu.construireSommaire(dossierContenu);
     assert.equal('fiche' in sansFiche[0], false);
     await fs.rm(path.join(dossierContenu, '01-bases', 'fiche.md'));
   });
@@ -80,10 +81,10 @@ describe('contenu des exercices de code', () => {
     await fs.mkdir(dossierChapitre, { recursive: true });
     await fs.writeFile(path.join(dossierChapitre, 'chapitre.json'), JSON.stringify({ titre: 'Questions', source: 'cours' }));
     await fs.writeFile(path.join(dossierChapitre, 'exercices.json'), JSON.stringify(questions));
-    const { chapitres } = await contenu.sommaireDomaineCode(dossierContenu, 'rust');
+    const { chapitres } = await contenu.sommaireDomaineCode(dossierContenu);
     const chapitre = chapitres.find((candidat) => candidat.id === '03-questions');
     assert.equal(chapitre.exercicesAReponses, true);
-    assert.deepEqual(chapitre.exercices, questions);
+    assert.deepEqual(chapitre.exercices, [{ id: 'box', titre: 'Box', difficulte: 1, aReponses: true }]);
     assert.equal('exercicesAReponses' in chapitres[0], false);
     await fs.rm(dossierChapitre, { recursive: true });
   });
@@ -96,7 +97,7 @@ describe('contenu des exercices de code', () => {
     await fs.writeFile(path.join(dossierChapitre, 'chapitre.json'), JSON.stringify({ titre: 'Partiel', source: 'cours', duree: 120, matieres: ['examens-blancs'], examen: 'Partiel 1' }));
     await fs.writeFile(path.join(dossierChapitre, 'exercices.json'), JSON.stringify(questions));
     await fs.writeFile(path.join(dossierExercice, 'exercice.json'), JSON.stringify({ titre: 'Code', difficulte: 2, type: 'tests', indices: [] }));
-    const { chapitres } = await contenu.sommaireDomaineCode(dossierContenu, 'rust');
+    const { chapitres } = await contenu.sommaireDomaineCode(dossierContenu);
     const chapitre = chapitres.find((candidat) => candidat.id === '03-partiel');
     assert.deepEqual(chapitre.exercices.map((exercice) => exercice.id), ['01-qcm', '02-code']);
     assert.equal('questions' in chapitre.exercices[1], false);
@@ -104,6 +105,29 @@ describe('contenu des exercices de code', () => {
     assert.equal(chapitre.duree, 120);
     assert.equal(chapitre.examen, 'Partiel 1');
     assert.equal('examen' in chapitres[0], false);
+    await fs.rm(dossierChapitre, { recursive: true });
+  });
+
+  it('garde les autres chapitres quand un fichier est cassé, et le signale', async () => {
+    const casse = path.join(dossierContenu, '04-casse');
+    await fs.mkdir(casse, { recursive: true });
+    await fs.writeFile(path.join(casse, 'chapitre.json'), '{ "titre": "Virgule", }');
+    const messages = [];
+    const { chapitres, chapitresEnErreur } = await contenu.sommaireDomaineCode(dossierContenu, { signaler: (_, id, erreur) => messages.push(`${id} ${erreur.message}`) });
+    assert.deepEqual(chapitres.map((chapitre) => chapitre.id), ['01-bases', '02-vide']);
+    assert.deepEqual(chapitresEnErreur, ['04-casse']);
+    assert.match(messages[0], /^04-casse JSON invalide/);
+    await fs.rm(casse, { recursive: true });
+  });
+
+  it('n’envoie pas les vidéos dans le sommaire de l’API, seulement leur présence', async () => {
+    const dossierChapitre = path.join(dossierContenu, '05-videos');
+    await fs.mkdir(dossierChapitre, { recursive: true });
+    await fs.writeFile(path.join(dossierChapitre, 'chapitre.json'), JSON.stringify({ titre: 'Vidéos', videos: [{ id: 'abcdefghijk' }] }));
+    const chapitre = (await contenu.sommaireDomaineCode(dossierContenu)).chapitres.at(-1);
+    assert.equal(chapitre.avecVideos, true);
+    assert.equal('videos' in chapitre, false);
+    assert.equal((await contenu.construireSommaire(dossierContenu)).chapitres.at(-1).videos.length, 1);
     await fs.rm(dossierChapitre, { recursive: true });
   });
 
@@ -125,7 +149,7 @@ describe('sommaire d’un domaine à réponses', () => {
     await fs.mkdir(path.join(dossier, '03-sans-exercices'), { recursive: true });
     await fs.writeFile(path.join(dossier, 'programme.json'), JSON.stringify({ matieres: [{ id: 'anglais', titre: 'Anglais' }], chapitres: ['03-sans-exercices', '01-a', '02-casse', '04-absent'] }));
     await fs.writeFile(path.join(dossier, '01-a', 'chapitre.json'), JSON.stringify({ titre: 'A', matieres: ['anglais'] }));
-    await fs.writeFile(path.join(dossier, '01-a', 'exercices.json'), JSON.stringify([{ id: 'x' }]));
+    await fs.writeFile(path.join(dossier, '01-a', 'exercices.json'), JSON.stringify([{ id: 'x', titre: 'X', difficulte: 2, enonce: 'Long texte', questions: [{ type: 'nombre' }], correction: 'Longue correction' }]));
     await fs.writeFile(path.join(dossier, '01-a', 'quiz.json'), JSON.stringify([{}, {}, {}]));
     await fs.writeFile(path.join(dossier, '02-casse', 'chapitre.json'), '{ pas du json');
     await fs.writeFile(path.join(dossier, '03-sans-exercices', 'chapitre.json'), JSON.stringify({ titre: 'C' }));
@@ -141,13 +165,16 @@ describe('sommaire d’un domaine à réponses', () => {
     await fs.rm(path.join(dossier, '01-a', 'fiche.md'));
   });
 
-  it('suit l’ordre du programme et ignore les chapitres illisibles', async () => {
-    const sommaire = await contenu.sommaireDomaineReponses(dossier);
+  it('suit l’ordre du programme et signale les chapitres illisibles', async () => {
+    const signales = [];
+    const sommaire = await contenu.sommaireDomaineReponses(dossier, { signaler: (_, id) => signales.push(id) });
     assert.deepEqual(sommaire.matieres, [{ id: 'anglais', titre: 'Anglais' }]);
     assert.deepEqual(sommaire.chapitres, [
       { titre: 'C', id: '03-sans-exercices', exercices: [], nombreQuestions: 0 },
-      { titre: 'A', matieres: ['anglais'], id: '01-a', exercices: [{ id: 'x' }], nombreQuestions: 3 },
+      { titre: 'A', matieres: ['anglais'], id: '01-a', exercices: [{ id: 'x', titre: 'X', difficulte: 2, aReponses: true }], nombreQuestions: 3 },
     ]);
+    assert.deepEqual(sommaire.chapitresEnErreur, ['02-casse']);
+    assert.deepEqual(signales, ['02-casse']);
   });
 
   it('renvoie un sommaire vide sans programme', async () => {
@@ -162,6 +189,22 @@ describe('sommaire d’un domaine à réponses', () => {
     assert.equal(await sommaires.lire('anglais'), premier);
     surChangement();
     assert.equal((await sommaires.lire('anglais')).chapitres[1].titre, 'A modifié');
+    sommaires.fermer();
+  });
+
+  it('ne vide que le domaine modifié, et donne une empreinte stable', async () => {
+    let surChangement;
+    const sommaires = contenu.creerSommaires(racine, { surveiller: (_, rappel) => { surChangement = rappel; return { close() {} }; } });
+    const anglais = await sommaires.lire('anglais');
+    const maths = await sommaires.lire('maths');
+    const { texte, etag } = await sommaires.lireTexte('anglais');
+    assert.deepEqual(JSON.parse(texte), anglais);
+    surChangement('change', path.join('maths', '01-a', 'cours.md'));
+    assert.equal(await sommaires.lire('anglais'), anglais);
+    assert.notEqual(await sommaires.lire('maths'), maths);
+    surChangement('change', 'anglais');
+    assert.notEqual(await sommaires.lire('anglais'), anglais);
+    assert.equal((await sommaires.lireTexte('anglais')).etag, etag);
     sommaires.fermer();
   });
 

@@ -64,7 +64,7 @@ export function estDomaineCode(domaine) {
 }
 
 export function estExerciceDeCode(chapitre, exercice) {
-  return estDomaineCode(chapitre.domaine) && !Array.isArray(exercice?.questions);
+  return estDomaineCode(chapitre.domaine) && !exercice?.aReponses && !Array.isArray(exercice?.questions);
 }
 
 export function aDesExercicesDeCode(chapitre) {
@@ -82,6 +82,14 @@ export function avecFormules(domaine) {
 
 export function langueDe(domaine) {
   return DOMAINES_REPONSES[domaine]?.langue ?? null;
+}
+
+export function optionsRendu(domaine) {
+  return {
+    formules: avecFormules(domaine),
+    langue: langueDe(domaine),
+    surligneur: estDomaineCode(domaine) ? LANGAGES[langageDe(domaine)].surligneur : undefined,
+  };
 }
 
 export const PRESENTATIONS_MATIERES = {
@@ -141,6 +149,10 @@ export const PRESENTATIONS_MATIERES = {
     texte: 'Systèmes d’information géographique : QGIS, couches, Shapefile, BD TOPO et Lambert 93.',
   },
 };
+
+export function titreDomaine(domaine) {
+  return DOMAINES_CODE[domaine]?.matiere.titre ?? titreSection(domaine);
+}
 
 const PRESENTATION_INCONNUE = { icone: '?', couleur: '#6b7385', texte: '' };
 

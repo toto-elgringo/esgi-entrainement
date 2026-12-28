@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { rendreEtatMyges, rendreEtatSynchro, SOURCES } from '../js/vues/myges.js';
+import { rendreEtatMyges, rendreEtatSynchro, SOURCES } from '../js/vues/synchro.js';
 
 const base = { etape: 'repos', total: 0, dejaPresents: 0, telecharges: [], rates: [], matieresCreees: [], lignes: [], bilan: null, erreur: null };
 

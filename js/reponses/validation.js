@@ -1,17 +1,9 @@
+import { idValide, texteRempli } from '../commun.js';
 import { validerSupports } from '../supports.js';
 import { validerVideos } from '../videos.js';
 import { nombreDeTrous, TYPES_QUESTION, valeurNumerique, verifierQuestion } from './verification.js';
 
-const FORMAT_ID = /^[a-z0-9][a-z0-9-]*$/;
 const DIFFICULTES = [1, 2, 3];
-
-function texteRempli(valeur) {
-  return typeof valeur === 'string' && valeur.trim() !== '';
-}
-
-export function idValide(id) {
-  return typeof id === 'string' && FORMAT_ID.test(id);
-}
 
 export function dollarsEquilibres(texte) {
   const sansCode = String(texte).replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '').replace(/\\\$/g, '');
@@ -45,16 +37,21 @@ export function validerProgramme(programme) {
   return problemes;
 }
 
-export function validerChapitre(meta, idsMatieres) {
-  if (!meta) return ['chapitre.json manquant'];
+export function validerChampsCommuns(meta) {
   const problemes = [];
   if (!texteRempli(meta.titre)) problemes.push('chapitre.json : « titre » manquant');
-  if (!Array.isArray(meta.matieres) || meta.matieres.length === 0) problemes.push('chapitre.json : « matieres » manquant');
-  else if (!meta.matieres.every((id) => idsMatieres.includes(id))) problemes.push(`chapitre.json : matière inconnue (connues : ${idsMatieres.join(', ')})`);
   if (meta.duree !== undefined && !(Number.isInteger(meta.duree) && meta.duree > 0)) problemes.push('chapitre.json : « duree » doit être un nombre entier de minutes');
   if (meta.examen !== undefined && !texteRempli(meta.examen)) problemes.push('chapitre.json : « examen » doit être un texte (ex. « Partiel 1 »)');
   problemes.push(...validerSupports(meta.supports));
   problemes.push(...validerVideos(meta.videos));
+  return problemes;
+}
+
+export function validerChapitre(meta, idsMatieres) {
+  if (!meta) return ['chapitre.json manquant'];
+  const problemes = validerChampsCommuns(meta);
+  if (!Array.isArray(meta.matieres) || meta.matieres.length === 0) problemes.push('chapitre.json : « matieres » manquant');
+  else if (!meta.matieres.every((id) => idsMatieres.includes(id))) problemes.push(`chapitre.json : matière inconnue (connues : ${idsMatieres.join(', ')})`);
   return problemes;
 }
 
@@ -169,5 +166,14 @@ export function validerExercices(exercices, { formules = true } = {}) {
     }
     if (formules && !textesCorrects(textes)) problemes.push(`${nom} : formule cassée (« $ » non fermé ou « \\ » non doublé dans le JSON)`);
   });
+  return problemes;
+}
+
+export function problemesFiche(texte, { formules = false } = {}) {
+  if (texte === null || texte === undefined) return [];
+  if (texte.trim() === '') return ['fiche.md vide'];
+  const problemes = [];
+  if (!/^# \S/.test(texte.trimStart())) problemes.push('fiche.md : doit commencer par « # Titre du chapitre »');
+  if (formules && !dollarsEquilibres(texte)) problemes.push('fiche.md : un « $ » n’est pas fermé');
   return problemes;
 }

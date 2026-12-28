@@ -1,15 +1,7 @@
+import { melanger as melangerListe } from './commun.js';
 import { colorerCode, rendreMarkdown, rendreMarkdownEnLigne } from './outils.js';
 
 const LETTRES = ['A', 'B', 'C', 'D', 'E', 'F'];
-
-function melangerTableau(tableau) {
-  const copie = [...tableau];
-  for (let i = copie.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copie[i], copie[j]] = [copie[j], copie[i]];
-  }
-  return copie;
-}
 
 export function messageScore(bonnes, total) {
   const ratio = bonnes / total;
@@ -23,7 +15,7 @@ export function nouvellePartie(questions, selection = null, { melanger = true } 
   const partie = {
     ordres: questions.map((question) => {
       const ordre = question.choix.map((_, position) => position);
-      return melanger ? melangerTableau(ordre) : ordre;
+      return melanger ? melangerListe(ordre) : ordre;
     }),
     reponses: {},
   };
@@ -201,6 +193,9 @@ export function lancerQuiz({
       enregistrerPartie(nouvelle);
       demarrer(nouvelle);
       conteneur.scrollTop = 0;
+      const titre = zoneHaut.querySelector('h1');
+      titre.tabIndex = -1;
+      titre.focus({ preventScroll: true });
     };
 
     section.addEventListener('click', (evenement) => {

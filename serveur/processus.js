@@ -1,19 +1,21 @@
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import fsSync from 'node:fs';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { couperTexte } from '../js/commun.js';
 import { argumentsEnfermement, corrigerErreurEnfermee, modeEnfermement } from './enfermement.js';
 
 export const DELAI_EXECUTION = 10_000;
-export const TAILLE_MAX_FLUX = 20_000;
 export const ATTENTE_MAX = 20;
 export const VARIABLE_MARQUEUR = 'ESGI_MARQUEUR';
 const TAILLE_MAX_SORTIE = 2 * 1024 * 1024;
+const DELAI_FERMETURE = 500;
 const NB_ATELIERS = 4;
-const MENTION_COUPEE = '… (sortie coupée)';
 const MESSAGE_BLOQUE = 'Windows a bloqué le lancement du programme (Smart App Control ?). Réessaie.';
+const MESSAGE_MEMOIRE = 'Le programme a été arrêté : il utilisait trop de mémoire (malloc, liste ou vecteur qui grossit sans fin ?).';
+const MESSAGE_FICHIER = 'Le programme a été arrêté : il écrivait un fichier beaucoup trop gros (boucle infinie ?).';
 
 export class TropDeDemandes extends Error {
   constructor() {
@@ -68,11 +70,6 @@ export function extraireTests(sortie, marqueur) {
   return { sortie: lignes.join('\n'), tests };
 }
 
-export function couperTexte(texte, limite = TAILLE_MAX_FLUX) {
-  if (typeof texte !== 'string' || texte.length <= limite) return texte;
-  return `${texte.slice(0, limite)}\n${MENTION_COUPEE}`;
-}
-
 export function couperResultat(resultat) {
   if (!resultat || typeof resultat !== 'object') return resultat;
   const coupe = { ...resultat };
@@ -121,13 +118,26 @@ export async function recreerDossier(dossier) {
   await fs.mkdir(dossier);
 }
 
-export function tuerArbre(processus) {
-  if (!processus?.pid || processus.exitCode !== null || processus.signalCode !== null) return;
+function enMarche(processus) {
+  return processus.exitCode === null && processus.signalCode === null;
+}
+
+function tuerOrphelins(pid, finiLe) {
+  const filtre = `Get-CimInstance Win32_Process -Filter "ParentProcessId=${pid}" | Where-Object { $_.CreationDate -le [DateTimeOffset]::FromUnixTimeMilliseconds(${finiLe}).LocalDateTime } | ForEach-Object { taskkill /pid $_.ProcessId /T /F }`;
+  execFile('powershell', ['-NoProfile', '-NonInteractive', '-Command', filtre], { windowsHide: true, timeout: DELAI_EXECUTION }, () => {});
+}
+
+function tuerArbre(processus, finiLe) {
+  if (!processus?.pid) return;
   if (process.platform !== 'win32') {
-    processus.kill('SIGKILL');
-    return;
+    try {
+      process.kill(-processus.pid, 'SIGKILL');
+    } catch {}
+  } else if (enMarche(processus)) {
+    execFile('taskkill', ['/pid', String(processus.pid), '/T', '/F'], { windowsHide: true }, () => {});
+  } else {
+    tuerOrphelins(processus.pid, finiLe);
   }
-  execFile('taskkill', ['/pid', String(processus.pid), '/T', '/F'], { windowsHide: true }, () => {});
 }
 
 function resultatLancement(erreur, { arret = null, stdout = '', stderr = '' } = {}) {
@@ -166,33 +176,63 @@ export function lancer(commandeDemandee, argsDemandes, { delai, dossier: dossier
   if (signal?.aborted) return Promise.resolve(resultatLancement(null, { arret: 'annule' }));
   const { commande, args, dossier, env, enferme } = preparerLancement(commandeDemandee, argsDemandes, dossierDemande, envDemande);
   return new Promise((resoudre) => {
+    const textes = { stdout: '', stderr: '' };
     let arret = null;
     let minuteur = null;
+    let finiLe = null;
+    let termine = false;
+    let erreurFlux = null;
     let processus;
     const annuler = () => arreter('annule');
 
-    function arreter(raison) {
-      arret ??= raison;
-      tuerArbre(processus);
+    function fermerSorties() {
+      processus.stdout?.destroy();
+      processus.stderr?.destroy();
     }
 
-    function terminer(erreur, stdout, stderr) {
+    function arreter(raison) {
+      arret ??= raison;
+      tuerArbre(processus, finiLe);
+      if (finiLe !== null) fermerSorties();
+    }
+
+    function terminer(erreur) {
+      if (termine) return;
+      termine = true;
       clearTimeout(minuteur);
       signal?.removeEventListener('abort', annuler);
-      resoudre(resultatLancement(enferme ? corrigerErreurEnfermee(erreur, stderr) : erreur, { arret, stdout, stderr }));
+      resoudre(resultatLancement(enferme ? corrigerErreurEnfermee(erreur, textes.stderr) : erreur, { arret, ...textes }));
+    }
+
+    function recevoir(nom) {
+      processus[nom]?.setEncoding('utf8');
+      processus[nom]?.on('data', (morceau) => {
+        const place = TAILLE_MAX_SORTIE - textes[nom].length;
+        textes[nom] += morceau.slice(0, place);
+        if (morceau.length <= place || erreurFlux) return;
+        erreurFlux = Object.assign(new Error('Sortie trop longue'), { code: 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER' });
+        tuerArbre(processus, finiLe);
+        fermerSorties();
+      });
     }
 
     try {
-      processus = execFile(
-        commande,
-        args,
-        { cwd: dossier, maxBuffer: TAILLE_MAX_SORTIE, windowsHide: true, env },
-        terminer,
-      );
+      processus = spawn(commande, args, { cwd: dossier, windowsHide: true, env, detached: process.platform !== 'win32' });
     } catch (erreur) {
       terminer(erreur);
       return;
     }
+    recevoir('stdout');
+    recevoir('stderr');
+    processus.on('error', terminer);
+    processus.on('exit', () => {
+      finiLe = Date.now();
+      if (arret !== null) setTimeout(fermerSorties, DELAI_FERMETURE).unref();
+    });
+    processus.on('close', (code, signalFin) => {
+      const echec = code === 0 ? null : Object.assign(new Error(`Fin avec le code ${code ?? signalFin}`), { code, signal: signalFin });
+      terminer(erreurFlux ?? echec);
+    });
     if (delai) minuteur = setTimeout(() => arreter('delai'), delai);
     signal?.addEventListener('abort', annuler, { once: true });
     processus.stdin?.on('error', () => {});
@@ -226,10 +266,21 @@ export function problemeExecution(execution) {
       sortie: `${execution.stdout}\nLe programme a dépassé ${DELAI_EXECUTION / 1000} secondes : boucle infinie ?`.trim(),
     };
   }
+  if (execution.signal === 'SIGKILL') {
+    return { statut: 'erreur_execution', sortie: `${execution.stdout}\n${MESSAGE_MEMOIRE}`.trim() };
+  }
+  if (execution.signal === 'SIGXFSZ') {
+    return { statut: 'erreur_execution', sortie: `${execution.stdout}\n${MESSAGE_FICHIER}`.trim() };
+  }
   if (execution.sortieTropLongue) {
     return { statut: 'erreur_execution', sortie: 'Le programme affiche beaucoup trop de texte : boucle infinie ?' };
   }
   return null;
+}
+
+export function statutDesTests(execution, resume) {
+  if (execution.code !== 0 || resume === null || resume.echoues > 0) return 'echec';
+  return resume.reussis > 0 ? 'reussi' : 'tests_manquants';
 }
 
 export function creerVerificateurs(executerPourVerifier, verifierAvecTests) {

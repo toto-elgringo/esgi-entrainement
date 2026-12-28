@@ -1001,7 +1001,238 @@
           "url": "https://www.youtube.com/watch?v=J-sVoSOoP90"
         }
       ],
+      "exercicesAReponses": true,
       "exercices": [
+        {
+          "id": "compter-les-cases-touchees",
+          "titre": "Combien de cases je déplace ?",
+          "difficulte": 1,
+          "enonce": "Un tableau a une **capacité** de 8 cases et contient 5 valeurs (taille `n = 5`) :\n\n```text\nindice :  0   1   2   3   4   5   6   7\ntab    :  7   3   9   4   6   .   .   .\n```\n\nPour chaque opération, compte le nombre de valeurs **déplacées** (recopiées d'une case à une autre). On repart à chaque fois du tableau ci-dessus, et l'ordre des autres valeurs doit être gardé. Écrire la nouvelle valeur ne compte pas comme un déplacement.",
+          "questions": [
+            {
+              "intitule": "Ajouter 2 **à la fin**.",
+              "type": "nombre",
+              "reponse": 0,
+              "explication": "**Règle :** on ajoute à la fin en écrivant dans la première case libre, `tab[n]`.\n\n**Pas à pas :** `tab[5] = 2`, puis `n` passe à 6. Les valeurs `7 3 9 4 6` n'ont pas bougé : **0** déplacement.\n\n**À retenir :** ajouter à la fin avec de la place = aucun déplacement = O(1)."
+            },
+            {
+              "intitule": "Ajouter 2 **au début**.",
+              "type": "nombre",
+              "reponse": 5,
+              "explication": "**Règle :** pour écrire dans la case 0, il faut la libérer : toutes les valeurs avancent d'un cran vers la droite, en partant de la dernière.\n\n**Pas à pas :** 6 va en case 5, 4 en case 4, 9 en case 3, 3 en case 2, 7 en case 1 : **5** déplacements, donc `n`.\n\n**Piège :** les 3 cases libres sont à la fin, elles n'évitent aucun décalage.\n\n**À retenir :** ajouter au début = `n` déplacements = O(N)."
+            },
+            {
+              "intitule": "Ajouter 2 **à la position 3** (entre 9 et 4).",
+              "type": "nombre",
+              "reponse": 2,
+              "explication": "**Règle :** on décale seulement les valeurs à partir de la position `p` : `n - p` déplacements.\n\n**Pas à pas :** 6 va en case 5, 4 en case 4, puis on écrit 2 en case 3. Résultat : `7 3 9 2 4 6`. Déplacements : 5 - 3 = **2**.\n\n**À retenir :** insertion en `p` = `n - p` déplacements ; le pire cas est `p = 0`."
+            },
+            {
+              "intitule": "Supprimer la **première** valeur (7).",
+              "type": "nombre",
+              "reponse": 4,
+              "explication": "**Règle :** supprimer la case `p` décale vers la gauche toutes les valeurs qui la suivent : `n - 1 - p` déplacements.\n\n**Pas à pas :** 3, 9, 4 et 6 reculent chacun d'une case : `3 9 4 6`. Déplacements : 5 - 1 - 0 = **4**.\n\n**Piège :** répondre 5. La valeur supprimée n'est pas déplacée, elle est écrasée.\n\n**À retenir :** supprimer au début = `n - 1` déplacements = O(N)."
+            },
+            {
+              "intitule": "Supprimer la **dernière** valeur (6).",
+              "type": "nombre",
+              "reponse": 0,
+              "explication": "**Règle :** seules les valeurs placées **après** la case supprimée sont décalées.\n\n**Pas à pas :** après la case 4, il n'y a aucune valeur. On diminue juste la taille : `n` passe à 4. **0** déplacement.\n\n**À retenir :** supprimer à la fin = changer la taille = O(1)."
+            }
+          ],
+          "indices": [
+            "Dessine le tableau avant et après l'opération, et compte les valeurs qui ont changé de case.",
+            "Insérer en position `p` décale les valeurs de `p` jusqu'à la fin. Supprimer la position `p` décale les valeurs qui sont **après** `p`."
+          ],
+          "correction": "| Opération | Déplacements | Formule |\n|---|---|---|\n| ajouter à la fin | 0 | `n - n` |\n| ajouter au début | 5 | `n - 0` |\n| ajouter en position 3 | 2 | `n - 3` |\n| supprimer la première | 4 | `n - 1 - 0` |\n| supprimer la dernière | 0 | `n - 1 - 4` |\n\nÀ la fin : rien ne bouge, O(1). Au début : tout bouge, O(N)."
+        },
+        {
+          "id": "avec-ou-sans-capacite",
+          "titre": "Avec ou sans capacité",
+          "difficulte": 2,
+          "enonce": "Deux programmes gardent les scores d'un jeu dans un tableau de **1 000 valeurs**.\n\n- Programme A (**avec capacité**) : le bloc réservé a 1 500 cases.\n- Programme B (**sans capacité**) : le bloc réservé a exactement 1 000 cases. Pour ajouter une valeur, il réserve un nouveau bloc d'**une** case de plus et recopie tout dedans.",
+          "questions": [
+            {
+              "intitule": "Programme A : combien de valeurs sont recopiées pour ajouter **un** score à la fin ?",
+              "type": "nombre",
+              "reponse": 0,
+              "explication": "**Règle :** avec de la capacité, la case suivante est déjà réservée et libre.\n\n**Pas à pas :** on écrit dans `tab[1000]`, puis la taille passe à 1 001. Aucune valeur existante n'est recopiée : **0**.\n\n**À retenir :** ajout à la fin avec capacité = O(1)."
+            },
+            {
+              "intitule": "Programme B : combien de valeurs sont recopiées pour ajouter **un** score à la fin ?",
+              "type": "nombre",
+              "reponse": 1000,
+              "explication": "**Règle :** sans case libre, il faut un nouveau bloc, et les valeurs doivent y être recopiées.\n\n**Pas à pas :** nouveau bloc de 1 001 cases, recopie des **1 000** valeurs, écriture du nouveau score, libération de l'ancien bloc.\n\n**À retenir :** ajout à la fin sans capacité = tout recopier = O(N)."
+            },
+            {
+              "intitule": "Programme B : combien de valeurs sont recopiées en tout pour ajouter **trois** scores à la suite ?",
+              "type": "nombre",
+              "reponse": 3003,
+              "explication": "**Règle :** le nouveau bloc n'a qu'une case de plus : il est plein tout de suite, et l'ajout suivant recopie encore tout.\n\n**Pas à pas :**\n\n| Ajout | Taille avant | Recopies |\n|---|---|---|\n| 1er | 1 000 | 1 000 |\n| 2e | 1 001 | 1 001 |\n| 3e | 1 002 | 1 002 |\n\nTotal : 1 000 + 1 001 + 1 002 = **3 003**.\n\n**Piège :** répondre 3 000 oublie que le tableau grandit entre deux ajouts.\n\n**À retenir :** agrandir d'une seule case à chaque fois fait payer la recopie à chaque ajout."
+            },
+            {
+              "intitule": "Le programme B est corrigé : quand le bloc est plein, il réserve un bloc **deux fois plus grand**. Sur une longue suite d'ajouts à la fin, quel est le coût moyen d'un ajout ?",
+              "type": "choix",
+              "choix": [
+                "O(N), car il faut encore recopier de temps en temps",
+                "O(log N), car on multiplie par deux",
+                "O(1) amorti",
+                "O(N²), car il y a N ajouts"
+              ],
+              "reponse": 2,
+              "explication": "**Règle :** « amorti » veut dire qu'on fait la moyenne du coût sur une longue suite d'opérations.\n\n**Pas à pas :** en partant d'une case, les recopies ont lieu aux tailles 1, 2, 4, 8, 16… Pour arriver à 1 024 valeurs, on a recopié 1 + 2 + 4 + … + 512 = 1 023 valeurs en tout, soit environ **une** par ajout. Le coût moyen ne dépend pas de N : **O(1) amorti**.\n\n**Les autres réponses :** « O(N) » est le coût d'un ajout **qui tombe sur** une recopie, mais ces ajouts sont de plus en plus rares. « O(log N) » : c'est le **nombre** de recopies qui est en log N, pas le coût d'un ajout. « O(N²) » serait le total en agrandissant d'une seule case à chaque fois.\n\n**À retenir :** doubler la capacité = ajout à la fin en O(1) amorti."
+            },
+            {
+              "intitule": "Pour quelle opération la capacité du programme A change-t-elle la complexité ?",
+              "type": "choix",
+              "choix": [
+                "L'ajout au début",
+                "L'ajout à la fin",
+                "La suppression au début",
+                "La lecture d'une case au hasard"
+              ],
+              "reponse": 1,
+              "explication": "**Règle :** la capacité, ce sont des cases libres **après** la dernière valeur.\n\n**Pas à pas :**\n\n| Opération | Sans capacité | Avec capacité |\n|---|---|---|\n| ajout au début | O(N) | O(N) : il faut décaler |\n| ajout **à la fin** | O(N) : tout recopier | **O(1)** |\n| suppression au début | O(N) | O(N) : il faut décaler |\n| lecture d'une case | O(1) | O(1) |\n\nUne seule ligne change.\n\n**À retenir :** la capacité n'aide que l'ajout à la fin."
+            }
+          ],
+          "indices": [
+            "« Sans capacité » : le bloc est plein, il faut en réserver un autre et y recopier toutes les valeurs.",
+            "Après chaque ajout du programme B, le tableau a une valeur de plus : la recopie suivante coûte donc un peu plus cher.",
+            "Pour le doublement, additionne les recopies : 1 + 2 + 4 + 8 + … Compare le total au nombre d'ajouts."
+          ],
+          "correction": "Programme A : 0 recopie, on écrit dans une case libre. Programme B : 1 000 recopies pour un ajout, 1 000 + 1 001 + 1 002 = 3 003 pour trois. En doublant la capacité, les recopies deviennent si rares que l'ajout coûte O(1) en moyenne (amorti). La capacité ne change que l'ajout **à la fin** : au début, il faut toujours décaler."
+        },
+        {
+          "id": "complexites-du-tableau",
+          "titre": "Type examen : la complexité de chaque opération",
+          "difficulte": 2,
+          "enonce": "Une école range les notes de ses **N** élèves dans un tableau **non trié**, dont on connaît la taille. Sauf indication contraire, il reste des cases libres à la fin (« avec capacité »), et l'ordre des notes doit être gardé.\n\nDonne la complexité de chaque opération, dans le **pire cas**. Méthode : demande-toi combien de cases il faut lire ou déplacer.",
+          "questions": [
+            {
+              "intitule": "Afficher la note du **premier** élève.",
+              "type": "choix",
+              "choix": [
+                "O(1)",
+                "O(log N)",
+                "O(N)",
+                "O(N log N)",
+                "O(N²)"
+              ],
+              "reponse": 0,
+              "explication": "**Règle :** l'adresse d'une case se calcule directement, sans parcourir les autres.\n\n**Pas à pas :** on lit `tab[0]` : **une** case, que l'école ait 10 ou 10 000 élèves. C'est O(1), comme pour `tab[N - 1]` ou n'importe quelle case.\n\n**Pièges :** O(N) serait le coût pour afficher **toutes** les notes. O(N²) demanderait deux boucles imbriquées : ici, il n'y en a aucune.\n\n**À retenir :** accès à une case = O(1), partout dans le tableau."
+            },
+            {
+              "intitule": "Un nouvel élève arrive : ajouter sa note **à la fin**.",
+              "type": "choix",
+              "choix": [
+                "O(1)",
+                "O(log N)",
+                "O(N)",
+                "O(N log N)",
+                "O(N²)"
+              ],
+              "reponse": 0,
+              "explication": "**Règle :** avec une case libre à la fin, on écrit dedans et on augmente la taille.\n\n**Pas à pas :** `tab[N] = note;` puis `N++`. Rien n'est décalé : O(1).\n\n**Pièges :** O(N) serait la réponse si le tableau était **plein** (tout recopier ailleurs). O(N²) n'a aucun sens pour un seul ajout.\n\n**À retenir :** ajout à la fin avec capacité = O(1)."
+            },
+            {
+              "intitule": "Même ajout à la fin, mais le bloc est **plein** (« sans capacité »).",
+              "type": "choix",
+              "choix": [
+                "O(1)",
+                "O(log N)",
+                "O(N)",
+                "O(N log N)",
+                "O(N²)"
+              ],
+              "reponse": 2,
+              "explication": "**Règle :** sans case libre, on réserve un bloc plus grand et on y recopie toutes les notes.\n\n**Pas à pas :** N recopies + 1 écriture = N + 1 opérations, soit O(N).\n\n**Pièges :** O(1) oublie la recopie. O(log N) n'apparaît que quand on coupe le travail en deux à chaque tour.\n\n**À retenir :** « sans capacité » = penser à la recopie = O(N)."
+            },
+            {
+              "intitule": "Ajouter une note **au début** du tableau.",
+              "type": "choix",
+              "choix": [
+                "O(1)",
+                "O(log N)",
+                "O(N)",
+                "O(N log N)",
+                "O(N²)"
+              ],
+              "reponse": 2,
+              "explication": "**Règle :** il faut libérer la case 0, donc décaler toutes les notes d'un cran vers la droite.\n\n**Pas à pas :** pour N notes, N décalages, puis une écriture : O(N). Les cases libres sont à la fin, elles ne servent à rien ici.\n\n**Pièges :** O(1) confond avec l'ajout à la fin. O(N²) serait le coût de N ajouts au début.\n\n**À retenir :** début d'un tableau = tout décaler = O(N)."
+            },
+            {
+              "intitule": "Supprimer la **première** note.",
+              "type": "choix",
+              "choix": [
+                "O(1)",
+                "O(log N)",
+                "O(N)",
+                "O(N log N)",
+                "O(N²)"
+              ],
+              "reponse": 2,
+              "explication": "**Règle :** toutes les notes placées après la case supprimée reculent d'un cran.\n\n**Pas à pas :** N - 1 décalages. Le terme qui grandit est N : O(N).\n\n**Piège :** O(1) est vrai pour une **liste chaînée** (on déplace juste le pointeur de tête), pas pour un tableau dont on garde l'ordre.\n\n**À retenir :** supprimer au début = O(N)."
+            },
+            {
+              "intitule": "Supprimer la **dernière** note.",
+              "type": "choix",
+              "choix": [
+                "O(1)",
+                "O(log N)",
+                "O(N)",
+                "O(N log N)",
+                "O(N²)"
+              ],
+              "reponse": 0,
+              "explication": "**Règle :** après la dernière note, il n'y a rien à décaler.\n\n**Pas à pas :** on fait `N--` et c'est fini : une opération, O(1).\n\n**Piège :** O(log N) ne vient que d'une recherche dichotomique ou d'un tas. Ici, on sait déjà où est la dernière note.\n\n**À retenir :** supprimer à la fin = O(1)."
+            },
+            {
+              "intitule": "Vérifier si un élève a eu **20**.",
+              "type": "choix",
+              "choix": [
+                "O(1)",
+                "O(log N)",
+                "O(N)",
+                "O(N log N)",
+                "O(N²)"
+              ],
+              "reponse": 2,
+              "explication": "**Règle :** dans un tableau non trié, la valeur peut être n'importe où.\n\n**Pas à pas :** on compare chaque case à 20. Si personne n'a eu 20, on a lu les N cases avant de pouvoir répondre « non » : O(N).\n\n**Pièges :** O(log N) est la dichotomie, qui exige un tableau **trié**. O(N²) supposerait de refaire le parcours pour chaque case, alors qu'un seul passage suffit.\n\n**À retenir :** chercher sans tri = un seul parcours = O(N)."
+            },
+            {
+              "intitule": "Ranger toutes les notes dans l'ordre avec un **tri par sélection**.",
+              "type": "choix",
+              "choix": [
+                "O(1)",
+                "O(log N)",
+                "O(N)",
+                "O(N log N)",
+                "O(N²)"
+              ],
+              "reponse": 4,
+              "explication": "**Règle :** le tri par sélection cherche le minimum de ce qui reste, et recommence pour chaque position.\n\n**Pas à pas :** la première recherche lit N cases, la suivante N - 1, puis N - 2… Total : environ N²/2 comparaisons, soit O(N²).\n\n**Piège :** O(N) est le coût d'**une** recherche de minimum. Il en faut N.\n\n**À retenir :** sélection, insertion, bulles = tris simples = O(N²) dans le pire cas."
+            },
+            {
+              "intitule": "Ranger toutes les notes dans l'ordre avec un **tri par tas**.",
+              "type": "choix",
+              "choix": [
+                "O(1)",
+                "O(log N)",
+                "O(N)",
+                "O(N log N)",
+                "O(N²)"
+              ],
+              "reponse": 3,
+              "explication": "**Règle :** le tri par tas retire N fois la racine d'un tas, et chaque retrait coûte au plus la hauteur du tas, log N.\n\n**Pas à pas :** N retraits × log N = O(N log N). Pour un million de notes : environ 20 millions d'opérations, au lieu de mille milliards en O(N²).\n\n**Pièges :** O(log N) est le coût d'un **seul** retrait. Aucun tri ne peut être en O(log N) : il faut au moins lire chaque note une fois.\n\n**À retenir :** tas, fusion et rapide (en moyenne) = O(N log N)."
+            }
+          ],
+          "indices": [
+            "Une case touchée : O(1). Toutes les cases une fois : O(N). Toutes les cases pour chacune des cases : O(N²).",
+            "Au début d'un tableau, il faut décaler tout le monde. À la fin, personne ne bouge, sauf si le bloc est plein.",
+            "Les tris simples font une boucle dans une boucle. Les bons tris coupent le problème en deux (ou utilisent un tas) : N × log N."
+          ],
+          "correction": "| Opération | Complexité | Pourquoi |\n|---|---|---|\n| lire la première note | O(1) | un calcul d'adresse |\n| ajouter à la fin, avec capacité | O(1) | une écriture |\n| ajouter à la fin, sans capacité | O(N) | tout recopier |\n| ajouter au début | O(N) | tout décaler |\n| supprimer la première | O(N) | tout décaler |\n| supprimer la dernière | O(1) | changer la taille |\n| chercher une valeur | O(N) | un parcours |\n| tri par sélection | O(N²) | un parcours par position |\n| tri par tas | O(N log N) | N retraits à log N |"
+        },
         {
           "id": "01-afficher-tableau",
           "titre": "Afficher un tableau proprement",
@@ -1278,6 +1509,50 @@
           ],
           "reponse": 2,
           "explication": "**Règle :** pour de grandes données, l'ordre du plus rapide au plus lent est : O(1) < O(log N) < O(N) < O(N log N) < O(N²).\n\n**Pas à pas** avec N = 1 000 000 :\n\n| Complexité | Opérations environ |\n|---|---|\n| O(log N) | 20 |\n| O(N) | 1 000 000 |\n| O(N log N) | 20 000 000 |\n| O(N²) | 1 000 000 000 000 |\n\nLa plus petite valeur est celle de **O(log N)** : c'est la plus rapide des quatre.\n\n**Les autres réponses :** O(N) fait un million d'opérations, 50 000 fois plus. O(N log N) multiplie encore par 20. O(N²) est de loin la plus lente.\n\n**À retenir :** log N reste minuscule (20 pour un million) : O(log N) bat O(N), qui bat O(N log N), qui bat O(N²)."
+        },
+        {
+          "question": "Un tableau de N valeurs occupe un bloc d'**exactement** N cases (aucune case libre). Quelle est la complexité de l'ajout d'une valeur à la fin ?",
+          "choix": [
+            "O(1)",
+            "O(log N)",
+            "O(N)",
+            "O(N²)"
+          ],
+          "reponse": 2,
+          "explication": "**Règle :** « sans capacité » veut dire que le bloc est plein. On ne peut pas écrire après la fin : il faut réserver un bloc plus grand et y **recopier** toutes les valeurs.\n\n**Pas à pas** avec `4 8 6` dans un bloc de 3 cases, ajout de 5 :\n\n1. On réserve un nouveau bloc d'au moins 4 cases.\n2. On recopie `4`, `8`, `6` : 3 copies, donc N.\n3. On écrit `5`, puis on libère l'ancien bloc.\n4. Total : N + 1 cases écrites, soit **O(N)**.\n\n**Les autres réponses :** O(1) est la réponse quand il reste une case libre (« avec capacité »). O(log N) demanderait de couper le travail en deux à chaque étape. O(N²) demanderait un parcours complet pour **chaque** case, or on ne recopie qu'une fois.\n\n**À retenir :** ajout à la fin = O(1) avec capacité, O(N) sans capacité."
+        },
+        {
+          "question": "Un tableau de N valeurs a 100 cases libres à la fin. Quelle est la complexité de l'ajout d'une valeur **au début**, en gardant l'ordre des autres ?",
+          "choix": [
+            "O(1), car il reste de la place",
+            "O(N)",
+            "O(log N)",
+            "O(N²)"
+          ],
+          "reponse": 1,
+          "explication": "**Règle :** la place libre est **à la fin**. Pour écrire au début, il faut d'abord libérer la case 0, donc décaler toutes les valeurs d'un cran vers la droite.\n\n**Pas à pas** avec `4 8 6 _ _`, ajout de 5 au début :\n\n| Copie | Tableau |\n|---|---|\n| `tab[3] = tab[2]` | `4 8 6 6 _` |\n| `tab[2] = tab[1]` | `4 8 8 6 _` |\n| `tab[1] = tab[0]` | `4 4 8 6 _` |\n| `tab[0] = 5` | `5 4 8 6 _` |\n\nN décalages puis une écriture : **O(N)**.\n\n**Les autres réponses :** « O(1), car il reste de la place » confond avec l'ajout à la **fin** : la capacité évite la recopie dans un autre bloc, pas le décalage. O(log N) ne correspond à rien ici. O(N²) serait le coût de N ajouts au début, pas d'un seul.\n\n**À retenir :** au début d'un tableau, on décale toujours tout : O(N), avec ou sans capacité."
+        },
+        {
+          "question": "On retire la **dernière** valeur d'un tableau dont on connaît la taille N. Quelle est la complexité ?",
+          "choix": [
+            "O(N)",
+            "O(log N)",
+            "O(N log N)",
+            "O(1)"
+          ],
+          "reponse": 3,
+          "explication": "**Règle :** supprimer oblige à décaler les valeurs placées **après** celle qu'on retire. Après la dernière, il n'y a rien.\n\n**Pas à pas** avec `4 8 6 5` (N = 4) :\n\n1. Valeurs après la dernière : aucune, donc 0 décalage.\n2. On diminue la taille : `n--`, N vaut 3.\n3. Le `5` est encore en mémoire, mais il est après la taille : il ne compte plus.\n\nUne seule opération, pour 4 valeurs comme pour un million : **O(1)**.\n\n**Les autres réponses :** O(N) est le coût d'une suppression au **début** (tout décaler). O(log N) est celui d'une recherche dichotomique. O(N log N) est celui d'un bon tri.\n\n**À retenir :** à la fin, rien à décaler = O(1) ; au début, tout à décaler = O(N)."
+        },
+        {
+          "question": "Laquelle de ces opérations est en O(N²) ?",
+          "choix": [
+            "Chercher une valeur dans un tableau non trié de N cases",
+            "Insérer une valeur au début d'un tableau de N cases",
+            "Pour chaque valeur d'un tableau de N cases, parcourir tout le tableau pour compter ses copies",
+            "Lire la case du milieu d'un tableau de N cases"
+          ],
+          "reponse": 2,
+          "explication": "**Règle :** O(N²) apparaît quand on refait un parcours **complet** pour **chacune** des N valeurs : une boucle dans une boucle.\n\n**Pas à pas**, pour N = 1 000 :\n\n| Opération | Cases touchées | Complexité |\n|---|---|---|\n| Chercher une valeur | 1 000 au plus | O(N) |\n| Insérer au début | 1 000 décalages | O(N) |\n| Compter les copies de chaque valeur | 1 000 × 1 000 = 1 000 000 | **O(N²)** |\n| Lire la case du milieu | 1 | O(1) |\n\n**Les autres réponses :** chercher et insérer au début ne font qu'**un** passage sur le tableau, même si c'est long : O(N). Lire la case du milieu est un simple calcul d'adresse.\n\n**À retenir :** un seul parcours = O(N) ; un parcours pour chaque case = O(N²)."
         }
       ]
     },
@@ -2689,6 +2964,17 @@
           ],
           "reponse": 1,
           "explication": "**Règle :** le tri par tas fait une construction en O(n), puis n - 1 retraits qui coûtent chacun au plus la hauteur, environ log₂ n. Tout se fait par échanges dans le tableau.\n\n**Pas à pas :**\n\n- temps : O(n) + (n - 1) × O(log n) = **O(n log n)**, quel que soit l'ordre de départ (même un tableau déjà trié ne change rien à la hauteur de l'arbre) ;\n- mémoire : seulement quelques variables (`i`, `fin`, `enfant`), **en place**, et deux boucles sans récursivité ;\n- stabilité : sur `3a 3b 1`, le tri donne `1 3b 3a` : les deux 3 sont inversés, il n'est **pas stable**.\n\n**Les autres réponses :**\n\n- « Stable et O(n) de mémoire » : c'est la description du tri **fusion**.\n- « O(n²) au pire, comme le tri rapide » : non, le tas garde une hauteur de log₂ n, il n'a pas de mauvais cas.\n- « Besoin de la récursivité » : la descente et le tri s'écrivent avec des boucles `while` et `for`.\n\n**À retenir :** tri par tas = O(n log n) toujours, en place, non stable."
+        },
+        {
+          "question": "Quelle est la complexité du tri par tas d'un tableau de N valeurs, dans le pire cas ?",
+          "choix": [
+            "O(log N)",
+            "O(N log N)",
+            "O(N)",
+            "O(N²)"
+          ],
+          "reponse": 1,
+          "explication": "**Règle :** un tas de N valeurs a environ log₂(N) étages. Retirer la racine puis réparer le tas coûte au plus une descente, donc O(log N).\n\n**Pas à pas :**\n\n1. Construire le tas : O(N) en partant du bas.\n2. Retirer la racine N fois, avec une descente à chaque fois : N × log N.\n3. O(N) + O(N log N) : on garde le plus gros, **O(N log N)**.\n\nPour N = 1 000 000 : environ 1 000 000 × 20 = 20 millions d'opérations. Et comme une descente ne dépasse jamais la hauteur du tas, il n'y a pas de mauvais cas.\n\n**Les autres réponses :** O(log N) est le coût d'**une seule** insertion ou d'un seul retrait, pas du tri entier. O(N) est le coût de la construction seule. O(N²) est celui des tris simples (sélection, bulles, insertion), ou du tri rapide avec un mauvais pivot.\n\n**À retenir :** tri par tas = N retraits à log N chacun = O(N log N), garanti."
         }
       ]
     },

@@ -13,11 +13,11 @@
 ## Global Constraints
 
 - Aucune dépendance npm, pas d'étape de construction ; code, noms et textes en français ; **aucun commentaire dans le code**.
-- **Pas de commit ni de push** dans ce plan (règle d'Antoine) : chaque tâche se termine par `npm run test:rapide` au vert. Antoine fera `/commit -merge`.
+- **Pas de commit ni de push** dans ce plan (règle de l’élève) : chaque tâche se termine par `npm run test:rapide` au vert. L’élève fera `/commit -merge`.
 - Travail sur la branche `dev`.
 - Id d'un quiz : `^\d{4}-\d{2}-\d{2}-(matin|soir)(-\d+)?$`, date et heure de Paris (`Europe/Paris`), `matin` si l'heure est avant 14 h.
 - Dossier : `ESGI_QUIZ_DU_JOUR`, sinon `~/.local/share/esgi-entrainement/quiz-du-jour` (script seulement : le serveur n'active les routes que si la variable est définie).
-- Lien : `ESGI_ADRESSE_SITE`, sinon `https://hermes.tail8c471a.ts.net/esgi-entrainement/`, puis `#/quiz-du-jour/<id>`.
+- Lien : `ESGI_ADRESSE_SITE`, sinon `https://<adresse du site>/`, puis `#/quiz-du-jour/<id>`.
 - Message : `🧠 Quiz du <matin|soir> prêt : <groupe> (<n> questions) → <lien>`.
 - Note perso : chaîne de 1 à 20 000 caractères ; la remise à zéro générale ne l'efface pas.
 - Formules KaTeX seulement si le `chapitre` de la question est en `maths` ou `combinatoire`.
@@ -105,7 +105,7 @@
   - `GET /api/quiz-du-jour` → `{ active:false }` ou `{ active:true, quiz: Resume[] }` ; `GET /api/quiz-du-jour/<id>` → quiz entier, ou 404 `Quiz introuvable`.
 
 - [ ] **Étape 1 : tests qui échouent.**
-  - Script : `ajouter <fichier>` → `code 0`, `sortie === 'OK : 🧠 Quiz du matin prêt : Rust (2 questions) → https://hermes.tail8c471a.ts.net/esgi-entrainement/#/quiz-du-jour/2026-11-28-matin'` (avec `ESGI_QUIZ_DU_JOUR` vers un dossier temporaire).
+  - Script : `ajouter <fichier>` → `code 0`, `sortie === 'OK : 🧠 Quiz du matin prêt : Rust (2 questions) → https://<adresse du site>/#/quiz-du-jour/2026-11-28-matin'` (avec `ESGI_QUIZ_DU_JOUR` vers un dossier temporaire).
   - Script, cas d'erreur : JSON illisible → `code 1`, sortie qui commence par `ERREUR : `, aucun fichier ; commande inconnue → `code 1` ; `importer` → `code 0`, `OK : importé <id>`.
   - Serveur : sans `quizDuJour`, `GET /api/quiz-du-jour` → `{ active:false }`. Avec un dépôt de 2 quiz : la liste est triée et `GET /api/quiz-du-jour/<id>` renvoie le quiz. `/api/quiz-du-jour/..%2Fprogression`, `/api/quiz-du-jour/abc` et un id valide absent → 404. `POST /api/quiz-du-jour` → 404 (pas de route).
 - [ ] **Étape 2 :** `node --test tests/quiz-du-jour-script.test.js tests/serveur.test.js` → ÉCHEC.
@@ -174,26 +174,26 @@
 
 ---
 
-## Après la mise en ligne (`/commit -merge` lancé par Antoine)
+## Après la mise en ligne (`/commit -merge` lancé par l’élève)
 
 Ces tâches se font sur hermes par SSH. Elles ont besoin de `scripts/quiz-du-jour.js` déployé dans `~/dev/esgi-entrainement` et du service redémarré avec `ESGI_QUIZ_DU_JOUR`.
 
 ### Task 7 : Reprise des anciens quiz Telegram
 
-- [ ] **Étape 1 :** écrire dans le dossier temporaire de la session un script Python d'extraction. Il lit `~/.hermes/state.db` en lecture seule (`file:…?mode=ro`), table `messages`, `role='user'` et contenu qui commence par `[Cron delivery: Quiz ESGI (8h / 20h)]`. Il écrit un JSON par quiz dans `~/.hermes/cache/esgi-quiz/import/` (hors du dépôt) :
+- [ ] **Étape 1 :** écrire dans le dossier temporaire de la session un script Python d'extraction. Il lit `~/.agent/state.db` en lecture seule (`file:…?mode=ro`), table `messages`, `role='user'` et contenu qui commence par `[Cron delivery: Quiz ESGI (8h / 20h)]`. Il écrit un JSON par quiz dans `~/.agent/cache/esgi-quiz/import/` (hors du dépôt) :
   - `groupe` vient de l'en-tête `🧠 **Quiz ESGI — <groupe>**`, et les titres de `_Chapitres : …_` sont associés aux clés grâce aux `chapitre.json` ;
   - les questions `**N.**` avec les choix `A)` à `D)`, la réponse prise sur la lettre de la ligne de réponse, et l'explication après `X — ` ;
   - `creeLe` = `timestamp` du message ;
   - les doublons sont enlevés (même texte des questions).
 - [ ] **Étape 2 :** relire chaque JSON produit (nombre de questions, lettre de la réponse). Un quiz illisible est laissé de côté et noté dans le compte rendu.
-- [ ] **Étape 3 :** `node ~/dev/esgi-entrainement/scripts/quiz-du-jour.js importer <fichier>` pour chaque fichier → `OK : importé <id>`. Vérifier `GET https://hermes.tail8c471a.ts.net/esgi-entrainement/api/quiz-du-jour` (environ 16 quiz).
+- [ ] **Étape 3 :** `node ~/dev/esgi-entrainement/scripts/quiz-du-jour.js importer <fichier>` pour chaque fichier → `OK : importé <id>`. Vérifier `GET https://<adresse du site>/api/quiz-du-jour` (environ 16 quiz).
 
 ### Task 8 : Bascule de la tâche Hermes
 
 - [ ] **Étape 1 : copies de sauvegarde** : `esgi-quiz.py.bak-2026-11-28`, `jobs.json.bak-2026-11-28`, `SKILL.md.bak-2026-11-28`, `esgi-quiz-setup.md.bak-2026-11-28`.
-- [ ] **Étape 2 : `esgi-quiz.py`** : effacer `~/.hermes/cache/esgi-quiz/quiz.json` au lieu de `quiz.md`. Essai à blanc avec `ESGI_QUIZ_ETAT=<copie temporaire>`, deux fois : la rotation avance sur la copie, et le vrai fichier d'état ne change pas.
-- [ ] **Étape 3 : nouveau prompt.** Il reprend les règles de questions du prompt actuel (5 questions, 3/2, bonus d'anglais, texte du cours seulement, pas de code inventé, variété, ne pas recopier le quiz du site, niveau du cours, vérifier chaque réponse) et le format JSON du § 1 de la spec. Il demande de recopier les clés `domaine/chapitre` du tirage, d'écrire les explications « bête mais complet » sans limite de taille ni obligation d'une seule ligne, de citer le bon choix par son contenu, et donne les règles du LaTeX. Il impose les deux appels d'outils (`write_file` sur `/home/hermes/.hermes/cache/esgi-quiz/quiz.json`, puis exactement `node /home/hermes/dev/esgi-entrainement/scripts/quiz-du-jour.js ajouter /home/hermes/.hermes/cache/esgi-quiz/quiz.json`). Après une `ERREUR` : relire le fichier, corriger, relancer, deux fois au plus. Réponse finale : le texte après `OK : `, ou `⚠️ Quiz ESGI non créé : <erreur>`.
-- [ ] **Étape 4 : essai** : une tâche jetable lancée une seule fois (`deliver=local`), avec le même script et le même prompt mais `ESGI_QUIZ_DU_JOUR=~/.hermes/cache/esgi-quiz/essai/` dans la commande. Lire la sortie dans `~/.hermes/cron/output/<id>/`, vérifier chaque bonne réponse à la main, puis supprimer la tâche jetable et le dossier d'essai (avec `trash`).
-- [ ] **Étape 5 : bascule** de la tâche `915afc525ffc` (`action=update`) : nouveau prompt, `attach_to_session=false`, le reste ne change pas. Indiquer à Antoine quel groupe vient au prochain tirage.
+- [ ] **Étape 2 : `esgi-quiz.py`** : effacer `~/.agent/cache/esgi-quiz/quiz.json` au lieu de `quiz.md`. Essai à blanc avec `ESGI_QUIZ_ETAT=<copie temporaire>`, deux fois : la rotation avance sur la copie, et le vrai fichier d'état ne change pas.
+- [ ] **Étape 3 : nouveau prompt.** Il reprend les règles de questions du prompt actuel (5 questions, 3/2, bonus d'anglais, texte du cours seulement, pas de code inventé, variété, ne pas recopier le quiz du site, niveau du cours, vérifier chaque réponse) et le format JSON du § 1 de la spec. Il demande de recopier les clés `domaine/chapitre` du tirage, d'écrire les explications « bête mais complet » sans limite de taille ni obligation d'une seule ligne, de citer le bon choix par son contenu, et donne les règles du LaTeX. Il impose les deux appels d'outils (`write_file` sur `~/.agent/cache/esgi-quiz/quiz.json`, puis exactement `node ~/dev/esgi-entrainement/scripts/quiz-du-jour.js ajouter ~/.agent/cache/esgi-quiz/quiz.json`). Après une `ERREUR` : relire le fichier, corriger, relancer, deux fois au plus. Réponse finale : le texte après `OK : `, ou `⚠️ Quiz ESGI non créé : <erreur>`.
+- [ ] **Étape 4 : essai** : une tâche jetable lancée une seule fois (`deliver=local`), avec le même script et le même prompt mais `ESGI_QUIZ_DU_JOUR=~/.agent/cache/esgi-quiz/essai/` dans la commande. Lire la sortie dans `~/.agent/cron/output/<id>/`, vérifier chaque bonne réponse à la main, puis supprimer la tâche jetable et le dossier d'essai (avec `trash`).
+- [ ] **Étape 5 : bascule** de la tâche (`action=update`) : nouveau prompt, `attach_to_session=false`, le reste ne change pas. Indiquer à l’élève quel groupe vient au prochain tirage.
 - [ ] **Étape 6 : skill** : `SKILL.md` (format remplacé par « quiz dans le site + lien Telegram », on garde les pièges du heredoc et de `write_file`) et `references/esgi-quiz-setup.md` (nouveau fonctionnement, emplacement des fichiers, `esgi-quiz-envoi.*` plus utilisés).
 - [ ] **Étape 7 : journal** : ligne `  Pourquoi : …` sous le commit dans `../JOURNAL.md` (le site reçoit les quiz de Hermes Agent).

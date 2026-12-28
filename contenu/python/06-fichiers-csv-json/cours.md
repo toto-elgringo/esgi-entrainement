@@ -301,6 +301,46 @@ Le fichier reste ouvert tant que le générateur n'est pas terminé, puis `with`
 3 : erreur disque
 ```
 
+### Lire morceau par morceau avec `read(n)`
+
+La boucle `for ligne in f` coupe aux retours à la ligne. Si le fichier tient sur une seule ligne géante, elle ne sert à rien : toute la ligne arrive d'un coup. On lit alors un nombre fixe de caractères avec `f.read(n)`, dans une boucle `while` qui s'arrête sur la chaîne vide `""`.
+
+```python
+def chiffres(f):
+    while True:
+        caractere = f.read(1)
+        if caractere == "":
+            break
+        if caractere.isdigit():
+            yield int(caractere)
+
+
+with open("code.txt", "w", encoding="utf-8") as f:
+    f.write("a1b22\nc3")
+
+with open("code.txt", encoding="utf-8") as f:
+    print(list(chiffres(f)))
+
+with open("code.txt", encoding="utf-8") as f:
+    print(next(chiffres(f)), f.tell())
+```
+
+**Pas à pas :**
+
+1. `f.read(1)` lit **un** caractère et avance d'un cran : `a`, puis `1`, puis `b`…
+2. `a` n'est pas un chiffre : rien. `1` en est un : `yield` le fournit, la fonction se met en pause.
+3. Le `"\n"` est un caractère comme un autre : ce n'est **pas** la fin du fichier. La fin, c'est `""`.
+4. Dans le deuxième essai, on ne demande qu'**un** chiffre avec `next` : la lecture s'arrête après `a1`, à la position 2. Le reste du fichier n'a pas été lu.
+
+```text
+[1, 2, 2, 3]
+1 2
+```
+
+La fonction reçoit le fichier **déjà ouvert** : c'est celui qui l'appelle qui choisit le fichier et qui le ferme avec son `with`.
+
+**À retenir :** `while True`, `bloc = f.read(n)`, `if bloc == "": break`, `yield …` : c'est le squelette pour lire n'importe quel fichier par morceaux sans le charger en entier.
+
 ### Les premières et les dernières lignes
 
 Deux outils de la bibliothèque standard prennent un morceau d'un fichier **sans** le charger en entier :
@@ -345,6 +385,9 @@ Il reste les 3 dernières lignes, **dans l'ordre** du fichier. Avec `islice(f, 2
 
 > [!warning] Les nombres négatifs
 > `islice(f, -1)` et `deque(f, maxlen=-1)` lèvent une `ValueError`. Si `n` peut être nul ou négatif, teste `if n <= 0: return []` avant.
+
+> [!warning] La tranche `[-n:]` et le zéro
+> Sur un petit fichier, `f.readlines()[-n:]` donne aussi les `n` dernières lignes. Mais avec `n = 0`, on obtient **tout** le fichier : `-0` vaut `0`, donc `lignes[-0:]` est `lignes[0:]`, la liste entière. Le même test `if n <= 0: return []` règle le problème.
 
 **À retenir :** pour un gros fichier, ne jamais faire `read()` ni `readlines()` : boucle `for`, `islice(f, n)` pour le début, `deque(f, maxlen=n)` pour la fin.
 
@@ -583,7 +626,29 @@ print(ligne.split(";"))
 
 `split` ne connaît pas les guillemets : il coupe **à chaque** `;`, et on obtient 4 morceaux au lieu de 3.
 
-**À retenir :** `split(";")` ne marche que si aucune valeur ne contient de `;` ; pour un vrai CSV, utilise le module `csv`.
+> [!warning] La ligne vide et les colonnes comptées à la main
+> Une ligne vide (souvent la dernière du fichier) donne `"".split(";")`, c'est-à-dire `[""]` : une liste d'**un** texte vide. `colonnes[1]` lève alors une `IndexError`. Saute ces lignes avec `if not ligne.strip(): continue`.
+
+Quand le nombre de colonnes n'est pas fixe, on ne les compte pas à la main (`colonnes[1]`, `colonnes[2]`, `colonnes[3]`) : une étoile range « tout le reste » dans une liste.
+
+```python
+for ligne in ["Lina;Lyon;Brest;Nice\n", "\n", "Marc\n"]:
+    if not ligne.strip():
+        continue
+    nom, *villes = ligne.strip().split(";")
+    print(nom, len(villes), villes)
+```
+
+**Pas à pas :** pour Lina, `split` donne 4 morceaux : le premier va dans `nom`, les 3 autres dans la liste `villes`. La ligne vide est sautée. Pour Marc, il n'y a rien après le nom : `villes` vaut `[]`, sans erreur.
+
+```text
+Lina 3 ['Lyon', 'Brest', 'Nice']
+Marc 0 []
+```
+
+Attention ensuite à la moyenne d'une liste vide : `len(villes)` vaut 0, et diviser par 0 lève une `ZeroDivisionError`. On teste `if not liste` avant.
+
+**À retenir :** `split(";")` ne marche que si aucune valeur ne contient de `;` ; pour un vrai CSV, utilise le module `csv`. Dans les deux cas, prévois la ligne vide et la liste sans valeur.
 
 ### Le module `csv`
 
@@ -1045,6 +1110,66 @@ Avec `>=` au lieu de `>`, c'est le **dernier** à égalité qui gagnerait (Nice 
 
 **À retenir :** moyenne d'un dictionnaire = `sum(d.values()) / len(d) if d else None` ; pour le meilleur, `>` garde le premier à égalité, `>=` garde le dernier.
 
+### Parcourir un JSON sans connaître sa forme
+
+Avec `donnees["equipes"][0]["joueurs"]`, il faut connaître la structure à l'avance. Pour traiter **n'importe quel** JSON, on écrit une fonction **récursive** : elle regarde le type de ce qu'elle reçoit et se rappelle elle-même pour descendre d'un étage.
+
+| Ce qu'on reçoit | Test | Ce qu'on fait |
+|---|---|---|
+| un dictionnaire | `isinstance(donnees, dict)` | on se rappelle pour chaque valeur, en notant la clé |
+| une liste | `isinstance(donnees, list)` | on se rappelle pour chaque élément, en notant son indice |
+| autre chose (texte, nombre, `True`, `None`) | `else` | c'est une valeur simple : on s'arrête, c'est le **cas de base** |
+
+Pour savoir où l'on est, la fonction transporte le **chemin** déjà parcouru dans un paramètre.
+
+```python
+import json
+
+
+def feuilles(donnees, chemin=()):
+    if isinstance(donnees, dict):
+        for cle, valeur in donnees.items():
+            yield from feuilles(valeur, chemin + (cle,))
+    elif isinstance(donnees, list):
+        for i, valeur in enumerate(donnees):
+            yield from feuilles(valeur, chemin + (i,))
+    else:
+        yield chemin, donnees
+
+
+texte = '{"ville": "Lyon", "lignes": [{"nom": "A", "arrets": [14, 2]}, {"nom": "B", "arrets": []}]}'
+for chemin, valeur in feuilles(json.loads(texte)):
+    print(" > ".join(str(morceau) for morceau in chemin), "=", valeur)
+```
+
+**Pas à pas** (les premiers appels) :
+
+| Appel sur | `chemin` | Type | Suite |
+|---|---|---|---|
+| tout le JSON | `()` | dictionnaire | on descend dans `"ville"`, puis dans `"lignes"` |
+| `"Lyon"` | `("ville",)` | texte | valeur simple : fournie |
+| la liste des lignes | `("lignes",)` | liste | on descend dans l'élément 0, puis dans le 1 |
+| la ligne A | `("lignes", 0)` | dictionnaire | on descend dans `"nom"`, puis dans `"arrets"` |
+| `"A"` | `("lignes", 0, "nom")` | texte | valeur simple : fournie |
+
+La liste d'arrêts de la ligne B est vide : la boucle ne fait aucun tour, elle ne donne donc rien.
+
+```text
+ville = Lyon
+lignes > 0 > nom = A
+lignes > 0 > arrets > 0 = 14
+lignes > 0 > arrets > 1 = 2
+lignes > 1 > nom = B
+```
+
+> [!warning] Le premier séparateur
+> On peut aussi transporter le chemin sous forme de texte (`"lignes.0.nom"`). Attention au premier étage : si le chemin est encore vide, `f"{chemin}.{cle}"` donne `".ville"`, avec un point de trop. Il faut tester `f"{chemin}.{cle}" if chemin else str(cle)`, **pour les dictionnaires et pour les listes** : un JSON peut être directement une liste. Avec un tuple recollé à la fin par `join`, le problème n'existe pas.
+
+> [!warning] Indice ou clé ?
+> Dans l'autre sens, pour suivre un chemin écrit en texte, c'est le **type de l'endroit où l'on est** qui décide. Dans une liste, il faut un nombre : `liste[int("0")]`. Dans un dictionnaire, les clés d'un JSON sont toujours des textes : `d["2026"]`, sans `int`.
+
+**À retenir :** JSON de forme inconnue = fonction récursive, avec trois cas (`dict`, `list`, valeur simple) et le chemin transporté en paramètre. Teste toujours aussi un JSON dont la racine est une **liste**.
+
 ### Comparer des dates écrites en texte
 
 Une date écrite `"jour-mois-année"` ne se compare **pas** correctement en texte : les chaînes se comparent caractère par caractère, en commençant par le jour. On la transforme en **tuple** `(année, mois, jour)` : les tuples se comparent élément par élément, d'abord l'année, puis le mois, puis le jour.
@@ -1081,7 +1206,10 @@ False
 ('tel', '0612', '20-1-2025')
 ```
 
-**À retenir :** date en texte → tuple `(année, mois, jour)` d'entiers avant de comparer ; `>=` fait gagner le dernier à égalité, `>` le premier.
+> [!tip] Avec le module `datetime`
+> `datetime.strptime("12-4-2010", "%d-%m-%Y")` (après `from datetime import datetime`) transforme le texte en vraie date, qui se compare aussi avec `<` et `>`. En plus, une date impossible comme `"31-2-2010"` lève une `ValueError` au lieu de passer inaperçue. Dans l'autre sens, `date.strftime("%d/%m/%Y")` donne `12/04/2010`.
+
+**À retenir :** date en texte → tuple `(année, mois, jour)` d'entiers (ou `datetime.strptime`) avant de comparer ; `>=` fait gagner le dernier à égalité, `>` le premier.
 
 ## 10. Lire du HTML
 
@@ -1192,6 +1320,94 @@ print(lecteur.notes)
 
 **À retenir :** `handle_starttag` pour les balises et leurs attributs (`dict(attributs).get(...)`, classes avec `split()`), un drapeau levé / baissé pour savoir où l'on est, `handle_data` pour ranger le texte, et on recolle les morceaux à la balise fermante.
 
+## 11. Parcourir des dossiers
+
+Un script ne lit pas toujours un seul fichier : il doit souvent trouver lui-même les fichiers à traiter. Le module `os` sait lister et interroger les dossiers.
+
+| Fonction | Donne |
+|---|---|
+| `os.listdir(chemin)` | la liste des **noms** contenus directement dans le dossier (fichiers et sous-dossiers), dans un ordre quelconque |
+| `os.path.join(chemin, nom)` | le chemin complet, avec le bon séparateur (`/` ou `\` sous Windows) |
+| `os.path.isdir(chemin)`, `os.path.isfile(chemin)` | est-ce un dossier ? un fichier ? |
+| `os.path.splitext(nom)` | le couple (début, extension) : `("photo", ".JPG")` |
+| `os.path.getsize(chemin)` | la taille du fichier en octets |
+| `os.makedirs(chemin, exist_ok=True)` | crée le dossier et ses parents, sans erreur s'il existe déjà |
+
+```python
+import os
+
+os.makedirs("projet/src", exist_ok=True)
+for chemin in ["projet/notes.txt", "projet/Lisez.MD", "projet/src/main.py"]:
+    with open(chemin, "w", encoding="utf-8") as f:
+        f.write("bonjour")
+
+for nom in sorted(os.listdir("projet")):
+    chemin = os.path.join("projet", nom)
+    print(nom, os.path.isdir(chemin), os.path.isdir(nom), repr(os.path.splitext(nom)[1].lower()))
+```
+
+**Pas à pas :**
+
+1. `os.listdir("projet")` donne `notes.txt`, `Lisez.MD` et `src`, mais pas `main.py` : il ne regarde que le contenu **direct**. `sorted` les range (en Python, les majuscules passent avant les minuscules).
+2. `os.path.isdir(chemin)` interroge `projet/src` : c'est bien un dossier, `True`.
+3. `os.path.isdir(nom)` interroge `src` tout court : Python cherche dans le dossier où le programme est lancé, ne trouve rien, et répond `False` **sans erreur**. C'est le piège classique.
+4. `splitext` coupe au **dernier** point ; `.lower()` met `.MD` et `.md` dans le même sac. `src` n'a pas d'extension : `''`.
+
+```text
+Lisez.MD False False '.md'
+notes.txt False False '.txt'
+src True False ''
+```
+
+**À retenir :** `os.listdir` donne des noms, pas des chemins : toujours `os.path.join(dossier, nom)` avant `isdir`, `getsize` ou `open`, et `sorted(...)` si l'ordre compte.
+
+### Descendre dans les sous-dossiers
+
+Un dossier contient des dossiers, qui contiennent des dossiers… C'est encore une structure récursive : pour chaque sous-dossier, la fonction se rappelle elle-même. On transporte la **profondeur** (0, 1, 2…) pour savoir de combien décaler l'affichage.
+
+```python
+import os
+
+os.makedirs("maison/cuisine/placard/boite", exist_ok=True)
+for chemin in ["maison/cle.txt", "maison/cuisine/pain.txt", "maison/cuisine/placard/boite/the.txt"]:
+    with open(chemin, "w", encoding="utf-8") as f:
+        f.write("x")
+
+
+def plan(chemin, profondeur=0):
+    for nom in sorted(os.listdir(chemin)):
+        print(". " * profondeur + nom)
+        complet = os.path.join(chemin, nom)
+        if os.path.isdir(complet):
+            plan(complet, profondeur + 1)
+
+
+plan("maison")
+```
+
+**Pas à pas :**
+
+1. `plan("maison")`, profondeur 0 : `cle.txt` est un fichier, on l'affiche. `cuisine` est un dossier, on l'affiche **puis** on descend dedans avec la profondeur 1.
+2. Profondeur 1 : `pain.txt`, puis `placard`, dans lequel on descend avec la profondeur 2, et ainsi de suite.
+3. Quand un dossier est fini, l'appel se termine et on **remonte** : l'appel précédent a gardé sa propre profondeur, il n'y a rien à remettre en place.
+
+```text
+cle.txt
+cuisine
+. pain.txt
+. placard
+. . boite
+. . . the.txt
+```
+
+> [!warning] Calculer le décalage avec des `if`
+> Il est tentant d'écrire « si le préfixe est vide, alors `+ ` ; si c'est `+ `, alors … ». Chaque `if` ne règle qu'**un** étage, et le dessin devient faux au premier dossier plus profond que prévu. Un calcul à partir de la profondeur (`". " * profondeur`) marche pour tous les étages. Teste toujours avec au moins **4 étages**.
+
+> [!info] Les raccourcis de Python
+> `os.walk(chemin)` fait la descente tout seul et fournit, pour chaque dossier, `(dossier, sous_dossiers, fichiers)`. Avec `pathlib`, `Path("maison").rglob("*.txt")` donne tous les `.txt`, à toutes les profondeurs. Très pratiques une fois qu'on sait écrire la version récursive, souvent demandée en exercice.
+
+**À retenir :** parcours récursif = afficher ou ranger l'élément, puis se rappeler si c'est un dossier, avec `profondeur + 1`. Le décalage se calcule à partir de la profondeur.
+
 ## À retenir
 
 - Toujours `with open(chemin, mode, encoding="utf-8") as f:` ; pas d'encodage en binaire.
@@ -1200,3 +1416,7 @@ print(lecteur.notes)
 - CSV : `csv.reader` / `csv.writer` (ou `DictReader` / `DictWriter`), `newline=""`, valeurs lues en **texte**.
 - JSON : `load` / `dump` pour les fichiers, `loads` / `dumps` pour les chaînes ; clés toujours en texte, tuples rendus en listes.
 - Intercepte `FileNotFoundError` et `json.JSONDecodeError` quand un fichier peut manquer ou être abîmé.
+- Fichier sans lignes : `f.read(n)` dans une boucle `while`, arrêt sur `""`.
+- JSON de forme inconnue, dossiers imbriqués : fonction **récursive**, qui transporte le chemin ou la profondeur.
+- `os.listdir` donne des noms : `os.path.join(dossier, nom)` avant toute question sur le fichier.
+- Avant de dire « ça marche », essaie : fichier vide, ligne vide, `n = 0`, liste à la racine, 4 étages de dossiers.

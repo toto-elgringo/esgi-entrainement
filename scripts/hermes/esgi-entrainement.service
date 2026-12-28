@@ -6,7 +6,8 @@ After=network-online.target
 WorkingDirectory=%h/dev/esgi-entrainement
 ExecStart=/usr/bin/node serveur/index.js --sans-navigateur
 Environment=PORT=3000
-Environment=ESGI_ADRESSES=hermes,100.75.25.89,hermes.tail8c471a.ts.net
+Environment=ESGI_ADRESSES=hermes.tail8c471a.ts.net
+Environment=ESGI_CHEMIN=/esgi-entrainement/
 Environment=ESGI_SYNCHRO=desactivee
 Environment=ESGI_ENFERMEMENT=bwrap
 Environment=DOSSIER_SUPPORTS=%h/esgi-entrainement-supports
@@ -15,6 +16,13 @@ Environment=ESGI_QUIZ_DU_JOUR=%h/.local/share/esgi-entrainement/quiz-du-jour
 Environment=PATH=%h/.cargo/bin:/usr/local/bin:/usr/bin:/bin
 Restart=always
 RestartSec=5
+MemoryMax=3G
+MemorySwapMax=0
+TasksMax=512
+CPUWeight=50
+LimitFSIZE=256M
+LimitCORE=0
+OOMPolicy=continue
 
 [Install]
 WantedBy=default.target

@@ -75,7 +75,7 @@ describe('routes MyGES du serveur', () => {
 
   it('lance la synchro depuis la page locale', async () => {
     const { statut, texte } = await requete(port, { methode: 'POST', chemin: '/api/myges/synchroniser', entetes: json({ Origin: `http://localhost:${port}`, Host: `localhost:${port}` }), corps: '{}' });
-    assert.equal(statut, 200);
+    assert.equal(statut, 202);
     assert.deepEqual(JSON.parse(texte), { etape: 'connexion' });
     assert.equal((await requete(port, { chemin: '/api/myges/etat', entetes: { Host: `127.0.0.1:${port}` } })).statut, 200);
     assert.equal((await requete(port, { methode: 'POST', chemin: '/api/myges/arreter', entetes: json(), corps: '{}' })).statut, 200);
@@ -83,7 +83,7 @@ describe('routes MyGES du serveur', () => {
 
   it('reprend l’intégration depuis la page locale', async () => {
     const { statut, texte } = await requete(port, { methode: 'POST', chemin: '/api/myges/reprendre', entetes: json(), corps: '{}' });
-    assert.equal(statut, 200);
+    assert.equal(statut, 202);
     assert.deepEqual(JSON.parse(texte), { etape: 'claude' });
   });
 

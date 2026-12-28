@@ -81,6 +81,12 @@ function restaurerFormules(html, formules) {
   return html.replace(/⟦(\d+)⟧/g, (_, index) => rendreLatex(formules[index].tex, formules[index].enBloc));
 }
 
+export function blocErreur(message, { retour = '#/' } = {}) {
+  return `
+    <div class="alerte" role="alert">${echapper(message)}<div class="alerte-actions"><button class="bouton" type="button" data-reessayer>⟳ Réessayer</button></div></div>
+    <p><a href="${retour}">Retour à l'accueil</a></p>`;
+}
+
 function appliquerEncarts(html) {
   const modele = document.createElement('template');
   modele.innerHTML = html;
@@ -112,10 +118,15 @@ export function rendreMarkdownEnLigne(texte = '', { formules: avecFormules = tru
   return restaurerFormules(html, formules);
 }
 
-export function colorerCode(element, langueParDefaut) {
-  if (!window.hljs || !element) return;
-  for (const bloc of element.querySelectorAll('pre code:not(.language-anim)')) {
-    if (!bloc.className && langueParDefaut) bloc.classList.add(`language-${langueParDefaut}`);
-    window.hljs.highlightElement(bloc);
-  }
+export async function chargerSurligneur() {
+  if (!window.hljs) await chargerScript('vendor/highlight/highlight.min.js').catch(() => null);
+}
+
+export async function colorerCode(element, langueParDefaut) {
+  const blocs = element ? [...element.querySelectorAll('pre code:not(.language-anim)')] : [];
+  if (blocs.length === 0) return;
+  for (const bloc of blocs) if (!bloc.className && langueParDefaut) bloc.classList.add(`language-${langueParDefaut}`);
+  if (!window.hljs) await chargerSurligneur();
+  if (!window.hljs) return;
+  for (const bloc of blocs) if (bloc.isConnected && bloc.dataset.highlighted !== 'yes') window.hljs.highlightElement(bloc);
 }

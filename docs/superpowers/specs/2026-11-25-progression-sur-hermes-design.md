@@ -2,7 +2,7 @@
 
 ## Pourquoi
 
-Antoine fait maintenant ses exercices et quiz sur `http://hermes/esgi-entrainement/`. Les quiz envoyés par Hermes Agent (tâche « Quiz ESGI (8h / 20h) », script `~/.hermes/scripts/esgi-quiz.py`) doivent se baser **uniquement** sur l'avancement réel fait sur ce site.
+L’élève fait maintenant ses exercices et quiz sur `http://hermes/esgi-entrainement/`. Les quiz envoyés par Hermes Agent (tâche « Quiz ESGI (8h / 20h) », script `~/.agent/scripts/esgi-quiz.py`) doivent se baser **uniquement** sur l'avancement réel fait sur ce site.
 
 Aujourd'hui la progression n'existe que dans le `localStorage` du navigateur. Le script des quiz lit un export manuel (`~/dev/esgi-entrainement/esgi-entrainement-*.json`, dernier : 24/11/2026) et ne voit rien de ce qui a été fait depuis.
 
@@ -61,7 +61,7 @@ Aujourd'hui la progression n'existe que dans le `localStorage` du navigateur. Le
 - Plusieurs onglets : l'événement `storage` existant recharge l'état, et la liste en attente est partagée par le `localStorage`.
 - Si le serveur ne répond pas ou refuse : le site continue normalement. Une notification discrète (`js/notification.js`) s'affiche une fois, et la liste en attente est gardée.
 
-### Script des quiz (`~/.hermes/scripts/esgi-quiz.py` sur hermes)
+### Script des quiz (`~/.agent/scripts/esgi-quiz.py` sur hermes)
 
 - Il lit seulement `~/.local/share/esgi-entrainement/progression.json` (chemin modifiable par `ESGI_QUIZ_PROGRESSION`, pour les essais).
 - Il ne lit plus les exports `esgi-entrainement-*.json` et ne prend plus les chapitres « non fondamentaux » quand il n'y a rien.
@@ -69,9 +69,9 @@ Aujourd'hui la progression n'existe que dans le `localStorage` du navigateur. Le
 - Fichier absent ou vide : aucune matière travaillée, donc seulement `anglais`. La ligne `AVANCEMENT` le dit.
 - La ligne `AVANCEMENT` indique « progression du site hermes du <modifieLe> ».
 - Le script reste un fichier de Hermes Agent, hors dépôt. Il est modifié directement sur hermes par SSH (copie `esgi-quiz.py.bak-2026-11-25` avant), et testé par des essais à blanc, pas par `node:test`. Il n'est basculé qu'après le déploiement du site et un premier remplissage du fichier.
-- Pas de remplissage à partir d'un export. Antoine a déjà importé son avancement dans le site hermes, donc il est dans le `localStorage` de son navigateur pour `http://hermes/`. La première synchronisation de ce navigateur remplit le fichier. Ensuite, les exports `~/dev/esgi-entrainement/esgi-entrainement-2026-11-23.json` et `esgi-entrainement-2026-11-24.json` sont mis à la corbeille (`gio trash`), à sa demande.
-- Le besoin d'Antoine : un chapitre travaillé sur le site hermes entre tout seul dans les quiz suivants, sans export manuel. Le script relit le fichier à chaque tirage (8 h et 20 h).
-- Mise à jour de `~/.hermes/skills/productivity/study-revision-quizzes/references/esgi-quiz-setup.md` (section « Only chapters the user has already worked on »). Copie de sauvegarde du script avant modification. Essai à blanc avec `ESGI_QUIZ_ETAT` sur un fichier temporaire, pour ne pas décaler la vraie rotation.
+- Pas de remplissage à partir d'un export. L’élève a déjà importé son avancement dans le site hermes, donc il est dans le `localStorage` de son navigateur pour `http://hermes/`. La première synchronisation de ce navigateur remplit le fichier. Ensuite, les exports `~/dev/esgi-entrainement/esgi-entrainement-2026-11-23.json` et `esgi-entrainement-2026-11-24.json` sont mis à la corbeille (`gio trash`), à sa demande.
+- Le besoin de l’élève : un chapitre travaillé sur le site hermes entre tout seul dans les quiz suivants, sans export manuel. Le script relit le fichier à chaque tirage (8 h et 20 h).
+- Mise à jour de `~/.agent/skills/productivity/study-revision-quizzes/references/esgi-quiz-setup.md` (section « Only chapters the user has already worked on »). Copie de sauvegarde du script avant modification. Essai à blanc avec `ESGI_QUIZ_ETAT` sur un fichier temporaire, pour ne pas décaler la vraie rotation.
 
 ## Conflits vérifiés
 

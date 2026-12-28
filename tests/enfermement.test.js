@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import { afterEach, describe, it } from 'node:test';
 import { argumentsEnfermement, BWRAP, corrigerErreurEnfermee, modeEnfermement, verifierEnfermement } from '../serveur/enfermement.js';
 import { lancer } from '../serveur/processus.js';
@@ -21,6 +22,8 @@ function valeurApres(args, option, nom) {
   return undefined;
 }
 
+const maison = os.homedir().replaceAll('\\', '/');
+
 describe('enfermement des programmes', () => {
   afterEach(remettreMode);
 
@@ -30,7 +33,7 @@ describe('enfermement des programmes', () => {
       args: ['-c', 'print(1)'],
       dossier: '/tmp/atelier-1',
       env: { ESGI_MARQUEUR: 'x' },
-      lectureSeule: ['/home/hermes/.rustup'],
+      lectureSeule: ['/home/eleve/.rustup'],
     });
     assert.equal(commande, '/usr/bin/bwrap');
     assert.ok(args.includes('--unshare-all'));
@@ -38,7 +41,7 @@ describe('enfermement des programmes', () => {
     assert.ok(args.includes('--die-with-parent'));
     assert.ok(args.join(' ').includes('--tmpfs /home'));
     assert.ok(args.join(' ').includes('--bind /tmp/atelier-1 /tmp/atelier-1'));
-    assert.ok(args.join(' ').includes('--ro-bind /home/hermes/.rustup /home/hermes/.rustup'));
+    assert.ok(args.join(' ').includes('--ro-bind /home/eleve/.rustup /home/eleve/.rustup'));
     assert.ok(args.join(' ').includes('--chdir /tmp/atelier-1'));
     assert.equal(valeurApres(args, '--setenv', 'ESGI_MARQUEUR'), 'x');
     assert.equal(valeurApres(args, '--setenv', 'HOME'), '/tmp/atelier-1');
@@ -47,9 +50,9 @@ describe('enfermement des programmes', () => {
   });
 
   it('monte la maison cachée avant le dossier de travail', () => {
-    const { args } = argumentsEnfermement({ commande: 'gcc', args: [], dossier: '/home/hermes/atelier', env: {}, lectureSeule: [] });
+    const { args } = argumentsEnfermement({ commande: 'gcc', args: [], dossier: '/home/eleve/atelier', env: {}, lectureSeule: [] });
     const texte = args.join(' ');
-    assert.ok(texte.indexOf('--tmpfs /home') < texte.indexOf('--bind /home/hermes/atelier /home/hermes/atelier'));
+    assert.ok(texte.indexOf('--tmpfs /home') < texte.indexOf('--bind /home/eleve/atelier /home/eleve/atelier'));
   });
 
   it('retrouve le signal d’un programme tué dans bwrap', () => {
@@ -109,12 +112,21 @@ describe('enfermement des programmes', () => {
   });
 
   it('cache le dossier personnel à un programme Python', { skip: enfermementReel }, async () => {
-    const code = 'import os\nvus = sorted(n for d in os.listdir("/home") for n in os.listdir(os.path.join("/home", d)))\nprint(vus)\nprint(os.path.exists("/home/hermes/.ssh"), os.path.exists("/home/hermes/.hermes"), os.path.exists("/home/hermes/.config"))\n';
+    const code = `import os\nvus = sorted(n for d in os.listdir("/home") for n in os.listdir(os.path.join("/home", d)))\nprint(vus)\nprint(*(os.path.exists("${maison}/" + nom) for nom in (".ssh", ".config", ".local")))\n`;
     const resultat = await executerPython(code);
     assert.equal(resultat.statut, 'execute', resultat.sortie);
     const [vus, secrets] = resultat.sortie.trim().split('\n');
     assert.ok(["[]", "['.cargo']", "['.rustup']", "['.cargo', '.rustup']"].includes(vus), vus);
     assert.equal(secrets, 'False False False');
+  });
+
+  it('arrête un programme qui prend trop de mémoire ou écrit un fichier énorme, sans arrêter le site', { skip: enfermementReel || !process.env.ESGI_ESSAI_LIMITES && 'à lancer dans un groupe limité en mémoire' }, async () => {
+    const memoire = await executerPython('blocs = []\nprint("début", flush=True)\nwhile True:\n    blocs.append(bytearray(10_000_000))\n');
+    assert.equal(memoire.statut, 'erreur_execution');
+    assert.match(memoire.sortie, /trop de mémoire/);
+    const fichier = await executerC('#include <stdio.h>\nstatic char bloc[1000000];\nint main(void) {\n  FILE *f = fopen("gros", "w");\n  while (fwrite(bloc, 1, sizeof bloc, f) > 0);\n  return 0;\n}\n');
+    assert.match(fichier.sortie, /fichier beaucoup trop gros/);
+    assert.equal((await executerPython('print("vivant")')).sortie.trim(), 'vivant');
   });
 
   it('coupe le réseau d’un programme Python', { skip: enfermementReel }, async () => {
@@ -123,7 +135,7 @@ describe('enfermement des programmes', () => {
   });
 
   it('empêche un programme C de lire les clés SSH', { skip: enfermementReel }, async () => {
-    const code = '#include <stdio.h>\nint main(void) {\n  FILE *f = fopen("/home/hermes/.ssh/id_ed25519", "r");\n  puts(f == NULL ? "cache" : "lu");\n  return 0;\n}\n';
+    const code = `#include <stdio.h>\nint main(void) {\n  FILE *f = fopen("${maison}/.ssh/id_ed25519", "r");\n  puts(f == NULL ? "cache" : "lu");\n  return 0;\n}\n`;
     const resultat = await executerC(code);
     assert.equal(resultat.statut, 'execute', resultat.sortie);
     assert.equal(resultat.sortie.trim(), 'cache');

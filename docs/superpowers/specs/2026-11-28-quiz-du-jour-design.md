@@ -4,7 +4,7 @@ Date : 28/11/2026. Projets touchés : `esgi-entrainement` (site, serveur, script
 
 ## Pourquoi
 
-Hermes Agent envoie un quiz de révision à 8 h et à 20 h, dans Telegram (tâche « Quiz ESGI (8h / 20h) », id `915afc525ffc`). Ces quiz se perdent au milieu des autres messages, et Antoine les fait rarement. Il veut les retrouver dans le site, avec :
+Hermes Agent envoie un quiz de révision à 8 h et à 20 h, dans Telegram (tâche « Quiz ESGI (8h / 20h) »). Ces quiz se perdent au milieu des autres messages, et l’élève les fait rarement. Il veut les retrouver dans le site, avec :
 
 - l'historique de tous les quiz, depuis le premier, faits ou non, avec leur note ;
 - une façon de répondre plus interactive : celle des quiz du site (on clique, l'explication s'affiche) ;
@@ -14,18 +14,18 @@ Telegram n'envoie plus qu'un court message « quiz prêt » avec le lien.
 
 ## Objectifs
 
-- Garder le tirage tel quel : `~/.hermes/scripts/esgi-quiz.py` (rotation des groupes, chapitres déjà travaillés seulement, parties de cours tirées, points faibles, bonus d'anglais).
-- Garder chaque quiz pour toujours dans un fichier sur hermes, **hors de git** (choix d'Antoine : pas de commit à chaque quiz).
+- Garder le tirage tel quel : `~/.agent/scripts/esgi-quiz.py` (rotation des groupes, chapitres déjà travaillés seulement, parties de cours tirées, points faibles, bonus d'anglais).
+- Garder chaque quiz pour toujours dans un fichier sur hermes, **hors de git** (choix de l’élève : pas de commit à chaque quiz).
 - Ajouter dans le site une liste de tous les quiz du jour (date, matin ou soir, matières, fait ou à faire, meilleure note, icône 📝 si une note perso existe).
 - Faire ces quiz avec la même mécanique que les quiz de chapitre : choix mélangés, correction immédiate, explication en Markdown complet (formules, tableaux, code), partie en cours reprise, refaire les questions ratées, tout recommencer.
-- Garder la **meilleure note** (choix d'Antoine), comme pour les quiz de chapitre.
+- Garder la **meilleure note** (choix de l’élève), comme pour les quiz de chapitre.
 - Pouvoir écrire une **note perso** sur chaque quiz, synchronisée entre les appareils comme le reste de la progression.
 - Reprendre les 17 quiz déjà envoyés dans l'historique.
 
 ## Hors du projet
 
 - Corriger un quiz en répondant « 1B 2A… » dans Telegram : la correction se fait sur le site, et cette fonction disparaît.
-- Rappels « tu n'as pas fait ton quiz » : Antoine ne les a pas demandés.
+- Rappels « tu n'as pas fait ton quiz » : l’élève ne les a pas demandés.
 - Utiliser les notes des quiz du jour pour orienter les tirages suivants : à noter dans `TODO.md`.
 - La synchro MyGES / Schooding, les quiz de chapitre et les exercices ne changent pas.
 
@@ -33,7 +33,7 @@ Telegram n'envoie plus qu'un court message « quiz prêt » avec le lien.
 
 - Un commit ou un push fait par hermes dans le dépôt.
 - Ouvrir une porte d'écriture dans la protection par jeton du serveur pour que hermes y dépose les quiz.
-- Mettre dans le dépôt, qui est public, les notes ou les notes perso d'Antoine.
+- Mettre dans le dépôt, qui est public, les notes ou les notes perso de l’élève.
 - Perdre un quiz déjà fait, ou sa note, quand on change d'appareil.
 - Un quiz cassé (mauvaise réponse indiquée, JSON invalide) enregistré sans contrôle.
 
@@ -49,7 +49,7 @@ Telegram n'envoie plus qu'un court message « quiz prêt » avec le lien.
 ## Façons de faire envisagées
 
 - **A (choisie)** : chaque quiz est un fichier JSON dans un dossier de hermes, hors du dépôt (comme `progression.json`). Le site le lit en lecture seule par `/api/quiz-du-jour`. Hermes Agent l'y dépose avec un petit programme du dépôt, qui le vérifie avant de l'écrire. Les notes et les notes perso vont dans la progression synchronisée.
-- B : enregistrer les quiz dans le dépôt, puis faire un commit et une fusion à chaque quiz. Écartée par Antoine : 2 commits par jour sur `dev` et `main`, `git pull` obligatoire sur Windows avant chaque envoi, et des risques de conflit avec le déploiement.
+- B : enregistrer les quiz dans le dépôt, puis faire un commit et une fusion à chaque quiz. Écartée par l’élève : 2 commits par jour sur `dev` et `main`, `git pull` obligatoire sur Windows avant chaque envoi, et des risques de conflit avec le déploiement.
 - C : hermes envoie le quiz au site par une requête HTTP. Écartée : il faudrait une porte d'écriture sans jeton de session, et le quiz serait perdu si le site est arrêté.
 - Notes perso rangées dans le fichier du quiz : écartée, car il faudrait une deuxième façon d'écrire sur le serveur. La progression sait déjà fusionner le PC et le téléphone.
 
@@ -100,10 +100,10 @@ Telegram n'envoie plus qu'un court message « quiz prêt » avec le lien.
   - `groupe` non vide et `chapitres` non vide.
 
   En cas d'erreur, le programme affiche `ERREUR : <ce qui ne va pas, avec le numéro de la question>`, sort avec le code 1 et n'écrit rien.
-- Dossier : variable `ESGI_QUIZ_DU_JOUR`, sinon `~/.local/share/esgi-entrainement/quiz-du-jour`. Adresse de base du lien : `ESGI_ADRESSE_SITE`, sinon `https://hermes.tail8c471a.ts.net/esgi-entrainement/`. Lien : `<base>#/quiz-du-jour/<id>`.
+- Dossier : variable `ESGI_QUIZ_DU_JOUR`, sinon `~/.local/share/esgi-entrainement/quiz-du-jour`. Adresse de base du lien : `ESGI_ADRESSE_SITE`, sinon `https://<adresse du site>/`. Lien : `<base>#/quiz-du-jour/<id>`.
 - Message affiché après `OK : ` (une ligne, que l'agent recopie tel quel) : `🧠 Quiz du <matin|soir> prêt : <groupe> (<n> questions) → <lien>`.
 - `node scripts/quiz-du-jour.js importer <fichier.json>` : pour les anciens quiz (§ 7). Il garde `creeLe` et `moment` donnés dans le fichier, met `importe: true` et n'affiche pas de message Telegram. La vérification est la même, avec deux exceptions *(choix du concepteur)* : une question peut avoir `chapitre: null` (chapitre impossible à retrouver ; pas de formules ni de lien « Revoir le cours »), et l'explication courte d'origine est acceptée telle quelle. On ne complète jamais un ancien quiz avec du contenu inventé : un quiz dont une question n'a pas 4 choix ou pas de bonne réponse lisible est laissé de côté et signalé.
-- Bonne réponse : la forme seule ne prouve pas que `reponse` désigne le bon choix. Le prompt garde l'obligation de refaire chaque calcul et de relire chaque code avant d'écrire, et la vérification exige que l'explication contienne le texte du bon choix ou sa valeur. *(Choix du concepteur, mais pas cette exigence-là si elle refuse trop de quiz corrects pendant les essais : on garde alors seulement la relecture demandée dans le prompt.)* Si Antoine trouve une erreur, il l'écrit dans sa note perso. Un bouton « Signaler une erreur » va dans `TODO.md`.
+- Bonne réponse : la forme seule ne prouve pas que `reponse` désigne le bon choix. Le prompt garde l'obligation de refaire chaque calcul et de relire chaque code avant d'écrire, et la vérification exige que l'explication contienne le texte du bon choix ou sa valeur. *(Choix du concepteur, mais pas cette exigence-là si elle refuse trop de quiz corrects pendant les essais : on garde alors seulement la relecture demandée dans le prompt.)* Si l’élève trouve une erreur, il l'écrit dans sa note perso. Un bouton « Signaler une erreur » va dans `TODO.md`.
 - Clés des chapitres : la sortie de `esgi-quiz.py` donne déjà la clé `domaine/chapitre` de chaque chapitre tiré (`CHAPITRES : maths/01-…`, `===== COURS : rust/04-ownership — …`, `===== BONUS ANGLAIS (6e question) : anglais/10-sales — …`). L'agent recopie ces clés, et le tirage n'a pas besoin de changer.
 
 ### 3. Serveur
@@ -120,7 +120,7 @@ Deux nouvelles parties dans `PARTIES` (`js/fusion-progression.js`, `js/stockage.
 
 - `quizDuJour` : clé = id du quiz, valeur `{ score, total }`. Même validation et même fusion que `quiz` : on garde le meilleur rapport score / total, et la valeur est cumulée comme pour `exercices` et `quiz`. Elle est enregistrée à la fin d'une partie complète (pas en révision des questions ratées), comme aujourd'hui.
 - `notesQuiz` : clé = id du quiz, valeur = texte de la note perso (chaîne de 1 à 20 000 caractères ; `null` ou une note vidée la supprime). La dernière modification gagne (fusion par date, déjà utilisée pour `saisies` et `codes`). Écriture regroupée toutes les 300 ms, comme le code des exercices.
-- « Remettre ma progression à zéro » efface `quizDuJour`, mais **garde `notesQuiz`** *(choix du concepteur)* : une note perso est un texte écrit par Antoine qu'on ne peut pas recréer, alors qu'une note de quiz se refait, et la suppression sur hermes ne s'annule jamais. L'export JSON contient les notes perso, et un import les remplace comme les autres parties.
+- « Remettre ma progression à zéro » efface `quizDuJour`, mais **garde `notesQuiz`** *(choix du concepteur)* : une note perso est un texte écrit par l’élève qu'on ne peut pas recréer, alors qu'une note de quiz se refait, et la suppression sur hermes ne s'annule jamais. L'export JSON contient les notes perso, et un import les remplace comme les autres parties.
 - La partie en cours d'un quiz du jour va dans `partiesQuiz`, avec la clé `jour/<id>`. Les clés de chapitre ont toujours un `/` entre domaine et chapitre, et aucun domaine ne s'appelle `jour` : pas de collision.
 - `esgi-quiz.py` ne lit que `quiz` et `exercices` pour savoir ce qui est travaillé : les quiz du jour ne changent donc pas la rotation.
 
@@ -159,11 +159,11 @@ mer. 20 nov. · soir    Anglais (Telegram)       Sales                À faire
 
 ### 6. Côté hermes (hors dépôt, modifié par SSH, avec des copies `.bak-2026-11-28` avant chaque changement)
 
-- `esgi-quiz.py` : le tirage ne change pas. Il efface `~/.hermes/cache/esgi-quiz/quiz.json` à chaque tirage (au lieu de `quiz.md`).
-- Prompt de la tâche `915afc525ffc` (mis à jour avec `action=update`, pas une nouvelle tâche) :
+- `esgi-quiz.py` : le tirage ne change pas. Il efface `~/.agent/cache/esgi-quiz/quiz.json` à chaque tirage (au lieu de `quiz.md`).
+- Prompt de la tâche (mis à jour avec `action=update`, pas une nouvelle tâche) :
   - mêmes règles de questions (5 questions, 3/2 entre deux chapitres, bonus d'anglais en 6e si la section `BONUS ANGLAIS` existe, uniquement le texte de cours donné, pas de code inventé, varier, ne pas recopier le quiz du site) ;
   - nouveau format de sortie, le JSON du § 1, avec les explications « bête mais complet » complètes et le LaTeX permis pour les maths et la combinatoire ;
-  - deux appels d'outils : `write_file` sur `/home/hermes/.hermes/cache/esgi-quiz/quiz.json`, puis le terminal, exactement `node /home/hermes/dev/esgi-entrainement/scripts/quiz-du-jour.js ajouter /home/hermes/.hermes/cache/esgi-quiz/quiz.json` ;
+  - deux appels d'outils : `write_file` sur `~/.agent/cache/esgi-quiz/quiz.json`, puis le terminal, exactement `node ~/dev/esgi-entrainement/scripts/quiz-du-jour.js ajouter ~/.agent/cache/esgi-quiz/quiz.json` ;
   - recopier les clés `domaine/chapitre` données par le tirage, et relire chaque bonne réponse (refaire les calculs, relire le code) avant d'écrire le fichier ;
   - si la sortie commence par `ERREUR`, l'agent relit le fichier, le corrige et relance la commande, deux fois au plus ;
   - réponse finale : après `OK : `, exactement le message affiché, livré par Telegram comme une réponse normale de tâche. Après un échec définitif : « ⚠️ Quiz ESGI non créé : <erreur> ».
@@ -173,9 +173,9 @@ mer. 20 nov. · soir    Anglais (Telegram)       Sales                À faire
 
 ### 7. Reprise des anciens quiz
 
-- Source : les messages `[Cron delivery: Quiz ESGI (8h / 20h)] …` de `~/.hermes/state.db` (table `messages`, lue en lecture seule). Chaque message contient les questions, puis les réponses avec leur explication (en spoiler `||…||` ou une par ligne). Environ 16 quiz entre le 20 et le 28/11/2026.
+- Source : les messages `[Cron delivery: Quiz ESGI (8h / 20h)] …` de `~/.agent/state.db` (table `messages`, lue en lecture seule). Chaque message contient les questions, puis les réponses avec leur explication (en spoiler `||…||` ou une par ligne). Environ 16 quiz entre le 20 et le 28/11/2026.
 - Opération faite une seule fois, par Claude, pendant l'implémentation : lecture des messages, conversion en JSON du § 1 (choix A à D → `choix`, lettre → `reponse`, explication courte gardée telle quelle, `chapitre` déduit des titres de la ligne « Chapitres »), en enlevant les doublons (un quiz peut apparaître deux fois : réponse de l'agent et copie dans la session), puis `scripts/quiz-du-jour.js importer`. `moment` et `creeLe` viennent de l'heure du message. Les essais faits à la main (heure hors de 8 h et 20 h) sont gardés mais rangés selon leur heure.
-- Ces quiz arrivent « à faire » : rien n'indique de façon sûre lesquels Antoine a faits dans Telegram.
+- Ces quiz arrivent « à faire » : rien n'indique de façon sûre lesquels l’élève a faits dans Telegram.
 
 ### 8. Tests (`node:test`)
 

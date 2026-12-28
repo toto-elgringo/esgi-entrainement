@@ -27,26 +27,28 @@ function estSeuleDansParagraphe(image) {
   return [...parent.childNodes].every((noeud) => noeud === image || (noeud.nodeType === 3 && !noeud.textContent.trim()));
 }
 
-function fermerAgrandissement(fond) {
-  fond.remove();
-  document.removeEventListener('keydown', fond.surTouche);
-}
-
 function agrandir(image) {
-  const fond = document.createElement('div');
-  fond.className = 'capture-agrandie';
-  fond.setAttribute('role', 'dialog');
-  fond.setAttribute('aria-label', image.alt || 'Illustration agrandie');
+  const fenetre = document.createElement('dialog');
+  fenetre.className = 'capture-agrandie';
+  fenetre.setAttribute('aria-label', image.alt || 'Illustration agrandie');
+  const fermer = document.createElement('button');
+  fermer.type = 'button';
+  fermer.className = 'capture-fermer';
+  fermer.textContent = '✕';
+  fermer.setAttribute('aria-label', 'Fermer l’image');
   const copie = document.createElement('img');
   copie.src = image.currentSrc || image.src;
   copie.alt = image.alt;
-  fond.append(copie);
-  fond.surTouche = (evenement) => {
-    if (evenement.key === 'Escape') fermerAgrandissement(fond);
-  };
-  fond.addEventListener('click', () => fermerAgrandissement(fond));
-  document.addEventListener('keydown', fond.surTouche);
-  document.body.append(fond);
+  fenetre.append(fermer, copie);
+  const fermerFenetre = () => fenetre.close();
+  fenetre.addEventListener('click', fermerFenetre);
+  window.addEventListener('hashchange', fermerFenetre);
+  fenetre.addEventListener('close', () => {
+    window.removeEventListener('hashchange', fermerFenetre);
+    fenetre.remove();
+  });
+  document.body.append(fenetre);
+  fenetre.showModal();
 }
 
 function creerFigure(image) {
@@ -75,6 +77,11 @@ function creerFigure(image) {
 export function preparerFigures(article, chapitre) {
   if (!article) return;
   for (const image of article.querySelectorAll('img')) {
+    const [largeur, hauteur] = chapitre.taillesImages?.[image.getAttribute('src')] ?? [];
+    if (largeur && hauteur) {
+      image.width = largeur;
+      image.height = hauteur;
+    }
     image.src = cheminImage(image.getAttribute('src'), chapitre);
     image.loading = 'lazy';
     image.decoding = 'async';

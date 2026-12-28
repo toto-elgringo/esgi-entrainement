@@ -3,10 +3,13 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { commandeDistante, enteteEnvoi, listerSupports, RECEPTEUR, supportsAEnvoyer, verifierBranche, verifierDossierPropre } from '../scripts/deployer.mjs';
+import { commandeDistante, enteteEnvoi, lireEmpreintes, listerSupports, RECEPTEUR, supportsAEnvoyer, verifierBranche, verifierCommit, verifierDossierPropre } from '../scripts/deployer.mjs';
 import { creerDossierTemporaire, supprimerDossier } from './aide.js';
 
 const python = ['python3', 'python', 'py'].find((commande) => spawnSync(commande, ['-c', 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)']).status === 0);
+
+const COMMIT = 'a1b2c3d4e5'.repeat(4);
+const REGLAGES = JSON.parse(await fs.readFile(new URL('../scripts/deployer.json', import.meta.url), 'utf8'));
 
 describe('déploiement sur hermes', () => {
   let contenu;
@@ -31,13 +34,14 @@ describe('déploiement sur hermes', () => {
   });
 
   it('met de côté les modifications avant d’aligner hermes sur main', () => {
-    const commande = commandeDistante({ dossier: '~/dev/esgi-entrainement', branche: 'main' });
+    const commande = commandeDistante({ dossier: '~/dev/esgi-entrainement', branche: 'main', commit: COMMIT });
     const etapes = [
       'cd ~/dev/esgi-entrainement',
       'git fetch -q origin',
       'git stash push -q -m avant-deploiement',
       'git checkout -q main',
-      'git pull -q --ff-only origin main',
+      `git merge -q --ff-only ${COMMIT}`,
+      `test "$(git rev-parse HEAD)" = ${COMMIT}`,
       'bash scripts/hermes/installer.sh',
       'git log --oneline -1',
     ];
@@ -50,17 +54,18 @@ describe('déploiement sur hermes', () => {
   });
 
   it('ne met pas de côté les fichiers non suivis (sauvegardes d’avancement)', () => {
-    assert.doesNotMatch(commandeDistante({ dossier: '~/dev/esgi-entrainement', branche: 'main' }), /stash push[^&]*-u/);
+    assert.doesNotMatch(commandeDistante({ dossier: '~/dev/esgi-entrainement', branche: 'main', commit: COMMIT }), /stash push[^&]*-u/);
   });
 
   it('n’envoie que les supports absents ou changés sur hermes', () => {
     const locaux = [
-      { chemin: 'Rust/a.pdf', taille: 10 },
-      { chemin: 'Rust/b.pdf', taille: 20 },
-      { chemin: 'Anglais/c.pdf', taille: 30 },
+      { chemin: 'Rust/a.pdf', taille: 10, empreinte: 'a'.repeat(64) },
+      { chemin: 'Rust/b [1].pdf', taille: 20, empreinte: 'b'.repeat(64) },
+      { chemin: 'Anglais/c.pdf', taille: 30, empreinte: 'c'.repeat(64) },
     ];
-    const distants = new Map([['Rust/a.pdf', 10], ['Rust/b.pdf', 5]]);
-    assert.deepEqual(supportsAEnvoyer(locaux, distants), ['Rust/b.pdf', 'Anglais/c.pdf']);
+    const distants = lireEmpreintes(`${'a'.repeat(64)}  ./Rust/a.pdf\n${'0'.repeat(64)}  ./Rust/b [1].pdf\n`);
+    assert.equal(distants.size, 2);
+    assert.deepEqual(supportsAEnvoyer(locaux, distants), ['Rust/b [1].pdf', 'Anglais/c.pdf']);
   });
 
   it('ignore les supports qui sont des liens web', async () => {
@@ -110,8 +115,32 @@ describe('déploiement sur hermes', () => {
     const service = await fs.readFile(new URL('../scripts/hermes/esgi-entrainement.service', import.meta.url), 'utf8');
     assert.match(service, /^Environment=ESGI_ENFERMEMENT=bwrap$/m);
     assert.match(service, /^Environment=ESGI_SYNCHRO=desactivee$/m);
-    assert.match(service, /^Environment=ESGI_ADRESSES=hermes,100\.75\.25\.89,hermes\.tail8c471a\.ts\.net$/m);
     assert.match(service, /^Environment=PORT=3000$/m);
+  });
+
+  it('le service de hermes limite la mémoire, les processus et la taille des fichiers sans s’arrêter lui-même', async () => {
+    const service = await fs.readFile(new URL('../scripts/hermes/esgi-entrainement.service', import.meta.url), 'utf8');
+    const section = service.slice(service.indexOf('[Service]'), service.indexOf('[Install]'));
+    for (const reglage of ['MemoryMax=3G', 'MemorySwapMax=0', 'TasksMax=512', 'LimitFSIZE=256M', 'OOMPolicy=continue']) {
+      assert.ok(section.split('\n').includes(reglage), reglage);
+    }
+  });
+
+  it('garde une seule adresse du site', async () => {
+    const { hostname, pathname } = new URL(REGLAGES.adresse);
+    const service = await fs.readFile(new URL('../scripts/hermes/esgi-entrainement.service', import.meta.url), 'utf8');
+    assert.ok(service.includes(`\nEnvironment=ESGI_ADRESSES=${hostname}\n`));
+    assert.ok(service.includes(`\nEnvironment=ESGI_CHEMIN=${pathname}\n`));
+    for (const fichier of ['../scripts/hermes/installer.sh', '../scripts/deployer.mjs', '../scripts/quiz-du-jour.js']) {
+      assert.ok(!(await fs.readFile(new URL(fichier, import.meta.url), 'utf8')).includes(hostname), fichier);
+    }
+  });
+
+  it('n’installe que la version testée ici, identique à celle de GitHub', () => {
+    assert.equal(verifierCommit(`${COMMIT}\n`, `${COMMIT}\n`), COMMIT);
+    assert.throws(() => verifierCommit(COMMIT, 'f'.repeat(40)), /sont différentes/);
+    assert.throws(() => verifierCommit(COMMIT, null), /pas pu être comparées/);
+    assert.throws(() => commandeDistante({ dossier: '~', branche: 'main', commit: 'main; rm' }), /invalide/);
   });
 
   it('refuse une autre branche que main', () => {

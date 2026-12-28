@@ -38,8 +38,8 @@ function gabarit(chapitre, exercice, { enonce, sortieAttendue, entree, entreeSai
       </section>
       <section class="exercice-code">
         <div class="barre-outils">
-          <button class="bouton" data-action="executer">Exécuter</button>
-          <button class="bouton principal" data-action="verifier" title="Enregistre et vérifie ton code">Vérifier <kbd>Ctrl+S</kbd></button>
+          <button class="bouton" data-action="executer" disabled>Exécuter</button>
+          <button class="bouton principal" data-action="verifier" disabled title="Enregistre et vérifie ton code">Vérifier <kbd>Ctrl+S</kbd></button>
           <span class="etat-enregistrement" data-etat></span>
           <button class="bouton discret" data-action="reinitialiser" title="Remettre le code de départ et tout recommencer">↺ Recommencer l’exercice</button>
         </div>
@@ -58,12 +58,12 @@ export async function afficherExerciceCode(ctx, chapitre, exercice) {
   const langage = langageDe(chapitre.domaine);
   const { extension, modeEditeur, surligneur } = LANGAGES[langage];
   const fichier = (nom) => chargerFichierCode(chapitre.domaine, chapitre.id, exercice.id, nom);
+  chargerCodeMirror();
   const fichiers = await Promise.all([
     fichier('enonce.md'),
     fichier(`depart.${extension}`),
     exercice.type === 'sortie' ? fichier('sortie.txt') : null,
     exercice.avecEntree ? fichier('entree.txt') : null,
-    chargerCodeMirror(),
   ]);
   if (ctx.obsolete()) return null;
   const [enonce, depart, sortieAttendue, entree] = fichiers;
@@ -75,7 +75,7 @@ export async function afficherExerciceCode(ctx, chapitre, exercice) {
   const entreeSaisie = affichage.entree ?? entree ?? '';
   ctx.conteneur.innerHTML = gabarit(chapitre, exercice, { enonce, sortieAttendue, entree, entreeSaisie }, reussi, precedent, suivant);
 
-  const racine = ctx.conteneur;
+  const racine = ctx.conteneur.querySelector('.exercice');
   const trouver = (selecteur) => racine.querySelector(selecteur);
   const zoneResultat = trouver('[data-resultat]');
   const etatEnregistrement = trouver('[data-etat]');
@@ -96,8 +96,10 @@ export async function afficherExerciceCode(ctx, chapitre, exercice) {
   function enregistrer() {
     clearTimeout(minuteur);
     minuteur = null;
-    ctx.enregistrerCode(cle, editeur.lire());
-    afficherEtat('Enregistré');
+    const code = editeur.lire();
+    ctx.enregistrerCode(cle, code).then((ecrit) => {
+      if (editeur.lire() === code) afficherEtat(ecrit ? 'Enregistré' : 'Non enregistré');
+    });
   }
 
   const editeur = await creerEditeur(trouver('[data-editeur]'), ctx.code(cle) ?? depart, {
@@ -110,6 +112,7 @@ export async function afficherExerciceCode(ctx, chapitre, exercice) {
     mode: modeEditeur,
   });
   if (ctx.obsolete()) return null;
+  boutonsCompilation.forEach((element) => (element.disabled = false));
 
   async function lancer(action) {
     if (enCours) return;
@@ -206,7 +209,7 @@ export async function afficherExerciceCode(ctx, chapitre, exercice) {
     'copier-solution': copierSolution,
   };
 
-  racine.querySelector('.exercice').addEventListener('click', (evenement) => {
+  racine.addEventListener('click', (evenement) => {
     const action = evenement.target.closest('[data-action]')?.dataset.action;
     actions[action]?.();
   });

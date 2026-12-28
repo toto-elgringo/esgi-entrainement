@@ -15,9 +15,9 @@
 - Node 20+, **aucune dépendance npm**, modules ES, pas de build.
 - Code, noms, textes et messages en **français**, **aucun commentaire** dans le code.
 - Tests `node:test`, écrits avant le code, lancés par `npm test`. Aucun test n'appelle le vrai MyGES ni le vrai Claude.
-- **Ne jamais commiter ni pousser** pendant l'exécution : Antoine commite lui-même.
+- **Ne jamais commiter ni pousser** pendant l'exécution : l’élève commite lui-même.
 - Serveur local seulement (`127.0.0.1`).
-- Vault : `C:\Users\totoa\Obsidian\Claude Note\Cours - ESGI\`, modifiable par `ESGI_DOSSIER`.
+- Vault : `<dossier personnel>\Obsidian\Claude Note\Cours - ESGI\`, modifiable par `ESGI_DOSSIER`.
 - Identifiant, mot de passe et jeton n'apparaissent jamais dans une réponse HTTP, un message d'erreur, un journal ou une sortie de script.
 - Aucun support de cours ni aucune donnée personnelle dans le dépôt.
 - Suppression de fichiers : `trash`, jamais `rm`.
@@ -74,9 +74,9 @@
   - `tests/aide-myges.js` : `demarrerFauxMyges(gestionnaire: (requete, reponse) => void) -> Promise<{ adresse, fermer() }>`, sur `127.0.0.1:0`.
 
 - [ ] **Step 1 : écrire les tests qui échouent** (`tests/myges-connexion.test.js`)
-  - `lireEnv` : un fichier contenant `MYGES_IDENTIFIANT=aandre\n# commentaire\nMYGES_MOT_DE_PASSE="a=b:c é"\n` donne `{ MYGES_IDENTIFIANT: 'aandre', MYGES_MOT_DE_PASSE: 'a=b:c é' }`. Fichier absent → `{}`.
+  - `lireEnv` : un fichier contenant `MYGES_IDENTIFIANT=prenom.exemple\n# commentaire\nMYGES_MOT_DE_PASSE="a=b:c é"\n` donne `{ MYGES_IDENTIFIANT: 'prenom.exemple', MYGES_MOT_DE_PASSE: 'a=b:c é' }`. Fichier absent → `{}`.
   - `identifiantsMyges({ MYGES_IDENTIFIANT: 'x' })` → `null`.
-  - `obtenirJeton` contre un faux serveur qui vérifie `authorization === 'Basic ' + Buffer.from('aandre:a=b:c é', 'utf8').toString('base64')`, puis répond 302 avec `Location: comreseaugesskolae:/oauth2redirect#access_token=JETON123&token_type=bearer&expires_in=86400` → renvoie `'JETON123'`.
+  - `obtenirJeton` contre un faux serveur qui vérifie `authorization === 'Basic ' + Buffer.from('prenom.exemple:a=b:c é', 'utf8').toString('base64')`, puis répond 302 avec `Location: comreseaugesskolae:/oauth2redirect#access_token=JETON123&token_type=bearer&expires_in=86400` → renvoie `'JETON123'`.
   - Faux serveur qui répond 401 → rejet avec `code === 'identifiants_refuses'`, et `message` qui ne contient ni l'identifiant ni le mot de passe.
   - `adresseAuth: 'http://127.0.0.1:1'` → `code === 'injoignable'`.
   - 302 sans `access_token` → `code === 'reponse_inattendue'`.
@@ -87,7 +87,7 @@
 
 ### Task 2 : exploration de l'API MyGES (point d'arrêt)
 
-Le reste du plan dépend du résultat. Cette tâche utilise le vrai compte d'Antoine.
+Le reste du plan dépend du résultat. Cette tâche utilise le vrai compte de l’élève.
 
 **Files :**
 - Create : `scripts/explorer-myges.js`, `docs/myges-api.md`, `myges-matieres.json`
@@ -101,12 +101,12 @@ Le reste du plan dépend du résultat. Cette tâche utilise le vrai compte d'Ant
 
   Et `myges-matieres.json` : `{ "<nom de la matière sur MyGES>": "<dossier du vault>" }` pour les huit matières actuelles (`Algorithmique avancée`, `Anglais professionnel`, `Combinatoire et complexité`, `Cours Électif`, `Maths pour l'informatique`, `Maths pour le big data`, `Rust`, `Scripting Python`).
 
-- [ ] **Step 1 : vérifier** que `.env` existe et contient les deux variables, sans afficher son contenu : `node -e "…"` affiche `ok` ou `manquant`. S'il manque, s'arrêter et demander à Antoine de le remplir (il retrouve ses identifiants sur passwords.google.com).
+- [ ] **Step 1 : vérifier** que `.env` existe et contient les deux variables, sans afficher son contenu : `node -e "…"` affiche `ok` ou `manquant`. S'il manque, s'arrêter et demander à l’élève de le remplir (il retrouve ses identifiants sur passwords.google.com).
 - [ ] **Step 2 : écrire** `scripts/explorer-myges.js <chemin API>`. Il obtient le jeton, fait un `GET https://api.kordis.fr<chemin>` et affiche la réponse **anonymisée** :
   - les valeurs des clés dont le nom contient `name`, `firstname`, `lastname`, `mail`, `email`, `phone`, `birth`, `address`, `uid`, `student`, `grade`, `note`, `mark` deviennent `"…"` ;
   - les noms de matières et de fichiers restent visibles ;
   - les liens `links` restent visibles, pour continuer à explorer.
-- [ ] **Step 3 : explorer.** Commencer par `/me/profile`, puis `/me/years` (ou ce que renvoient les liens), puis `/me/{année}/courses`, et suivre les liens `links` des cours jusqu'aux fichiers. Si aucune adresse de l'API ne donne les supports, passer au plan B : se connecter au site `https://myges.fr` (formulaire de connexion, cookies de session) et lire `student/courses-files`. Décrire alors cette méthode dans `docs/myges-api.md`. Si rien ne marche, **s'arrêter** et faire un retour à Antoine.
+- [ ] **Step 3 : explorer.** Commencer par `/me/profile`, puis `/me/years` (ou ce que renvoient les liens), puis `/me/{année}/courses`, et suivre les liens `links` des cours jusqu'aux fichiers. Si aucune adresse de l'API ne donne les supports, passer au plan B : se connecter au site `https://myges.fr` (formulaire de connexion, cookies de session) et lire `student/courses-files`. Décrire alors cette méthode dans `docs/myges-api.md`. Si rien ne marche, **s'arrêter** et faire un retour à l’élève.
 - [ ] **Step 4 : écrire** `docs/myges-api.md` et `myges-matieres.json`. Le fichier `docs/myges-api.md` ne contient que des noms de champs et des exemples inventés.
 - [ ] **Step 5 : vérifier** qu'aucun nom de personne, e-mail ni identifiant d'élève ne figure dans les fichiers créés (`git diff` relu à la main).
 
@@ -269,7 +269,7 @@ Le reste du plan dépend du résultat. Cette tâche utilise le vrai compte d'Ant
     - sinon → 403 `Requête refusée`.
   - `servirFichier` répond 404 si un morceau du chemin commence par `.`, ou si le nom vaut `myges-suivi.json` ou `synchro-obsidian.json`.
   - `index.js` construit la synchro :
-    - `vault` : `process.env.ESGI_DOSSIER ?? 'C:/Users/totoa/Obsidian/Claude Note/Cours - ESGI'` ;
+    - `vault` : `process.env.ESGI_DOSSIER ?? '<dossier personnel>/Obsidian/Claude Note/Cours - ESGI'` ;
     - fichiers à la racine du projet : `.env`, `myges-suivi.json`, `myges-matieres.json` ;
     - `scriptSources` : `path.join(os.homedir(), '.claude/scripts/esgi-sources.mjs')` ;
     - `claude` : la commande `process.env.ESGI_CLAUDE` (si elle finit par `.js` ou `.mjs`, `commande: process.execPath` et le script en premier argument), sinon `'claude'`, avec les arguments réels de la tâche 5.
@@ -322,4 +322,4 @@ Le reste du plan dépend du résultat. Cette tâche utilise le vrai compte d'Ant
 - [ ] **Step 1 : mettre à jour** la documentation.
 - [ ] **Step 2 : lancer** `npm test` et `npm run verifier-contenu` → 0 échec, 0 problème.
 - [ ] **Step 3 : vérifier** que `git status` ne montre ni `.env`, ni `myges-suivi.json`, ni aucun PDF, et que `git diff` ne contient aucune donnée personnelle.
-- [ ] **Step 4 : première vraie synchro, avec Antoine** : il clique, relit l'aperçu, valide. Contrôler ensuite le bilan, les fichiers dans le vault et les nouveaux chapitres du site.
+- [ ] **Step 4 : première vraie synchro, avec l’élève** : il clique, relit l'aperçu, valide. Contrôler ensuite le bilan, les fichiers dans le vault et les nouveaux chapitres du site.

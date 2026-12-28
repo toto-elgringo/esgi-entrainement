@@ -2,7 +2,7 @@ import path from 'node:path';
 import { identifiantsSchooding, lireEnv } from '../commun/env.js';
 import { ErreurSynchro } from '../commun/erreurs.js';
 import { ecrireJson, lireJson } from '../commun/json.js';
-import { ajouterMatieres } from '../myges/matieres.js';
+import { ajouterMatieres } from '../commun/matieres.js';
 import { creerSynchroSource, promptClaude as promptCommun } from '../synchro.js';
 import { connecterSchooding } from './connexion.js';
 import { recolterSchooding } from './source.js';
@@ -16,7 +16,7 @@ export function promptClaude(fichiers, { reprise = false } = {}) {
       'Dans « <Matière>/Sources/Schooding/ », chaque séance a son dossier : Séance.md (description et liste des documents et exercices), Documents/ (cours en Markdown, slides Google avec le texte et l’image SVG de chaque diapo, vidéos YouTube avec leur lien et parfois la vidéo .mp4), Exercices/ et Devoirs Maison/ (énoncé, mon code rendu ou le code de départ, mon avancement, la solution officielle quand elle existe). Examens/ contient les QCM corrigés.',
       '',
       'Intègre-les dans les notes Obsidian et dans le site :',
-      '- cours : reprends toutes les notions des documents, des slides et des vidéos (pour la transcription YouTube, utilise yt-dlp avec --skip-download --write-auto-subs --sub-langs fr,en dans un dossier temporaire, puis mets ce dossier à la corbeille avec trash) ;',
+      '- cours : reprends toutes les notions des documents, des slides et des vidéos (pour la transcription YouTube, utilise `node scripts/videos.js transcription <id de la vidéo>`) ;',
       '- exercices : ne recopie pas ceux de Schooding. Crée des exercices adaptés au site, progressifs, pour bien apprendre chaque notion, avec des tests (Scripting Python → domaine python ; Algorithmique avancée → domaine c, en C17 même si Schooding utilise du C++) ;',
       '- mon code rendu : repère mes erreurs, mes oublis et mes points faibles, et ajoute des exercices ciblés dessus ;',
       '- examens : sers-toi des QCM corrigés comme modèle pour des quiz de type évaluation (même style et même niveau de questions), sans recopier les questions ;',

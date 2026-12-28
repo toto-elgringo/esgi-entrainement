@@ -1,19 +1,19 @@
 import fs from 'node:fs/promises';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chapitreExisteDans, creerDepotQuiz } from '../serveur/quiz-du-jour.js';
+import { dossierQuizParDefaut } from '../serveur/reglages.js';
 
 const DOSSIER_CONTENU = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'contenu');
-const ADRESSE_PAR_DEFAUT = 'https://hermes.tail8c471a.ts.net/esgi-entrainement/';
+const REGLAGES_DEPLOIEMENT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'deployer.json');
 const USAGE = 'Usage : node scripts/quiz-du-jour.js <ajouter|importer> <fichier.json>';
 
 function echec(message) {
   return { code: 1, sortie: `ERREUR : ${message}` };
 }
 
-function lienDe(env, id) {
-  const base = env.ESGI_ADRESSE_SITE || ADRESSE_PAR_DEFAUT;
+async function lienDe(env, id) {
+  const base = env.ESGI_ADRESSE_SITE || JSON.parse(await fs.readFile(REGLAGES_DEPLOIEMENT, 'utf8')).adresse;
   return `${base.endsWith('/') ? base : `${base}/`}#/quiz-du-jour/${id}`;
 }
 
@@ -29,7 +29,7 @@ export async function executer(args, { env = process.env, maintenant = new Date(
       if (erreur instanceof SyntaxError) return echec(`${fichier} n’est pas un JSON valide (${erreur.message})`);
       return echec(`lecture de ${fichier} impossible (${erreur.message})`);
     }
-    const dossier = env.ESGI_QUIZ_DU_JOUR || path.join(os.homedir(), '.local/share/esgi-entrainement/quiz-du-jour');
+    const dossier = env.ESGI_QUIZ_DU_JOUR || dossierQuizParDefaut();
     await fs.mkdir(dossier, { recursive: true });
     const depot = creerDepotQuiz(dossier, { chapitreExiste: chapitreExisteDans(dossierContenu) });
     if (commande === 'importer') {
@@ -40,7 +40,7 @@ export async function executer(args, { env = process.env, maintenant = new Date(
     const n = stocke.questions.length;
     return {
       code: 0,
-      sortie: `OK : 🧠 Quiz du ${stocke.moment} prêt : ${stocke.groupe} (${n} questions) → ${lienDe(env, stocke.id)}`,
+      sortie: `OK : 🧠 Quiz du ${stocke.moment} prêt : ${stocke.groupe} (${n} questions) → ${await lienDe(env, stocke.id)}`,
     };
   } catch (erreur) {
     return echec(erreur.message);

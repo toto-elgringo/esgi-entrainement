@@ -7,10 +7,10 @@ import { extraireZip, TAILLE_MAX_EXTRAITE, verifierEntrees } from '../serveur/co
 import { ecrireJson, lireJson } from '../serveur/commun/json.js';
 import { cheminSur, cleDeComparaison, nettoyerNom, nomLibre, nomDepuisDisposition } from '../serveur/commun/noms.js';
 import { connecterSite } from '../serveur/myges/connexion.js';
-import { dossierDeMatiere, sansPrefixe } from '../serveur/myges/matieres.js';
+import { dossierDeMatiere, sansPrefixe } from '../serveur/commun/matieres.js';
 import { lirePeriode, lireSupports, listerSupports, telecharger } from '../serveur/myges/source.js';
 import { trierSupports } from '../serveur/myges/tri.js';
-import { creerDossierTemporaire, supprimerDossier } from './aide.js';
+import { creerDossierTemporaire, sansZip, supprimerDossier } from './aide.js';
 import { creerZip, demarrerFauxSiteMyges, IDENTIFIANTS, pageSupports } from './aide-myges.js';
 
 describe('noms de fichiers', () => {
@@ -125,20 +125,20 @@ describe('archives', () => {
     assert.equal(await fs.readFile(path.join(dossier, 'vrai', 'td', 'main.c'), 'utf8'), 'int main(void) { return 0; }');
   });
 
-  it('refuse une archive qui contient un lien', async () => {
+  it('refuse une archive qui contient un lien', { skip: sansZip }, async () => {
     const chemin = await archive('lien.zip', [{ nom: 'ok.txt', contenu: 'x' }, { nom: 'lien', contenu: '../../secret', mode: 0o120777 }]);
     await assert.rejects(extraireZip(chemin, path.join(dossier, 'lien')), { code: 'archive_refusee', message: /lien/ });
     await assert.rejects(fs.access(path.join(dossier, 'lien')));
   });
 
-  it('refuse une archive trop grosse une fois extraite', async () => {
+  it('refuse une archive trop grosse une fois extraite', { skip: sansZip }, async () => {
     const moitie = TAILLE_MAX_EXTRAITE / 2 + 1;
     const chemin = await archive('gros.zip', [{ nom: 'a.bin', contenu: 'x', tailleAnnoncee: moitie }, { nom: 'b.bin', contenu: 'y', tailleAnnoncee: moitie }]);
     await assert.rejects(extraireZip(chemin, path.join(dossier, 'gros')), { code: 'archive_refusee', message: /500 Mo/ });
     await assert.rejects(fs.access(path.join(dossier, 'gros')));
   });
 
-  it('refuse les chemins qui sortent du dossier', async () => {
+  it('refuse les chemins qui sortent du dossier', { skip: sansZip }, async () => {
     const chemin = await archive('sortie.zip', [{ nom: '../evil.txt', contenu: 'non' }]);
     await assert.rejects(extraireZip(chemin, path.join(dossier, 'sortie')), { code: 'archive_refusee', message: /hors de son dossier/ });
   });
@@ -223,6 +223,7 @@ describe('téléchargement', () => {
           { id: 'Z1', nom: '[Listings] 01 - 09', type: 'default', nomFichier: '[Listings] 01 - 09.zip', contenu: zip },
           { id: 'Z2', nom: 'piège', type: 'default', nomFichier: 'piege.zip', contenu: piege },
           { id: 'H1', nom: '[Slides] Intro', type: 'default' },
+          { id: 'H2', nom: 'Cours 1', type: 'default' },
           { id: 'G1', nom: 'Gros', nomFichier: 'gros.pdf' },
           { id: 'G2', nom: 'Gros annoncé', nomFichier: 'gros.pdf' },
         ],
@@ -230,6 +231,10 @@ describe('téléchargement', () => {
       surTelechargement: (fichier, reponse) => {
         if (fichier?.id === 'H1') {
           reponse.writeHead(200, { 'Content-Type': 'text/html' }).end('<html>slides</html>');
+          return false;
+        }
+        if (fichier?.id === 'H2') {
+          reponse.writeHead(200, { 'Content-Type': 'text/html' }).end('<form action="/login"><input name="username"><input name="password" type="password"></form>');
           return false;
         }
         if (fichier?.id === 'G1') {
@@ -256,7 +261,7 @@ describe('téléchargement', () => {
 
   it('liste les supports du faux MyGES', async () => {
     const supports = await listerSupports(session, { adresseSite: faux.adresse });
-    assert.deepEqual(supports.map((s) => s.id), ['P1', 'Z1', 'Z2', 'H1', 'G1', 'G2']);
+    assert.deepEqual(supports.map((s) => s.id), ['P1', 'Z1', 'Z2', 'H1', 'H2', 'G1', 'G2']);
   });
 
   it('range un fichier sous le nom donné par MyGES', async () => {
@@ -273,7 +278,13 @@ describe('téléchargement', () => {
     assert.equal(await telecharger(session, { id: 'H1', nom: '[Slides] Intro', adresse: `${faux.adresse}/dl/private/H1` }, dossier), '[Slides] Intro.html');
   });
 
-  it('extrait une archive dans un dossier du même nom', async () => {
+  it('refuse la page de connexion renvoyée à la place d’un cours', async () => {
+    const dossier = path.join(vault, 'Deconnecte', 'Sources');
+    await assert.rejects(telecharger(session, { id: 'H2', nom: 'Cours 1', adresse: `${faux.adresse}/dl/private/H2` }, dossier), { code: 'session_fermee' });
+    assert.deepEqual(await fs.readdir(dossier), []);
+  });
+
+  it('extrait une archive dans un dossier du même nom', { skip: sansZip }, async () => {
     const dossier = path.join(vault, 'Rust', 'Sources');
     const nom = await telecharger(session, { id: 'Z1', nom: '[Listings] 01 - 09', adresse: `${faux.adresse}/dl/private/Z1` }, dossier);
     assert.equal(nom, '[Listings] 01 - 09');
@@ -281,7 +292,7 @@ describe('téléchargement', () => {
     assert.ok(!(await fs.readdir(dossier)).some((f) => f.endsWith('.zip')));
   });
 
-  it('refuse une archive qui sort de son dossier', async () => {
+  it('refuse une archive qui sort de son dossier', { skip: sansZip }, async () => {
     const dossier = path.join(vault, 'Piege', 'Sources');
     await assert.rejects(telecharger(session, { id: 'Z2', nom: 'piège', adresse: `${faux.adresse}/dl/private/Z2` }, dossier), { code: 'archive_refusee' });
     await assert.rejects(fs.access(path.join(vault, 'Piege', 'evil.txt')));

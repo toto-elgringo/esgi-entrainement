@@ -1,37 +1,9 @@
-import { chargerFiche } from '../catalogue.js';
-import { avecFormules, estDomaineCode, langageDe, LANGAGES, presentationMatiere } from '../domaines.js';
+import { presentationMatiere } from '../domaines.js';
+import { navigationVoisins } from '../exercice-commun.js';
 import { compterFiches, fichesVoisines } from '../fiches.js';
-import { chargerFormules, colorerCode, echapper, rendreMarkdown } from '../outils.js';
-
-export const lienFiche = (chapitre) => `#/fiche/${chapitre.cle}`;
-
-export const cleSectionMenu = (matiere) => `fiches:${matiere}`;
-
-function lienMenuFiche(chapitre, actif) {
-  const href = lienFiche(chapitre);
-  const estActif = href === actif;
-  return `<a class="lien-menu${estActif ? ' actif' : ''}" href="${href}"${estActif ? ' aria-current="page"' : ''}>${echapper(chapitre.titre)}</a>`;
-}
-
-export function dessinerMenuFiches(conteneur, sections, ouverts, actif) {
-  if (sections.length === 0) {
-    conteneur.innerHTML = '<p class="menu-vide">Aucune fiche de révision pour l’instant.</p>';
-    return;
-  }
-  conteneur.innerHTML = sections.map((section) => {
-    const cle = cleSectionMenu(section.matiere);
-    const ouvert = ouverts.has(cle);
-    return `
-      <div class="chapitre-menu${ouvert ? ' ouvert' : ''}">
-        <button class="chapitre-titre" data-chapitre="${cle}" title="${echapper(section.titre)}" aria-expanded="${ouvert}">
-          <span class="numero">${presentationMatiere(section.matiere).icone}</span>
-          <span class="nom">${echapper(section.titre)}</span>
-          <span class="compteur">${section.chapitres.length}</span>
-        </button>
-        <div class="chapitre-liens">${section.chapitres.map((chapitre) => lienMenuFiche(chapitre, actif)).join('')}</div>
-      </div>`;
-  }).join('');
-}
+import { echapper } from '../outils.js';
+import { lireFiche, rendreFiche } from '../rendu-fiche.js';
+import { lienFiche } from './menu-fiches.js';
 
 function carteFiche(chapitre, numero) {
   return `
@@ -61,22 +33,6 @@ export function afficherAccueilFiches(ctx, sections) {
     </section>`;
 }
 
-export function rendreFiche(element, chapitre, markdown) {
-  element.innerHTML = rendreMarkdown(markdown, { formules: avecFormules(chapitre.domaine) });
-  colorerCode(element, estDomaineCode(chapitre.domaine) ? LANGAGES[langageDe(chapitre.domaine)].surligneur : undefined);
-}
-
-export async function lireFiche(chapitre) {
-  const [markdown] = await Promise.all([chargerFiche(chapitre), avecFormules(chapitre.domaine) ? chargerFormules() : null]);
-  return markdown;
-}
-
-function lienVoisine(chapitre, sens) {
-  if (!chapitre) return '<span></span>';
-  const texte = sens === 'precedente' ? `← ${echapper(chapitre.titre)}` : `${echapper(chapitre.titre)} →`;
-  return `<a class="bouton discret" href="${lienFiche(chapitre)}">${texte}</a>`;
-}
-
 export async function afficherFiche(ctx, chapitre, sections, matierePreferee) {
   const markdown = await lireFiche(chapitre);
   if (ctx.obsolete()) return;
@@ -88,6 +44,6 @@ export async function afficherFiche(ctx, chapitre, sections, matierePreferee) {
       <a class="bouton" href="#/cours/${chapitre.cle}">Lire le cours complet</a>
       ${chapitre.exercices.length > 0 ? `<a class="bouton" href="#/exercice/${chapitre.cle}/${chapitre.exercices[0].id}">Faire les exercices</a>` : ''}
     </div>
-    <nav class="navigation-exercices" aria-label="Fiches voisines">${lienVoisine(precedente, 'precedente')}${lienVoisine(suivante, 'suivante')}</nav>`;
+    ${navigationVoisins(precedente, suivante, { nom: 'Fiches voisines', adresse: lienFiche })}`;
   rendreFiche(ctx.conteneur.querySelector('article'), chapitre, markdown);
 }

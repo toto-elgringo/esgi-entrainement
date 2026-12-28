@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { after, before, describe, it } from 'node:test';
-import { creerProgression } from '../serveur/progression.js';
+import { after, afterEach, before, beforeEach, describe, it } from 'node:test';
+import { creerProgression, SAUVEGARDES_GARDEES } from '../serveur/progression.js';
 import { creerDossierTemporaire, supprimerDossier } from './aide.js';
 
 const exercice = (cle, faitLe = 1000) => ({ partie: 'exercices', cle, valeur: { essais: 1, reussi: true }, faitLe });
@@ -81,5 +81,102 @@ describe('progression sur le serveur', () => {
     await assert.rejects(progression.appliquer([]));
     const { retenus } = await progression.appliquer([exercice('apres')]);
     assert.equal(retenus.length, 1);
+  });
+});
+
+describe('progression sur le serveur : copies de secours et dates', () => {
+  let dossier;
+  let fichier;
+  let heure;
+  const messages = [];
+  const creer = () => creerProgression(fichier, { maintenant: () => heure, journal: (message) => messages.push(message) });
+  const code = (valeur, faitLe) => ({ partie: 'codes', cle: 'a', valeur, faitLe });
+
+  beforeEach(async () => {
+    dossier = await creerDossierTemporaire();
+    fichier = path.join(dossier, 'progression.json');
+    heure = Date.parse('2026-12-01T12:00:00Z');
+    messages.length = 0;
+  });
+
+  afterEach(() => supprimerDossier(dossier));
+
+  const passerUnJour = () => { heure += 24 * 60 * 60 * 1000; };
+  const copies = async () => (await fs.readdir(path.join(dossier, 'sauvegardes'))).sort();
+
+  it('garde une copie par jour, 14 au plus, avec l’état d’avant la première modification', async () => {
+    const progression = creer();
+    for (let jour = 0; jour < 17; jour += 1) {
+      await progression.appliquer([code(`jour ${jour}`, heure)]);
+      heure += 1000;
+      await progression.appliquer([code(`jour ${jour} bis`, heure)]);
+      passerUnJour();
+    }
+    const noms = await copies();
+    assert.equal(noms.length, SAUVEGARDES_GARDEES);
+    assert.equal(noms.at(-1), 'progression-2026-12-17.json');
+    const derniere = JSON.parse(await fs.readFile(path.join(dossier, 'sauvegardes', noms.at(-1)), 'utf8'));
+    assert.equal(derniere.progression.codes.a, 'jour 15 bis');
+  });
+
+  it('met de côté un fichier abîmé et reprend la dernière copie lisible', async () => {
+    const progression = creer();
+    await progression.appliquer([exercice('x', heure)]);
+    passerUnJour();
+    await progression.appliquer([exercice('y', heure)]);
+    passerUnJour();
+    await progression.appliquer([exercice('z', heure)]);
+    await fs.writeFile(path.join(dossier, 'sauvegardes', 'progression-2026-12-03.json'), '{ coupé');
+    await fs.writeFile(fichier, '{"progression": {');
+    const etat = await progression.lire();
+    assert.deepEqual(Object.keys(etat.progression.exercices), ['x']);
+    assert.equal(etat.reprise.depuis, '2026-12-01T12:00:00.000Z');
+    assert.equal(etat.reprise.le, etat.modifieLe);
+    const noms = await fs.readdir(dossier);
+    const abime = noms.find((nom) => nom.startsWith('progression.json.abime-'));
+    assert.equal(await fs.readFile(path.join(dossier, abime), 'utf8'), '{"progression": {');
+    assert.match(messages.join('\n'), /progression-2026-12-02\.json reprise/);
+    await progression.appliquer([exercice('w', heure)]);
+    assert.deepEqual(Object.keys((await creer().lire()).progression.exercices), ['x', 'w']);
+  });
+
+  it('repart d’un état vide quand aucune copie n’est lisible, sans rien effacer', async () => {
+    await fs.writeFile(fichier, 'illisible');
+    const etat = await creer().lire();
+    assert.equal(etat.existe, false);
+    assert.equal((await fs.readdir(dossier)).filter((nom) => nom.includes('.abime-')).length, 1);
+  });
+
+  it('ramène une date future à l’heure du serveur', async () => {
+    const progression = creer();
+    await progression.appliquer([code('futur', heure + 1e9)]);
+    heure += 1000;
+    const { retenus } = await progression.appliquer([code('normal', heure)]);
+    assert.equal(retenus[0].valeur, 'normal');
+  });
+
+  it('débloque une date future déjà enregistrée', async () => {
+    await fs.writeFile(fichier, JSON.stringify({ progression: { codes: { a: 'futur' } }, dates: { 'codes/a': heure + 1e9 }, modifieLe: 'x' }));
+    const progression = creer();
+    await progression.lire();
+    heure += 1000;
+    assert.equal((await progression.appliquer([code('normal', heure)])).retenus[0].valeur, 'normal');
+  });
+
+  it('relit un fichier remplacé à la main', async () => {
+    const progression = creer();
+    await progression.appliquer([code('ancien', heure)]);
+    await fs.writeFile(fichier, JSON.stringify({ progression: { codes: { a: 'remplacé à la main' } } }));
+    assert.equal((await progression.lire()).progression.codes.a, 'remplacé à la main');
+  });
+
+  it('donne une date de modification différente à chaque écriture et la date précédente', async () => {
+    const progression = creer();
+    const premiere = await progression.appliquer([code('a', heure)]);
+    const seconde = await progression.appliquer([code('b', heure + 1)]);
+    assert.equal(premiere.precedent, null);
+    assert.equal(seconde.precedent, premiere.modifieLe);
+    assert.ok(seconde.modifieLe > premiere.modifieLe);
+    assert.deepEqual((await progression.lire()).reprise, { depuis: null, le: premiere.modifieLe });
   });
 });

@@ -1,15 +1,16 @@
 import { SERVEUR_ARRETE } from '../api.js';
 import { etatOutils } from '../code/compilateur.js';
-import { aDesExercicesDeCode, avecChrono, avecFormules, avecSections, estDomaineCode, langageDe, presentationMatiere } from '../domaines.js';
+import { aDesExercicesDeCode, avecChrono, avecFormules, avecSections, estDomaineCode, langageDe, presentationMatiere, titreDomaine } from '../domaines.js';
 import { estMatiereFiches } from '../fiches.js';
 import { barreProgression, etiquetteSource } from '../menu.js';
 import { notifier } from '../notification.js';
 import { echapper, rendreLatex } from '../outils.js';
+import { adresseMatiere } from '../routeur.js';
 import { chapitresDeMatiere, compterProgression, lienExercice, prochainExercice, sectionsDeChapitres } from '../parcours.js';
 import { supportsDeChapitre } from '../supports.js';
-import { brancherMyges, brancherSchooding } from './myges.js';
+import { brancherMyges, brancherSchooding } from './synchro.js';
 import { resumeChrono } from './chrono.js';
-import { remplirEncadreQuizDuJour } from './quiz-du-jour.js';
+import { remplirEncadreQuizDuJour } from './encadre-quiz-du-jour.js';
 
 const AIDE_SAISIE = [
   ['3x^2 + 2x', '3x^2 + 2x'],
@@ -48,7 +49,7 @@ function carteChapitre(chapitre, numero, progression, matiere) {
       ${avecChrono(matiere) ? resumeChrono(chapitre, progression.chronos?.[chapitre.cle]) : ''}
       ${barreProgression(reussis, total)}
       <div class="carte-pied">
-        <span>${reussis} / ${total} exercices${quiz ? ` · quiz ${quiz.score}/${quiz.total}` : ''}</span>
+        <span>${reussis} / ${total} exercices${quiz ? ` · quiz ${echapper(quiz.score)}/${echapper(quiz.total)}` : ''}</span>
         <div class="carte-liens">
           <a href="#/cours/${chapitre.cle}">Cours</a>
           ${supports.length ? `<a href="#/supports/${chapitre.cle}">Supports</a>` : ''}
@@ -74,23 +75,32 @@ export function listeChapitres(chapitres, progression, matiere) {
 export function carteMatiere(matiere, chapitres, progression, { detail } = {}) {
   const presentation = presentationMatiere(matiere.id);
   const { reussis, total } = compterProgression(chapitres, progression);
-  if (detail) {
-    return `
-    <button class="carte-matiere" data-matiere="${matiere.id}" style="--couleur-matiere: ${presentation.couleur}">
-      <span class="icone" aria-hidden="true">${presentation.icone}</span>
-      <h3>${echapper(matiere.titre)}</h3>
-      <p>${presentation.texte}</p>
-      <span class="detail">${echapper(detail)}</span>
-    </button>`;
-  }
+  const pied = detail
+    ? `<span class="detail">${echapper(detail)}</span>`
+    : `<span class="detail">${chapitres.length} chapitres · ${reussis} / ${total} exercices réussis</span>
+      ${barreProgression(reussis, total)}`;
   return `
-    <button class="carte-matiere" data-matiere="${matiere.id}" style="--couleur-matiere: ${presentation.couleur}">
+    <a class="carte-matiere" href="${adresseMatiere(matiere.id)}" style="--couleur-matiere: ${presentation.couleur}">
       <span class="icone" aria-hidden="true">${presentation.icone}</span>
       <h3>${echapper(matiere.titre)}</h3>
       <p>${presentation.texte}</p>
-      <span class="detail">${chapitres.length} chapitres · ${reussis} / ${total} exercices réussis</span>
-      ${barreProgression(reussis, total)}
-    </button>`;
+      ${pied}
+    </a>`;
+}
+
+const pluriel = (nombre, un, plusieurs) => (nombre > 1 ? plusieurs : un);
+
+export function alertesCatalogue({ enPanne = [], illisibles = [] } = {}) {
+  const alertes = [];
+  if (enPanne.length > 0) {
+    const noms = enPanne.map((domaine) => `« ${titreDomaine(domaine)} »`).join(', ');
+    alertes.push(`${pluriel(enPanne.length, 'La matière', 'Les matières')} ${noms} ${pluriel(enPanne.length, 'n’a pas pu être chargée', 'n’ont pas pu être chargées')}. Ta progression est gardée.`);
+  }
+  if (illisibles.length > 0) {
+    const noms = illisibles.map(({ domaine, id }) => `${titreDomaine(domaine)} ${id}`).join(', ');
+    alertes.push(`${pluriel(illisibles.length, 'Un chapitre est illisible et n’est pas affiché', `${illisibles.length} chapitres sont illisibles et ne sont pas affichés`)} : ${noms}.`);
+  }
+  return alertes.map((texte) => `<div class="alerte" role="alert">${echapper(texte)}<div class="alerte-actions"><button class="bouton" type="button" data-reessayer>⟳ Réessayer</button></div></div>`).join('');
 }
 
 function afficherChoix(ctx) {
@@ -104,12 +114,13 @@ function afficherChoix(ctx) {
     <section class="accueil">
       <h1>ESGI Entraînement</h1>
       <p class="accueil-intro">Cours résumés, quiz et exercices corrigés automatiquement pour réviser les cours de l’ESGI. Choisis ta matière :</p>
-      <div class="encadre-quiz-du-jour" data-quiz-du-jour hidden></div>
+      ${alertesCatalogue(ctx.problemes)}
+      <div class="encadre encadre-quiz-du-jour" data-quiz-du-jour hidden></div>
       <div class="choix-matieres">${cartes}</div>
       <div data-myges></div>
       <div data-schooding></div>
-      ${BLOC_SAUVEGARDE}
-      <p class="pied-accueil">Ta progression est enregistrée dans ce navigateur. Tu peux changer de matière à tout moment en haut de la page.</p>
+      ${blocSauvegarde(ctx.textes)}
+      <p class="pied-accueil"><span data-texte="enregistrement">${ctx.textes.enregistrement}</span> Tu peux changer de matière à tout moment en haut de la page.</p>
     </section>`;
 
   brancherSauvegarde(ctx);
@@ -118,11 +129,6 @@ function afficherChoix(ctx) {
     brancherMyges(ctx.conteneur.querySelector('[data-myges]')),
     brancherSchooding(ctx.conteneur.querySelector('[data-schooding]')),
   ];
-
-  ctx.conteneur.querySelector('.choix-matieres').addEventListener('click', (evenement) => {
-    const carte = evenement.target.closest('[data-matiere]');
-    if (carte) ctx.choisirMatiere(carte.dataset.matiere);
-  });
   return () => arrets.forEach((arreter) => arreter());
 }
 
@@ -195,6 +201,7 @@ export function afficherAccueil(ctx) {
     <section class="accueil">
       <h1>${echapper(matiere.titre)}</h1>
       <p class="accueil-intro">${presentationMatiere(matiere.id).texte}</p>
+      ${alertesCatalogue(ctx.problemes)}
       <div data-etat-outils role="status"></div>
       <div class="statistiques">
         <div class="statistique"><div class="valeur">${reussis} / ${total}</div><div class="libelle">exercices réussis</div></div>
@@ -206,28 +213,27 @@ export function afficherAccueil(ctx) {
       <h2>Comment ça marche</h2>
       <div class="etapes">${etapes}</div>
       ${avecFormules(matiere.domaine) ? blocAideMaths() : ''}
-      ${BLOC_SAUVEGARDE}
+      ${blocSauvegarde(ctx.textes)}
       <p class="pied-accueil">
-        Ta progression est enregistrée dans ce navigateur.
-        <button class="lien-discret" data-changer>Changer de matière</button> ·
+        <span data-texte="enregistrement">${ctx.textes.enregistrement}</span>
+        <a class="lien-discret" href="#/">Changer de matière</a> ·
         <button class="lien-discret" data-reinitialiser>Remettre ma progression à zéro</button>
       </p>
     </section>`;
 
-  ctx.conteneur.querySelector('[data-changer]').addEventListener('click', () => ctx.choisirMatiere(null));
   ctx.conteneur.querySelector('[data-reinitialiser]').addEventListener('click', () => {
-    if (confirm('Effacer toute ta progression (exercices, quiz, réponses et code) ?')) ctx.reinitialiser();
+    if (confirm(ctx.textes.remiseAZero)) ctx.reinitialiser();
   });
   brancherSauvegarde(ctx);
 
   if (estCode) afficherEtatOutils(ctx, matiere.domaine);
 }
 
-const BLOC_SAUVEGARDE = `
-  <div class="sauvegarde">
+const blocSauvegarde = (textes) => `
+  <div class="encadre sauvegarde">
     <div class="sauvegarde-texte">
       <strong>Sauvegarde</strong>
-      <span>Toutes les matières dans un seul fichier : exporte-le ici, importe-le sur un autre ordinateur ou navigateur.</span>
+      <span data-texte="sauvegarde">${textes.sauvegarde}</span>
     </div>
     <div class="sauvegarde-actions">
       <button class="bouton" data-exporter>⬇ Tout exporter</button>
@@ -264,7 +270,7 @@ function brancherSauvegarde(ctx) {
   choixFichier.addEventListener('change', async () => {
     const fichier = choixFichier.files[0];
     choixFichier.value = '';
-    if (!fichier || !confirm('Remplacer toute ta progression actuelle par celle du fichier ?')) return;
+    if (!fichier || !confirm(ctx.textes.importation)) return;
     try {
       ctx.importer(await fichier.text());
     } catch (erreur) {

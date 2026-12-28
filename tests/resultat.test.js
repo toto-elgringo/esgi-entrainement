@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { rendreResultat, resultatAEnregistrer, TAILLE_MAX_AFFICHEE } from '../js/code/resultat.js';
+import { TAILLE_MAX_TEXTE } from '../js/commun.js';
+import { rendreResultat, resultatAEnregistrer } from '../js/code/resultat.js';
 
 describe('résultat enregistré', () => {
   it('garde le dernier résultat tel quel', () => {
@@ -27,15 +28,16 @@ describe('résultat enregistré', () => {
   it('n’enregistre pas une panne passagère', () => {
     assert.equal(resultatAEnregistrer({ statut: 'erreur_plateforme', sortie: 'Serveur arrêté' }), null);
     assert.equal(resultatAEnregistrer({ statut: 'outil_introuvable', sortie: '' }), null);
+    assert.equal(resultatAEnregistrer({ statut: 'tests_manquants', sortie: '' }), null);
     assert.equal(resultatAEnregistrer({ statut: 'lancement_bloque', sortie: 'os error 4551' }), null);
   });
 });
 
 describe('résultat affiché', () => {
   it('coupe une sortie trop longue à l’écran', () => {
-    const { html } = rendreResultat({ statut: 'execute', sortie: 'y'.repeat(TAILLE_MAX_AFFICHEE + 500) }, { langage: 'python' });
+    const { html } = rendreResultat({ statut: 'execute', sortie: 'y'.repeat(TAILLE_MAX_TEXTE + 500) }, { langage: 'python' });
     assert.match(html, /… \(sortie coupée\)/);
-    assert.ok(html.length < TAILLE_MAX_AFFICHEE + 2000);
+    assert.ok(html.length < TAILLE_MAX_TEXTE + 2000);
   });
 
   it('explique un programme bloqué par Windows dans les trois langages', () => {

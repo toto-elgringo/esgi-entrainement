@@ -1,7 +1,7 @@
 import http from 'node:http';
 import zlib from 'node:zlib';
 
-export const IDENTIFIANTS = { identifiant: 'aandre', motDePasse: 'a=b:c é&x' };
+export const IDENTIFIANTS = { identifiant: 'prenom.exemple', motDePasse: 'a=b:c é&x' };
 
 export async function demarrerFauxMyges(gestionnaire) {
   const serveur = http.createServer(gestionnaire);

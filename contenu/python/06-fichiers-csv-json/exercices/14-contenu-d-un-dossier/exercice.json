@@ -1,0 +1,12 @@
+{
+  "titre": "Explorer le contenu d'un dossier",
+  "difficulte": 2,
+  "type": "tests",
+  "indices": [
+    "`os.listdir(chemin)` donne seulement les **noms**, dans un ordre quelconque : trie-les avec `sorted(...)`.",
+    "Pour tester un élément, il faut son chemin complet : `os.path.isdir(os.path.join(chemin, nom))`. Avec `os.path.isdir(nom)`, Python chercherait dans le dossier où le programme est lancé.",
+    "`os.path.splitext(\"photo.JPG\")` donne `(\"photo\", \".JPG\")` : prends le morceau `[1]`, puis `.lower()`.",
+    "Pour ranger dans un dictionnaire de listes : `groupes.setdefault(extension, []).append(nom)`. En parcourant les noms triés, chaque liste est déjà dans l'ordre.",
+    "`plus_gros` : `os.path.getsize(chemin_complet)` donne la taille en octets. Parcours les fichiers triés et ne remplace le meilleur que si la taille est **strictement** plus grande."
+  ]
+}

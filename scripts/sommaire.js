@@ -6,9 +6,9 @@ import { construireSommaire } from '../serveur/contenu-code.js';
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-for (const [domaine, { langage }] of Object.entries(DOMAINES_CODE)) {
+for (const domaine of Object.keys(DOMAINES_CODE)) {
   const dossier = path.join(racine, 'contenu', domaine);
-  const sommaire = await construireSommaire(dossier, langage);
+  const sommaire = await construireSommaire(dossier);
   await fs.mkdir(dossier, { recursive: true });
   await fs.writeFile(path.join(dossier, 'sommaire.json'), `${JSON.stringify(sommaire, null, 2)}\n`, 'utf8');
   const nbExercices = sommaire.chapitres.reduce((total, chapitre) => total + chapitre.exercices.length, 0);

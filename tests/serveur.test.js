@@ -9,7 +9,9 @@ import { outilsPython } from '../serveur/python.js';
 import { outilsRust } from '../serveur/rust.js';
 import { creerProgression } from '../serveur/progression.js';
 import { creerDepotQuiz } from '../serveur/quiz-du-jour.js';
-import { creerServeur, EXECUTEURS, lirePlage, politiquePage, scriptsEnLigne } from '../serveur/serveur.js';
+import { EXECUTEURS } from '../serveur/executeurs.js';
+import { lirePlage, politiquePage, scriptsEnLigne } from '../serveur/fichiers.js';
+import { creerServeur } from '../serveur/serveur.js';
 import {
   C_DEPART,
   C_SOLUTION,
@@ -263,7 +265,7 @@ describe('serveur local', () => {
   it('donne l’état de tous les outils, et le recalcule sur demande', { skip: sansCompilation && 'ESGI_SANS_COMPILATION=1' }, async () => {
     const { donnees } = await appeler('GET', '/api/etat');
     assert.deepEqual(Object.keys(donnees).sort(), ['cargo', 'clippy', 'gcc', 'python']);
-    const rafraichi = await appeler('GET', '/api/etat?rafraichir=1');
+    const rafraichi = await appeler('POST', '/api/etat/rafraichir', {});
     assert.deepEqual(rafraichi.donnees, donnees);
   });
 
@@ -280,9 +282,56 @@ describe('serveur local', () => {
   it('donne le sommaire d’un domaine à réponses dans l’ordre du programme', async () => {
     const { donnees } = await appeler('GET', '/api/sommaire/maths');
     assert.deepEqual(donnees.matieres, [{ id: 'informatique', titre: 'Maths' }]);
-    assert.deepEqual(donnees.chapitres, [{ titre: 'Suites', matieres: ['informatique'], id: '01-suites', exercices: [{ id: 'e1', titre: 'Un' }], nombreQuestions: 2 }]);
+    assert.deepEqual(donnees.chapitres, [{ titre: 'Suites', matieres: ['informatique'], id: '01-suites', exercices: [{ id: 'e1', titre: 'Un', aReponses: true }], nombreQuestions: 2 }]);
     assert.deepEqual((await appeler('GET', '/api/sommaire/anglais')).donnees, { matieres: [], chapitres: [] });
     assert.equal((await appeler('GET', '/api/sommaire/inconnu')).statut, 404);
+  });
+
+  it('répond « inchangé » pour un fichier ou un sommaire déjà reçu, puis renvoie la nouvelle version', async () => {
+    const fichier = path.join(racine, 'js', 'cache.js');
+    await fs.writeFile(fichier, 'un');
+    for (const chemin of ['/js/cache.js', '/api/sommaire/python', '/supports/Rust/Slides%201.pdf']) {
+      const { entetes } = await appeler('GET', chemin);
+      const etag = entetes.get('etag');
+      assert.match(etag, /^W\/"/, chemin);
+      assert.equal(entetes.get('cache-control'), 'no-cache', chemin);
+      const reponse = await fetch(`${adresse}${chemin}`, { headers: { 'If-None-Match': etag } });
+      assert.equal(reponse.status, 304, chemin);
+      assert.equal(await reponse.text(), '', chemin);
+      assert.equal(reponse.headers.get('etag'), etag, chemin);
+      assert.equal((await fetch(`${adresse}${chemin}`, { headers: { 'If-None-Match': 'W/"autre"' } })).status, 200, chemin);
+    }
+    const premier = (await appeler('GET', '/js/cache.js')).entetes;
+    const parDate = { 'If-Modified-Since': premier.get('last-modified') };
+    assert.equal((await fetch(`${adresse}/js/cache.js`, { headers: parDate })).status, 304);
+    await fs.writeFile(fichier, 'deux');
+    const suivant = await fetch(`${adresse}/js/cache.js`, { headers: { 'If-None-Match': premier.get('etag') } });
+    assert.equal(suivant.status, 200);
+    assert.equal(await suivant.text(), 'deux');
+  });
+
+  it('renvoie le fichier entier quand la partie demandée vient d’une ancienne version', async () => {
+    const chemin = `${adresse}/js/app.js`;
+    const { entetes } = await appeler('GET', '/js/app.js');
+    const demander = (condition) => fetch(chemin, { headers: { Range: 'bytes=0-1', 'If-Range': condition } });
+    assert.equal((await demander(entetes.get('last-modified'))).status, 206);
+    assert.equal((await demander('Mon, 01 Jan 2001 00:00:00 GMT')).status, 200);
+  });
+
+  it('refuse les demandes d’un autre site, même sans origine', async () => {
+    for (const site of ['cross-site', 'same-site']) {
+      assert.equal((await appeler('GET', '/api/etat', undefined, { 'Sec-Fetch-Site': site })).statut, 403, site);
+      assert.equal((await appeler('GET', '/', undefined, { 'Sec-Fetch-Site': site })).statut, 200, site);
+    }
+    assert.equal((await appeler('GET', '/api/quiz-du-jour', undefined, { 'Sec-Fetch-Site': 'same-origin' })).statut, 200);
+  });
+
+  it('refuse une mauvaise méthode en disant laquelle est permise', async () => {
+    const lecture = await appeler('GET', '/api/python/executer');
+    assert.equal(lecture.statut, 405);
+    assert.equal(lecture.entetes.get('allow'), 'POST');
+    assert.equal((await appeler('GET', '/api/etat/rafraichir')).statut, 405);
+    assert.equal((await appeler('GET', '/api/absent')).statut, 404);
   });
 
   it('recalcule le sommaire quand le contenu change', async () => {
@@ -342,14 +391,14 @@ describe('routes de la progression', () => {
       headers: { 'Content-Type': 'application/json', Cookie: cookie },
       body: JSON.stringify({ changements: [] }),
     });
-    assert.equal(ecriture.status, 404);
-    assert.deepEqual(await ecriture.json(), { erreur: 'Route inconnue' });
+    assert.equal(ecriture.status, 405);
+    assert.equal(ecriture.headers.get('allow'), 'GET, HEAD');
   });
 
   it('refuse l’écriture sans cookie, puis enregistre avec', async () => {
     const progression = creerProgression(path.join(racine, 'donnees', 'progression.json'));
     const { adresse, cookie } = await demarrer({ progression });
-    const corps = JSON.stringify({ changements: [{ partie: 'saisies', cle: 'k', valeur: 'v', faitLe: 5 }] });
+    const corps = JSON.stringify({ changements: [{ partie: 'saisies', cle: 'k', valeur: { 0: 'v' }, faitLe: 5 }] });
     const sansCookie = await fetch(`${adresse}/api/progression`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: corps });
     assert.equal(sansCookie.status, 403);
 
@@ -359,15 +408,19 @@ describe('routes de la progression', () => {
 
     const ecriture = await fetch(`${adresse}/api/progression`, { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie }, body: corps });
     assert.equal(ecriture.status, 200);
-    assert.deepEqual(await ecriture.json(), { retenus: [{ partie: 'saisies', cle: 'k', valeur: 'v' }] });
+    const { retenus, modifieLe } = await ecriture.json();
+    assert.deepEqual(retenus, [{ partie: 'saisies', cle: 'k', valeur: { 0: 'v' } }]);
 
     const lu = await (await fetch(`${adresse}/api/progression`)).json();
     assert.equal(lu.existe, true);
-    assert.equal(lu.progression.saisies.k, 'v');
+    assert.deepEqual(lu.progression.saisies.k, { 0: 'v' });
+    assert.equal(lu.modifieLe, modifieLe);
+    assert.deepEqual(await (await fetch(`${adresse}/api/progression?depuis=${encodeURIComponent(modifieLe)}`)).json(), { active: true, inchange: true });
+    assert.equal((await (await fetch(`${adresse}/api/progression?depuis=autre`)).json()).existe, true);
     assert.equal(lu.dates['saisies/k'], 5);
 
-    const ancien = await fetch(`${adresse}/api/progression`, { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie }, body: JSON.stringify({ changements: [{ partie: 'saisies', cle: 'k', valeur: 'ancien', faitLe: 4 }] }) });
-    assert.deepEqual(await ancien.json(), { retenus: [{ partie: 'saisies', cle: 'k', valeur: 'v' }] });
+    const ancien = await fetch(`${adresse}/api/progression`, { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie }, body: JSON.stringify({ changements: [{ partie: 'saisies', cle: 'k', valeur: { 0: 'ancien' }, faitLe: 4 }] }) });
+    assert.deepEqual((await ancien.json()).retenus, [{ partie: 'saisies', cle: 'k', valeur: { 0: 'v' } }]);
 
     const invalide = await fetch(`${adresse}/api/progression`, { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie }, body: JSON.stringify({ changements: [{ partie: 'x', cle: 'k', valeur: 1, faitLe: 1 }] }) });
     assert.equal(invalide.status, 400);
@@ -444,6 +497,6 @@ describe('routes du quiz du jour', () => {
       headers: { 'Content-Type': 'application/json', Cookie: cookie },
       body: '{}',
     });
-    assert.equal(ecriture.status, 404);
+    assert.equal(ecriture.status, 405);
   });
 });

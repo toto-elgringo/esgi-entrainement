@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { aideSaisie, reperesQuestions } from '../js/maths/exercice.js';
+import { aideSaisie, reperesQuestions } from '../js/reponses/exercice.js';
 
 describe('repères des questions d’un exercice', () => {
   it('garde les lettres par défaut', () => {

@@ -1,14 +1,15 @@
 import { spawn, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import fs from 'node:fs/promises';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { dossierSupportsParDefaut } from '../serveur/reglages.js';
 
 const RACINE = fileURLToPath(new URL('..', import.meta.url));
 const OPTIONS_SSH = ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20'];
 const DOSSIER_SUPPORTS_DISTANT = 'esgi-entrainement-supports';
-const URL_SITE = 'https://hermes.tail8c471a.ts.net/esgi-entrainement/';
+const COMMIT = /^[0-9a-f]{40}$/;
 
 export function verifierBranche(nom) {
   if (nom !== 'main') throw new Error(`Déploiement refusé : branche "${nom}", il faut être sur main.`);
@@ -20,6 +21,13 @@ export function verifierDossierPropre(sortie) {
   if (modifications !== '') {
     throw new Error(`Déploiement refusé : le dossier n'est pas propre (fichiers modifiés ou non suivis).\n${modifications}`);
   }
+}
+
+export function verifierCommit(local, distant) {
+  const [ici, surGithub] = [local, distant].map((sortieGit) => (sortieGit ?? '').trim());
+  if (!COMMIT.test(ici) || !COMMIT.test(surGithub)) throw new Error('Déploiement refusé : les versions locale et GitHub n’ont pas pu être comparées.');
+  if (ici !== surGithub) throw new Error('Déploiement refusé : ta branche main et celle de GitHub sont différentes. Fais « git pull » puis « git push », relis ce qui change, et recommence.');
+  return ici;
 }
 
 async function chapitres(dossier) {
@@ -42,7 +50,7 @@ export async function listerSupports(dossierContenu) {
 }
 
 export function supportsAEnvoyer(locaux, distants) {
-  return locaux.filter(({ chemin, taille }) => distants.get(chemin) !== taille).map(({ chemin }) => chemin);
+  return locaux.filter(({ chemin, empreinte }) => distants.get(chemin) !== empreinte).map(({ chemin }) => chemin);
 }
 
 export function enteteEnvoi(chemin, taille) {
@@ -81,14 +89,25 @@ while True:
 print(str(recus) + " support(s) reçu(s)")
 `;
 
-export function commandeDistante({ dossier, branche }) {
+export function lireEmpreintes(texte) {
+  const empreintes = new Map();
+  for (const ligne of texte.split('\n')) {
+    const lue = /^([0-9a-f]{64}) [ *]\.\/(.+)$/.exec(ligne);
+    if (lue) empreintes.set(lue[2], lue[1]);
+  }
+  return empreintes;
+}
+
+export function commandeDistante({ dossier, branche, commit }) {
+  if (!COMMIT.test(commit)) throw new Error('Commit à déployer invalide');
   const miseDeCote = 'git diff --quiet && git diff --cached --quiet || git stash push -q -m avant-deploiement-$(date +%F-%H%M%S)';
   return [
     `cd ${dossier}`,
     'git fetch -q origin',
     `(${miseDeCote})`,
     `git checkout -q ${branche}`,
-    `git pull -q --ff-only origin ${branche}`,
+    `git merge -q --ff-only ${commit}`,
+    `test "$(git rev-parse HEAD)" = ${commit}`,
     'bash scripts/hermes/installer.sh',
     'git log --oneline -1',
   ].join(' && ');
@@ -108,15 +127,20 @@ function sortie(commande, args) {
 }
 
 function lireDistants(hote) {
-  const commande = `mkdir -p ~/${DOSSIER_SUPPORTS_DISTANT} && cd ~/${DOSSIER_SUPPORTS_DISTANT} && find . -type f -printf '%s %P\\n'`;
+  const commande = `mkdir -p ~/${DOSSIER_SUPPORTS_DISTANT} && cd ~/${DOSSIER_SUPPORTS_DISTANT} && find . -type f -exec sha256sum {} +`;
   const texte = sortie('ssh', [...OPTIONS_SSH, hote, commande]);
   if (texte === null) throw new Error('Impossible de lire les supports déjà présents sur hermes.');
-  const distants = new Map();
-  for (const ligne of texte.split('\n')) {
-    const espace = ligne.indexOf(' ');
-    if (espace > 0) distants.set(ligne.slice(espace + 1), Number(ligne.slice(0, espace)));
+  return lireEmpreintes(texte);
+}
+
+async function decrireSupport(dossierLocal, chemin) {
+  const empreinte = createHash('sha256');
+  let taille = 0;
+  for await (const bloc of createReadStream(path.join(dossierLocal, chemin))) {
+    empreinte.update(bloc);
+    taille += bloc.length;
   }
-  return distants;
+  return { chemin, taille, empreinte: empreinte.digest('hex') };
 }
 
 function envoyer(hote, dossierLocal, aEnvoyer) {
@@ -141,11 +165,11 @@ function envoyer(hote, dossierLocal, aEnvoyer) {
 }
 
 async function envoyerSupports(hote) {
-  const dossierLocal = process.env.DOSSIER_SUPPORTS || path.join(os.homedir(), 'Obsidian', 'Claude Note', 'Cours - ESGI');
+  const dossierLocal = process.env.DOSSIER_SUPPORTS || dossierSupportsParDefaut();
   const locaux = [];
   for (const chemin of await listerSupports(path.join(RACINE, 'contenu'))) {
     try {
-      locaux.push({ chemin, taille: (await fs.stat(path.join(dossierLocal, chemin))).size });
+      locaux.push(await decrireSupport(dossierLocal, chemin));
     } catch {
       console.warn(`Support absent sur ce PC, ignoré : ${chemin}`);
     }
@@ -161,9 +185,13 @@ async function deployer() {
   verifierBranche(branche === null ? '' : branche.trim());
   verifierDossierPropre(sortie('git', ['status', '--porcelain']));
   const reglages = JSON.parse(await fs.readFile(path.join(RACINE, 'scripts', 'deployer.json'), 'utf8'));
+  lancer('git', ['fetch', '-q', 'origin', reglages.branche]);
+  const commit = verifierCommit(sortie('git', ['rev-parse', 'HEAD']), sortie('git', ['rev-parse', `origin/${reglages.branche}`]));
+  console.log('Tests avant l’envoi…');
+  lancer(process.execPath, ['scripts/test-rapide.js'], { stdio: ['ignore', 'ignore', 'inherit'] });
   await envoyerSupports(reglages.hote);
-  lancer('ssh', [...OPTIONS_SSH, reglages.hote, commandeDistante(reglages)]);
-  console.log(`Déploiement terminé : ${URL_SITE}`);
+  lancer('ssh', [...OPTIONS_SSH, reglages.hote, commandeDistante({ ...reglages, commit })]);
+  console.log(`Déploiement terminé, version ${commit.slice(0, 7)} : ${reglages.adresse}`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -1,9 +1,11 @@
-import { avecFormules, estDomaineCode, langageDe, LANGAGES } from '../domaines.js';
+import { chargerExerciceAReponses, plusTard, prechargerExercice } from '../catalogue.js';
+import { optionsRendu } from '../domaines.js';
 import { CONFIRMATION_RECOMMENCER, creerBascule, creerIndices, etoiles, navigationExercices } from '../exercice-commun.js';
-import { versLatex } from './expression.js';
-import { colorerCode, echapper, rendreLatex, rendreMarkdown, rendreMarkdownEnLigne } from '../outils.js';
+import { versLatex } from '../maths/expression.js';
+import { bilanCorrection, corrigerReponses } from './correction.js';
+import { chargerSurligneur, colorerCode, echapper, rendreLatex, rendreMarkdown, rendreMarkdownEnLigne } from '../outils.js';
 import { cleExercice, estReussi, lienExercice, voisins } from '../parcours.js';
-import { lireSaisie, MARQUE_TROU, variableDe, verifierQuestion } from './verification.js';
+import { lireSaisie, MARQUE_TROU, variableDe } from './verification.js';
 
 const LETTRES = 'abcdefghijklmnopqrstuvwxyz';
 
@@ -112,15 +114,18 @@ function blocQuestion(question, index, total, saisie, options, repere) {
     </div>`;
 }
 
-export function afficherExerciceMaths(ctx, chapitre, exercice) {
+export async function afficherExerciceReponses(ctx, chapitre, resume) {
+  const exercice = await chargerExerciceAReponses(chapitre, resume.id);
+  if (exercice.questions.some((question) => question.type === 'trous')) await chargerSurligneur();
+  if (ctx.obsolete()) return;
   const cle = cleExercice(chapitre.cle, exercice.id);
   const saisies = ctx.saisies(cle);
   const affichage = ctx.affichage(cle);
   const indices = exercice.indices ?? [];
   const { precedent, suivant } = voisins(ctx.chapitres, chapitre.cle, exercice.id);
   let reussi = estReussi(ctx.progression, chapitre.cle, exercice.id);
-  const options = { formules: avecFormules(chapitre.domaine) };
-  const surligneur = estDomaineCode(chapitre.domaine) ? LANGAGES[langageDe(chapitre.domaine)].surligneur : undefined;
+  const { surligneur, formules } = optionsRendu(chapitre.domaine);
+  const options = { formules };
   const reperes = reperesQuestions(exercice.questions);
 
   ctx.conteneur.innerHTML = `
@@ -144,7 +149,7 @@ export function afficherExerciceMaths(ctx, chapitre, exercice) {
       ${navigationExercices(precedent, suivant)}
     </section>`;
 
-  const racine = ctx.conteneur;
+  const racine = ctx.conteneur.querySelector('.exercice-maths');
   const trouver = (selecteur) => racine.querySelector(selecteur);
   const formulaire = trouver('[data-formulaire]');
   const zoneResultat = trouver('[data-resultat]');
@@ -255,58 +260,18 @@ export function afficherExerciceMaths(ctx, chapitre, exercice) {
     zoneResultat.hidden = false;
   }
 
-  function verifierQuestionAuto(index, reponses) {
-    if (!String(reponses[index] ?? '').trim()) {
-      marquer(index, 'illisible', 'Écris d’abord ta réponse.');
-      return 'vide';
-    }
-    montrerModele(index);
-    const evaluation = reponses[`evaluation-${index}`];
-    if (evaluation === true) {
-      marquer(index, 'juste', 'Tu as indiqué que tu avais bon.');
-      return 'juste';
-    }
-    if (evaluation === false) {
-      marquer(index, 'faux', 'À revoir : compare avec la réponse attendue.');
-      return 'faux';
-    }
-    marquer(index, 'attente', '');
-    return 'attente';
-  }
-
   function corriger(reponses) {
-    let justes = 0;
-    let enAttente = 0;
-    exercice.questions.forEach((question, index) => {
-      if (question.type === 'auto') {
-        const etat = verifierQuestionAuto(index, reponses);
-        if (etat === 'juste') justes++;
-        if (etat === 'attente') enAttente++;
-        return;
-      }
-      const resultat = verifierQuestion(question, reponses[index]);
-      if (resultat.trous) {
-        const bonnes = resultat.trous.filter(Boolean).length;
-        if (resultat.juste) justes++;
-        marquer(index, resultat.juste ? 'juste' : 'faux', resultat.juste ? 'Juste !' : `Pas encore : ${bonnes} / ${resultat.trous.length} cases justes.`);
-        marquerCases(index, resultat.trous);
-      } else if (resultat.juste) {
-        justes++;
-        marquer(index, 'juste', 'Juste !');
-      } else if (resultat.erreur === 'Réponse vide') {
-        marquer(index, 'illisible', 'Pas encore de réponse.');
-      } else if (resultat.erreur) {
-        marquer(index, 'illisible', `Je n’ai pas compris ta réponse : ${resultat.erreur}`);
-      } else {
-        marquer(index, 'faux', 'Pas encore.');
-      }
+    const corrections = corrigerReponses(exercice.questions, reponses);
+    corrections.forEach(({ etat, message, trous, modele }, index) => {
+      if (modele) montrerModele(index);
+      marquer(index, etat, message);
+      if (trous) marquerCases(index, trous);
     });
-    return { justes, enAttente };
+    return bilanCorrection(corrections);
   }
 
   function verifier() {
-    const { justes, enAttente } = corriger(saisies);
-    const total = exercice.questions.length;
+    const { justes, enAttente, total } = corriger(saisies);
     ctx.enregistrerEssai(cle, justes === total);
     ctx.enregistrerAffichage(cle, { corrigees: { ...saisies } });
     if (justes === total) {
@@ -317,11 +282,11 @@ export function afficherExerciceMaths(ctx, chapitre, exercice) {
   }
 
   function restaurerVerification(corrigees) {
-    const { justes, enAttente } = corriger(corrigees);
+    const { justes, enAttente, total } = corriger(corrigees);
     exercice.questions.forEach((_, index) => {
       if (String(corrigees[index] ?? '') !== String(saisies[index] ?? '')) effacerMarque(index);
     });
-    afficherBilan(justes, exercice.questions.length, enAttente);
+    afficherBilan(justes, total, enAttente);
   }
 
   const lesIndices = creerIndices({
@@ -400,4 +365,5 @@ export function afficherExerciceMaths(ctx, chapitre, exercice) {
   lesIndices.restaurer(affichage.indices);
   if (affichage.corrigees) restaurerVerification(affichage.corrigees);
   if (affichage.correction) correction.ouvrir();
+  if (suivant) plusTard(() => prechargerExercice(suivant));
 }

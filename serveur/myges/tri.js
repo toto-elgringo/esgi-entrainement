@@ -1,4 +1,4 @@
-import { dossierDeMatiere, sansPrefixe } from './matieres.js';
+import { dossierDeMatiere, sansPrefixe } from '../commun/matieres.js';
 import { cleDeComparaison } from '../commun/noms.js';
 
 export function trierSupports({ supports, suivi, correspondance, contenuDossiers }) {

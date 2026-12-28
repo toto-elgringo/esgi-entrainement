@@ -1,0 +1,223 @@
+.choix {
+  display: grid;
+  gap: 8px;
+}
+
+.choix button {
+  padding: 10px 14px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--panneau-clair);
+  color: var(--texte);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.choix button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.choix button:disabled {
+  cursor: default;
+}
+
+.choix button.correct {
+  border-color: var(--succes);
+  background: var(--succes-doux);
+}
+
+.choix button.incorrect {
+  border-color: var(--erreur);
+  background: var(--erreur-doux);
+}
+
+.choix button.correct::before,
+.choix button.incorrect::before {
+  margin-right: 8px;
+  font-weight: 700;
+}
+
+.choix button.correct::before {
+  content: "✓";
+  color: var(--succes);
+}
+
+.choix button.incorrect::before {
+  content: "✗";
+  color: var(--erreur);
+}
+
+.explication:focus {
+  outline: none;
+}
+
+.explication:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.compteur-quiz {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 0 16px;
+  padding: 8px 14px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--panneau);
+  color: var(--texte-doux);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.compteur-quiz .bouton {
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+.choix code,
+.question-texte code,
+.explication code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--fond-code-en-ligne);
+  color: var(--texte-code);
+  font-size: 0.9em;
+}
+
+.explication {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: var(--rayon);
+  background: var(--fond);
+  color: var(--texte-doux);
+  font-size: 14px;
+}
+
+.explication pre code,
+.question-texte pre code {
+  padding: 0;
+  background: none;
+}
+
+.question-texte.markdown > * {
+  margin: 0 0 10px;
+}
+
+.question-texte.markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.question-texte.markdown pre,
+.question-texte.markdown table {
+  font-weight: 400;
+}
+
+.explication > :last-child,
+.explication-question > :last-child {
+  margin-bottom: 0;
+}
+
+.explication strong {
+  color: var(--texte);
+}
+
+.score-quiz {
+  margin: 24px 0;
+  padding: 20px;
+  border-radius: var(--rayon);
+  background: var(--accent-doux);
+  text-align: center;
+}
+
+.score-quiz .valeur {
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.indice {
+  width: 100%;
+  padding: 10px 14px;
+  border-left: 3px solid var(--info);
+  border-radius: 0 var(--rayon) var(--rayon) 0;
+  background: var(--info-doux);
+  font-size: 14px;
+}
+
+.indice p {
+  margin: 0;
+}
+
+.resultat {
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--panneau);
+  overflow: hidden;
+}
+
+.resultat-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 10px 14px;
+  font-weight: 600;
+}
+
+.resultat-entete .detail {
+  margin-left: auto;
+  font-weight: 400;
+  font-size: 13px;
+}
+
+.resultat.succes .resultat-entete {
+  background: var(--succes-doux);
+  color: var(--succes);
+}
+
+.resultat.erreur .resultat-entete {
+  background: var(--erreur-doux);
+  color: var(--erreur);
+}
+
+.resultat.attention .resultat-entete {
+  background: var(--attention-doux);
+  color: var(--attention);
+}
+
+.resultat.info .resultat-entete {
+  background: var(--info-doux);
+  color: var(--info);
+}
+
+.navigation-exercices {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.message-vide {
+  color: var(--texte-doux);
+}
+
+.choix-matiere {
+  padding: 6px 10px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--panneau);
+  color: var(--texte);
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.etiquette-source {
+  background: var(--accent-doux);
+  color: var(--accent);
+}

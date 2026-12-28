@@ -1,0 +1,155 @@
+.anim-pas {
+  display: grid;
+  gap: 14px;
+  align-items: start;
+}
+
+.anim-pas-cote {
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+}
+
+.anim-pas-dessus {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.anim-pas-scene {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--panneau-clair);
+}
+
+.anim .anim-pas-code {
+  margin: 0;
+  padding: 8px 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  counter-reset: none;
+}
+
+.anim-pas-code .anim-code-ligne {
+  padding-left: 8px;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.anim-pas-code .anim-code-ligne::before {
+  content: attr(data-numero);
+  display: inline-block;
+  width: 2.2em;
+  margin-right: 10px;
+  color: var(--code-numero-ligne);
+  text-align: right;
+}
+
+.anim-pas-code .anim-code-ligne.actif::before {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.anim-jeton-mot {
+  color: var(--code-mot-cle);
+}
+
+.anim-jeton-chaine {
+  color: var(--code-chaine);
+}
+
+.anim-jeton-nombre {
+  color: var(--code-nombre);
+}
+
+.anim-jeton-type {
+  color: var(--code-type);
+}
+
+.anim-jeton-fonction {
+  color: var(--code-fonction);
+}
+
+.anim-jeton-commentaire {
+  color: var(--code-commentaire);
+  font-style: italic;
+}
+
+.anim .anim-pas-texte {
+  min-height: 2.8em;
+  padding: 9px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--rayon) var(--rayon) 0;
+  background: var(--accent-doux);
+  color: var(--texte);
+  line-height: 1.5;
+}
+
+.anim .anim-erreur-compil {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--erreur);
+  border-radius: var(--rayon);
+  background: var(--erreur-doux);
+  color: var(--texte);
+  font-family: var(--police-code);
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.anim .anim-erreur-compil::first-line {
+  color: var(--erreur);
+  font-weight: 700;
+}
+
+.anim-erreur-compil[hidden],
+.anim-console[hidden] {
+  display: none;
+}
+
+.anim-console {
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--code-fond);
+  overflow: hidden;
+}
+
+.anim-console-titre {
+  display: block;
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--bordure);
+  color: var(--texte-tres-doux);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.anim .anim-console pre {
+  min-height: 1.5em;
+  margin: 0;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: var(--ansi-vert);
+  font-family: var(--police-code);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.anim-pas-pilotes {
+  padding-top: 4px;
+  border-top: 1px dashed var(--bordure);
+}
+
+.anim-pas-compteur {
+  margin-left: auto;
+  color: var(--texte-tres-doux);
+  font-family: var(--police-code);
+  font-size: 12px;
+}
+
+.anim-commandes .bouton:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

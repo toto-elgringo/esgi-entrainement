@@ -1,5 +1,5 @@
 import { chargerQuiz } from '../catalogue.js';
-import { avecFormules, estDomaineCode, langageDe, langueDe, LANGAGES } from '../domaines.js';
+import { optionsRendu } from '../domaines.js';
 import { echapper } from '../outils.js';
 import {
   compterBonnes,
@@ -32,11 +32,7 @@ export async function afficherQuiz(ctx, chapitre) {
   const questions = await chargerQuiz(chapitre);
   if (ctx.obsolete()) return;
   const premier = chapitre.exercices[0];
-  const options = {
-    formules: avecFormules(chapitre.domaine),
-    langue: langueDe(chapitre.domaine),
-    surligneur: estDomaineCode(chapitre.domaine) ? LANGAGES[langageDe(chapitre.domaine)].surligneur : undefined,
-  };
+  const options = optionsRendu(chapitre.domaine);
 
   if (questions.length === 0) {
     ctx.conteneur.innerHTML = `

@@ -334,6 +334,39 @@ describe('signalement des changements', () => {
     assert.equal(appels.length, 0);
   });
 
+  it('écarte d’une sauvegarde les valeurs mal formées', () => {
+    const stockage = creerStockage({ memoire: fausseMemoire() });
+    stockage.importer(JSON.stringify({
+      format: 'esgi-entrainement',
+      progression: {
+        quiz: { bon: { score: 3, total: 4 }, piege: { score: '<a href="https://pirate.test">3</a>', total: 4 } },
+        exercices: { bon: { essais: 1, reussi: true }, vide: null },
+        codes: { bon: 'x', piege: { a: 1 } },
+        saisies: { piege: 'texte' },
+      },
+    }));
+    const { quiz, exercices, codes, saisies } = stockage.progression();
+    assert.deepEqual({ quiz, exercices, codes, saisies }, { quiz: { bon: { score: 3, total: 4 } }, exercices: { bon: { essais: 1, reussi: true } }, codes: { bon: 'x' }, saisies: {} });
+  });
+
+  it('refuse un import qui ne peut pas être écrit et garde l’ancienne progression', () => {
+    const memoire = fausseMemoire();
+    const stockage = creerStockage({ memoire });
+    stockage.enregistrerEssai('a', true);
+    memoire.setItem = () => { throw new Error('plein'); };
+    assert.throws(() => stockage.importer(JSON.stringify({ format: 'esgi-entrainement', progression: { codes: { b: 'x' } } })), /Import impossible/);
+    assert.deepEqual(stockage.progression().exercices, { a: { essais: 1, reussi: true } });
+    assert.equal(stockage.code('b'), null);
+  });
+
+  it('dit si un code a vraiment été enregistré', async () => {
+    const memoire = fausseMemoire();
+    const stockage = creerStockage({ memoire, delai: 1 });
+    assert.equal(await stockage.enregistrerCode('a', 'x'), true);
+    memoire.setItem = () => { throw new Error('plein'); };
+    assert.equal(await stockage.enregistrerCode('a', 'y'), false);
+  });
+
   it('remplacerParties ne signale rien et garde theme, matiere et menuRange', () => {
     const { onglet, appels } = espion();
     onglet.choisirTheme('clair');

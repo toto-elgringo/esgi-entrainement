@@ -1,4 +1,4 @@
-import { depasse, etatChrono, formaterChrono, formaterDuree, lireChrono, meilleurTemps, tempsEcoule, texteDureeConseillee } from '../chrono.js';
+import { depasse, etatChrono, formaterChrono, formaterDuree, lireChrono, meilleurEssai, tempsEcoule, texteDureeConseillee } from '../chrono.js';
 import { echapper } from '../outils.js';
 
 const LIBELLES_ETAT = { 'en-cours': 'En cours', 'en-pause': 'En pause', arrete: 'Pas lancé' };
@@ -26,17 +26,17 @@ export function widgetChrono(chapitre, chrono, maintenant, { surLaPage }) {
   return `<span class="chrono-icone" aria-hidden="true">⏱</span>${lienSujet}${boutons(chapitre, chrono, { compact: true })}`;
 }
 
-function ligneEssai(essai, meilleur) {
+function ligneEssai(chapitre, essai, meilleur) {
   const date = new Date(essai.finiLe).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
-  const estMeilleur = essai === meilleur ? ' <span class="etiquette etiquette-meilleur">meilleur temps</span>' : '';
-  return `<tr><td>${date}</td><td>${formaterDuree(essai.duree)}${estMeilleur}</td><td>${essai.reussis} / ${essai.total}</td></tr>`;
+  const estMeilleur = essai === meilleur ? ' <span class="etiquette etiquette-meilleur">meilleur essai</span>' : '';
+  return `<tr><td>${date}</td><td>${formaterDuree(essai.duree)}${estMeilleur}</td><td>${essai.reussis} / ${essai.total}</td><td><button class="lien-discret" type="button" data-action-chrono="supprimer-essai" data-sujet="${chapitre.cle}" data-essai="${essai.finiLe}" aria-label="Supprimer l’essai du ${date}">Supprimer</button></td></tr>`;
 }
 
-function historique(essais) {
+function historique(chapitre, essais) {
   if (essais.length === 0) return '<p class="message-vide">Aucun essai terminé pour l’instant.</p>';
-  const meilleur = meilleurTemps(essais);
-  const lignes = [...essais].reverse().map((essai) => ligneEssai(essai, meilleur)).join('');
-  return `<table class="tableau-essais"><thead><tr><th>Terminé le</th><th>Temps</th><th>Exercices réussis</th></tr></thead><tbody>${lignes}</tbody></table>`;
+  const meilleur = meilleurEssai(essais);
+  const lignes = [...essais].reverse().map((essai) => ligneEssai(chapitre, essai, meilleur)).join('');
+  return `<table class="tableau-essais"><thead><tr><th>Terminé le</th><th>Temps</th><th>Exercices réussis</th><th><span class="pour-lecteur">Action</span></th></tr></thead><tbody>${lignes}</tbody></table>`;
 }
 
 export function contenuPanneauChrono(chapitre, chrono, maintenant) {
@@ -59,7 +59,7 @@ export function contenuPanneauChrono(chapitre, chrono, maintenant) {
       ${etat === 'arrete' ? '' : `<button class="lien-discret" type="button" data-action-chrono="abandonner" data-sujet="${chapitre.cle}">Abandonner cet essai</button>`}
     </div>
     <h3>Tes essais</h3>
-    ${historique(lu.essais)}
+    ${historique(chapitre, lu.essais)}
     <p class="panneau-chrono-pied"><button class="lien-discret" type="button" data-action-chrono="effacer-reponses" data-sujet="${chapitre.cle}">Effacer mes réponses de ce sujet</button> pour le refaire depuis le début (ton historique de temps est gardé).</p>`;
 }
 
@@ -69,10 +69,10 @@ export function panneauChrono(chapitre, chrono, maintenant) {
 
 export function resumeChrono(chapitre, chrono) {
   const conseillee = texteDureeConseillee(chapitre.duree);
-  const meilleur = meilleurTemps(lireChrono(chrono).essais);
+  const meilleur = meilleurEssai(lireChrono(chrono).essais);
   const morceaux = [];
   if (conseillee) morceaux.push(`conseillé ${conseillee}`);
-  if (meilleur) morceaux.push(`meilleur temps ${formaterDuree(meilleur.duree)}`);
+  if (meilleur) morceaux.push(`meilleur essai ${meilleur.reussis} / ${meilleur.total} en ${formaterDuree(meilleur.duree)}`);
   if (etatChrono(chrono) !== 'arrete') morceaux.push('chrono en cours');
   return morceaux.length > 0 ? `<p class="resume-chrono">⏱ ${morceaux.join(' · ')}</p>` : '';
 }

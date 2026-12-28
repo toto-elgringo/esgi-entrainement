@@ -25,6 +25,8 @@ function quiz() {
   };
 }
 
+const ADRESSE = JSON.parse(await fs.readFile(new URL('../scripts/deployer.json', import.meta.url), 'utf8')).adresse;
+
 describe('script quiz-du-jour', () => {
   let racine;
   let dossierContenu;
@@ -54,7 +56,7 @@ describe('script quiz-du-jour', () => {
     const resultat = await executer(['ajouter', fichier], { env, maintenant: MAINTENANT, dossierContenu });
     assert.deepEqual(resultat, {
       code: 0,
-      sortie: 'OK : 🧠 Quiz du matin prêt : Rust (2 questions) → https://hermes.tail8c471a.ts.net/esgi-entrainement/#/quiz-du-jour/2026-11-28-matin',
+      sortie: `OK : 🧠 Quiz du matin prêt : Rust (2 questions) → ${ADRESSE}#/quiz-du-jour/2026-11-28-matin`,
     });
     const stocke = JSON.parse(await fs.readFile(path.join(dossierQuiz, '2026-11-28-matin.json'), 'utf8'));
     assert.equal(stocke.id, '2026-11-28-matin');

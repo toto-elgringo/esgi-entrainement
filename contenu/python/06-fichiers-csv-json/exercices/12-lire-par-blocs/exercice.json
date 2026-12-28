@@ -1,0 +1,12 @@
+{
+  "titre": "Lire un fichier par petits morceaux",
+  "difficulte": 2,
+  "type": "tests",
+  "indices": [
+    "`f.read(n)` lit **au plus** `n` caractères et avance dans le fichier. À la fin, il renvoie `\"\"` : c'est le signal d'arrêt.",
+    "Le squelette est le même pour les deux fonctions : `while True:`, puis `bloc = f.read(...)`, puis `if bloc == \"\": break` (ou `return`), puis le travail avec `yield`.",
+    "Pour `phrases`, lis avec `f.read(1)` et ajoute chaque caractère à une variable `phrase`. Quand le caractère est dans `\".!?\"`, fournis `phrase.strip()` puis remets `phrase = \"\"`.",
+    "`\"Vraiment ?!\"` : après le `?`, la phrase est fournie ; le `!` tout seul en formerait une autre. Ne fournis un morceau que s'il contient autre chose que de la ponctuation et des blancs : `phrase.strip(\" \\n.!?\")` ne doit pas être vide.",
+    "Après la boucle, il peut rester un bout de phrase sans point final : fournis-le aussi s'il n'est pas vide."
+  ]
+}

@@ -1,5 +1,5 @@
-import { ecrireJson, lireJson } from '../commun/json.js';
-import { nettoyerNom } from '../commun/noms.js';
+import { ecrireJson, lireJson } from './json.js';
+import { nettoyerNom } from './noms.js';
 
 function cle(nom) {
   return nom.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
