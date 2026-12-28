@@ -9,7 +9,7 @@
 - [ ] Maths : nouvelles séances du trimestre 2 quand les supports arrivent
 - [x] Examens blancs : matière avec chrono, feuille d’entraînement aux examens finaux (4 sujets, 21 exercices) le 03/12/2026
 - [ ] Examens blancs : ajouter les prochains sujets d’entraînement (et ceux des autres matières), vidéos complémentaires des sujets 17 à 20
-- [ ] Examens blancs : sujets des domaines de code (Rust, Python, C) : leur matière est fixée dans `DOMAINES_CODE`, il faudra lire `matieres` dans leur `chapitre.json`
+- [x] Examens blancs : sujets des domaines de code (Rust, Python, C) : leur matière est fixée dans `DOMAINES_CODE`, il faudra lire `matieres` dans leur `chapitre.json`
 - [x] Combinatoire : chapitre 3 (théorie des graphes) en deux chapitres, 08 théorie des graphes et 09 plus courts chemins (09/12/2026)
 - [ ] Combinatoire : trimestre 2 (programmation linéaire, simplexe, PLNE) quand les supports arrivent
 - [ ] Combinatoire : transformer en exercices Rust le code de la descente, du recuit et de l'algorithme génétique quand il sera distribué
@@ -17,7 +17,7 @@
 - [ ] Animations : en ajouter aux chapitres qui n'en ont pas (maths séries / Lagrange / PCA, Rust structs / enums / collections, Python chaînes, anglais 01-03)
 - [ ] Algorithmique avancée : nouvelles séances (arbres, tables de hachage…) au fil du cours (complexité, tableaux, tris, tas, piles et files faits le 18/11/2026)
 - [ ] Scripting Python : nouveaux diaporamas et séances Schooding au fil du cours
-- [ ] Scripting Python : chapitre « fondamentaux » sur les scripts système (`sys.argv`, `pathlib`, `re`, `subprocess`) ; `csv` et `json` sont dans le chapitre 06
+- [ ] Scripting Python : chapitre « fondamentaux » sur les scripts système (`sys.argv`, `pathlib`, `re`, `subprocess`) ; `csv`, `json` et le parcours de dossiers avec `os` sont dans le chapitre 06
 - [ ] Algorithmique avancée : listes doublement chaînées et circulaires
 - [x] Fiches de révision : une `fiche.md` par cours (toutes les matières, sauf entraînements et examens blancs), le 04/12/2026
 - [ ] Fiches de révision : en écrire une à chaque nouveau chapitre (ajouter la consigne au skill `/obsidian -esgi`)
@@ -39,11 +39,11 @@
 
 ## Site
 
-- [ ] Hermes (relecture du 25/11/2026) : supprimer le dossier `esgi-entrainement-sondes-*` à l'arrêt ; `exit(139)` sous bwrap affiché comme une erreur de segmentation ; vérifier dans `installer.sh` que 3000 n'écoute que sur 127.0.0.1 ; cookie `esgi_jeton_3000` en `Path=/` (envoyé aux autres sites du hub)
-- [ ] Linux : les tests « archives » / « téléchargement » de la synchro MyGES échouent (le tar GNU n'ouvre pas les .zip) et « arrête tout l'arbre de processus » échoue sans bwrap (seul le processus est tué). Sans effet sur hermes (synchro désactivée, programmes enfermés par bwrap qui tue tout l'arbre)
+- [ ] Hermes (relecture du 25/11/2026) : supprimer le dossier `esgi-entrainement-sondes-*` à l'arrêt ; `exit(139)` sous bwrap affiché comme une erreur de segmentation ; vérifier dans `installer.sh` que 3000 n'écoute que sur 127.0.0.1
+- [x] Linux : les tests « archives » / « téléchargement » de la synchro MyGES échouent (le tar GNU n'ouvre pas les .zip) et « arrête tout l'arbre de processus » échoue sans bwrap (seul le processus est tué). Sans effet sur hermes (synchro désactivée, programmes enfermés par bwrap qui tue tout l'arbre)
 - [x] Progression enregistrée sur hermes (`ESGI_PROGRESSION`, `/api/progression`, synchronisation de la page, 25/11/2026)
 - [x] Quiz de Hermes branchés sur ~/.local/share/esgi-entrainement/progression.json (25/11/2026, anciens exports à la corbeille)
-- [ ] Hermes : première mise en ligne sur http://hermes/esgi-entrainement/ (Rust installé, essai enfermé, fusion dans main), puis import de l'avancement
+- [x] Hermes : première mise en ligne sur http://hermes/esgi-entrainement/ (Rust installé, essai enfermé, fusion dans main), puis import de l'avancement
 - [ ] Bouton « Signaler une erreur » sur une question du quiz du jour
 - [ ] Utiliser les notes des quiz du jour pour orienter les tirages
 - [ ] Supports : ajouter ceux des nouveaux chapitres dans `chapitre.json` (`supports`) au fil du cours
@@ -52,7 +52,7 @@
 - [x] Héberger CodeMirror, KaTeX, marked et highlight.js dans le dépôt (`vendor/`, 19/11/2026)
 - [ ] Synchro : essayer une vraie intégration avec la nouvelle liste d'outils de Claude (`OUTILS_AUTORISES_CLAUDE`) et l'ajuster si un outil manque
 - [ ] Retirer les `sommaire.json` du dépôt et `npm run sommaire` (le serveur calcule le sommaire) en adaptant `verifier-contenu` et `/obsidian -esgi`
-- [ ] Découper les gros fichiers d'animations (`js/animations/code.js` 2 390 lignes…) par chapitre
+- [ ] Animations : un fichier par animation (`code.js`, `combinatoire.js`), après avoir ajouté des tests du dessin
 - [ ] Rust : signer aussi le bilan des tests avec un marqueur (aujourd'hui lu dans la sortie de `cargo test`)
 - [ ] Clavier de symboles pour les maths sur téléphone (`^`, `√`, `π`)
 - [ ] Anglais : partie écoute avec la synthèse vocale du navigateur (avant le CC Listening du 9/11)
@@ -62,7 +62,8 @@
 - [ ] Mélanger l'ordre des choix dans les exercices (aujourd'hui seulement dans les quiz)
 - [ ] C : `VERIFIER_LISTE` pour comparer deux tableaux et afficher les valeurs (aujourd'hui `aide_egale` n'affiche que la condition)
 - [ ] C : transformer les `VERIFIER` avec `&&` en plusieurs `VERIFIER_EGAL` pour avoir les valeurs de chaque côté
-- [ ] MyGES : `/obsidian -esgi` utilise `~/.claude/scripts/esgi-sources.mjs`, qui n'existe plus sur l'ordinateur (la synchro donne quand même la liste des fichiers à Claude)
+- [ ] MyGES / Schooding : `~/.claude/scripts/esgi-sources.mjs` et le skill `/obsidian` visent encore l'ancien dossier du projet : corriger `FICHIER_SUIVI`, puis lancer `enregistrer` (`synchro-obsidian.json` perdu avec l'ancien PC, toutes les matières apparaissent comme nouvelles ; Schooding est entièrement intégré au 22/12/2026)
+- [ ] Synchro : une nouvelle matière demande de modifier `js/domaines.js`, que Claude ne peut plus toucher pendant une synchro ; le faire dans une session normale. Les `.docx` ne sont plus lisibles pendant une synchro (Python interdit)
 - [ ] MyGES : retélécharger un support remplacé par le prof (aujourd'hui seul un nouvel identifiant MyGES est vu comme nouveau)
 - [ ] MyGES / Schooding : créer `.env.exemple` (bloqué par les réglages de Claude Code : `MYGES_IDENTIFIANT=`, `MYGES_MOT_DE_PASSE=`, `SCHOODING_IDENTIFIANT=` et `SCHOODING_MOT_DE_PASSE=`)
 - [x] Schooding : installer `yt-dlp` (`py -m pip install --user "yt-dlp[default]"`, installé le 17/11/2026) pour télécharger les vidéos YouTube des séances

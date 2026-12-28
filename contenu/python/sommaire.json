@@ -2195,7 +2195,7 @@
     {
       "id": "06-fichiers-csv-json",
       "titre": "Fichiers, CSV et JSON",
-      "description": "Fichiers texte et binaires, open et with, modes, encodage, lecture ligne à ligne, écriture, modules csv et json, lecture de HTML.",
+      "description": "Fichiers texte et binaires, open et with, modes, encodage, lecture ligne à ligne, écriture, modules csv et json, lecture de HTML, parcours de dossiers.",
       "source": "cours",
       "supports": [
         {
@@ -2342,6 +2342,70 @@
             "Enlève d'abord le retour à la ligne avec `ligne.rstrip(\"\\n\")`, puis remets-en un toi-même à la fin de **chaque** ligne : toutes les lignes deviennent pareilles, la dernière comprise.",
             "`enumerate(f)` compte à partir de 0. `enumerate(f, start=1)` donne directement le numéro de ligne, sans `i + 1` ni `range(len(...))`.",
             "Pour `recoder_en_utf8` : `open(source, encoding=encodage)` pour lire, `open(cible, \"w\", encoding=\"utf-8\")` pour écrire. `f.write(...)` renvoie le nombre de caractères écrits."
+          ]
+        },
+        {
+          "id": "12-lire-par-blocs",
+          "titre": "Lire un fichier par petits morceaux",
+          "difficulte": 2,
+          "type": "tests",
+          "indices": [
+            "`f.read(n)` lit **au plus** `n` caractères et avance dans le fichier. À la fin, il renvoie `\"\"` : c'est le signal d'arrêt.",
+            "Le squelette est le même pour les deux fonctions : `while True:`, puis `bloc = f.read(...)`, puis `if bloc == \"\": break` (ou `return`), puis le travail avec `yield`.",
+            "Pour `phrases`, lis avec `f.read(1)` et ajoute chaque caractère à une variable `phrase`. Quand le caractère est dans `\".!?\"`, fournis `phrase.strip()` puis remets `phrase = \"\"`.",
+            "`\"Vraiment ?!\"` : après le `?`, la phrase est fournie ; le `!` tout seul en formerait une autre. Ne fournis un morceau que s'il contient autre chose que de la ponctuation et des blancs : `phrase.strip(\" \\n.!?\")` ne doit pas être vide.",
+            "Après la boucle, il peut rester un bout de phrase sans point final : fournis-le aussi s'il n'est pas vide."
+          ]
+        },
+        {
+          "id": "13-aplatir-un-json",
+          "titre": "Mettre un JSON à plat (mon code à réparer)",
+          "difficulte": 2,
+          "type": "tests",
+          "indices": [
+            "Essaie `aplatir([10, 20])` avec le code de départ et regarde bien les clés : que se passe-t-il quand le préfixe est encore vide ?",
+            "Pour les dictionnaires, le code teste déjà si le préfixe est vide avant de mettre un point. Il faut le même test pour les listes : `f\"{prefixe}.{i}\" if prefixe else str(i)`.",
+            "Pour `lire_chemin`, pars de `position = donnees` et avance d'un étage à chaque morceau de `chemin.split(\".\")`.",
+            "Un morceau est toujours un **texte**. Si `position` est une liste, il faut un nombre : `position[int(morceau)]`. Si c'est un dictionnaire, on garde le texte : `position[morceau]`. C'est le type de `position` qui décide, pas l'allure du morceau.",
+            "Le chemin `\"\"` désigne les données entières : traite ce cas au début, car `\"\".split(\".\")` donne `[\"\"]`."
+          ]
+        },
+        {
+          "id": "14-contenu-d-un-dossier",
+          "titre": "Explorer le contenu d'un dossier",
+          "difficulte": 2,
+          "type": "tests",
+          "indices": [
+            "`os.listdir(chemin)` donne seulement les **noms**, dans un ordre quelconque : trie-les avec `sorted(...)`.",
+            "Pour tester un élément, il faut son chemin complet : `os.path.isdir(os.path.join(chemin, nom))`. Avec `os.path.isdir(nom)`, Python chercherait dans le dossier où le programme est lancé.",
+            "`os.path.splitext(\"photo.JPG\")` donne `(\"photo\", \".JPG\")` : prends le morceau `[1]`, puis `.lower()`.",
+            "Pour ranger dans un dictionnaire de listes : `groupes.setdefault(extension, []).append(nom)`. En parcourant les noms triés, chaque liste est déjà dans l'ordre.",
+            "`plus_gros` : `os.path.getsize(chemin_complet)` donne la taille en octets. Parcours les fichiers triés et ne remplace le meilleur que si la taille est **strictement** plus grande."
+          ]
+        },
+        {
+          "id": "15-arborescence",
+          "titre": "Dessiner une arborescence (mon code à réparer)",
+          "difficulte": 3,
+          "type": "tests",
+          "indices": [
+            "Dessine à la main ce que donne le code de départ avec `a/b/c/d.txt`. Quel préfixe reçoit le 4e étage ?",
+            "Les `if` du départ ne prévoient que deux étages : à partir de `\"| + \"`, on retombe sur `\"+ \"`. Au lieu de deviner le préfixe suivant à partir du précédent, transporte un nombre : la **profondeur** (0, 1, 2, 3…).",
+            "À la profondeur 0, rien devant. À la profondeur `p`, il y a `p - 1` fois `\"| \"` puis `\"+ \"` : `\"| \" * (p - 1) + \"+ \"`.",
+            "`chercher` est récursive elle aussi : pour un fichier, teste `nom.endswith(extension)` ; pour un dossier, ajoute les résultats de `chercher(complet, extension)` en mettant `nom + \"/\"` devant chacun.",
+            "Trie la liste complète à la fin de `chercher` : `return sorted(trouves)`."
+          ]
+        },
+        {
+          "id": "16-pieges-de-mon-code-suite",
+          "titre": "Fichiers : les pièges de mon code, la suite",
+          "difficulte": 2,
+          "type": "tests",
+          "indices": [
+            "Une fonction à la fois. Pour `fin_du_fichier`, essaie `n = 0` : que vaut `[\"a\", \"b\"][-0:]` ?",
+            "`-0`, c'est `0` : `lignes[-0:]` donne **toute** la liste. Traite `n <= 0` avant la tranche, puis remets un `\"\\n\"` après chaque ligne nettoyée avec `rstrip(\"\\n\")`.",
+            "Pour les notes, saute les lignes vides avec `if not ligne.strip(): continue`, puis sépare le nom du reste : `nom, *notes = ligne.strip().split(\";\")`. Le nombre de notes n'a plus d'importance.",
+            "Pour `moyenne_colonne`, mets d'abord les notes de la colonne dans une liste, puis `if not valeurs: return None` avant de diviser."
           ]
         }
       ],
@@ -2576,6 +2640,61 @@
           ],
           "reponse": 1,
           "explication": "**Règle :** le séparateur de colonnes se donne à `csv.reader` avec le paramètre nommé `delimiter`.\n\n**Pas à pas :**\n\n```python\nimport csv\n\nwith open(\"v.csv\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"Lyon;24\\n\")\nwith open(\"v.csv\", encoding=\"utf-8\", newline=\"\") as f:\n    for ligne in csv.reader(f, delimiter=\";\"):\n        print(ligne)\n```\n\nOn obtient `['Lyon', '24']`. Sans `delimiter=\";\"`, le séparateur par défaut est la virgule, et la ligne entière resterait en une seule valeur : `['Lyon;24']`.\n\n**Les autres réponses :** `sep=\";\"` est le nom utilisé par la bibliothèque pandas (`read_csv`), le module `csv` ne le connaît pas (`TypeError`) ; `csv.read` n'existe pas ; un fichier n'a pas de méthode `csv`.\n\n**À retenir :** `csv.reader(f, delimiter=\";\")` et `csv.writer(f, delimiter=\";\")`."
+        },
+        {
+          "question": "`lignes` contient les 5 lignes d'un fichier et `n` vaut `0`. Que donne `lignes[-n:]` ?",
+          "choix": [
+            "Une liste vide",
+            "Les 5 lignes",
+            "La dernière ligne",
+            "Une `IndexError`"
+          ],
+          "reponse": 1,
+          "explication": "**Règle :** `lignes[-n:]` veut dire « à partir du `n`-ième élément en comptant depuis la fin ». Mais `-0` n'existe pas pour Python : `-0` vaut `0`.\n\n**Pas à pas :**\n\n1. `n = 0`, donc `lignes[-n:]` devient `lignes[0:]`.\n2. `lignes[0:]` part du **début** et va jusqu'au bout : **les 5 lignes**.\n3. On voulait 0 ligne, on obtient tout le fichier.\n\n| `n` | Tranche | Résultat |\n|---|---|---|\n| 2 | `lignes[-2:]` | les 2 dernières |\n| 1 | `lignes[-1:]` | la dernière |\n| 0 | `lignes[0:]` | **tout** |\n\n**Les autres réponses :** une liste vide est ce qu'on aurait voulu, pas ce qu'on obtient ; la dernière ligne, c'est `lignes[-1:]` ; une tranche ne lève jamais d'`IndexError`, même hors limites.\n\n**À retenir :** avant une tranche `[-n:]`, teste `if n <= 0: return []`."
+        },
+        {
+          "question": "Un script lancé depuis le dossier `bureau` fait `for nom in os.listdir(\"photos\"): print(os.path.isdir(nom))`. Le dossier `photos` contient un sous-dossier `ete`, absent de `bureau`. Que s'affiche-t-il pour `ete` ?",
+          "choix": [
+            "`True`",
+            "Une `FileNotFoundError`",
+            "`None`",
+            "`False`"
+          ],
+          "reponse": 3,
+          "explication": "**Règle :** `os.listdir` donne des **noms** (`\"ete\"`), pas des chemins (`\"photos/ete\"`). Et un nom tout seul est cherché dans le dossier **où le programme est lancé**.\n\n**Pas à pas :**\n\n1. `os.listdir(\"photos\")` donne `[\"ete\", ...]`.\n2. `os.path.isdir(\"ete\")` cherche `bureau/ete`, qui n'existe pas.\n3. `isdir` répond alors `False`, sans se plaindre.\n4. La bonne écriture : `os.path.isdir(os.path.join(\"photos\", nom))`, qui cherche `bureau/photos/ete` et répond `True`.\n\n**Les autres réponses :** `True` serait le résultat avec `os.path.join` ; `isdir` ne lève pas `FileNotFoundError` pour un chemin absent (c'est `open` ou `listdir` qui le ferait) ; il renvoie toujours un booléen, jamais `None`.\n\n**À retenir :** après `os.listdir(d)`, toujours `os.path.join(d, nom)`."
+        },
+        {
+          "question": "Dans une boucle sur un fichier CSV lu à la main, que vaut `ligne.strip().split(\";\")` pour une ligne **vide** ?",
+          "choix": [
+            "`[\"\"]`",
+            "`[]`",
+            "`None`",
+            "`[\"\\n\"]`"
+          ],
+          "reponse": 0,
+          "explication": "**Règle :** `split` avec un séparateur renvoie toujours **au moins un** morceau. S'il n'y a rien à couper, ce morceau est le texte entier, même vide.\n\n**Pas à pas :**\n\n1. La ligne vide est lue `\"\\n\"`.\n2. `.strip()` enlève le retour à la ligne : `\"\"`.\n3. `\"\".split(\";\")` : aucun `;` trouvé, un seul morceau, le texte vide : `[\"\"]`.\n4. Conséquence : `colonnes[1]` lève une `IndexError`, et `float(colonnes[0])` une `ValueError`.\n\n**Les autres réponses :** `[]` est ce que donne `\"\".split()` **sans** séparateur, ou `csv.reader` pour une ligne vide ; `split` ne renvoie jamais `None` ; `[\"\\n\"]` serait le résultat sans le `strip()`.\n\n**À retenir :** saute les lignes vides avec `if not ligne.strip(): continue` avant de découper."
+        },
+        {
+          "question": "Une fonction récursive met un JSON à plat et construit chaque clé avec `f\"{prefixe}.{i}\"` pour les listes. Que donne-t-elle pour le JSON `[10, 20]`, avec un préfixe vide au départ ?",
+          "choix": [
+            "Les clés `0` et `1`",
+            "Une erreur : la racine d'un JSON est toujours un dictionnaire",
+            "Les clés `.0` et `.1`",
+            "Une seule clé vide"
+          ],
+          "reponse": 2,
+          "explication": "**Règle :** le séparateur se met **entre** deux morceaux. Au premier étage, le préfixe est vide : il n'y a rien à séparer.\n\n**Pas à pas :**\n\n1. Premier appel : `prefixe = \"\"`, la donnée est une liste.\n2. Pour `i = 0` : `f\"{prefixe}.{i}\"` donne `\"\"` + `\".\"` + `\"0\"`, soit `\".0\"`.\n3. Même chose pour `i = 1` : `\".1\"`. On obtient les clés `.0` et `.1`, avec un point en trop.\n4. Correction : `f\"{prefixe}.{i}\" if prefixe else str(i)`.\n\n**Les autres réponses :** les clés `0` et `1` sont le résultat **voulu**, obtenu après correction ; un JSON peut très bien être directement une liste (beaucoup d'API en renvoient) ; une clé vide n'apparaîtrait que si le JSON était une seule valeur simple.\n\n**À retenir :** teste toujours une fonction qui lit du JSON avec une **liste à la racine**."
+        },
+        {
+          "question": "Un générateur lit un fichier avec `f.read(1)` dans une boucle `while True`. Quel test arrête la boucle à la fin du fichier ?",
+          "choix": [
+            "`if caractere is None: break`",
+            "`if caractere == \"\": break`",
+            "`if caractere == \"\\n\": break`",
+            "`if caractere == EOF: break`"
+          ],
+          "reponse": 1,
+          "explication": "**Règle :** à la fin du fichier, `read` ne lève pas d'erreur : il renvoie la chaîne **vide** `\"\"`.\n\n**Pas à pas** avec un fichier qui contient `a\\nb` :\n\n| Tour | `f.read(1)` | Fin ? |\n|---|---|---|\n| 1 | `\"a\"` | non |\n| 2 | `\"\\n\"` | non, c'est un caractère comme un autre |\n| 3 | `\"b\"` | non |\n| 4 | `\"\"` | **oui** |\n\n**Les autres réponses :** `read` ne renvoie pas `None` : la boucle tournerait sans fin ; s'arrêter sur `\"\\n\"` couperait la lecture dès la première ligne ; `EOF` est une constante du langage C, elle n'existe pas en Python (`NameError`).\n\n**À retenir :** fin du fichier = `\"\"`, aussi bien pour `read(n)` que pour `readline()`."
         }
       ]
     },

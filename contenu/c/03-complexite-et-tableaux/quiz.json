@@ -174,5 +174,49 @@
     ],
     "reponse": 2,
     "explication": "**Règle :** pour de grandes données, l'ordre du plus rapide au plus lent est : O(1) < O(log N) < O(N) < O(N log N) < O(N²).\n\n**Pas à pas** avec N = 1 000 000 :\n\n| Complexité | Opérations environ |\n|---|---|\n| O(log N) | 20 |\n| O(N) | 1 000 000 |\n| O(N log N) | 20 000 000 |\n| O(N²) | 1 000 000 000 000 |\n\nLa plus petite valeur est celle de **O(log N)** : c'est la plus rapide des quatre.\n\n**Les autres réponses :** O(N) fait un million d'opérations, 50 000 fois plus. O(N log N) multiplie encore par 20. O(N²) est de loin la plus lente.\n\n**À retenir :** log N reste minuscule (20 pour un million) : O(log N) bat O(N), qui bat O(N log N), qui bat O(N²)."
+  },
+  {
+    "question": "Un tableau de N valeurs occupe un bloc d'**exactement** N cases (aucune case libre). Quelle est la complexité de l'ajout d'une valeur à la fin ?",
+    "choix": [
+      "O(1)",
+      "O(log N)",
+      "O(N)",
+      "O(N²)"
+    ],
+    "reponse": 2,
+    "explication": "**Règle :** « sans capacité » veut dire que le bloc est plein. On ne peut pas écrire après la fin : il faut réserver un bloc plus grand et y **recopier** toutes les valeurs.\n\n**Pas à pas** avec `4 8 6` dans un bloc de 3 cases, ajout de 5 :\n\n1. On réserve un nouveau bloc d'au moins 4 cases.\n2. On recopie `4`, `8`, `6` : 3 copies, donc N.\n3. On écrit `5`, puis on libère l'ancien bloc.\n4. Total : N + 1 cases écrites, soit **O(N)**.\n\n**Les autres réponses :** O(1) est la réponse quand il reste une case libre (« avec capacité »). O(log N) demanderait de couper le travail en deux à chaque étape. O(N²) demanderait un parcours complet pour **chaque** case, or on ne recopie qu'une fois.\n\n**À retenir :** ajout à la fin = O(1) avec capacité, O(N) sans capacité."
+  },
+  {
+    "question": "Un tableau de N valeurs a 100 cases libres à la fin. Quelle est la complexité de l'ajout d'une valeur **au début**, en gardant l'ordre des autres ?",
+    "choix": [
+      "O(1), car il reste de la place",
+      "O(N)",
+      "O(log N)",
+      "O(N²)"
+    ],
+    "reponse": 1,
+    "explication": "**Règle :** la place libre est **à la fin**. Pour écrire au début, il faut d'abord libérer la case 0, donc décaler toutes les valeurs d'un cran vers la droite.\n\n**Pas à pas** avec `4 8 6 _ _`, ajout de 5 au début :\n\n| Copie | Tableau |\n|---|---|\n| `tab[3] = tab[2]` | `4 8 6 6 _` |\n| `tab[2] = tab[1]` | `4 8 8 6 _` |\n| `tab[1] = tab[0]` | `4 4 8 6 _` |\n| `tab[0] = 5` | `5 4 8 6 _` |\n\nN décalages puis une écriture : **O(N)**.\n\n**Les autres réponses :** « O(1), car il reste de la place » confond avec l'ajout à la **fin** : la capacité évite la recopie dans un autre bloc, pas le décalage. O(log N) ne correspond à rien ici. O(N²) serait le coût de N ajouts au début, pas d'un seul.\n\n**À retenir :** au début d'un tableau, on décale toujours tout : O(N), avec ou sans capacité."
+  },
+  {
+    "question": "On retire la **dernière** valeur d'un tableau dont on connaît la taille N. Quelle est la complexité ?",
+    "choix": [
+      "O(N)",
+      "O(log N)",
+      "O(N log N)",
+      "O(1)"
+    ],
+    "reponse": 3,
+    "explication": "**Règle :** supprimer oblige à décaler les valeurs placées **après** celle qu'on retire. Après la dernière, il n'y a rien.\n\n**Pas à pas** avec `4 8 6 5` (N = 4) :\n\n1. Valeurs après la dernière : aucune, donc 0 décalage.\n2. On diminue la taille : `n--`, N vaut 3.\n3. Le `5` est encore en mémoire, mais il est après la taille : il ne compte plus.\n\nUne seule opération, pour 4 valeurs comme pour un million : **O(1)**.\n\n**Les autres réponses :** O(N) est le coût d'une suppression au **début** (tout décaler). O(log N) est celui d'une recherche dichotomique. O(N log N) est celui d'un bon tri.\n\n**À retenir :** à la fin, rien à décaler = O(1) ; au début, tout à décaler = O(N)."
+  },
+  {
+    "question": "Laquelle de ces opérations est en O(N²) ?",
+    "choix": [
+      "Chercher une valeur dans un tableau non trié de N cases",
+      "Insérer une valeur au début d'un tableau de N cases",
+      "Pour chaque valeur d'un tableau de N cases, parcourir tout le tableau pour compter ses copies",
+      "Lire la case du milieu d'un tableau de N cases"
+    ],
+    "reponse": 2,
+    "explication": "**Règle :** O(N²) apparaît quand on refait un parcours **complet** pour **chacune** des N valeurs : une boucle dans une boucle.\n\n**Pas à pas**, pour N = 1 000 :\n\n| Opération | Cases touchées | Complexité |\n|---|---|---|\n| Chercher une valeur | 1 000 au plus | O(N) |\n| Insérer au début | 1 000 décalages | O(N) |\n| Compter les copies de chaque valeur | 1 000 × 1 000 = 1 000 000 | **O(N²)** |\n| Lire la case du milieu | 1 | O(1) |\n\n**Les autres réponses :** chercher et insérer au début ne font qu'**un** passage sur le tableau, même si c'est long : O(N). Lire la case du milieu est un simple calcul d'adresse.\n\n**À retenir :** un seul parcours = O(N) ; un parcours pour chaque case = O(N²)."
   }
 ]

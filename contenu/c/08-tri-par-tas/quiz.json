@@ -174,5 +174,16 @@
     ],
     "reponse": 1,
     "explication": "**Règle :** le tri par tas fait une construction en O(n), puis n - 1 retraits qui coûtent chacun au plus la hauteur, environ log₂ n. Tout se fait par échanges dans le tableau.\n\n**Pas à pas :**\n\n- temps : O(n) + (n - 1) × O(log n) = **O(n log n)**, quel que soit l'ordre de départ (même un tableau déjà trié ne change rien à la hauteur de l'arbre) ;\n- mémoire : seulement quelques variables (`i`, `fin`, `enfant`), **en place**, et deux boucles sans récursivité ;\n- stabilité : sur `3a 3b 1`, le tri donne `1 3b 3a` : les deux 3 sont inversés, il n'est **pas stable**.\n\n**Les autres réponses :**\n\n- « Stable et O(n) de mémoire » : c'est la description du tri **fusion**.\n- « O(n²) au pire, comme le tri rapide » : non, le tas garde une hauteur de log₂ n, il n'a pas de mauvais cas.\n- « Besoin de la récursivité » : la descente et le tri s'écrivent avec des boucles `while` et `for`.\n\n**À retenir :** tri par tas = O(n log n) toujours, en place, non stable."
+  },
+  {
+    "question": "Quelle est la complexité du tri par tas d'un tableau de N valeurs, dans le pire cas ?",
+    "choix": [
+      "O(log N)",
+      "O(N log N)",
+      "O(N)",
+      "O(N²)"
+    ],
+    "reponse": 1,
+    "explication": "**Règle :** un tas de N valeurs a environ log₂(N) étages. Retirer la racine puis réparer le tas coûte au plus une descente, donc O(log N).\n\n**Pas à pas :**\n\n1. Construire le tas : O(N) en partant du bas.\n2. Retirer la racine N fois, avec une descente à chaque fois : N × log N.\n3. O(N) + O(N log N) : on garde le plus gros, **O(N log N)**.\n\nPour N = 1 000 000 : environ 1 000 000 × 20 = 20 millions d'opérations. Et comme une descente ne dépasse jamais la hauteur du tas, il n'y a pas de mauvais cas.\n\n**Les autres réponses :** O(log N) est le coût d'**une seule** insertion ou d'un seul retrait, pas du tri entier. O(N) est le coût de la construction seule. O(N²) est celui des tris simples (sélection, bulles, insertion), ou du tri rapide avec un mauvais pivot.\n\n**À retenir :** tri par tas = N retraits à log N chacun = O(N log N), garanti."
   }
 ]

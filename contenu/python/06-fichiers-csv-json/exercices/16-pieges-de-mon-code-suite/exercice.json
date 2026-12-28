@@ -1,0 +1,11 @@
+{
+  "titre": "Fichiers : les pièges de mon code, la suite",
+  "difficulte": 2,
+  "type": "tests",
+  "indices": [
+    "Une fonction à la fois. Pour `fin_du_fichier`, essaie `n = 0` : que vaut `[\"a\", \"b\"][-0:]` ?",
+    "`-0`, c'est `0` : `lignes[-0:]` donne **toute** la liste. Traite `n <= 0` avant la tranche, puis remets un `\"\\n\"` après chaque ligne nettoyée avec `rstrip(\"\\n\")`.",
+    "Pour les notes, saute les lignes vides avec `if not ligne.strip(): continue`, puis sépare le nom du reste : `nom, *notes = ligne.strip().split(\";\")`. Le nombre de notes n'a plus d'importance.",
+    "Pour `moyenne_colonne`, mets d'abord les notes de la colonne dans une liste, puis `if not valeurs: return None` avant de diviser."
+  ]
+}

@@ -34,6 +34,9 @@
 | Suppression | `O(n)` | `O(n)` | `O(1)` |
 
 - Recherche, maximum, minimum dans un tableau non trié : `O(n)`.
+- **Avec capacité** : cases libres à la fin. **Sans capacité** : bloc plein, ajouter = tout recopier ailleurs, `O(n)`. La capacité ne change que l'ajout **à la fin**.
+- Réflexe : combien de cases touchées ? Une → `O(1)` ; la moitié à chaque tour → `O(log n)` ; toutes → `O(n)` ; toutes pour chacune → `O(n²)`.
+- Tris : sélection, insertion, bulles `O(n²)` ; fusion, rapide (en moyenne), tas `O(n log n)`.
 
 ## Syntaxe
 

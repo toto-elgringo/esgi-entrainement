@@ -1,0 +1,12 @@
+{
+  "titre": "Dessiner une arborescence (mon code à réparer)",
+  "difficulte": 3,
+  "type": "tests",
+  "indices": [
+    "Dessine à la main ce que donne le code de départ avec `a/b/c/d.txt`. Quel préfixe reçoit le 4e étage ?",
+    "Les `if` du départ ne prévoient que deux étages : à partir de `\"| + \"`, on retombe sur `\"+ \"`. Au lieu de deviner le préfixe suivant à partir du précédent, transporte un nombre : la **profondeur** (0, 1, 2, 3…).",
+    "À la profondeur 0, rien devant. À la profondeur `p`, il y a `p - 1` fois `\"| \"` puis `\"+ \"` : `\"| \" * (p - 1) + \"+ \"`.",
+    "`chercher` est récursive elle aussi : pour un fichier, teste `nom.endswith(extension)` ; pour un dossier, ajoute les résultats de `chercher(complet, extension)` en mettant `nom + \"/\"` devant chacun.",
+    "Trie la liste complète à la fin de `chercher` : `return sorted(trouves)`."
+  ]
+}

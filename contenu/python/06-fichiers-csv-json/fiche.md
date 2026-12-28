@@ -46,6 +46,7 @@ with open("notes.txt", encoding="utf-8") as f:
 | `print(..., file=f)` | écrit comme `print`, avec le retour à la ligne |
 
 - Gros fichier : boucle `for`, `itertools.islice(f, n)` (n premières), `collections.deque(f, maxlen=n)` (n dernières, dans l'ordre).
+- Par morceaux : `while True:` / `bloc = f.read(n)` / `if bloc == "": break` / `yield bloc`.
 - Compter : lignes `len(contenu.splitlines())`, mots `contenu.split()`, caractères `len(contenu)`, un type `sum(1 for c in contenu if c.isdigit())`.
 - Générateur : `yield numero, ligne` dans le `with`, le fichier reste ouvert jusqu'à la fin.
 
@@ -79,6 +80,7 @@ with open("gens.csv", encoding="utf-8", newline="") as f:
 - `csv.writer(f, delimiter=";")` puis `.writerow([...])` / `.writerows([...])` : ajoute les guillemets si besoin.
 - `csv.DictReader(f)` : clés = première ligne (ou `fieldnames=[...]`). `csv.DictWriter(f, fieldnames=[...])`, `.writeheader()`, `.writerow({...})`.
 - Toutes les valeurs lues sont des **textes** : `int(...)`, `float(v.replace(",", "."))`.
+- À la main : `if not ligne.strip(): continue`, puis `nom, *notes = ligne.strip().split(";")` (nombre de colonnes libre).
 - Colonnes à partir des lignes : `zip(*lignes)`. Tri décroissant puis alphabétique : `key=lambda x: (-x[1], x[0])`.
 - Dialecte : `delimiter`, `quotechar` ; `csv.register_dialect(nom, Classe)` ; `csv.Sniffer().sniff(f.read(1024))` puis `f.seek(0)`.
 
@@ -102,7 +104,9 @@ with open("gens.csv", encoding="utf-8", newline="") as f:
 - Compteur peut-être absent : `d.get(cle, 0) + 1`. Moyenne d'un dict : `sum(d.values()) / len(d) if d else None`.
 - `max(liste, key=lambda j: j["score"], default=None)` pour une liste peut-être vide.
 - Meilleur par catégorie : `>` garde le premier à égalité, `>=` le dernier.
-- Date `"j-m-a"` : comparer le tuple `(int(a), int(m), int(j))`, pas le texte.
+- Date `"j-m-a"` : comparer le tuple `(int(a), int(m), int(j))`, ou `datetime.strptime(texte, "%d-%m-%Y")`, pas le texte.
+- Forme inconnue : fonction récursive, 3 cas : `isinstance(x, dict)`, `isinstance(x, list)`, valeur simple. Chemin en paramètre : `f"{chemin}.{cle}" if chemin else str(cle)`.
+- Suivre un chemin : `position[int(morceau)]` dans une liste, `position[morceau]` dans un dictionnaire.
 
 ## HTML
 
@@ -123,6 +127,28 @@ class Liens(HTMLParser):
 - Noms de balises et d'attributs mis en minuscules. Classes : `(dict(attributs).get("class") or "").split()`.
 - Texte d'une balise : drapeau levé à l'ouverture, morceaux rangés dans `handle_data`, recollés à la fermeture (`" ".join("".join(morceaux).split())`).
 
+## Dossiers
+
+| Fonction | Donne |
+|---|---|
+| `os.listdir(d)` | noms du contenu **direct**, sans ordre |
+| `os.path.join(d, nom)` | chemin complet |
+| `os.path.isdir(c)`, `os.path.isfile(c)` | dossier ? fichier ? |
+| `os.path.splitext(nom)[1].lower()` | extension (`".jpg"`, `""` si aucune) |
+| `os.path.getsize(c)` | taille en octets |
+| `os.makedirs(c, exist_ok=True)` | crée le dossier et ses parents |
+
+```python
+def plan(chemin, profondeur=0):
+    for nom in sorted(os.listdir(chemin)):
+        print(". " * profondeur + nom)
+        complet = os.path.join(chemin, nom)
+        if os.path.isdir(complet):
+            plan(complet, profondeur + 1)
+```
+
+- Raccourcis : `os.walk(d)` → `(dossier, sous_dossiers, fichiers)` ; `Path(d).rglob("*.txt")`.
+
 ## Pièges
 
 - Oublier `encoding="utf-8"` : accents cassés (`Ã©tÃ©`) ou `UnicodeDecodeError` selon l'ordinateur.
@@ -134,3 +160,9 @@ class Liens(HTMLParser):
 - `islice(f, -1)` et `deque(f, maxlen=-1)` → `ValueError` : tester `n <= 0` avant.
 - JSON : clés toujours en texte (`{1: ...}` → `{"1": ...}`), tuple → liste, `set` → `TypeError`, apostrophes → `JSONDecodeError`.
 - Pas de `fopen`, `file.open` ni `json.parse` en Python ; `loads` prend une chaîne, `load` un fichier.
+- `lignes[-n:]` avec `n = 0` donne **toute** la liste (`-0` vaut `0`).
+- `"".split(";")` donne `[""]` : `colonnes[1]` → `IndexError` sur une ligne vide.
+- Moyenne d'une liste vide → `ZeroDivisionError` : tester `if not liste` avant.
+- `os.path.isdir(nom)` sans `join` répond `False` sans erreur : il cherche dans le dossier de lancement.
+- JSON dont la racine est une liste : ne pas mettre de point devant le premier indice (`"0"`, pas `".0"`).
+- Décalage d'une arborescence : le calculer avec la profondeur, pas avec des `if` étage par étage.
