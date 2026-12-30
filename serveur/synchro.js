@@ -13,7 +13,7 @@ export const JOURNAUX_GARDES = 20;
 const LIGNES_GARDEES = 30;
 
 const SCRIPT_SOURCES = `${os.homedir().replaceAll('\\', '/')}/.claude/scripts/esgi-sources.mjs`;
-const DOSSIERS_VOISINS = ['Concepts', 'MOC', 'Personnes', 'Termes techniques'];
+const DOSSIERS_VOISINS = ['Personnes', 'Termes', 'Thèmes'];
 const FICHIERS_PROTEGES = ['js/**', 'serveur/**', 'scripts/**', 'tests/**', 'vendor/**', '.claude/**', '.github/**', '.git/**', 'package.json', 'index.html', '.env'];
 
 export const OUTILS_AUTORISES_CLAUDE = [

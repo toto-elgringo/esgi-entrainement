@@ -144,7 +144,7 @@ describe('synchro MyGES', () => {
 
   beforeEach(async () => {
     racine = await creerDossierTemporaire();
-    vault = path.join(racine, 'Claude Note', 'Cours - ESGI');
+    vault = path.join(racine, 'Second Cerveau', 'Cours - ESGI');
     projet = path.join(racine, 'projet');
     await fs.mkdir(path.join(vault, 'Rust', 'Sources'), { recursive: true });
     await fs.mkdir(projet, { recursive: true });
@@ -213,9 +213,10 @@ describe('synchro MyGES', () => {
 
   it('n’ouvre à Claude que les cours et les dossiers de notes voisins utiles', async () => {
     const parent = path.dirname(vault);
-    await fs.mkdir(path.join(parent, 'Concepts'), { recursive: true });
+    await fs.mkdir(path.join(parent, 'Termes'), { recursive: true });
+    await fs.mkdir(path.join(parent, 'Thèmes'), { recursive: true });
     await fs.mkdir(path.join(parent, 'Journal privé'), { recursive: true });
-    assert.deepEqual(await dossiersDeClaude(vault), [vault, path.join(parent, 'Concepts')]);
+    assert.deepEqual(await dossiersDeClaude(vault), [vault, path.join(parent, 'Termes'), path.join(parent, 'Thèmes')]);
   });
 
   it('purge les vieux journaux à chaque lancement de Claude', async () => {

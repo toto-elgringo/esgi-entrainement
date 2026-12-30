@@ -83,7 +83,7 @@ describe('synchro Schooding', () => {
 
   beforeEach(async () => {
     racine = await creerDossierTemporaire();
-    vault = path.join(racine, 'Claude Note', 'Cours - ESGI');
+    vault = path.join(racine, 'Second Cerveau', 'Cours - ESGI');
     projet = path.join(racine, 'projet');
     await fs.mkdir(vault, { recursive: true });
     await fs.mkdir(projet, { recursive: true });
