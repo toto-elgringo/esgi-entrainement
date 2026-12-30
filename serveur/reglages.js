@@ -13,7 +13,7 @@ export function lireAdresses(texte) {
 }
 
 export function dossierSupportsParDefaut(maison = os.homedir()) {
-  return path.join(maison, 'Obsidian', 'Claude Note', 'Cours - ESGI');
+  return path.join(maison, 'Obsidian', 'Second Cerveau', 'Cours - ESGI');
 }
 
 export function dossierQuizParDefaut(maison = os.homedir()) {

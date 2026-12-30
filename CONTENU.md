@@ -140,7 +140,7 @@ Sujet d'examen blanc dans un domaine de code (ex. `contenu/python/07-partiel-1-s
 
 ### Supports originaux (`supports`, facultatif)
 
-Les PDF et pages HTML entiers des profs restent hors du dépôt (seules des captures d'illustrations y sont, voir plus haut) : le serveur les lit dans le dossier des cours (`DOSSIER_SUPPORTS`, par défaut `~/Obsidian/Claude Note/Cours - ESGI`) et les sert sous `/supports/…`. Chaque chapitre liste les siens, avec un chemin relatif à ce dossier (des `/`, uniquement `.pdf` ou `.html`) :
+Les PDF et pages HTML entiers des profs restent hors du dépôt (seules des captures d'illustrations y sont, voir plus haut) : le serveur les lit dans le dossier des cours (`DOSSIER_SUPPORTS`, par défaut `~/Obsidian/Second Cerveau/Cours - ESGI`) et les sert sous `/supports/…`. Chaque chapitre liste les siens, avec un chemin relatif à ce dossier (des `/`, uniquement `.pdf` ou `.html`) :
 
 ```json
 "supports": [

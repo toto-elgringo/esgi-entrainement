@@ -25,7 +25,7 @@ Sous Windows, `scripts/lancer.bat` lance le site en un double-clic (pratique pou
 | Variable | Rôle | Par défaut |
 |---|---|---|
 | `PORT` | port du site | `3001` |
-| `DOSSIER_SUPPORTS` | dossier des supports originaux (PDF, HTML des profs) affichés dans le site | `~/Obsidian/Claude Note/Cours - ESGI` |
+| `DOSSIER_SUPPORTS` | dossier des supports originaux (PDF, HTML des profs) affichés dans le site | `~/Obsidian/Second Cerveau/Cours - ESGI` |
 | `ESGI_CLAUDE` | commande lancée à la place de Claude Code (pour essayer la synchro, ex. `tests/faux-claude.js`) | `claude` |
 | `ESGI_SYNCHRO` | `desactivee` coupe les synchros MyGES et Schooding | `active` |
 | `ESGI_PROGRESSION` | fichier où enregistrer aussi la progression sur le serveur | aucun (navigateur seulement) |
